@@ -24,12 +24,12 @@ SORTIE void ed_fm_add_local_moment(double& x, double& y, double& z) {
 	Vec m = moment; for (auto& k : forces) m = m + croix(k.pos - A.e.cg, k.f); x = m.x; y = m.y; z = m.z;
 }
 // Relevé d'essai : si %TEMP%\globaleye_trace.on existe, une ligne par demi-seconde dans globaleye_trace.csv.
-static double f_susp[3] = {};
+static double f_susp[3] = {}, integ[3] = {};
 static void releve() {
 	static int actif = -1, p = -1; static double suivant = 0; static FILE* f = nullptr; char d[MAX_PATH]; Etat& e = A.e;
-	if (p != partie) { p = partie; suivant = 0; if (f) { fclose(f); f = nullptr; } GetTempPathA(MAX_PATH, d); std::string t = d; actif = GetFileAttributesA((t + "globaleye_trace.on").c_str()) != INVALID_FILE_ATTRIBUTES; if (actif) { f = fopen((t + "globaleye_trace.csv").c_str(), "w"); if (f) fprintf(f, "t,depart,fige,cas,alt,hsol,vs,assiette,gite,cap,aoa,beta,nz,masse,cgx,cgy,Iz,lev_g,lev_d,n1_g,n1_d,prof,gau,dir,stab,volets,jambe0,jambe1,susp0,susp1,susp2,roue,frein,sol,hyd1,hyd3,dcsec,ac1,ap,at,carb,x,z,m_tan,m_rou,m_lac,arg0,arg1,arg2,fx1,fy1,fz1\n"); } }
+	if (p != partie) { p = partie; suivant = 0; if (f) { fclose(f); f = nullptr; } GetTempPathA(MAX_PATH, d); std::string t = d; actif = GetFileAttributesA((t + "globaleye_trace.on").c_str()) != INVALID_FILE_ATTRIBUTES; if (actif) { f = fopen((t + "globaleye_trace.csv").c_str(), "w"); if (f) fprintf(f, "t,depart,fige,cas,alt,hsol,vs,assiette,gite,cap,aoa,beta,nz,masse,cgx,cgy,Iz,lev_g,lev_d,n1_g,n1_d,prof,gau,dir,stab,volets,jambe0,jambe1,susp0,susp1,susp2,roue,frein,sol,hyd1,hyd3,dcsec,ac1,ap,at,carb,x,z,m_tan,m_rou,m_lac,arg0,arg1,arg2,fx1,fy1,fz1,integ0,integ1,integ2\n"); } }
 	if (!f || e.t < suivant) return; suivant = e.t + 0.5;
-	fprintf(f, "%.1f,%d,%d,%.1f,%.0f,%.2f,%.0f,%.2f,%.2f,%.1f,%.2f,%.2f,%.2f,%.0f,%.2f,%.2f,%.0f,%.2f,%.2f,%.1f,%.1f,%.1f,%.1f,%.1f,%.2f,%.1f,%.2f,%.2f,%.3f,%.3f,%.3f,%.1f,%.2f,%d%d%d,%.0f,%.0f,%d,%d,%d,%d,%.0f,%.0f,%.0f,%.2f,%.2f,%.2f,%.3f,%.3f,%.3f,%.0f,%.0f,%.0f\n", e.t, A.depart, A.fige, e.cas * KT, e.pos.y * FT, e.hsol, e.vz * 196.85, e.assiette, e.gite, e.cap, e.alpha * DEG, e.beta * DEG, e.nz, e.masse, e.cg.x, e.cg.y, e.I.z, A.levier[0], A.levier[1], A.m[0].n1, A.m[1].n1, A.prof, A.gau, A.dir, A.stab, A.volets, A.jambe[0], A.jambe[1], A.susp[0], A.susp[1], A.susp[2], A.roue, A.frein[0], A.sol_av, A.sol_g, A.sol_d, A.hyd[0], A.hyd[2], (int)A.dc_sec, (int)A.ac[0], (int)P.ap, (int)P.at, total_carb(), e.pos.x, e.pos.z, A.m_tan, A.m_rou, A.m_lac, A.arg_susp[0], A.arg_susp[1], A.arg_susp[2], f_susp[0], f_susp[1], f_susp[2]); fflush(f);
+	fprintf(f, "%.1f,%d,%d,%.1f,%.0f,%.2f,%.0f,%.2f,%.2f,%.1f,%.2f,%.2f,%.2f,%.0f,%.2f,%.2f,%.0f,%.2f,%.2f,%.1f,%.1f,%.1f,%.1f,%.1f,%.2f,%.1f,%.2f,%.2f,%.3f,%.3f,%.3f,%.1f,%.2f,%d%d%d,%.0f,%.0f,%d,%d,%d,%d,%.0f,%.0f,%.0f,%.2f,%.2f,%.2f,%.3f,%.3f,%.3f,%.0f,%.0f,%.0f,%.2f,%.2f,%.2f\n", e.t, A.depart, A.fige, e.cas * KT, e.pos.y * FT, e.hsol, e.vz * 196.85, e.assiette, e.gite, e.cap, e.alpha * DEG, e.beta * DEG, e.nz, e.masse, e.cg.x, e.cg.y, e.I.z, A.levier[0], A.levier[1], A.m[0].n1, A.m[1].n1, A.prof, A.gau, A.dir, A.stab, A.volets, A.jambe[0], A.jambe[1], A.susp[0], A.susp[1], A.susp[2], A.roue, A.frein[0], A.sol_av, A.sol_g, A.sol_d, A.hyd[0], A.hyd[2], (int)A.dc_sec, (int)A.ac[0], (int)P.ap, (int)P.at, total_carb(), e.pos.x, e.pos.z, A.m_tan, A.m_rou, A.m_lac, A.arg_susp[0], A.arg_susp[1], A.arg_susp[2], f_susp[0], f_susp[1], f_susp[2], integ[0], integ[1], integ[2]); fflush(f);
 }
 SORTIE void ed_fm_simulate(double dt) { if (dt > 0 && dt < 0.5) { if (A.e.t - t_susp > 3) susp_connue = false; simuler(dt); releve(); } }
 SORTIE void ed_fm_set_atmosphere(double h, double t, double a, double ro, double p, double wx, double wy, double wz) { Etat& e = A.e; e.alt = h; e.temp = t; e.son = a; e.rho = ro; e.p = p; e.vent = {wx, wy, wz}; }
@@ -60,7 +60,7 @@ SORTIE void ed_fm_cold_start() { demarrer(0); }
 SORTIE void ed_fm_hot_start() { demarrer(1); }
 SORTIE void ed_fm_hot_start_in_air() { demarrer(2); }
 SORTIE void ed_fm_suspension_feedback(int i, const ed_fm_suspension_info* s) {
-	if (i < 0 || i > 2 || !s) return; susp_connue = true; t_susp = A.e.t; A.susp[i] = s->struct_compression; A.vroue[i] = s->wheel_speed_X; if (i == 1) for (int k : {0, 1, 2}) f_susp[k] = s->acting_force[k]; bool c = s->struct_compression > 0.002; (i == 0 ? A.sol_av : i == 1 ? A.sol_g : A.sol_d) = c;
+	if (i < 0 || i > 2 || !s) return; susp_connue = true; t_susp = A.e.t; A.susp[i] = s->struct_compression; A.vroue[i] = s->wheel_speed_X; if (i == 1) for (int k : {0, 1, 2}) f_susp[k] = s->acting_force[k]; integ[i] = s->integrity_factor; bool c = s->struct_compression > 0.002; (i == 0 ? A.sol_av : i == 1 ? A.sol_g : A.sol_d) = c;
 }
 SORTIE double ed_fm_get_param(unsigned n) {
 	const unsigned M = ED_FM_ENGINE_1_RPM - ED_FM_ENGINE_0_RPM, S = ED_FM_SUSPENSION_1_RELATIVE_BRAKE_MOMENT - ED_FM_SUSPENSION_0_RELATIVE_BRAKE_MOMENT;

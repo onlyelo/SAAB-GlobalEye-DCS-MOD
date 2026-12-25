@@ -258,6 +258,11 @@ else:
         o = bpy.data.objects.new(k, me); C['Export'].objects.link(o); o.EDMProps.SPECIAL_TYPE = 'COLLISION_SHELL'
         o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{k}')
         for image, c in trajet[k]: o.location = c; o.keyframe_insert('location', frame=image)
+        # palpeur vertical de la roue, de la jambe au bas du pneu : c'est LUI qui touche le sol (noms imposes par le jeu)
+        nom = {'WHEEL_F': 'FRONT_WHEEL', 'WHEEL_L': 'LEFT_WHEEL', 'WHEEL_R': 'RIGHT_WHEEL'}[k]
+        me = bpy.data.meshes.new(nom); me.from_pydata([(0, 0, 1.3), (0, 0, -r)], [(0, 1)], []); o = bpy.data.objects.new(nom, me)
+        C['Export'].objects.link(o); o.EDMProps.SPECIAL_TYPE = 'COLLISION_LINE'; o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{nom}')
+        for image, c in trajet[k]: o.location = c; o.keyframe_insert('location', frame=image)
     for nom, p in P.items():
         if len(p) < 4: print('VIDE', nom); continue
         bm = bmesh.new()
@@ -269,4 +274,23 @@ else:
         me = bpy.data.meshes.new(nom); bm.to_mesh(me); n += len(me.polygons); bm.free()
         o = bpy.data.objects.new(nom, me); C['Export'].objects.link(o); o.EDMProps.SPECIAL_TYPE = 'COLLISION_SHELL'
     print('COQUE', len(P), 'pieces', n, 'triangles')
+    # lignes de contact avec le sol et les obstacles : profil de cote, contour des ailes et de l'empennage, ventre des moteurs
+    def points(debuts): return [o.matrix_world @ v.co for o in C['Export'].objects if o.name.startswith(debuts) and 'WHEEL' not in o.name and o.EDMProps.SPECIAL_TYPE == 'COLLISION_SHELL' for v in o.data.vertices]
+    def tranches(pts, axe, pas):
+        t = {}
+        for p in pts: t.setdefault(round(p[axe] / pas), []).append(p)
+        return [t[k] for k in sorted(t)]
+    def ligne(nom, traces):
+        co, ar = [], []
+        for tr in traces:
+            d = len(co); co += [tuple(p) for p in tr]; ar += [(d + i, d + i + 1) for i in range(len(tr) - 1)]
+        me = bpy.data.meshes.new(nom); me.from_pydata(co, ar, []); o = bpy.data.objects.new(nom, me); C['Export'].objects.link(o); o.EDMProps.SPECIAL_TYPE = 'COLLISION_LINE'
+        print('LIGNE', nom, len(ar), 'bas', round(min(c[2] for c in co), 2))
+    axe = [p for p in points(('NOSE', 'COCKPIT', 'FUSELAGE', 'TAIL', 'FIN', 'RUDDER')) if abs(p.y) < 0.9]
+    t = tranches(axe, 0, 1.0); plat = lambda p: Vector((p.x, 0, p.z))
+    ligne('Line_MAIN', [[plat(min(k, key=lambda p: p.z)) for k in t], [plat(max(k, key=lambda p: p.z)) for k in t]])
+    for c in 'LR':
+        for nom, debuts in (('WING', tuple(f'{x}_{c}' for x in ('WING', 'FLAP', 'AILERON'))), ('STABIL', (f'STABILIZER_{c}', f'ELEVATOR_{c}'))):
+            t = tranches(points(debuts), 1, 1.5); ligne(f'Line_{nom}_{c}', [[max(k, key=lambda p: p.x) for k in t], [min(k, key=lambda p: p.x) for k in t]])
+        t = tranches(points((f'ENGINE_{c}',)), 0, 0.8); ligne(f'Line_ENGINE_{c}', [[min(k, key=lambda p: p.z) for k in t]])
     exporter(NOM + '_collision.edm')
