@@ -52,7 +52,7 @@ static void positions_chaud() {
 static void depart(int d, double alt, double v, double carb, double cap = 0) {
 	F.t.clear(); tableau = &F; A = Avion(); repartir(carb); remise_a_zero(d); Etat& e = A.e; wv = {}; double c = -cap * RAD / 2; q[0] = cos(c); q[1] = 0; q[2] = sin(c); q[3] = 0;
 	e.pos = {0, d == 2 ? alt : sol_y + 2.76, 0}; e.vs = {v * cos(cap * RAD), 0, v * sin(cap * RAD)}; e.route = cap; positions_chaud(); if (d == 0) for (auto& k : F.t) if (k.first.rfind("CDE_", 0) == 0 && k.second.v == 1) k.second.v = 0; if (d == 0) for (auto n : {"POMPE_CARB_G", "POMPE_CARB_D", "POMPE_HYD_1B", "POMPE_HYD_2B", "POMPE_HYD_3A", "POMPE_HYD_3B"}) cde(n, 0);
-	if (d == 2) cde("LEVIER_TRAIN", 1); vole(1.5); met("POSTE_PRET", 1); vole(0.5);
+	if (d == 2) cde("LEVIER_TRAIN", 1); met("POSTE_PRET", 1); vole(2);   // comme en jeu : le poste est pret avant le premier calcul
 }
 static void titre(const char* t) { printf("\n=== %s\n", t); }
 

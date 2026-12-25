@@ -62,6 +62,7 @@ return function(folder, _, clavier, env, res)
 	ordre("T_ARRET_AUTO", "Arrêt automatique complet", 'Systems', "End", {"LWin"})
 	ordre("T_SIEGE_HAUT", "Siège : monter", 'View Cockpit', "PageUp", {"LAlt"}, 1, 0)
 	ordre("T_SIEGE_BAS", "Siège : descendre", 'View Cockpit', "PageDown", {"LAlt"}, 1, 0)
+	ordre("T_CAMERA", "VTH : caméra avant, marche / arrêt", 'View Cockpit', "M", {"LAlt"})
 	ordre("T_FREIN_PARC", "Frein de parc", 'Systems', "W", {"LShift"})
 	ordre("T_INVERSEURS", "Inverseurs de poussée : sortir / rentrer", 'Systems', "R", {"LAlt"})
 	ordre("T_PA", "Pilote auto : engager / couper", 'Autopilot', "A", nil)
@@ -98,6 +99,15 @@ return function(folder, _, clavier, env, res)
 	-- La plus utile reste affichée sans garder la touche enfoncée.
 	ajouter({combos = combo("J", {"LAlt"}), down = env.iCommandViewSnapView1, name = _("Vue : écran de navigation, à garder"), category = _('View Cockpit')})
 	ajouter({combos = combo("H", {"LAlt"}), down = env.iCommandViewSnapViewStop, name = _("Vue : retour à la vue normale"), category = _('View Cockpit')})
+	-- Postes opérateurs : agissent sur le poste occupé (places 3 à 7)
+	for _, t in ipairs({{"PORTEE_PLUS", "agrandir la portée de la carte", "Up", "RAlt"}, {"PORTEE_MOINS", "réduire la portée de la carte", "Down", "RAlt"},
+		{"PISTE_SUIVANTE", "piste suivante", "N", "RAlt"}, {"PISTE_PRECEDENTE", "piste précédente", "B", "RAlt"}, {"IFF", "interroger la piste (IFF)", "I", "RAlt"},
+		{"AMI", "classer la piste amie", "1", "RAlt"}, {"HOSTILE", "classer la piste hostile", "2", "RAlt"}, {"NEUTRE", "classer la piste neutre", "3", "RAlt"}, {"INCONNU", "classer la piste inconnue", "4", "RAlt"},
+		{"TOURELLE_PISTE", "tourelle : suivre la piste / lâcher", "T", "RAlt"}, {"ZOOM_PLUS", "tourelle : zoom avant", "Right", "RAlt"}, {"ZOOM_MOINS", "tourelle : zoom arrière", "Left", "RAlt"},
+		{"TOURELLE_G", "tourelle : à gauche", "Left", "RShift"}, {"TOURELLE_D", "tourelle : à droite", "Right", "RShift"}, {"TOURELLE_H", "tourelle : vers le haut", "Up", "RShift"}, {"TOURELLE_B", "tourelle : vers le bas", "Down", "RShift"},
+		{"RADAR", "mode du radar : air / mer / mixte", "R", "RAlt"}}) do
+		ordre("T_OP_"..t[1], "Opérateur : "..t[2], 'Opérateurs', t[3], {t[4]}, 1, 0)
+	end
 	if not clavier then
 		for i, a in ipairs(res.axisCommands) do a.features = nil end
 		for nom, titre in pairs({iCommandWheelBrake = "Freins", iCommandLeftWheelBrake = "Frein gauche", iCommandRightWheelBrake = "Frein droit"}) do

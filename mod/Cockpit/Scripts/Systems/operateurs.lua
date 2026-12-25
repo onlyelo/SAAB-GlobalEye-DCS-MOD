@@ -1,13 +1,148 @@
--- Système OPERATEURS : les 5 postes de la cabine (touches exclusives, pages d'écran, chrono, lampes, essai voyants).
--- Paramètres fournis aux écrans et au modèle, pour chaque poste i :
+-- Système OPERATEURS : les 5 postes de la cabine (touches exclusives, pages d'écran, chrono, lampes, essai voyants, audio, pistes, tourelle).
+-- Lit les capteurs et leur envoie ses ordres selon docs/CONTRAT_CAPTEURS.md.
+-- Paramètres, pour chaque poste i :
 --   PAGE_OPi (1 à 5, 0 = éteint), CHRONO_OPi (secondes), APPEL_OPi, LUM_OPi_<molette> (0 à 1).
+--   OPSi_* : choix de l'opérateur, partagés entre joueurs (PORTEE en NM, SEL n° de piste, EMET n° d'émetteur, MENU, ACTION, RADIO, EMIS, MSG).
+--   EOPi_* : tout ce que dessine l'écran, en pixels ; calculé à chaque place, jamais partagé.
+--   ALERTE_OP : poste qui a lancé l'alerte générale (0 = aucun).
 SYSTEME = "OPERATEURS"
+dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
+dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
 local moi = GetSelf()
 local chrono, marche, appel, essai = {0, 0, 0, 0, 0}, {}, {}, {}
 local page, liste, groupes = {1, 2, 3, 4, 5}, {}, {}
 local MOLETTES = {"AUD_ECLAIR", "LUM_ECRAN", "RAD_LUM", "INT_LUM", "HAUT_LUM"}
-local function h(nom) return get_param_handle(nom) end
-local function lire_param(nom) return tonumber(h(nom):get()) or 0 end
+local H = setmetatable({}, {__index = function(t, nom) local p = get_param_handle(nom) rawset(t, nom, p) return p end})
+local function h(nom) return H[nom] end
+local function lire_param(nom) return tonumber(H[nom]:get()) or 0 end
+-- N'écrit que ce qui change : les cinq écrans coûtent alors peu.
+local mis = {}
+local function mettre(nom, v) if mis[nom] ~= v then mis[nom] = v H[nom]:set(v) end end
+-- Un texte vide ou fait de chiffres deviendrait un nombre et ferait planter le jeu (%s).
+local function texte(v, n)
+	local s = type(v) == "string" and v:gsub("[;|%c]", " "):sub(1, n or 10) or "UNK"
+	if not s:find("%S") then s = "UNK" elseif tonumber(s) then s = "T-"..s end
+	return s
+end
+local function borner(v, a, b) return math.max(a, math.min(b, v)) end
+local function tourner(v, n, maxi) return (v - 1 + n) % maxi + 1 end
+local function cap360(a) a = math.floor(a % 360 + 0.5) return a == 0 and 360 or a end
+local ID_NOM = {"UNKNOWN", "FRIEND", "HOSTILE", "NEUTRAL"}
+
+-- ---------------------------------------------------------------- pistes et émetteurs reçus des capteurs
+local pistes, emetteurs, cap_vrai, ecart = {}, {}, 0, 0
+local CHAMPS = {"NUM", "CAT", "X", "Y", "ALT", "VIT", "RTE", "AGE", "SRC"}
+local function recevoir()
+	ecart = lire_param("NAV_ECART_MAG")
+	cap_vrai = math.deg(lire_param("NAV_CAP")) - ecart
+	-- cap publié avec les pistes, plus juste : même instant et nord vrai (sinon, nord de la grille du jeu)
+	local c = lire_param("PST_CAP")
+	if c ~= 0 then ecart = (math.deg(lire_param("NAV_CAP")) - c + 180) % 360 - 180 cap_vrai = c end
+	pistes, emetteurs = {}, {}
+	for k = 1, 32 do
+		local id = lire_param("PST"..k.."_ID")
+		if id >= 1 then
+			local p = {id = borner(math.floor(id), 1, 4), nom = texte(H["PST"..k.."_NOM"]:get())}
+			for _, c in ipairs(CHAMPS) do p[c] = lire_param("PST"..k.."_"..c) end
+			p.dist = math.sqrt(p.X * p.X + p.Y * p.Y) / 1852
+			p.rel = (math.deg(math.atan2(p.X, p.Y)) - cap_vrai + 180) % 360 - 180
+			pistes[#pistes + 1] = p
+		end
+	end
+	table.sort(pistes, function(a, b) if a.dist ~= b.dist then return a.dist < b.dist end return a.NUM < b.NUM end)
+	for k = 1, 12 do
+		local e = lire_param("ESM"..k.."_ETAT")
+		if e >= 1 then emetteurs[#emetteurs + 1] = {k = k, etat = borner(math.floor(e), 1, 3), rel = lire_param("ESM"..k.."_REL"), nom = texte(H["ESM"..k.."_NOM"]:get()), force = borner(lire_param("ESM"..k.."_FORCE"), 0, 1)} end
+	end
+end
+-- pistes montrées par une page : 1 air, 2 mer et sol, 4 toutes, 5 celles reçues par la Liaison 16
+local function montree(p, pg)
+	if pg == 1 then return p.CAT == 1 elseif pg == 2 then return p.CAT >= 2 elseif pg == 5 then return math.floor(p.SRC / 8) % 2 == 1 end
+	return true
+end
+local function de_page(pg) local l = {} for _, p in ipairs(pistes) do if montree(p, pg) then l[#l + 1] = p end end return l end
+local function trouver(num) for _, p in ipairs(pistes) do if p.NUM == num then return p end end end
+
+-- ---------------------------------------------------------------- choix des opérateurs (place 1 seulement)
+local msg_t, pan = {}, {}
+local function dire(i, t) h("OPS"..i.."_MSG"):set(t) msg_t[i] = 6 end
+local function monter(nom, n) h(nom):set(lire_param(nom) + (n or 1)) end
+local function piste_choisie(i)
+	local p = trouver(lire_param("OPS"..i.."_SEL"))
+	if not p then dire(i, "SELECT A TRACK FIRST") end
+	return p
+end
+local function portee(i, n)
+	local k = 1
+	for q, v in ipairs(OP.portees) do if v == lire_param("OPS"..i.."_PORTEE") then k = q end end
+	h("OPS"..i.."_PORTEE"):set(OP.portees[borner(k + n, 1, #OP.portees)])
+end
+local function piste_suivante(i, n)
+	recevoir()
+	local esm = page[i] == 3
+	local l, cle, champ = esm and emetteurs or de_page(page[i]), esm and "k" or "NUM", esm and "OPS"..i.."_EMET" or "OPS"..i.."_SEL"
+	if #l == 0 then h(champ):set(0) return dire(i, esm and "NO EMITTER" or "NO TRACK") end
+	local rang
+	for q, p in ipairs(l) do if p[cle] == lire_param(champ) then rang = q end end
+	h(champ):set(l[rang and tourner(rang, n, #l) or 1][cle])
+end
+local function classer(id) return function(i)
+	local p = piste_choisie(i)
+	if not p then return end
+	h("ORD_ID_PISTE"):set(p.NUM) h("ORD_ID"):set(id) monter("ORD_ID_N")
+	dire(i, "TRK "..p.NUM.." SET "..ID_NOM[id])
+end end
+local function interroger(i)
+	local p = piste_choisie(i)
+	if not p then return end
+	h("ORD_IFF_PISTE"):set(p.NUM) monter("ORD_IFF")
+	dire(i, "IFF SENT TO TRK "..p.NUM)
+end
+local function asservir(i)
+	local p = piste_choisie(i)
+	if p then h("ORD_TUR_PISTE"):set(p.NUM) dire(i, "TURRET SLAVED TO TRK "..p.NUM) end
+end
+local function lacher(i) h("ORD_TUR_PISTE"):set(0) dire(i, "TURRET MANUAL") end
+local function asservir_ou_lacher(i) if trouver(lire_param("ORD_TUR_PISTE")) then lacher(i) else asservir(i) end end
+local function zoom(n) return function(i) monter("ORD_TUR_ZOOM", n) dire(i, n > 0 and "ZOOM IN" or "ZOOM OUT") end end
+local function pointer(az, site) return function(i, tenu) h("ORD_TUR_PISTE"):set(0) pan[i] = {az = az, site = site, t = tenu and 30 or 0.4} end end -- tenu : jusqu'au relâché de la touche
+local function mode_radar(i)
+	local m = tourner(borner(lire_param("ORD_RADAR_MODE"), 1, 3), 1, 3)
+	h("ORD_RADAR_MODE"):set(m)
+	dire(i, "RADAR MODE "..({"AIR", "SEA", "MIXED"})[m])
+end
+-- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
+local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar}
+-- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,02 sur l'appui de la molette CANAL
+local DIRECTS = {function(i) portee(i, 1) end, function(i) portee(i, -1) end, function(i) piste_suivante(i, 1) end, function(i) piste_suivante(i, -1) end,
+	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar}
+
+local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
+local function molette(i, n)
+	local m, pg = menu(i), page[i]
+	if m == 1 then h("OPS"..i.."_RADIO"):set(tourner(lire_param("OPS"..i.."_RADIO"), n, #OP.radios))
+	elseif m == 2 and pg == 4 then zoom(n)(i)
+	elseif m == 2 and pg ~= 3 then portee(i, n)
+	elseif m == 4 then h("OPS"..i.."_ACTION"):set(tourner(lire_param("OPS"..i.."_ACTION"), n, #ACTIONS))
+	else piste_suivante(i, n) end
+end
+local function piste_sur_emetteur(i) -- la piste la plus proche du gisement de l'émetteur choisi
+	recevoir()
+	local mieux, choix = 10, nil
+	for _, e in ipairs(emetteurs) do if e.k == lire_param("OPS"..i.."_EMET") then
+		for _, p in ipairs(pistes) do local d = math.abs((p.rel - e.rel + 180) % 360 - 180) if d < mieux then mieux, choix = d, p end end
+	end end
+	if choix then h("OPS"..i.."_SEL"):set(choix.NUM) dire(i, "TRK "..choix.NUM.." SELECTED") else dire(i, "NO TRACK ON BEARING") end
+end
+local function appuyer(i)
+	local m, pg = menu(i), page[i]
+	if m == 1 then local r = lire_param("OPS"..i.."_RADIO") h("OPS"..i.."_EMIS"):set(r) dire(i, "TRANSMIT ON "..OP.radios[r][2])
+	elseif m == 2 and pg == 4 then asservir_ou_lacher(i)
+	elseif m == 2 and pg ~= 3 then h("OPS"..i.."_PORTEE"):set(OP.portee_depart)
+	elseif m == 4 then ACTIONS[lire_param("OPS"..i.."_ACTION")](i)
+	elseif pg == 3 then piste_sur_emetteur(i)
+	else interroger(i) end
+end
 
 function sur_commande(nom, v)
 	local i, suf = tonumber(nom:sub(3, 3)), nom:sub(5)
@@ -22,11 +157,25 @@ function sur_commande(nom, v)
 		end
 		if v > 0.5 then
 			if c.page then page[i] = c.page end
+			for k, m in ipairs({"RAD_COM", "RAD_NAV", "RAD_DATA", "RAD_MENU"}) do if suf == m then h("OPS"..i.."_MENU"):set(k) end end
 		elseif not autre then moi:performClickableAction(c.id, 1, true) end
 	elseif suf == "APPEL" and v > 0.5 then
 		appel[i] = not appel[i]
 		voyant(nom, appel[i])
 		h("APPEL_OP"..i):set(appel[i] and 1 or 0)
+	elseif suf == "AUD_ALERTE" then
+		-- alerte générale : l'appel vers l'avant allume le voyant et sonne chez les pilotes (Systems/radio.lua)
+		appel[i] = v > 0.5
+		voyant("OP"..i.."_APPEL", appel[i])
+		h("APPEL_OP"..i):set(appel[i] and 1 or 0)
+		h("ALERTE_OP"):set(0)
+		for k = 1, 5 do if lire("OP"..k.."_AUD_ALERTE") > 0.5 then h("ALERTE_OP"):set(k) end end
+		if v > 0.5 then h("ALERTE_OP"):set(i) end
+	elseif suf == "RAD_CANAL" then molette(i, v)
+	elseif suf == "RAD_CANAL_APPUI" then
+		if v > 0.5 then appuyer(i)
+		elseif v > 0.01 then local f = DIRECTS[math.floor(v / 0.02 + 0.5)] if f then f(i, true) end
+		elseif pan[i] and pan[i].t > 0.4 then pan[i] = nil end
 	elseif suf == "CHRONO" and v > 0.5 then marche[i] = not marche[i]
 	elseif suf == "CHRONO_RAZ" and v > 0.5 then chrono[i] = 0
 	elseif suf == "AUD_ESSAI" then essai[i] = v > 0.5 end
@@ -35,31 +184,200 @@ end
 function sur_temps(dt)
 	local heure = (get_absolute_model_time() / 3600) % 24
 	local jour = heure > 6.5 and heure < 20
-	h("LUM_CABINE"):set(math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5 and (jour and 1 or 0.12) or 0) -- plafonnier de la salle de mission, baissé la nuit
+	local courant = math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5
+	h("LUM_CABINE"):set(courant and (jour and 1 or 0.12) or 0) -- plafonnier de la salle de mission, baissé la nuit
+	local az, site = 0, 0
 	for i = 1, 5 do
 		local p = "OP"..i.."_"
 		if marche[i] then chrono[i] = chrono[i] + dt end
 		h("CHRONO_OP"..i):set(math.floor(chrono[i]))
-		h("RETRO_OP"..i):set(lire(p.."AUD_ECLAIR") * (math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5 and 1 or 0)) -- inscriptions de la console
+		h("RETRO_OP"..i):set(lire(p.."AUD_ECLAIR") * (courant and 1 or 0)) -- inscriptions de la console
 		local alim = lire(p.."ALIM") > 0.5
 		h("PAGE_OP"..i):set(alim and page[i] or 0)
-		h("ALIM_OP"..i):set(alim and math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5 and 1 or 0)
+		h("ALIM_OP"..i):set(alim and courant and 1 or 0)
 		for _, m in ipairs(MOLETTES) do
 			local n = lire(p..m)
 			if m == "HAUT_LUM" then n = lire(p.."AUD_LAMPE") > 0.5 and n or 0 end
 			if m == "LUM_ECRAN" and not alim then n = 0 end
 			h("LUM_"..p..m):set(n)
 		end
+		if msg_t[i] then msg_t[i] = msg_t[i] - dt if msg_t[i] <= 0 then msg_t[i] = nil h("OPS"..i.."_MSG"):set("---") end end
+		if pan[i] then
+			az, site = az + pan[i].az, site + pan[i].site
+			pan[i].t = pan[i].t - dt
+			if pan[i].t <= 0 then pan[i] = nil end
+		end
 	end
+	mettre("ORD_TUR_AZ", borner(az, -1, 1)) mettre("ORD_TUR_SITE", borner(site, -1, 1))
 	for nom, c in pairs(liste) do
 		if c.lampe and essai[tonumber(nom:sub(3, 3))] then h("LAMPE_"..nom):set(1) end
 	end
 end
+
+-- ---------------------------------------------------------------- écrans : calculés à chaque place, un poste à la fois (4 fois par seconde chacun)
+local SOURCES = {{1, "MAIN"}, {2, "BELLY"}, {4, "ESM"}, {8, "L16"}}
+local function source(s)
+	local t = {}
+	for _, q in ipairs(SOURCES) do if math.floor(s / q[1]) % 2 == 1 then t[#t + 1] = q[2] end end
+	return #t > 0 and table.concat(t, "+") or "---"
+end
+local function altitude(p) if p.CAT == 2 then return "SEA" elseif p.CAT == 3 then return "GND" end return p.ALT >= 10000 and string.format("FL%03d", math.floor(p.ALT / 100 + 0.5)) or string.format("%d FT", math.floor(p.ALT / 100 + 0.5) * 100) end
+local AIDES = {"RADIO    PUSH: TRANSMIT ON IT", "RANGE    PUSH: 160 NM", "TRACK    PUSH: INTERROGATE IFF", "ACTION    PUSH: EXECUTE"}
+local function aide(m, pg)
+	if pg == 3 and (m == 2 or m == 3) then return "EMITTER    PUSH: TRACK ON BEARING" end
+	if pg == 4 and m == 2 then return "ZOOM    PUSH: SLAVE / RELEASE" end
+	return AIDES[m] or AIDES[3]
+end
+-- place d'une piste à l'écran, en pixels depuis le centre (x à droite, y vers le bas) ; rien si elle est hors champ
+local function placer(p, pg, por)
+	if pg == 4 then
+		local champ = math.max(0.5, lire_param("TUR_CHAMP")) / 2
+		local d = math.max(p.dist * 1852, 1)
+		local site = math.deg(math.atan2((p.ALT - lire_param("NAV_ALT")) / 3.28084 - d * d / 12742000, d)) -- la Terre est ronde
+		local x, y = ((p.rel - lire_param("TUR_AZ") + 180) % 360 - 180) / champ * OP.vue, -(site - lire_param("TUR_SITE")) / champ * OP.vue
+		if math.abs(x) < OP.vue and math.abs(y) < OP.vue then return x, y end
+	elseif p.dist <= por then
+		local r, a = p.dist / por * OP.r, math.rad(p.rel)
+		return r * math.sin(a), -r * math.cos(a)
+	end
+end
+local function ecran(i)
+	local E, O = "EOP"..i.."_", "OPS"..i.."_"
+	local pg = lire_param("PAGE_OP"..i)
+	if pg == 0 or lire_param("ALIM_OP"..i) < 0.5 then return end
+	local m, por, sel = menu(i), math.max(1, lire_param(O.."PORTEE")), lire_param(O.."SEL")
+	mettre(E.."AIDE", "CHANNEL KNOB: "..aide(m, pg)) mettre(E.."DEMI", por / 2)
+	mettre(E.."DIT", H[O.."MSG"]:get() ~= "---" and 1 or 0)
+	mettre(E.."ROSE", pg ~= 4 and 1 or 0) mettre(E.."CARTE", pg ~= 4 and pg ~= 3 and 1 or 0) -- pièces communes à plusieurs pages, dessinées une seule fois
+	-- symboles : chaque couleur a ses places, les plus proches d'abord
+	local montrees = pg == 3 and {} or de_page(pg)
+	local pris, base, caches, sx, sy = {}, {0}, 0, nil, nil
+	for id = 1, 4 do pris[id] = 0 base[id + 1] = base[id] + OP.places[id] end
+	for _, p in ipairs(montrees) do
+		local x, y = placer(p, pg, por)
+		if x then
+			if p.NUM == sel then sx, sy = x, y end
+			if pris[p.id] < OP.places[p.id] then
+				pris[p.id] = pris[p.id] + 1
+				local S = E.."S"..(base[p.id] + pris[p.id])
+				mettre(S, borner(p.CAT, 1, 3)) mettre(S.."X", x) mettre(S.."Y", y) mettre(S.."N", p.NUM)
+				local l = pg ~= 4 and p.VIT >= 3 and borner(p.VIT / 30 / por * OP.r, 12, 70) or 0 -- chemin fait en deux minutes
+				mettre(S.."V", l > 0 and 1 or 0)
+				if l > 0 then local a = math.rad(p.RTE - cap_vrai) mettre(S.."VX2", l * math.sin(a)) mettre(S.."VY2", l * math.cos(a)) end
+			else caches = caches + 1 end
+		end
+	end
+	for id = 1, 4 do for k = pris[id] + 1, OP.places[id] do mettre(E.."S"..(base[id] + k), 0) mettre(E.."S"..(base[id] + k).."V", 0) end end
+	if pg == 3 then for _, e in ipairs(emetteurs) do if e.k == lire_param(O.."EMET") then sx, sy = lire_param("EOP_E"..e.k.."X"), lire_param("EOP_E"..e.k.."Y") end end end
+	mettre(E.."SELV", sx and 1 or 0)
+	if sx then mettre(E.."SELX", sx) mettre(E.."SELY", sy) end
+	mettre(E.."NB", pg == 3 and #emetteurs or #montrees) mettre(E.."CACHES", caches)
+	-- piste choisie
+	local p = trouver(sel)
+	mettre(E.."D", p and p.id or 0)
+	if p then
+		mettre(E.."DNUM", p.NUM) mettre(E.."DNOM", p.nom) mettre(E.."DBRG", cap360(p.rel + cap_vrai + ecart)) mettre(E.."DDIST", p.dist) mettre(E.."DALT", altitude(p))
+		mettre(E.."DVIT", p.VIT) mettre(E.."DRTE", cap360(p.RTE + ecart)) mettre(E.."DAGE", math.floor(p.AGE)) mettre(E.."DSRC", source(p.SRC))
+	end
+	-- liste : pistes de la page, ou émetteurs ; elle défile avec le choix
+	local l, cle, choix = pg == 3 and emetteurs or montrees, pg == 3 and "k" or "NUM", pg == 3 and lire_param(O.."EMET") or sel
+	local rang = 0
+	for q, x in ipairs(l) do if x[cle] == choix then rang = q end end
+	local debut = borner(rang - math.floor(OP.lignes / 2), 0, math.max(0, #l - OP.lignes))
+	mettre(E.."RANG", rang > 0 and rang - debut or 0)
+	for r = 1, OP.lignes do
+		local x, L = l[debut + r], E.."L"..r
+		mettre(L, not x and 0 or pg == 3 and ({4, 1, 3})[x.etat] or x.id)
+		if x then
+			mettre(L.."N", x[cle]) mettre(L.."NOM", x.nom)
+			mettre(L.."POS", pg == 3 and string.format("%03d DEG", cap360(x.rel + cap_vrai + ecart)) or string.format("%03d/%3.0f", cap360(x.rel + cap_vrai + ecart), x.dist))
+			mettre(L.."FIN", pg == 3 and ({"SEARCH", "TRACK", "LAUNCH"})[x.etat] or x.CAT == 1 and altitude(x) or string.format("%.0f KT", x.VIT))
+		end
+	end
+	-- route de l'avion : reprise de la carte des pilotes, ramenée à la portée du poste
+	local ech = lire_param("NAV_PORTEE") / CARTE.rayon / por * OP.r
+	for k = 1, OP.points do
+		local vu = lire_param("NAV_PT"..k)
+		local x, y = (lire_param("NAV_PT_X"..k) - CARTE.x) * ech, -(lire_param("NAV_PT_Y"..k) - CARTE.y) * ech
+		if x * x + y * y > OP.r * OP.r then vu = 0 end
+		mettre(E.."R"..k, vu)
+		if vu > 0 then mettre(E.."R"..k.."X", x) mettre(E.."R"..k.."Y", y) end
+	end
+	-- audio
+	for k, q in ipairs(OP.volumes) do mettre(E.."VOL"..k, math.floor(lire("OP"..i.."_"..q[1]) * 100 + 0.5)) end
+	mettre(E.."OXY", math.floor(lire("OP"..i.."_OXYGENE") * 10 + 0.5))
+	local mode = 1
+	for k, q in ipairs({"_AUD_VEILLE", "_AUD_ECOUTE", "_AUD_EMISSION"}) do if lire("OP"..i..q) > 0.5 then mode = k end end
+	mettre(E.."MODE", mode)
+	-- niveau entendu : casque x radio, seulement si une radio est écoutée et que le poste n'est pas en veille
+	local ecoute = false
+	for _, q in ipairs(OP.radios) do if lire("OP"..i.."_"..q[1]) > 0.5 then ecoute = true end end
+	mettre(E.."NIVEAU", mode > 1 and ecoute and math.floor(lire("OP"..i.."_AUD_VOL") * lire("OP"..i.."_RAD_VOL") * 100 + 0.5) or 0)
+	local ligne = 1
+	for k = 1, 4 do if lire("OP"..i.."_INT_L"..k) > 0.5 then ligne = k end end
+	mettre(E.."LIGNE", ligne)
+	local avec, parle = {}, nil
+	for q = 1, 5 do if q ~= i and lire("OP"..q.."_INT_L"..ligne) > 0.5 and lire_param("ALIM_OP"..q) > 0.5 then
+		avec[#avec + 1] = q
+		if lire("OP"..q.."_AUD_EMISSION") > 0.5 then parle = parle or q end
+	end end
+	mettre(E.."AVEC", #avec > 0 and "WITH STN "..table.concat(avec, " ") or "ALONE")
+	mettre(E.."PARLE", parle or 0)
+end
+local function communs()
+	for k = 1, 12 do mettre("EOP_E"..k, 0) end
+	for _, e in ipairs(emetteurs) do
+		local E = "EOP_E"..e.k
+		mettre(E, e.etat) mettre(E.."R", -math.rad(e.rel)) mettre(E.."NOM", e.nom)
+		local r, a = OP.r * (0.9 - 0.55 * e.force), math.rad(e.rel) -- plus il est fort, plus il est dessiné près
+		mettre(E.."X", r * math.sin(a)) mettre(E.."Y", -r * math.cos(a))
+	end
+	mettre("EOP_TURR", -math.rad(lire_param("TUR_AZ")))
+	mettre("EOP_TURLAT", texte(H.TUR_LAT:get(), 14)) mettre("EOP_TURLON", texte(H.TUR_LON:get(), 14))
+end
+
+-- valeurs de départ, avant le premier dessin
+for i = 1, 5 do
+	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, EMET = 0, MENU = 3, ACTION = 1, RADIO = 1, EMIS = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
+	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "AVEC"}) do mettre("EOP"..i.."_"..k, "---") end
+	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
+end
+for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") end
+mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
+h("ALERTE_OP"):set(0)
+h("ORD_RADAR_MODE"):set(3)
+for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_PISTE", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
+
+function apres_depart() for i = 1, 5 do geste("OP"..i.."_RAD_DATA", 1) end end -- molette sur les pistes dès le départ
 dofile(LockOn_Options.script_path.."Systems/commun.lua")
 for id, c in pairs(COMMANDES) do
 	if c.systeme == SYSTEME and c.typ then
 		c.id = id
 		if not liste[c.nom] then liste[c.nom] = c end
 		if c.groupe then groupes[c.groupe] = groupes[c.groupe] or {}; table.insert(groupes[c.groupe], c) end
+	end
+end
+
+-- L'affichage et l'alerte tournent à toutes les places, même invitées.
+local depart_commun, maj_commun = post_initialize, update
+local sirene, alerte_vue, tour = nil, 0, 0
+function post_initialize()
+	depart_commun()
+	pcall(function() sirene = create_sound_host("COCKPIT", "2D", 0, 0, 0):create_sound("GlobalEye_FR/carillon_rouge") end)
+end
+function update()
+	maj_commun()
+	tour = tour % 5 + 1
+	if tour == 1 then recevoir() communs() end
+	ecran(tour)
+	local a = lire_param("ALERTE_OP")
+	if a ~= alerte_vue then
+		alerte_vue = a
+		if a > 0 then
+			print_message_to_user("ALERTE GÉNÉRALE : poste opérateur "..a, 10)
+			-- la molette SONNERIE du poste occupé coupe le carillon ; les pilotes l'entendent toujours
+			local place = get_player_crew_index() - 1
+			if sirene and (place < 1 or lire("OP"..math.min(place, 5).."_INT_SONNERIE") > 0.02) then pcall(function() sirene:play_once() end) end
+		end
 	end
 end

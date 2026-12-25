@@ -45,10 +45,40 @@ if arg[4] == "ils" then
 	arg[4] = "pilote"
 	g1 = nil
 end
+-- "capteurs" : avion du joueur à 7000 m, chasseurs amis et hostiles, navires et radar au sol autour de lui
+local capteurs = arg[4] == "capteurs"
+if capteurs then
+	u4.alt, u4.speed = 7000, 200
+	for _, p in ipairs(g4.route.points) do p.alt, p.speed = 7000, 200 end
+	arg[4] = "pilote"
+	g1, st = nil, nil
+end
+local nb = 20
+local function autre(typ, x, y, alt, v, cap, tache)
+	nb = nb + 1
+	local a = typ:gsub("[^%w]", "")
+	local u = {type = typ, unitId = nb, name = a..nb.."-1", x = x, y = y, alt = alt, alt_type = "BARO", speed = v, heading = cap, psi = -cap, skill = "High", onboard_num = tostring(nb), payload = {pylons = {}, fuel = 4000, flare = 0, chaff = 0, gun = 100}, callsign = {1, 1, 1, name = "Enfield11"}}
+	local g = groupe(nb, a..nb, u, {pt{type = "Turning Point", action = "Turning Point", x = x, y = y, alt = alt, speed = v, ETA_locked = true, task = tour(0, 0, alt, v)}, pt{type = "Turning Point", action = "Turning Point", x = x + 40000 * math.cos(cap), y = y + 40000 * math.sin(cap), alt = alt, speed = v}})
+	g.task, g.frequency = tache or "CAP", 260
+	return g
+end
+local function pose(typ, x, y, cap, v) -- navire ou véhicule
+	nb = nb + 1
+	local n = typ:gsub("[^%w]", "")..nb
+	return {groupId = nb, name = n, visible = false, hidden = false, start_time = 0, x = x, y = y, task = "Ground Nothing", tasks = {},
+		units = {{type = typ, unitId = nb, name = n.."-1", x = x, y = y, heading = cap, skill = "High", transportable = {randomTransportable = false}}},
+		route = {points = {{x = x, y = y, type = "Turning Point", action = v and "Turning Point" or "Off Road", alt = 0, alt_type = "BARO", speed = v or 0, ETA = 0, ETA_locked = true, speed_locked = true, formation_template = "", name = "", task = {id = "ComboTask", params = {tasks = {}}}}, v and {x = x + 30000 * math.cos(cap), y = y + 30000 * math.sin(cap), type = "Turning Point", action = "Turning Point", alt = 0, alt_type = "BARO", speed = v, ETA = 0, ETA_locked = false, speed_locked = true, formation_template = "", name = "", task = {id = "ComboTask", params = {tasks = {}}}} or nil}}}
+end
 for _, c in pairs(mission.coalition) do c.country = {} end
 mission.coalition.blue.country = {{id = 5, name = "France", plane = {group = arg[4] == "pilote" and {g4, g1} or {g1, g2}}, static = st and {group = {st}} or nil}}
-for _, l in pairs(mission.coalitions) do for i = #l, 1, -1 do if l[i] == 5 then table.remove(l, i) end end end
+if capteurs then
+	mission.coalition.blue.country[2] = {id = 2, name = "USA", plane = {group = {autre("F-16C_50", AX + 60000, AY - 20000, 7500, 220, 1.5), autre("FA-18C_hornet", AX - 50000, AY - 60000, 6000, 220, 0)}}, ship = {group = {pose("PERRY", AX - 15000, AY - 105000, 0, 8)}}}
+	mission.coalition.red.country[1] = {id = 0, name = "Russia", plane = {group = {autre("Su-27", AX + 110000, AY + 20000, 8000, 230, 1.5), autre("MiG-29S", AX + 95000, AY - 70000, 5000, 220, 1.5)}}, ship = {group = {pose("MOSCOW", AX + 60000, AY - 140000, 3, 8)}},
+		vehicle = {group = {pose("Kub 1S91 str", AX + 45000, AY - 45000, 0)}}}
+end
+for _, l in pairs(mission.coalitions) do for i = #l, 1, -1 do if l[i] == 5 or capteurs and (l[i] == 0 or l[i] == 2) then table.remove(l, i) end end end
 table.insert(mission.coalitions.blue, 5)
+if capteurs then table.insert(mission.coalitions.blue, 2) table.insert(mission.coalitions.red, 0) end
 mission.start_time = tonumber(arg[3] or 36000); mission.maxDictId = 5
 mission.requiredModules = {["GlobalEye_FR"] = "GlobalEye_FR"}
 mission.map = {centerX = AX, centerY = AY, zoom = 20000}

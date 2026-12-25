@@ -39,7 +39,7 @@ function post_initialize()
 	depart = ci == "GROUND_COLD" and 0 or ci == "AIR_HOT" and 2 or 1
 	for id, c in pairs(miennes) do
 		local v = c.typ and positions_depart(c.nom, depart) or c.defaut
-		if v ~= 0 then dev:performClickableAction(id, v, true) end
+		if v ~= 0 or c.defaut ~= 0 then dev:performClickableAction(id, v, true) end -- repos à -1 : le passage à 0 compte aussi
 	end
 	if apres_depart then apres_depart(depart) end
 end

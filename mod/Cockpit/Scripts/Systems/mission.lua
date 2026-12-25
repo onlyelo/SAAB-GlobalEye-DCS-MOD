@@ -1,5 +1,303 @@
--- Système MISSION
+-- Système MISSION : radars, IFF, fusion des pistes, écoute radar, tourelle optronique et Liaison 16.
+-- Valeurs publiées et ordres reçus : docs/CONTRAT_CAPTEURS.md. Réglages et interrupteurs : reglages_capteurs.lua.
+-- Le monde vient de capteurs_source.lua (radar 360° du jeu, ou objets d'essai) ; ici on n'en garde que ce que nos vrais capteurs verraient.
+-- En plus du contrat : PST_CAP (cap vrai de l'avion, pour tourner une carte), CAPTEURS_MARCHE (lu par le radar du jeu).
 SYSTEME = "MISSION"
--- function sur_commande(nom, valeur) end   -- appelée à chaque commande du système
--- function sur_temps(dt) end               -- appelée 20 fois par seconde
+dofile(LockOn_Options.script_path.."reglages_capteurs.lua")
+local dossier = LockOn_Options.script_path.."Systems/"
+local source, nom_source
+if SOURCE_CAPTEURS then source, nom_source = SOURCE_CAPTEURS, "essai hors jeu" else source, nom_source = dofile(dossier.."capteurs_source.lua") end
+local pistes = dofile(dossier.."capteurs_pistes.lua")
+local tourelle = dofile(dossier.."capteurs_tourelle.lua")
+local FT, KT, NM, PAS = 3.28084, 1.94384, 1852, 0.2 -- PAS : cinq fois par seconde
+local rad, deg, sqrt = math.rad, math.deg, math.sqrt
+local P = setmetatable({}, {__index = function(t, k) local h = get_param_handle(k) rawset(t, k, h) return h end})
+local function publier(nom, v) if P[nom]:get() ~= v then P[nom]:set(v) end end
+local function valeur(nom) return tonumber(P[nom]:get()) or 0 end
+local function dire(t) if log and log.write then log.write("GLOBALEYE", log.INFO, "capteurs : "..t) end end
+local function ecart(a) return (a + 180) % 360 - 180 end
+-- un nom tout en chiffres deviendrait un nombre, un texte vide ferait planter l'écran
+local function propre(s) s = tostring(s or ""):gsub("[;|%c%%]", " "):sub(1, 16) if s:match("^%s*$") then return "UNK" end return tonumber(s) and "T "..s or s end
+local function arrondi(v) return math.floor(v + 0.5) end
+
+local capteurs = get_base_data()
+local ok_relief, Terrain = pcall(require, "terrain")
+if not ok_relief then Terrain = nil end
+local moi, t = {x = 0, z = 0, alt = 0, cap = 0, tangage = 0, roulis = 0, convergence = 0}, 0
+
+-- ---------------------------------------------------------------- ce qu'un capteur peut voir
+local function sol(x, z) local ok, y = pcall(function() return Terrain.GetHeight(x, z) end) return ok and tonumber(y) or 0 end
+local function sur_mer(x, z) local ok, s = pcall(function() return Terrain.GetSurfaceType(x, z) end) return ok and (s == "sea" or s == "lake") end
+local function distance(a, b) return sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2) end
+local function horizon(h1, h2) return 4120 * (sqrt(math.max(0, h1)) + sqrt(math.max(0, h2))) end -- mètres, atmosphère normale
+local function degage(a, b) -- relief entre les deux
+	if not Terrain or distance(a, b) > RELIEF_MAX then return true end
+	local ok, vu = pcall(function() return Terrain.isVisible(a.x, a.alt, a.z, b.x, math.max(b.alt, sol(b.x, b.z) + 10), b.z) end)
+	return not ok or vu == true or vu == nil or vu == 1
+end
+local function gisement(d) return ecart(deg(math.atan2(d.z - moi.z, d.x - moi.x)) - moi.cap) end
+-- complète un contact brut : nature devinée quand le jeu ne la donne pas (bas sur l'eau = navire, sinon avion ; la vitesse corrigera)
+local function detection(c)
+	local d = {cle = c.cle, x = c.x, z = c.z, alt = c.alt, t = c.t, ami = c.ami, nom = c.nom and propre(c.nom), vrai_nom = c.vrai_nom or c.nom, cat = c.cat, cat_sure = c.cat ~= nil, libre = c.libre}
+	if not d.cat then d.cat = c.alt - math.max(0, sol(c.x, c.z)) < 60 and sur_mer(c.x, c.z) and 2 or 1 end
+	return d
+end
+
+-- ---------------------------------------------------------------- balayages : chaque capteur parcourt les contacts petit à petit, sur la durée d'un tour
+local function balayage(bit, duree, voir)
+	local B = {tour = 0, reste = 0, liste = {}, i = 0, lot = 1, vus = {}}
+	function B.maj(marche)
+		if not marche then B.liste, B.i, B.reste = {}, 0, 0 return end
+		B.reste = B.reste - PAS
+		if B.i >= #B.liste and B.reste <= 0.001 then
+			B.reste, B.tour, B.i = duree(), B.tour + 1, 0
+			B.liste = source.contacts(t)
+			local vus = {} for _, c in ipairs(B.liste) do vus[c.cle] = B.vus[c.cle] end B.vus = vus -- oublie les anciens
+			B.lot = math.ceil(#B.liste / math.max(1, B.reste / PAS - 1))
+		end
+		for _ = 1, B.lot do
+			if B.i >= #B.liste then break end
+			B.i = B.i + 1
+			local c = B.liste[B.i]
+			if B.vus[c.cle] ~= c.t and distance(c, moi) > 200 then -- déjà traité, ou nous-même
+				B.vus[c.cle] = c.t
+				local d = detection(c)
+				if voir(d) then pistes.detecter(d, bit, B.tour) end
+			end
+		end
+	end
+	return B
+end
+local function mode_radar() local m = valeur("ORD_RADAR_MODE") return (m == 1 or m == 2) and m or 3 end
+local function radar_voit(d, portee) local l = distance(d, moi) return l < portee and l < horizon(moi.alt, d.alt) and degage(moi, d) end
+local principal = balayage(1, function() return RADAR_PRINCIPAL.tour[mode_radar()] end, function(d)
+	local g, m = math.abs(gisement(d)), mode_radar()
+	if g < RADAR_PRINCIPAL.mort or g > 180 - RADAR_PRINCIPAL.mort then return false end -- devant et derrière : rien
+	if d.cat == 3 or (m == 1 and d.cat ~= 1) or (m == 2 and d.cat ~= 2) then return false end
+	return radar_voit(d, RADAR_PRINCIPAL.portee)
+end)
+local ventral = balayage(2, function() return RADAR_VENTRAL.tour end, function(d) return d.cat == 2 and radar_voit(d, RADAR_VENTRAL.portee) end)
+
+-- ---------------------------------------------------------------- Liaison 16 : les amis équipés à portée donnent leur position et ce qu'ils voient autour d'eux
+local l16 = {voulue = true, duree = 0, etat = 0, membres = {}}
+local function equipe(c)
+	if c.ami ~= true or c.cat == 3 then return false end
+	local n = c.vrai_nom or c.nom
+	if not n then return true end
+	n = n:lower()
+	for _, k in ipairs(LIAISON.types) do if n:sub(1, #k) == k:lower() then return true end end
+	return false
+end
+local reseau = balayage(8, function() return LIAISON.cycle end, function(d)
+	if equipe(d) and distance(d, moi) < math.min(LIAISON.portee, horizon(moi.alt, d.alt)) then
+		l16.membres[d.cle] = {x = d.x, z = d.z, alt = d.alt, t = d.t, cat = d.cat}
+		d.nom, d.membre = d.vrai_nom and propre(d.vrai_nom), true
+		return true
+	end
+	for cle, m in pairs(l16.membres) do
+		if cle ~= d.cle and d.cat ~= 3 and distance(m, d) < math.min(LIAISON.portee_capteur, horizon(m.alt, d.alt)) and degage(m, d) then return true end
+	end
+	return false
+end)
+local function liaison(alim)
+	local oui = alim and lire("LIAISON_16") > 0.5 and l16.voulue
+	l16.duree = oui and l16.duree + PAS or 0
+	local etat = not oui and 0 or l16.duree < LIAISON.entree and 1 or 2
+	if etat ~= l16.etat then l16.etat = etat dire("Liaison 16 "..({[0] = "arrêtée", "entre dans le réseau", "en réseau"})[etat]) end
+	reseau.maj(etat == 2)
+	local nb = 0
+	for cle, m in pairs(l16.membres) do if etat < 2 or t - m.t > 3 * LIAISON.cycle then l16.membres[cle] = nil else nb = nb + 1 end end
+	publier("L16_ETAT", etat) publier("L16_NB", etat == 2 and nb + 1 or 0)
+end
+
+-- ---------------------------------------------------------------- IFF : tout seul à chaque cycle, ou sur ordre d'un opérateur
+local function interroger(p)
+	p.iff_t = t
+	if p.manuel or p.reponse == nil or distance(p, moi) > IFF.portee then return end
+	if p.reponse then p.id = 2 elseif p.id == 1 and HOSTILE_SANS_REPONSE then p.id = 3 end
+end
+local compteurs = {}
+local function ordre(nom) -- vrai quand un compteur a changé, avec le sens
+	local v, avant = valeur(nom), compteurs[nom]
+	compteurs[nom] = v
+	return avant and v ~= avant and (v > avant and 1 or -1) or nil
+end
+local function identifier(radar)
+	local n = ordre("ORD_IFF") and valeur("ORD_IFF_PISTE")
+	for k = 1, pistes.MAX do
+		local p = pistes.cases[k]
+		if p then
+			if p.src[8] and p.reponse and not p.manuel then p.id = 2 end -- la liaison donne l'identité
+			if radar and (p.src[1] or p.src[2]) and (p.num == n or t - (p.iff_t or -99) >= IFF.cycle) then interroger(p) end
+		end
+	end
+	if ordre("ORD_ID_N") then
+		local p, v = pistes.par_numero(valeur("ORD_ID_PISTE")), valeur("ORD_ID")
+		if p and v >= 1 and v <= 4 then p.id, p.manuel = v, true elseif p then p.id, p.manuel, p.iff_t = 1, nil, nil end -- 0 : rendre la piste au calcul
+	end
+end
+
+-- ---------------------------------------------------------------- écoute radar : chaque émetteur garde sa ligne ; il donne son nom à la piste dans la même direction
+local MAX_ESM, lignes = 12, {}
+-- Triangulation : le radar du jeu ne montre que les avions. Un navire ou un radar au sol qu'on entend est situé en croisant ses directions pendant qu'on avance.
+local releves = {}
+local function croiser(R) -- point le plus proche de toutes les droites (moindres carrés), sinon nil
+	local a, b, c, u, v, mini, maxi = 0, 0, 0, 0, 0, 999, -999
+	for _, r in ipairs(R) do
+		local nx, nz = -math.sin(r.g), math.cos(r.g)
+		local k = nx * r.x + nz * r.z
+		a, b, c, u, v = a + nx * nx, b + nx * nz, c + nz * nz, u + nx * k, v + nz * k
+		local e = ecart(deg(r.g - R[1].g)) mini, maxi = math.min(mini, e), math.max(maxi, e)
+	end
+	local D = a * c - b * b
+	if maxi - mini < TRIANGULATION.ouverture or math.abs(D) < 1e-9 then return end
+	local x, z, faute = (c * u - b * v) / D, (a * v - b * u) / D, 0
+	for _, r in ipairs(R) do faute = faute + ecart(deg(math.atan2(z - r.z, x - r.x) - r.g)) ^ 2 end
+	if sqrt(faute / #R) < TRIANGULATION.erreur and distance({x = x, z = z}, moi) < TRIANGULATION.portee then return x, z end -- sinon il bouge : c'est un avion
+end
+local function volant(nom) for k = 1, pistes.MAX do local p = pistes.cases[k] if p and p.cat == 1 and p.nom == nom then return true end end end
+local function trianguler(e)
+	local nom, cle = propre(e.nom), tostring(e.cle)..tostring(e.nom)
+	local R = releves[cle] or {}
+	releves[cle] = R
+	local d = R[#R]
+	if d and t - d.t < TRIANGULATION.pas then return end
+	R[#R + 1] = {x = moi.x, z = moi.z, g = math.rad(moi.cap + e.rel), t = t}
+	while #R > 40 or t - R[1].t > 240 do table.remove(R, 1) end
+	if #R < 4 or volant(nom) then return end
+	local x, z = croiser(R)
+	if not x then return end
+	local p = R.num and pistes.par_numero(R.num)
+	if p and not p.src[1] and not p.src[2] and not p.src[8] then p.x, p.z, p.t, p.src[4] = x, z, t, t return end -- la position s'affine, la piste garde son numéro
+	p = pistes.detecter({cle = "G"..cle, x = x, z = z, alt = math.max(0, sol(x, z)), t = t, cat = sur_mer(x, z) and 2 or 3, cat_sure = true, nom = nom, libre = true}, 4, 0)
+	if not p then return end
+	if not p.src[1] and not p.src[2] and not p.src[8] then p.vx, p.vz, p.va = 0, 0, 0 end -- position seulement : pas de vitesse fiable
+	if not R.num then dire(string.format("%s situé par triangulation, %.0f km au %.0f", nom, distance(p, moi) / 1000, (moi.cap + gisement(p)) % 360)) end
+	R.num = p.num
+end
+local function ecouter(marche)
+	local entendus, nb = {}, 0
+	if marche then for _, e in ipairs(source.emetteurs(t)) do entendus[e.cle] = e end end
+	for i = 1, MAX_ESM do local l = lignes[i] if l and not entendus[l.cle] then lignes[i] = nil end end
+	for i = 1, MAX_ESM do local l = lignes[i] if l then lignes[i] = entendus[l.cle] entendus[l.cle] = nil end end
+	for _, e in pairs(entendus) do
+		local libre
+		for i = 1, MAX_ESM do if not lignes[i] then libre = i break end end
+		if not libre then for i = 1, MAX_ESM do if lignes[i].etat < e.etat then libre = i break end end end -- plein : le plus dangereux passe
+		if libre then lignes[libre] = e end
+	end
+	for i = 1, MAX_ESM do
+		local e, q = lignes[i], "ESM"..i
+		publier(q.."_ETAT", e and e.etat or 0) publier(q.."_NOM", e and propre(e.nom) or "UNK")
+		publier(q.."_REL", e and arrondi(ecart(e.rel) * 10) / 10 or 0) publier(q.."_FORCE", e and math.max(0, math.min(1, arrondi(e.force * 100) / 100)) or 0)
+		if e then
+			nb = nb + 1
+			trianguler(e)
+			local choix, mieux = nil, 3 -- degrés
+			for k = 1, pistes.MAX do
+				local p = pistes.cases[k]
+				if p and p.id ~= 2 then
+					local a = math.abs(ecart(gisement(p) - e.rel)) + (p.nom and p.nom ~= propre(e.nom) and 3 or 0)
+					if a < mieux then choix, mieux = p, a end
+				end
+			end
+			if choix then
+				choix.src[4] = t
+				if not choix.nom and e.nom then choix.nom = propre(e.nom) end
+				if e.etat >= 2 and choix.id == 1 and not choix.manuel then choix.id = 3 end -- il nous vise
+			end
+		end
+	end
+	publier("ESM_NB", nb)
+end
+
+-- ---------------------------------------------------------------- tourelle
+local function position(v, plus, moins, n) -- N42 10.80, comme les pages de navigation
+	local s = v < 0 and moins or plus
+	local m = math.floor(math.abs(v) * 6000 + 0.5)
+	return string.format("%s%0"..n.."d %05.2f", s, math.floor(m / 6000), (m % 6000) / 100)
+end
+local function pointer(marche)
+	local zoom = ordre("ORD_TUR_ZOOM")
+	if not marche then tourelle.arreter()
+	else
+		if zoom then tourelle.zoom(zoom) end
+		tourelle.maj(PAS, t, moi, {az = valeur("ORD_TUR_AZ"), site = valeur("ORD_TUR_SITE"), piste = valeur("ORD_TUR_PISTE")}, pistes, sol)
+	end
+	for k = 1, pistes.MAX do local p = pistes.cases[k] if p then p.suivie = p.num == tourelle.piste end end
+	local vue = tourelle.piste > 0 and pistes.par_numero(tourelle.piste)
+	if vue and vue.vrai_nom and tourelle.dist > 0 and tourelle.dist < TOURELLE.portee_identification then vue.nom = propre(vue.vrai_nom) end -- reconnu à l'image
+	publier("TUR_AZ", arrondi(tourelle.az * 10) / 10) publier("TUR_SITE", arrondi(tourelle.site * 10) / 10)
+	publier("TUR_CHAMP", TOURELLE.champs[tourelle.rang]) publier("TUR_MODE", tourelle.mode) publier("TUR_PISTE", tourelle.piste)
+	publier("TUR_DIST", arrondi(tourelle.dist / NM * 10) / 10)
+	local g = tourelle.point and lo_to_geo_coords(tourelle.point.x, tourelle.point.z)
+	publier("TUR_LAT", g and position(g.lat, "N", "S", 2) or "---") publier("TUR_LON", g and position(g.lon, "E", "W", 3) or "---")
+end
+
+-- ---------------------------------------------------------------- publication
+local function montrer()
+	local nb, c, s = 0, math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence))
+	for k = 1, pistes.MAX do
+		local p, q = pistes.cases[k], "PST"..k
+		publier(q.."_ID", p and p.id or 0)
+		publier(q.."_NOM", p and p.nom or "UNK")
+		if p then
+			nb = nb + 1
+			local x, z, alt = pistes.prevoir(p, t)
+			local dn, de = x - moi.x, z - moi.z
+			publier(q.."_CAT", p.cat) publier(q.."_NUM", p.num)
+			publier(q.."_X", arrondi(de * c + dn * s)) publier(q.."_Y", arrondi(dn * c - de * s)) -- de la grille du jeu au nord vrai
+			publier(q.."_ALT", p.cat == 1 and math.max(0, arrondi(alt * FT / 100) * 100) or 0)
+			publier(q.."_VIT", arrondi(sqrt(p.vx ^ 2 + p.vz ^ 2) * KT))
+			publier(q.."_RTE", arrondi(deg(math.atan2(p.vz, p.vx)) + moi.convergence) % 360)
+			publier(q.."_AGE", math.max(0, math.floor(t - p.t))) publier(q.."_SRC", pistes.sources(p, t))
+		end
+	end
+	publier("PST_NB", nb) publier("PST_CAP", arrondi((moi.cap + moi.convergence) * 10) / 10 % 360)
+end
+
+-- ---------------------------------------------------------------- boucle
+local attente, journal, premier = 0, 0, true
+local function situer()
+	moi.x, moi.alt, moi.z = capteurs.getSelfCoordinates()
+	moi.cap = (360 - deg(capteurs.getHeading())) % 360
+	moi.tangage, moi.roulis = capteurs.getPitch and deg(capteurs.getPitch()) or 0, capteurs.getRoll and deg(capteurs.getRoll()) or 0
+	-- angle entre le nord de la grille et le nord vrai, ici
+	local a, b = lo_to_geo_coords(moi.x, moi.z), lo_to_geo_coords(moi.x + 2000, moi.z)
+	moi.convergence = deg(math.atan2((b.lon - a.lon) * math.cos(rad(a.lat)), b.lat - a.lat))
+end
+function sur_commande(nom, v)
+	if nom == "LIAISON_DONNEES" and v > 0.5 then l16.voulue = not l16.voulue end -- même bascule que dans le modèle de vol (poste.h)
+end
+function sur_temps(dt)
+	attente = attente + dt
+	if attente < PAS - 0.001 then return end
+	attente = 0
+	t = t + PAS
+	situer()
+	local alim = valeur("MISSION_ALIM") > 0.5
+	local radar = alim and lire("RADAR_MISSION") > 0.5
+	publier("CAPTEURS_MARCHE", alim and (radar or l16.etat == 2) and 1 or 0)
+	if alim then
+		source.maj(t, moi)
+		pistes.vieillir(t, moi)
+	else pistes.vider() end
+	principal.maj(radar) ventral.maj(radar and mode_radar() ~= 1)
+	liaison(alim)
+	identifier(radar)
+	ecouter(alim and lire("AUTOPROTECTION") > 0.5)
+	pointer(alim and lire("OPTRONIQUE_MISSION") > 0.5)
+	montrer()
+	journal = journal - PAS
+	if JOURNAL_CAPTEURS and alim and (journal <= 0 or premier and valeur("PST_NB") > 0) then
+		if valeur("PST_NB") > 0 then premier = false end
+		journal = 30
+		dire(string.format("%d contacts, %d pistes, %d émetteurs, cap %.0f, tangage %.1f, roulis %.1f | %s", #source.contacts(t), valeur("PST_NB"), valeur("ESM_NB"), moi.cap, moi.tangage, moi.roulis, source.resume and source.resume() or ""))
+		for k = 1, 3 do local p = pistes.cases[k] if p then dire(string.format("piste %d : id %d, cat %d, %.0f NM au %.0f, %d ft, %d kt, sources %d, %s", p.num, p.id, p.cat, distance(p, moi) / NM, (gisement(p) + moi.cap) % 360, valeur("PST"..k.."_ALT"), valeur("PST"..k.."_VIT"), valeur("PST"..k.."_SRC"), p.nom or "UNK")) end end
+	end
+end
 dofile(LockOn_Options.script_path.."Systems/commun.lua")
+montrer()
+for _, k in ipairs({"TUR_LAT", "TUR_LON"}) do P[k]:set("---") end
+ecouter(false)
+dire("source : "..nom_source..(Terrain and ", relief lu" or ", relief absent"))

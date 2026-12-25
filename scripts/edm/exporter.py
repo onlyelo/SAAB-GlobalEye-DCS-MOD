@@ -268,6 +268,29 @@ elif QUOI == 'cockpit':
                 if not m: m = s.material.copy(); m.name = 'INT_ECRANS_OP'
                 s.link = 'OBJECT'; s.material = m; o['retro'] = 8020 + int(x.group(1))
     matieres()
+    if os.environ.get('ESSAI_CAMERA'):   # vignettes d'essai : l'image des retroviseurs (livree Cockpit_GlobalEye) selon trois matieres
+        import materials.material_tools as mt
+        d = mt.build_material_descriptions()
+        for i, (nom, genre, mode) in enumerate((('CAM_MIROIR', 'Mirror', None), ('CAM_AJOUT', 'Default', 'SUM_BLENDING_SI'), ('CAM_ALPHA', 'Default', 'ALPHA_BLENDING'))):
+            m = bpy.data.materials.new(nom); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+            g = nt.nodes.new('Edm' + genre + 'ShaderNodeType'); g.post_init(d['EDM_' + genre + '_Material'])
+            s = nt.nodes.new('ShaderNodeOutputMaterial')
+            if g.outputs: nt.links.new(g.outputs[0], s.inputs[0])
+            def lier(tex, entree):
+                n = nt.nodes.new('ShaderNodeTexImage'); n.image = image(tex); nt.links.new(n.outputs['Color'], g.inputs[entree])
+            lier('INT_ECRANS_col', 'Base Color')
+            if mode:
+                lier('INT_ECRANS_emi', 'Emissive'); g.inputs['Emissive Value'].default_value = 1.5
+                print('CAM', nom, [(k.name, k.bl_idname) for k in g.inputs if 'ranspar' in k.name], hasattr(g, 'transparency'))
+                for k in g.inputs:
+                    if 'ranspar' in k.name: k.default_value = mode
+                if hasattr(g, 'transparency'): g.transparency = mode
+            me = bpy.data.meshes.new(nom); y, l, h = 0.65 - 0.12 * i, 0.055, 0.032; x, z = 11.40 - OEIL[0], 0.62 - OEIL[2]; y -= OEIL[1]
+            co = [(x, y + l, z - h), (x, y - l, z - h), (x, y - l, z + h), (x, y + l, z + h)]
+            me.from_pydata(co + [(a + 0.001, b, c) for a, b, c in co], [], [(3, 2, 1, 0), (4, 5, 6, 7)]); uv = me.uv_layers.new(name='Float2')
+            U = [(0, 0), (1, 0), (1, 1), (0, 1)]
+            for b in me.loops: uv.data[b.index].uv = U[b.vertex_index % 4]
+            me.materials.append(m); o = bpy.data.objects.new(nom, me); C['Export'].objects.link(o); o.parent = ancre
     for o in garde:
         if o.type == 'MESH': o.EDMProps.TWO_SIDED = True; o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
         elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = 7900 if o['arg_lum'] == 1710 else int(o['arg_lum'])

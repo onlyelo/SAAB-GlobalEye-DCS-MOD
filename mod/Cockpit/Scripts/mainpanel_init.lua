@@ -323,7 +323,7 @@ LAMPE_OP5_AUD_ALERTE = jauge(7546, "LAMPE_OP5_AUD_ALERTE", 0, 1)
 LAMPE_OP5_AUD_LAMPE = jauge(7548, "LAMPE_OP5_AUD_LAMPE", 0, 1)
 -- Caméra avant
 dofile(LockOn_Options.script_path.."camera_avant.lua")
-if CAMERA > 0 then
+if CAMERA then
 	mirrors_data = CAMERA_MIROIR
 	mirrors_draw = CreateGauge()
 	mirrors_draw.arg_number = 8100

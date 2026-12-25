@@ -133,9 +133,20 @@ local function bouger_siege()
 	elseif pas > 0 then dispatch_action(nil, 483) pas = 0 end
 end
 
+-- Caméra avant : image des rétroviseurs du jeu, éteinte au départ (elle coûte des images par seconde). Le jeu ne donne pas son état : on le suit ici.
+local camera, camera_depart
+local function basculer_camera() dispatch_action(nil, 1625) camera = not camera h("S_CAMERA"):set(camera and 1 or 0) end
+APPUIS.T_CAMERA = basculer_camera
+local function camera_au_depart() -- option « rétroviseurs » de DCS cochée : ils sont allumés au départ, on les éteint
+	if camera_depart then return end
+	camera_depart = true
+	camera = (LockOn_Options.cockpit and LockOn_Options.cockpit.mirrors) and true or false
+	if camera then basculer_camera() else h("S_CAMERA"):set(0) end
+end
+
 local pret = false
 function sur_temps()
-	bouger_siege()
+	bouger_siege() camera_au_depart()
 	if not pret then pret = true h("POSTE_PRET"):set(1) end
 	for i = #relache, 1, -1 do
 		local r = relache[i]
@@ -171,4 +182,23 @@ end
 dofile(LockOn_Options.script_path.."Systems/commun.lua")
 for _, l in ipairs({ORDRES, APPUIS}) do
 	for nom in pairs(l) do numeros[device_commands[nom]] = nom GetSelf():listen_command(device_commands[nom]) end
+end
+
+-- Postes opérateurs : la touche agit sur le poste occupé (places 3 à 7), par l'appui de sa molette CANAL avec un numéro d'ordre x 0,02 (liste DIRECTS de Systems/operateurs.lua).
+-- Passer par un bouton du poste suffit pour que l'ordre voyage aussi depuis une place invitée.
+local OPERATEUR, poste_tenu = {}, nil
+for k, n in ipairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PRECEDENTE", "IFF", "AMI", "HOSTILE", "NEUTRE", "INCONNU", "TOURELLE_PISTE", "ZOOM_PLUS", "ZOOM_MOINS", "TOURELLE_G", "TOURELLE_D", "TOURELLE_H", "TOURELLE_B", "RADAR"}) do
+	local id = device_commands["T_OP_"..n]
+	OPERATEUR[id] = k GetSelf():listen_command(id)
+end
+local ordre_commun = SetCommand
+function SetCommand(id, v)
+	local k = OPERATEUR[id]
+	if not k then return ordre_commun(id, v) end
+	if v > 0.5 then
+		local poste = get_player_crew_index() - 1
+		if poste < 1 or poste > 5 then dire("Touche réservée aux postes opérateurs (places 3 à 7)") return end
+		poste_tenu = "OP"..poste.."_RAD_CANAL_APPUI"
+		geste(poste_tenu, k * 0.02)
+	elseif poste_tenu then geste(poste_tenu, 0) poste_tenu = nil end
 end

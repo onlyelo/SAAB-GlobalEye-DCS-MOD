@@ -155,13 +155,16 @@ function ETAT(x, y, h, a, p, cas, o)
 	end
 end
 -- image fournie par le jeu (caméra), en vert ; miroir : gauche et droite inversées
-function IMAGE(nom, x, y, w, h, miroir)
-	local e = CreateElement "ceTexPoly"
-	e.material = MakeMaterial(nom, {60, 255, 90, 255})
-	e.vertices = {{0, 0}, {w * K, 0}, {w * K, -h * K}, {0, -h * K}}
-	e.indices = {0, 1, 2, 0, 2, 3}
-	e.tex_coords = miroir and {{1, 0}, {0, 0}, {0, 1}, {1, 1}} or {{0, 0}, {1, 0}, {1, 1}, {0, 1}}
-	return poser(e, {x = x, y = y})
+function IMAGE_GRILLE(nom, bords, uv, nx, ny, opaque) -- uv(x, y) : où lire l'image pour chaque direction du verre
+	local e, s, c, ind = CreateElement "ceTexPoly", {}, {}, {}
+	for j = 0, ny do for i = 0, nx do
+		local x, y = bords.g + (bords.d - bords.g) * i / nx, bords.b + (bords.h - bords.b) * j / ny
+		s[#s + 1] = {x * 1000 * K, y * 1000 * K} c[#c + 1] = {uv(x, y)}
+		if i < nx and j < ny then local a = j * (nx + 1) + i for _, k in ipairs({a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1}) do ind[#ind + 1] = k end end
+	end end
+	e.material = MakeMaterial(nom, {10, 150, 35, opaque})
+	e.vertices, e.indices, e.tex_coords = s, ind, c
+	return poser(e, {x = 0, y = 0})
 end
 -- trait dont les deux bouts bougent : paramètres <p> (visible), <p>X1, <p>Y1, <p>X2, <p>Y2 (y vers le haut)
 function TRAIT_MOBILE(coul, p, e, gain)

@@ -1,0 +1,142 @@
+-- Essai hors jeu des consoles des opérateurs, avec des pistes simulées selon docs/CONTRAT_CAPTEURS.md.
+-- "/g/DCS World/bin/luae.exe" outils/essai_operateurs.lua [fichier d'état pour outils/ecrans/apercu_jeu.lua]
+local S = "mod/Cockpit/Scripts/"
+LockOn_Options = {script_path = S, common_script_path = "G:/DCS World/Scripts/Aircrafts/_Common/Cockpit/", init_conditions = {birth_place = "AIR_HOT"}}
+local P, ecritures = {}, 0
+function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) ecritures = ecritures + 1 s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
+function make_default_activity() end
+function get_absolute_model_time() return 36000 end
+local place, messages, sons = 2, {}, 0
+function get_player_crew_index() return place end
+function print_message_to_user(t) messages[#messages + 1] = t end
+function create_sound_host() return {create_sound = function() return {play_once = function() sons = sons + 1 end} end} end
+function dispatch_action() end
+function set_aircraft_draw_argument_value() end
+dofile(S.."devices.lua")
+
+-- Systèmes chargés à part, comme dans le jeu, et capables de s'envoyer des gestes.
+local fautes, essais, systemes = 0, 0, {}
+local function charger(nom)
+	local monde, objet = setmetatable({}, {__index = _G}), {listen_command = function() end}
+	monde._G = monde
+	monde.GetSelf = function() return objet end
+	monde.GetDevice = function(id) return systemes[id].objet end
+	monde.dofile = function(f) local l = assert(loadfile(f)) setfenv(l, monde) local r = {l()} if f:find("reglages_capteurs") then monde.SOURCE_D_ESSAI = true monde.JOURNAL_CAPTEURS = false end return unpack(r) end
+	function objet:performClickableAction(id, v) monde.SetCommand(id, v) end
+	function objet:SetCommand(id, v) monde.SetCommand(id, v) end
+	systemes[devices[nom]] = {monde = monde, objet = objet}
+	monde.dofile(S.."Systems/"..nom:lower()..".lua")
+	return monde
+end
+local OPE = charger("OPERATEURS")
+local TOU = charger("TOUCHES")
+local cmd = OPE.device_commands
+local function v(nom) return P[nom] and P[nom].v end
+local function poser(nom, x) get_param_handle(nom):set(x) end
+local function voir(titre, lu, attendu)
+	essais = essais + 1
+	local bon = type(lu) == "number" and type(attendu) == "number" and math.abs(lu - attendu) < 0.01 or lu == attendu
+	if not bon then fautes = fautes + 1 print("FAUTE "..titre.." : "..tostring(lu).." au lieu de "..tostring(attendu)) end
+end
+local function passer(s) for _ = 1, s * 20 do OPE.update() end end
+local function clic(nom, x) OPE.SetCommand(cmd[nom], x or 1) if not x then OPE.SetCommand(cmd[nom], 0) end passer(0.5) end
+local function tenir(nom) OPE.SetCommand(cmd[nom], 1) passer(0.5) end -- touche qui reste enfoncée
+local function cran(poste, n) for _ = 1, math.abs(n) do OPE.SetCommand(cmd["OP"..poste.."_RAD_CANAL"], n > 0 and 0.05 or -0.05) end passer(0.5) end
+local function touche(nom, garder) TOU.SetCommand(cmd["T_OP_"..nom], 1) if garder then passer(garder) end TOU.SetCommand(cmd["T_OP_"..nom], 0) passer(0.5) end
+
+-- avion au cap vrai 90 (magnétique 95), radar en route
+for k, x in pairs({ALIM_BARRE_1 = 1, ALIM_BARRE_2 = 1, ALIM_BARRE_SEC = 1, NAV_CAP = math.rad(95), NAV_ECART_MAG = 5, NAV_ALT = 30000, NAV_PORTEE = 40, TUR_CHAMP = 20, TUR_AZ = 0, TUR_SITE = 0, TUR_MODE = 2, TUR_LAT = "N42 10.80", TUR_LON = "E042 28.80", L16_NB = 3, L16_ETAT = 2}) do poser(k, x) end
+local function piste(k, id, cat, num, est, nord, alt, vit, rte, src, nom)
+	for c, x in pairs({ID = id, CAT = cat, NUM = num, X = est * 1852, Y = nord * 1852, ALT = alt, VIT = vit, RTE = rte, AGE = 2, SRC = src, NOM = nom}) do poser("PST"..k.."_"..c, x) end
+end
+piste(1, 1, 1, 101, 40, 0, 28000, 450, 270, 1, "UNK")        -- droit devant
+piste(2, 2, 1, 102, 0, -80, 22000, 420, 0, 9, "F-16C")       -- 80 NM à droite
+piste(3, 3, 1, 103, 120, 60, 31000, 510, 225, 5, "SU-27")
+piste(4, 4, 2, 104, 60, -40, 0, 18, 90, 2, "TANKER")
+piste(5, 1, 3, 105, 30, 20, 900, 25, 180, 2, "UNK")
+piste(6, 2, 1, 106, 230, 0, 30000, 400, 90, 8, "1234")       -- hors portée ; nom tout en chiffres
+poser("PST_NB", 6)
+for c, x in pairs({ETAT = 1, REL = 35, NOM = "SA-10", FORCE = 0.4}) do poser("ESM1_"..c, x) end
+for c, x in pairs({ETAT = 3, REL = -100, NOM = "SA-6", FORCE = 0.9}) do poser("ESM2_"..c, x) end
+poser("ESM_NB", 2)
+OPE.post_initialize() TOU.post_initialize() passer(1)
+
+voir("menu au départ : pistes", v("OPS1_MENU"), 3) voir("page air", v("PAGE_OP1"), 1) voir("pistes aériennes", v("EOP1_NB"), 4)
+voir("inconnue devant : x", v("EOP1_S1X"), 0) voir("inconnue devant : y", v("EOP1_S1Y"), -330 * 40 / 160) voir("numéro", v("EOP1_S1N"), 101)
+voir("sa vitesse vient vers nous", v("EOP1_S1VY2") < 0, true)
+voir("ami à droite : place 9", v("EOP1_S9N"), 102) voir("ami à droite : x", v("EOP1_S9X"), 165) voir("ami à droite : y", v("EOP1_S9Y"), 0)
+voir("hors portée effacée", v("EOP1_S10"), 0) voir("nom en chiffres reste un texte", type(v("EOP1_L4NOM")), "string")
+voir("page mer du poste 2", v("EOP2_NB"), 2) voir("sol en premier", v("EOP2_L1N"), 105)
+
+cran(1, 1) voir("première piste choisie", v("OPS1_SEL"), 101) voir("relèvement magnétique", v("EOP1_DBRG"), 95) voir("distance", v("EOP1_DDIST"), 40) voir("source", v("EOP1_DSRC"), "MAIN") voir("repère", v("EOP1_SELV"), 1)
+cran(1, 2) voir("troisième piste", v("OPS1_SEL"), 103) voir("ligne en évidence", v("EOP1_RANG"), 3) cran(1, 2) voir("retour au début", v("OPS1_SEL"), 101) cran(1, -1) voir("en arrière", v("OPS1_SEL"), 106)
+cran(1, 1) clic("OP1_RAD_CANAL_APPUI") voir("IFF", v("ORD_IFF"), 1) voir("IFF : piste", v("ORD_IFF_PISTE"), 101) voir("message", v("OPS1_MSG"), "IFF SENT TO TRK 101") passer(7) voir("message effacé", v("OPS1_MSG"), "---")
+clic("OP2_RAD_CANAL_APPUI") voir("sans piste choisie", v("ORD_IFF"), 1)
+tenir("OP1_RAD_NAV") cran(1, 1) voir("portée 240", v("OPS1_PORTEE"), 240) voir("la lointaine paraît", v("EOP1_S10"), 1) voir("les autres postes gardent la leur", v("OPS2_PORTEE"), 160) clic("OP1_RAD_CANAL_APPUI") voir("portée de départ", v("OPS1_PORTEE"), 160)
+tenir("OP1_RAD_MENU") cran(1, 2) clic("OP1_RAD_CANAL_APPUI") voir("classer hostile", v("ORD_ID"), 3) voir("piste classée", v("ORD_ID_PISTE"), 101) voir("compteur", v("ORD_ID_N"), 1)
+cran(1, 3) clic("OP1_RAD_CANAL_APPUI") voir("tourelle asservie", v("ORD_TUR_PISTE"), 101)
+cran(1, 5) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 1) OPE.update() voir("tourelle à droite", v("ORD_TUR_AZ"), 1) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 0) passer(1) voir("elle s'arrête", v("ORD_TUR_AZ"), 0)
+cran(1, 3) clic("OP1_RAD_CANAL_APPUI") voir("mode radar", v("ORD_RADAR_MODE"), 1)
+
+voir("écoute : émetteurs", v("EOP3_NB"), 2) voir("à droite : x", v("EOP_E1X") > 0 and v("EOP_E1Y") < 0, true) voir("tir : à gauche", v("EOP_E2X") < 0, true) voir("tir en rouge", v("EOP3_L2"), 3)
+cran(3, 1) voir("émetteur choisi", v("OPS3_EMET"), 1) clic("OP3_RAD_CANAL_APPUI") voir("piste sur le gisement", v("OPS3_SEL"), 104)
+voir("tourelle : dans le champ", v("EOP4_S1N"), 101) voir("tourelle : au centre", v("EOP4_S1X"), 0) voir("tourelle : plus bas que nous", v("EOP4_S1Y") > 0, true) voir("tourelle : le seul ami dans le champ", v("EOP4_S9N"), 106) voir("tourelle : hors champ", v("EOP4_S10"), 0)
+tenir("OP4_RAD_NAV") cran(4, 1) voir("zoom", v("ORD_TUR_ZOOM"), 1)
+voir("liaison 16 : pistes reçues", v("EOP5_NB"), 2)
+
+tenir("OP1_RAD_COM") cran(1, 3) clic("OP1_RAD_CANAL_APPUI") voir("émettre sur UHF 1", v("OPS1_EMIS"), 4)
+tenir("OP1_AUD_EMISSION") voir("émission", v("EOP1_MODE"), 3) voir("une seule touche de mode", v("CDE_OP1_AUD_VEILLE"), 0) voir("niveau entendu", v("EOP1_NIVEAU"), 36) voir("le poste 2 le voit parler", v("EOP2_PARLE"), 1)
+tenir("OP1_INT_L3") voir("ligne 3", v("EOP1_LIGNE"), 3) voir("seul sur la ligne", v("EOP1_AVEC"), "ALONE") voir("le poste 2 ne l'entend plus", v("EOP2_PARLE"), 0) voir("autres postes", v("EOP2_AVEC"), "WITH STN 3 4 5")
+clic("OP1_OXYGENE", 0.2) voir("oxygène secours", v("EOP1_OXY"), 2) clic("OP1_RAD_VOL", 0.25) voir("volume", v("EOP1_VOL1"), 25)
+tenir("OP2_AUD_ALERTE") voir("alerte", v("ALERTE_OP"), 2) voir("voyant d'appel devant", v("APPEL_OP2"), 1) voir("message", messages[#messages], "ALERTE GÉNÉRALE : poste opérateur 2") voir("carillon", sons, 1)
+OPE.SetCommand(cmd.OP2_AUD_ALERTE, 0) passer(0.5) voir("alerte finie", v("ALERTE_OP"), 0) voir("appel fini", v("APPEL_OP2"), 0)
+
+place = 2 -- poste 1
+touche("PORTEE_PLUS") voir("touche : portée", v("OPS1_PORTEE"), 240) touche("PORTEE_MOINS") touche("PISTE_SUIVANTE") voir("touche : piste", v("OPS1_SEL"), 102)
+touche("AMI") voir("touche : ami", v("ORD_ID"), 2) touche("IFF") voir("touche : IFF", v("ORD_IFF"), 2) touche("TOURELLE_PISTE") voir("touche : tourelle asservie", v("ORD_TUR_PISTE"), 102) touche("TOURELLE_PISTE") voir("touche : tourelle lâchée", v("ORD_TUR_PISTE"), 0)
+TOU.SetCommand(cmd.T_OP_TOURELLE_G, 1) passer(2) voir("touche tenue", v("ORD_TUR_AZ"), -1) TOU.SetCommand(cmd.T_OP_TOURELLE_G, 0) passer(0.2) voir("touche relâchée", v("ORD_TUR_AZ"), 0)
+place = 6 touche("PORTEE_PLUS") voir("poste 5", v("OPS5_PORTEE"), 240) place = 0 touche("PORTEE_PLUS") voir("pilote : rien", v("OPS1_PORTEE"), 160)
+
+poser("PST2_ID", 0) passer(0.5) voir("piste perdue", v("EOP1_D"), 0) voir("repère effacé", v("EOP1_SELV"), 0)
+for k = 1, 32 do piste(k, 2, 1, 200 + k, k, 0, 20000, 400, 90, 9, "F-16C") end passer(0.5) voir("amis non dessinés", v("EOP1_CACHES"), 24) voir("liste pleine", v("EOP1_L10N"), 210) tenir("OP1_RAD_DATA") cran(1, 20) voir("la liste suit le choix", v("EOP1_RANG") > 0, true)
+-- les avions bougent tous : coût d'une seconde pour cinq écrans
+ecritures = 0
+local t = os.clock()
+for s = 1, 200 do for k = 1, 32 do get_param_handle("PST"..k.."_X"):set(k * 1852 + s * 50) end for _ = 1, 5 do OPE.update() end end
+print(string.format("coût : %.2f ms par passage (20 par seconde), %d écritures par seconde", (os.clock() - t), ecritures / 50))
+if arg[1] then
+	-- état lu par l'aperçu : mêmes noms, tabulation, valeur
+	dofile = dofile
+	local f = io.open(arg[1], "w")
+	for _, x in ipairs({"efm/build/etats/x_croisiere.txt"}) do for l in io.lines(x) do if not P[l:match("^(%S+)") or ""] then f:write(l, "\n") end end end
+	for k = 7, 32 do poser("PST"..k.."_ID", 0) end
+	piste(1, 1, 1, 101, 40, 10, 28000, 450, 270, 1, "UNK") piste(2, 2, 1, 102, 0, -80, 22000, 420, 0, 9, "F-16C") piste(3, 3, 1, 103, 120, 60, 31000, 510, 225, 5, "SU-27") piste(4, 4, 2, 104, 60, -40, 0, 18, 90, 2, "TANKER") piste(5, 1, 3, 105, 30, 20, 900, 25, 180, 2, "UNK") piste(6, 2, 1, 106, 130, -30, 30000, 400, 90, 8, "E-2D")
+	for i = 1, 5 do poser("OPS"..i.."_SEL", ({102, 104, 0, 101, 106})[i]) poser("OPS"..i.."_PORTEE", 160) end
+	poser("TUR_AZ", -14) poser("TUR_DIST", 41.2) poser("TUR_PISTE", 101) poser("TUR_MODE", 3) poser("CDE_RADAR_MISSION", 1) poser("CDE_OPTRONIQUE_MISSION", 1) poser("CDE_AUTOPROTECTION", 1)
+	poser("RADIO1_ACTIVE", 127.5) poser("RADIO2_ACTIVE", 260) passer(1)
+	for i = 1, 5 do poser("ALIM_ECRAN_OP_"..i, 1) end
+	for nom, p in pairs(P) do f:write(nom, "\t", tostring(p.v), "\n") end
+	f:close()
+end
+-- Avec le vrai système MISSION et ses objets fictifs : les deux moitiés du contrat se comprennent.
+do
+	for k = 1, 32 do poser("PST"..k.."_ID", 0) end
+	local avion = {x = 0, z = 0}
+	function get_base_data() return setmetatable({getSelfCoordinates = function() return avion.x, 9000, avion.z end, getHeading = function() return 0 end}, {__index = function() return function() return 0 end end}) end
+	function lo_to_geo_coords(x, z) return {lat = 42 + x / 111120, lon = 42 + z / 82500} end
+	get_terrain_related_data = get_terrain_related_data or function() end
+	local MIS = charger("MISSION")
+	MIS.post_initialize()
+	for _, n in ipairs({"RADAR_MISSION", "OPTRONIQUE_MISSION", "LIAISON_16", "AUTOPROTECTION"}) do MIS.SetCommand(cmd[n], 1) end
+	poser("MISSION_ALIM", 1) poser("NAV_CAP", 0) poser("NAV_ECART_MAG", 0) poser("OPS1_PORTEE", 320) poser("OPS1_SEL", 0)
+	local function voler(s) for _ = 1, s * 20 do MIS.update() OPE.update() end end
+	voler(60)
+	voir("ensemble : des pistes", v("PST_NB") > 0, true) voir("ensemble : des symboles", v("EOP4_NB"), v("PST_NB"))
+	place = 5 poser("OPS4_SEL", 0) touche("PISTE_SUIVANTE") local n = v("OPS4_SEL") voir("ensemble : piste choisie", n > 100, true)
+	touche("HOSTILE") voler(1) voir("ensemble : classée hostile", v("EOP4_D"), 3) touche("AMI") voler(1) voir("ensemble : reclassée amie", v("EOP4_D"), 2)
+	touche("TOURELLE_PISTE") voler(6) voir("ensemble : tourelle en suivi", v("TUR_MODE"), 3) voir("ensemble : sur la bonne piste", v("TUR_PISTE"), n)
+	voir("ensemble : la piste est au centre de la vue", v("EOP4_SELV") == 1 and math.abs(v("EOP4_SELX")) < 30 and math.abs(v("EOP4_SELY")) < 30, true)
+	touche("ZOOM_PLUS") voler(1) voir("ensemble : zoom", v("TUR_CHAMP"), 20) TOU.SetCommand(cmd.T_OP_TOURELLE_D, 1) voler(1) TOU.SetCommand(cmd.T_OP_TOURELLE_D, 0) voler(1) voir("ensemble : la main reprend", v("TUR_MODE"), 2)
+	touche("TOURELLE_PISTE") voler(3) voir("ensemble : suivi repris", v("TUR_MODE"), 3) touche("RADAR") voir("ensemble : mode radar", v("ORD_RADAR_MODE"), 2)
+end
+print(essais.." essais, "..fautes.." faute(s)")

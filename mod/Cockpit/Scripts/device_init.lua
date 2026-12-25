@@ -33,6 +33,12 @@ if RADIOS_DU_JEU then
 	creators[devices["INTERCOM"]] = {"avIntercom", LockOn_Options.script_path.."Radios/interphone.lua", {devices["COM1"], devices["COM2"]}}
 	creators[devices["ELEC_RADIO"]] = {"avSimpleElectricSystem", LockOn_Options.script_path.."Radios/courant.lua"}
 end
+-- Radar et écoute du jeu, coupés par CAPTEURS_DU_JEU = false
+dofile(LockOn_Options.script_path.."reglages_capteurs.lua")
+if CAPTEURS_DU_JEU and not SOURCE_D_ESSAI then
+	creators[devices["RADAR_JEU"]] = {"avSimpleRadar", LockOn_Options.script_path.."Systems/capteurs_radar_jeu.lua"}
+	creators[devices["ECOUTE_JEU"]] = {"avSimpleRWR", LockOn_Options.script_path.."Systems/capteurs_ecoute_jeu.lua"}
+end
 indicators = {}
 local function ecran(nom)
 	indicators[#indicators + 1] = {"ccIndicator", LockOn_Options.script_path.."Ecrans/"..nom.."/init.lua", nil,

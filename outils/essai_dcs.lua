@@ -26,12 +26,14 @@ local function fausse_radio(genre)
 end
 JEU.COM1, JEU.COM2 = fausse_radio("boolean"), fausse_radio("number")
 JEU.INTERCOM = {set_communicator = function(s, i) s.choix = i end, make_setup_for_communicator = function() end}
+JEU.RADAR_JEU, JEU.ECOUTE_JEU = {set_power = function(s, v) s.marche = v end}, {set_power = function(s, v) s.marche = v end}
 JEU.ELEC_RADIO = {DC_Battery_on = function(s, v) s.batterie = v end, AC_Generator_1_on = function() end}
 function get_aircraft_mission_data(k) return k == "Radio" and {{channels = {127.5, 119.0, 500.0}}, {channels = {260.0, 243.0}}} or nil end
 function GetDevice(id) for k, o in pairs(JEU) do if devices and id == devices[k] then return o end end return {performClickableAction = function(_, i, v) n.gestes = (n.gestes or 0) + 1 if type(i) ~= "number" or type(v) ~= "number" then faute("geste faux", tostring(i), tostring(v)) end end} end
 function print_message_to_user() end
 function get_terrain_related_data(k) return k == "beacons" and "G:/DCS World/Mods/terrains/Caucasus/Beacons.lua" or nil end
-function dispatch_action(_, c, v) JEU.ordres[#JEU.ordres + 1] = c.."="..tostring(v) if c >= 483 and c <= 485 then v = v or 0 end if type(v) ~= "number" or v ~= v or math.abs(v) > (c == 1602 and 7 or 1) then faute("ordre de vol hors limites", c, v) end n.ordres_vol = (n.ordres_vol or 0) + 1 end
+function dispatch_action(_, c, v) JEU.ordres[#JEU.ordres + 1] = c.."="..tostring(v) if (c >= 483 and c <= 485 or c == 1625) then v = v or 0 end if type(v) ~= "number" or v ~= v or math.abs(v) > (c == 1602 and 7 or 1) then faute("ordre de vol hors limites", c, v) end n.ordres_vol = (n.ordres_vol or 0) + 1 end
+function get_cockpit_draw_argument_value() return 0 end
 function LoRegisterPanelControls() return {} end
 local jauges = {}
 local dessin = {[0] = 1} -- arguments du modèle extérieur (train sorti)
@@ -86,14 +88,14 @@ dofile(S.."mainpanel_init.lua")
 local lus = {}
 for _, g in ipairs(jauges) do
 	n.jauges = (n.jauges or 0) + 1
-	if not g.arg_number or not g.parameter_name then faute("jauge incomplete") end
+	if not g.arg_number or not (g.parameter_name or g == mirrors_draw) then faute("jauge incomplete") end
 	if lus[g.arg_number] or args[g.arg_number] then faute("jauge sur un argument deja pris", g.arg_number) end
 	lus[g.arg_number] = true
 end
 dofile(S.."device_init.lua")
 -- Systemes : on les charge un par un et on envoie toutes leurs commandes.
 -- Radios du jeu : leurs fichiers se chargent, le menu radio y trouve ce qu'il lui faut, et leurs liens existent.
-for nom, objet in pairs(JEU) do if nom ~= "ordres" then
+for nom, objet in pairs(JEU) do if nom ~= "ordres" and creators[devices[nom]] then
 	local c = creators[devices[nom]]
 	creators[devices[nom]] = nil -- essayés ici, pas avec nos systèmes
 	for _, l in ipairs(c[3] or {}) do if type(l) ~= "number" then faute(nom, "lien vers un appareil inconnu") end end
@@ -119,7 +121,7 @@ for id, c in pairs(creators) do
 	sur_commande, sur_temps = nil, nil
 	device_commands, COMMANDES = nil, nil -- chaque système démarre à neuf dans le jeu
 	dofile(c[2])
-	if c[2]:find("navigation") or c[2]:find("ecrans") then DEPART = DEPART or {} for k, p in pairs(P) do DEPART[k] = type(p.v) end end
+	if c[2]:find("navigation") or c[2]:find("ecrans") or c[2]:find("operateurs") then DEPART = DEPART or {} for k, p in pairs(P) do DEPART[k] = type(p.v) end end
 	get_param_handle("ALIM_BARRE_SEC"):set(1)
 	post_initialize() update()
 	local total = 0
@@ -341,7 +343,7 @@ do
 	for nom in pairs(P) do tous[nom] = true end
 	for _, e in ipairs({"croisiere", "froid", "sol", "approche", "panne"}) do local f = io.open("efm/build/etats/"..e..".txt") if f then for l in f:lines() do local nom = l:match("^([%w_]+)") if nom then tous[nom] = true end end f:close() end end
 	local l = {}
-	for nom in pairs(tous) do if not nom:find("^NB_") and not nom:find("^ENT_") and not nom:find("^ESSAI") and nom ~= "INVITE" and nom ~= "DEPART" and nom ~= "POSTE_PRET" and nom ~= "SON_ROUGE_ACQUITTE" then l[#l + 1] = nom end end
+	for nom in pairs(tous) do if not nom:find("^NB_") and not nom:find("^EOP") and not nom:find("^ENT_") and not nom:find("^ESSAI") and not nom:find("^R%u+_CONTACT_%d") and not nom:find("^SCAN_ZONE") and not nom:find("^RADAR_%u+_?%u*_STABILIZATION") and nom ~= "RADAR_MODE" and nom ~= "IFF_INTERROGATOR_STATUS" and nom ~= "INVITE" and nom ~= "DEPART" and nom ~= "POSTE_PRET" and nom ~= "SON_ROUGE_ACQUITTE" then l[#l + 1] = nom end end
 	table.sort(l)
 	local t = "-- Fichier généré par outils/essai_dcs.lua liste : ne pas modifier à la main.\nLISTE_RESEAU = {\n\t\""..table.concat(l, "\", \"").."\"}\n"
 	n.partagees = #l

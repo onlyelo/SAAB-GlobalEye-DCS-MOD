@@ -2,6 +2,7 @@
 dofile(LockOn_Options.common_script_path.."clickable_common.lua")
 cursor_mode = { CUMODE_CLICKABLE = 0, CUMODE_CLICKABLE_AND_CAMERA = 1, CUMODE_CAMERA = 2 }
 clickable_mode_initial_status = cursor_mode.CUMODE_CLICKABLE
+arm_length = 5 -- portée des clics, en mètres : à la valeur du jeu, les bords des consoles des opérateurs (1,02 m de l'œil) ne répondaient pas
 use_pointer_name = true
 local VITESSE = 16
 

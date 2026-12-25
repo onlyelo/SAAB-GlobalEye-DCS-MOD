@@ -1,0 +1,12 @@
+-- Mise en page des consoles opérateur, partagée par le calcul (Systems/operateurs.lua) et le dessin (Ecrans/operateur.lua). Pixels.
+OP = {
+	cx = 410, cy = 432, r = 330,       -- carte : centre et rayon de la portée
+	vue = 280,                         -- page tourelle : demi-côté du champ
+	places = {8, 8, 8, 4},             -- symboles par couleur : inconnu, ami, hostile, neutre
+	lignes = 10, points = 8,           -- lignes de la liste, points de la route
+	portees = {10, 20, 40, 80, 160, 240, 320}, portee_depart = 160,
+	radios = {{"AUD_VHF1", "VHF 1", "RADIO1_ACTIVE"}, {"AUD_VHF2", "VHF 2"}, {"AUD_VHF3", "VHF 3"}, {"AUD_UHF1", "UHF 1", "RADIO2_ACTIVE"}, {"AUD_UHF2", "UHF 2"}, {"AUD_HF", "HF"}, {"AUD_L16", "LINK 16"}, {"AUD_SATCOM", "SATCOM"}},
+	ecoutes = {{"AUD_VHF1", "VHF1"}, {"AUD_VHF2", "VHF2"}, {"AUD_VHF3", "VHF3"}, {"AUD_UHF1", "UHF1"}, {"AUD_UHF2", "UHF2"}, {"AUD_HF", "HF"}, {"AUD_L16", "L16"}, {"AUD_SATCOM", "SAT"}, {"AUD_INT1", "INT1"}, {"AUD_INT2", "INT2"}, {"AUD_CABINE", "CABIN"}, {"AUD_PILOTE", "PILOT"}},
+	volumes = {{"RAD_VOL", "RADIO"}, {"RAD_SQL", "RADIO SQL"}, {"AUD_VOL", "HEADSET"}, {"AUD_SQL", "HEADSET SQL"}, {"INT_VOL", "INTERCOM"}, {"INT_MICRO", "MIC"}, {"INT_SONNERIE", "RINGER"}, {"HAUT_VOL", "JACKS"}},
+	actions = {"INTERROGATE IFF", "SET FRIEND", "SET HOSTILE", "SET NEUTRAL", "SET UNKNOWN", "SLAVE TURRET", "RELEASE TURRET", "ZOOM IN", "ZOOM OUT", "TURRET LEFT", "TURRET RIGHT", "TURRET UP", "TURRET DOWN", "RADAR MODE"},
+}

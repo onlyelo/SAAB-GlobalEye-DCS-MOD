@@ -5,7 +5,7 @@ dofile(LockOn_Options.script_path.."Ecrans/reglages_vth.lua") -- CALAGE_X, CALAG
 dofile(LockOn_Options.script_path.."camera_avant.lua")
 local V, DEG = "vert", 1000 * math.rad(1)
 PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
-	if CAMERA > 0 then for i, nom in ipairs(CAMERA_IMAGES) do IMAGE(nom, -440 + ((i - 1) % 4) * 220, i > 4 and 10 or -140, 210, 120) TEXTE(V, -430 + ((i - 1) % 4) * 220, i > 4 and 140 or -150, 16, "g", string.upper(nom)) end end
+	if CAMERA then SI("S_CAMERA", 0.5, 1.5, function() IMAGE_GRILLE("mirrors", CAMERA_BORDS, camera_uv, 12, 8, CAMERA_OPAQUE) end) end
 	-- horizon et échelle de tangage
 	FENETRE(BORDS(-215, -250, 430, 480), function()
 		REPERE(0, 0, {rot = {"S_ROULIS", 1}}, function() REPERE(0, 0, {dy = {"H_TANG", 1}}, function()
@@ -75,8 +75,8 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	VAL(V, 178, -89, 12, "m", "%.0f", "S_SEL_ALT")
 	VAL(V, 178, 84, 12, "m", "VS %.0f", "E_VS_SIGNE")
 	SI("S_STD", 0.5, 1.5, function() TEXTE(V, 178, 102, 12, "m", "STD") end) SI("S_STD", -0.5, 0.5, function() VAL(V, 178, 102, 12, "m", "%.0f hPa", "S_QNH") end)
-	SI("S_RA_VU", 0.5, 1.5, function() VAL(V, 0, 106, 15, "m", "%.0f", "E_RA") end)
-	SI("S_MINIMA_VU", 0.5, 1.5, function() TEXTE(V, 46, 106, 12, "g", "MINIMUMS") end)
+	SI("S_RA_VU", 0.5, 1.5, function() VAL(V, 0, 143, 15, "m", "%.0f", "E_RA") end)
+	SI("S_MINIMA_VU", 0.5, 1.5, function() TEXTE(V, 32, 143, 12, "g", "MINIMUMS") end)
 	-- modes
 	VAL(V, -70, -151, 10, "m", "%s", "S_FMA_AT") VAL(V, 0, -151, 10, "m", "%s", "S_FMA_LAT") VAL(V, 70, -151, 10, "m", "%s", "S_FMA_VER")
 	SI("S_AP", 0.5, 1.5, function() TEXTE(V, 120, -151, 10, "m", "AP") end)

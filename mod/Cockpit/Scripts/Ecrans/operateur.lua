@@ -1,85 +1,181 @@
 -- Écran d'un poste opérateur : 5 pages choisies par les touches AIR, MER, ESM, OPTRO et LIAISON de la console.
--- Position, route, veille et courant sont réels. Les capteurs ne montrent encore aucune piste : l'écran le dit, rien n'est inventé.
+-- À gauche la carte (ou la vue de la tourelle), à droite la piste choisie et un volet qui suit le menu COM / NAV / DATA / MENU, en bas l'audio et l'aide.
+-- Tout est calculé dans Systems/operateurs.lua (EOP*, OPS*) ; ici on ne fait que dessiner. Sans piste reçue, l'écran le dit.
 DALLE_L, DALLE_H, LARGEUR = 0.64, 0.42, 1360
 dofile(LockOn_Options.script_path.."Ecrans/briques.lua")
-dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
+dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
 local N = ECRAN:sub(-1)
-local PAGE_OP, CX, CY, R = "PAGE_OP"..N, 440, 484, 372
-local G = R / CARTE.rayon -- la carte du pilote est en mètres sur sa dalle ; ici en pixels
-local function ligne(y, titre, f, p, coul) TEXTE("gris", 934, y, 25, "g", titre) VAL(coul or "vert", 1314, y, 28, "d", f, p) end
-local function choix(y, titre, p, oui, non) TEXTE("gris", 934, y, 25, "g", titre) ETAT(1314, y, 28, "d", p, {{oui, "vert", 0.5, 1e9}, {non, "ambre", -1e9, 0.5}}) end
-local function page(n, titre, dessin) SI(PAGE_OP, n - 0.5, n + 0.5, function() TEXTE("blanc", 250, 29, 34, "g", titre) dessin() end) end
-local function avion()
-	RECT("vert", CX - 2, CY - 20, 4, 38) POLY("vert", {{CX, CY - 8}, {CX + 22, CY + 5}, {CX + 22, CY + 9}, {CX - 22, CY + 9}, {CX - 22, CY + 5}}) RECT("vert", CX - 9, CY + 14, 18, 4)
-end
-local function rose(crans)
+local E, O, C, PAGE_OP, MENU = "EOP"..N.."_", "OPS"..N.."_", "CDE_OP"..N.."_", "PAGE_OP"..N, "OPS"..N.."_MENU"
+local CX, CY, R = OP.cx, OP.cy, OP.r
+local COULEURS = {"jaune", "bleu", "rouge", "vert"} -- inconnu, ami, hostile, neutre
+local NOMS = {"UNKNOWN", "FRIEND", "HOSTILE", "NEUTRAL"}
+local function est(p, n, dessin) SI(p, n - 0.5, n + 0.5, dessin) end
+local function ligne(x, y, l, titre, f, p, coul) TEXTE("gris", x, y, 23, "g", titre) VAL(coul or "blanc", x + l, y, 27, "d", f, p) end
+
+local function avion() RECT("vert", CX - 2, CY - 20, 4, 38) POLY("vert", {{CX, CY - 8}, {CX + 22, CY + 5}, {CX + 22, CY + 9}, {CX - 22, CY + 9}, {CX - 22, CY + 5}}) RECT("vert", CX - 9, CY + 14, 18, 4) end
+local function rose()
 	CERCLE("gris", CX, CY, R, 2) CERCLE("trait", CX, CY, R / 2, 2)
 	REPERE(CX, CY, {rot = {"NAV_CAP", 1}}, function()
-		for a = 0, 355, crans do local l = a % 30 == 0 and 16 or 8 local x1, y1 = POL(0, 0, R, a) local x2, y2 = POL(0, 0, R - l, a) TRAIT("blanc", x1, y1, x2, y2, 2) end
-		for a = 0, 330, 30 do local x, y = POL(0, 0, R - 32, a) TEXTE("blanc", x, y, 24, "m", ({[0] = "N", [90] = "E", [180] = "S", [270] = "W"})[a] or tostring(a / 10), {rot = -a}) end
+		for a = 0, 350, 10 do local l = a % 30 == 0 and 16 or 8 local x1, y1 = POL(0, 0, R, a) local x2, y2 = POL(0, 0, R - l, a) TRAIT("blanc", x1, y1, x2, y2, 2) end
+		for a = 0, 330, 30 do local x, y = POL(0, 0, R - 32, a) TEXTE("gris", x, y, 22, "m", ({[0] = "N", [90] = "E", [180] = "S", [270] = "W"})[a] or tostring(a / 10), {rot = -a}) end
 	end)
-	BOITE("fond", "vert", CX - 42, 62, 84, 38, 3) VAL("vert", CX, 82, 30, "m", "%03.0f", "NAV_CAP_TXT")
+	BOITE("fond", "vert", CX - 42, 62, 84, 36, 3) VAL("vert", CX, 81, 30, "m", "%03.0f", "NAV_CAP_TXT")
+	ligne(24, 84, 190, "GS", "%.0f KT", "S_SOL", "vert") ligne(24, 114, 190, "ALT", "%.0f FT", "S_ALT", "vert")
+	VAL("vert", 24, 722, 22, "g", "%s", "NAV_LAT") VAL("vert", 24, 750, 22, "g", "%s", "NAV_LON")
+	SI("TUR_MODE", 1.5, 3.5, function() REPERE(CX, CY, {rot = {"EOP_TURR", 1}}, function() for y = -R, -60, 30 do RECT("cyan", -1, y, 2, 14) end end) end) -- axe de la tourelle
+	avion()
 end
-local function route()
-	FENETRE(BORDS(20, 104, 850, 760), function()
-		for i = 1, CARTE.points do for j, c in ipairs({"blanc", "mag"}) do SI("NAV_PT"..i, j - 0.5, j + 0.5, function()
-			REPERE(CX, CY + (CARTE.y) * 0, {dx = {"NAV_PT_X"..i, G}, dy = {"NAV_PT_Y"..i, -G}}, function()
-				-- les points sont donnés depuis le centre de la dalle du pilote : on revient à l'avion
-				local x, y = -CARTE.x * G, CARTE.y * G
-				LIGNES(c, {{x, y - 10}, {x + 10, y}, {x, y + 10}, {x - 10, y}}, 3, true) VAL(c, x + 16, y - 10, 24, "g", "%s", "NAV_PT_NOM"..i)
-			end)
-		end) end end
-	end)
-end
-local function porteur()
-	BLOC(914, 72, 422, 316, "OWN SHIP")
-	ligne(136, "HEADING", "%03.0f", "NAV_CAP_TXT") ligne(174, "GROUND SPEED", "%.0f KT", "S_SOL") ligne(212, "ALTITUDE", "%.0f FT", "S_ALT")
-	VAL("vert", 1314, 256, 26, "d", "%s", "NAV_LAT") VAL("vert", 1314, 290, 26, "d", "%s", "NAV_LON") TEXTE("gris", 934, 272, 25, "g", "POSITION")
-	SI("NAV_POINT", 0.5, 999, function() TEXTE("gris", 934, 338, 25, "g", "NEXT") VAL("mag", 1060, 338, 28, "g", "%s", "NAV_NOM") VAL("mag", 1314, 338, 28, "d", "%.0f NM", "NAV_DIST") end)
-end
-local function carte(mode)
-	rose(10) route() avion()
+local function carte()
+	for k = 1, OP.points do REPERE(CX, CY, {dx = {E.."R"..k.."X", 1}, dy = {E.."R"..k.."Y", 1}}, function()
+		for j, c in ipairs({"blanc", "mag"}) do est(E.."R"..k, j, function() LIGNES(c, {{0, -8}, {8, 0}, {0, 8}, {-8, 0}}, 2, true) end) end
+	end) end
 	-- couverture du radar : 150 degrés de chaque côté, angles morts devant et derrière
-	SI("CDE_RADAR_MISSION", 0.5, 1.5, function() for _, k in ipairs({1, -1}) do
-		ARC("vert", CX, CY, R - 6, k > 0 and 15 or -165, k > 0 and 165 or -15, 4)
+	est("CDE_RADAR_MISSION", 1, function() for _, k in ipairs({1, -1}) do
+		ARC("vert", CX, CY, R - 5, k > 0 and 15 or -165, k > 0 and 165 or -15, 3)
 		for _, a in ipairs({15, 165}) do local x1, y1 = POL(CX, CY, 60, a * k) local x2, y2 = POL(CX, CY, R - 6, a * k) TRAIT("vtf", x1, y1, x2, y2, 3) end
 	end end)
-	VAL("cyan", CX + R / 2 + 8, CY + 18, 24, "g", "%.0f", "NAV_PORTEE_DEMI") VAL("cyan", CX + R + 8, CY + 18, 24, "g", "%.0f NM", "NAV_PORTEE")
-	porteur()
-	BLOC(914, 404, 422, 250, "RADAR") choix(468, "TRANSMITTER", "CDE_RADAR_MISSION", "ON", "OFF")
-	TEXTE("gris", 934, 510, 25, "g", "MODE") TEXTE("cyan", 1314, 510, 28, "d", mode) TEXTE("gris", 934, 552, 25, "g", "COVERAGE") TEXTE("blanc", 1314, 552, 28, "d", "2 X 150 DEG")
-	TEXTE("gris", 934, 594, 25, "g", "TRACKS") TEXTE("blanc", 1314, 594, 28, "d", "0")
-	BLOC(914, 670, 422, 200, "TRACK LIST") TEXTE("gris", 1125, 780, 28, "m", "NO TRACK")
+	VAL("cyan", CX + R / 2 + 6, CY + 16, 22, "g", "%.0f", E.."DEMI") VAL("cyan", CX + R - 6, CY + 16, 22, "d", "%.0f NM", O.."PORTEE")
+	TEXTE("gris", 800, 84, 22, "d", "RADAR") ETAT(800, 112, 24, "d", "CDE_RADAR_MISSION", {{"OFF", "ambre", -1, 0.5}})
+	est("CDE_RADAR_MISSION", 1, function() ETAT(800, 112, 24, "d", "ORD_RADAR_MODE", {{"AIR", "cyan", 0.5, 1.5}, {"SEA", "cyan", 1.5, 2.5}, {"MIXED", "cyan", 2.5, 3.5}}) end)
+	VAL("blanc", 800, 750, 24, "d", "%.0f TRACKS", E.."NB") SI(E.."CACHES", 0.5, 99, function() VAL("ambre", 800, 720, 22, "d", "%.0f NOT DRAWN", E.."CACHES") end)
 end
+local FORMES = {{{0, -12}, {10, 8}, {-10, 8}}, {{-13, -3}, {13, -3}, {7, 8}, {-7, 8}}, {{-9, -9}, {9, -9}, {9, 9}, {-9, 9}}} -- avion, navire, sol
+local function symboles() -- mêmes pièces pour la carte et pour la vue de la tourelle
+	local k = 0
+	for id, nb in ipairs(OP.places) do for _ = 1, nb do
+		k = k + 1
+		local S, c = E.."S"..k, COULEURS[id]
+		REPERE(CX, CY, {dx = {S.."X", 1}, dy = {S.."Y", 1}}, function()
+			for f, pts in ipairs(FORMES) do est(S, f, function() LIGNES(c, pts, 3, true) end) end
+			SI(S, 0.5, 3.5, function() VAL(c, 15, -14, 20, "g", "%.0f", S.."N") end)
+			TRAIT_MOBILE(c, S.."V", 2.5, K)
+		end)
+	end end
+	est(E.."SELV", 1, function() REPERE(CX, CY, {dx = {E.."SELX", 1}, dy = {E.."SELY", 1}}, function()
+		for _, a in ipairs({-1, 1}) do for _, b in ipairs({-1, 1}) do LIGNES("blanc", {{20 * a, 10 * b}, {20 * a, 20 * b}, {10 * a, 20 * b}}, 3) end end
+	end) end)
+end
+local function ecoute()
+	est("CDE_AUTOPROTECTION", 1, function() CERCLE("vert", CX, CY, R * 0.8, 2) end)
+	est("CDE_AUTOPROTECTION", 0, function() TEXTE("ambre", CX, CY + 90, 32, "m", "RECEIVER OFF") end)
+	for k = 1, 12 do
+		local p = "EOP_E"..k
+		SI(p, 0.5, 3.5, function()
+			REPERE(CX, CY, {rot = {p.."R", 1}}, function() RECT("gris", -1.5, -R, 3, R * 0.2) end)
+			REPERE(CX, CY, {dx = {p.."X", 1}, dy = {p.."Y", 1}}, function()
+				VAL("blanc", 16, 0, 20, "g", "%s", p.."NOM")
+				for j, c in ipairs({"vert", "ambre", "rouge"}) do est(p, j, function() LIGNES(c, {{0, -11}, {11, 0}, {0, 11}, {-11, 0}}, 4, true) end) end
+			end)
+		end)
+	end
+	VAL("blanc", 800, 750, 24, "d", "%.0f EMITTERS", E.."NB")
+end
+local function tourelle()
+	BOITE("noir", "trait", 24, 64, 782, 702, 3)
+	local v = OP.vue
+	for _, a in ipairs({-1, 1}) do
+		for _, b in ipairs({-1, 1}) do LIGNES("blanc", {{CX + v * a, CY + (v - 40) * b}, {CX + v * a, CY + v * b}, {CX + (v - 40) * a, CY + v * b}}, 3) end
+		RECT("blanc", CX + (a < 0 and -90 or 30), CY - 1, 60, 3) RECT("blanc", CX - 1, CY + (a < 0 and -90 or 30), 3, 60)
+	end
+	est("CDE_OPTRONIQUE_MISSION", 0, function() TEXTE("ambre", CX, CY + 130, 38, "m", "TURRET OFF") end)
+	est("CDE_OPTRONIQUE_MISSION", 1, function()
+		TEXTE("gris", 40, 90, 23, "g", "AZ") VAL("vert", 200, 90, 28, "d", "%+.1f", "TUR_AZ") TEXTE("gris", 40, 122, 23, "g", "EL") VAL("vert", 200, 122, 28, "d", "%+.1f", "TUR_SITE")
+		TEXTE("gris", 620, 90, 23, "g", "FOV") VAL("vert", 790, 90, 28, "d", "%.1f", "TUR_CHAMP")
+		ETAT(CX, 90, 28, "m", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}})
+		SI("TUR_PISTE", 0.5, 1e6, function() VAL("vert", CX, 122, 26, "m", "TRK %.0f", "TUR_PISTE") end)
+		SI("TUR_DIST", 0.01, 1e6, function() VAL("vert", 790, 122, 28, "d", "%.1f NM", "TUR_DIST") end)
+		VAL("vert", 40, 746, 24, "g", "%s", "EOP_TURLAT") VAL("vert", 230, 746, 24, "g", "%s", "EOP_TURLON")
+		TEXTE("gris", 790, 746, 22, "d", "SYMBOLIC VIEW")
+		-- direction vue de dessus, et site à droite
+		CERCLE("trait", 78, 660, 40, 2) REPERE(78, 660, {rot = {"EOP_TURR", 1}}, function() RECT("cyan", -1.5, -40, 3, 40) end) RECT("vert", 75, 655, 6, 12)
+		RECT("trait", 780, 200, 3, 440) for s = -90, 20, 30 do RECT("gris", 768, 280 - s * 4, 12, 2) end
+		SI("TUR_SITE", -90.5, 20.5, function() REPERE(780, 280, {dy = {"TUR_SITE", -4}}, function() POLY("cyan", {{-4, 0}, {-20, -9}, {-20, 9}}) end) end)
+	end)
+end
+local function liaison()
+	ETAT(24, 150, 26, "g", "L16_ETAT", {{"L16 OFF", "ambre", -0.5, 0.5}, {"NET ENTRY", "ambre", 0.5, 1.5}, {"IN NET", "vert", 1.5, 2.5}})
+	SI("L16_ETAT", 1.5, 2.5, function() VAL("vert", 24, 690, 24, "g", "%.0f UNITS", "L16_NB") end)
+end
+
+local X, L = 822, 516 -- colonne de droite
+local function piste()
+	BLOC(X, 64, L, 254, "SELECTED TRACK")
+	est(E.."D", 0, function() TEXTE("gris", X + L / 2, 200, 30, "m", "NO TRACK SELECTED") end)
+	SI(E.."D", 0.5, 4.5, function()
+		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, X + 14, 126, 34, "g", "TRK %.0f", E.."DNUM") TEXTE(c, X + L - 14, 126, 30, "d", NOMS[k]) end) end
+		VAL("blanc", X + 196, 126, 28, "g", "%s", E.."DNOM")
+		local a, b = X + 14, X + 272
+		ligne(a, 168, 226, "BEARING", "%03.0f", E.."DBRG") ligne(b, 168, 230, "RANGE", "%.1f NM", E.."DDIST")
+		ligne(a, 206, 226, "COURSE", "%03.0f", E.."DRTE") ligne(b, 206, 230, "SPEED", "%.0f KT", E.."DVIT")
+		ligne(a, 244, 226, "LEVEL", "%s", E.."DALT") TEXTE("gris", b, 244, 23, "g", "AGE") VALC({{"vert", -1, 15}, {"ambre", 15, 1e6}}, b + 230, 244, 27, "d", "%.0f S", E.."DAGE")
+		ligne(a, 284, L - 28, "SOURCE", "%s", E.."DSRC")
+	end)
+end
+local Y, H = 326, 440
+local function liste()
+	BLOC(X, Y, L, H) RECT("pan2", X + 2, Y + 2, L - 4, 36)
+	for _, q in ipairs({{0.5, 1.5, "AIR TRACKS"}, {1.5, 2.5, "SURFACE TRACKS"}, {2.5, 3.5, "EMITTERS"}, {3.5, 4.5, "ALL TRACKS"}, {4.5, 5.5, "LINK 16 TRACKS"}}) do SI(PAGE_OP, q[1], q[2], function() TEXTE("blanc", X + 14, Y + 21, 24, "g", q[3]) end) end
+	est(E.."NB", 0, function() TEXTE("gris", X + L / 2, Y + 200, 28, "m", "NOTHING RECEIVED") end)
+	for r = 1, OP.lignes do
+		local y, p = Y + 22 + r * 39, E.."L"..r
+		est(E.."RANG", r, function() RECT("choix", X + 4, y - 18, L - 8, 36) end)
+		for k, c in ipairs(COULEURS) do est(p, k, function() RECT(c, X + 12, y - 11, 12, 22) end) end
+		SI(p, 0.5, 4.5, function() VAL("blanc", X + 88, y, 25, "d", "%.0f", p.."N") VAL("blanc", X + 104, y, 25, "g", "%s", p.."NOM") VAL("blanc", X + 376, y, 25, "d", "%s", p.."POS") VAL("gris", X + L - 14, y, 25, "d", "%s", p.."FIN") end)
+	end
+end
+local function comms()
+	BLOC(X, Y, L, H, "RADIOS")
+	TEXTE("gris", X + 400, Y + 21, 22, "d", "RX") TEXTE("gris", X + 490, Y + 21, 22, "d", "TX")
+	for k, q in ipairs(OP.radios) do
+		local y = Y + 24 + k * 30
+		est(O.."RADIO", k, function() RECT("choix", X + 4, y - 15, L - 8, 30) end)
+		TEXTE("blanc", X + 14, y, 24, "g", q[2])
+		if q[3] then SI(q[3], 1, 1000, function() VAL("vert", X + 300, y, 24, "d", "%.3f", q[3]) end) end
+		est(C..q[1], 1, function() TEXTE("vert", X + 400, y, 24, "d", "ON") end)
+		est(O.."EMIS", k, function() est(E.."MODE", 3, function() TEXTE("ambre", X + 490, y, 24, "d", "TX") end) SI(E.."MODE", 0, 2.5, function() TEXTE("gris", X + 490, y, 24, "d", "SET") end) end)
+	end
+	RECT("trait", X + 12, Y + 286, L - 24, 2)
+	for k, q in ipairs(OP.volumes) do ligne(k % 2 == 1 and X + 14 or X + 272, Y + 306 + math.floor((k - 1) / 2) * 27, k % 2 == 1 and 226 or 230, q[2], "%.0f", E.."VOL"..k) end
+	ligne(X + 14, Y + 418, 226, "HEARD LEVEL", "%.0f", E.."NIVEAU", "vert")
+	VAL("vert", X + L - 14, Y + 418, 24, "d", "%s", E.."AVEC")
+end
+local function actions()
+	BLOC(X, Y, L, H, "ACTIONS")
+	for k, t in ipairs(OP.actions) do
+		local y = Y + 28 + k * 28
+		est(O.."ACTION", k, function() RECT("choix", X + 4, y - 14, L - 8, 28) end)
+		TEXTE("blanc", X + 24, y, 23, "g", t)
+	end
+end
+local function bandeau()
+	BOITE("pan", "trait", 24, 774, 1314, 112, 2)
+	VAL("cyan", 38, 796, 26, "g", "%s", E.."AIDE") est(E.."DIT", 1, function() VAL("ambre", 1324, 796, 25, "d", "%s", O.."MSG") end)
+	-- écoutes : allumées en vert ; grises en veille
+	TEXTE("gris", 38, 830, 22, "g", "RX")
+	for k, q in ipairs(OP.ecoutes) do
+		local x = 134 + (k - 1) * 106
+		est(C..q[1], 0, function() TEXTE("trait", x, 830, 22, "m", q[2]) end)
+		est(C..q[1], 1, function() est(E.."MODE", 1, function() TEXTE("gris", x, 830, 22, "m", q[2]) end) SI(E.."MODE", 1.5, 3.5, function() TEXTE("vert", x, 830, 22, "m", q[2]) end) end)
+	end
+	ETAT(38, 864, 24, "g", E.."MODE", {{"STANDBY", "gris", 0.5, 1.5}, {"LISTEN", "vert", 1.5, 2.5}, {"TRANSMIT", "ambre", 2.5, 3.5}})
+	VAL("blanc", 240, 864, 24, "g", "INTERCOM LINE %.0f", E.."LIGNE")
+	SI(E.."PARLE", 0.5, 5.5, function() VAL("ambre", 540, 864, 24, "g", "STATION %.0f SPEAKING", E.."PARLE") end)
+	TEXTE("gris", 900, 864, 24, "g", "OXYGEN") ETAT(1030, 864, 24, "g", E.."OXY", {{"NORMAL", "vert", -0.5, 0.5}, {"100", "cyan", 0.5, 1.5}, {"EMERGENCY", "ambre", 1.5, 2.5}})
+	SI("S_CAB_ALT", 10000, 99999, function() TEXTE("rouge", 1324, 864, 24, "d", "USE MASK") end)
+end
+
 PAGE(function()
 	RECT("pan2", 0, 0, LARGEUR, 54) RECT("trait", 0, 54, LARGEUR, 3)
 	TEXTE("cyan", 24, 29, 30, "g", "STATION "..N) VAL("blanc", 1336, 29, 32, "d", "%s", "NAV_HEURE")
-	SI("CHRONO_OP"..N, 0.5, 1e9, function() VAL("cyan", 1150, 29, 28, "d", "CHR %.0f S", "CHRONO_OP"..N) end)
-	SI("APPEL_OP"..N, 0.5, 1.5, function() TEXTE("ambre", 880, 29, 30, "g", "CALL") end) SI("APPEL_POSTE", 0.5, 1.5, function() TEXTE("ambre", 620, 29, 30, "g", "COCKPIT CALL") end)
-	SI(PAGE_OP, -0.5, 0.5, function() TEXTE("gris", 680, 470, 40, "m", "DISPLAY OFF") end)
-	SI(PAGE_OP, 0.5, 2.5, function() carte("SEARCH") end)
-	page(1, "AIR PICTURE", function() end) page(2, "SURFACE PICTURE", function() end)
-	page(3, "ELECTRONIC SUPPORT", function()
-		rose(10) avion() porteur()
-		SI("CDE_AUTOPROTECTION", 0.5, 1.5, function() CERCLE("vert", CX, CY, R * 0.75, 3) end)
-		BLOC(914, 404, 422, 250, "RECEIVER") choix(468, "WARNING SET", "CDE_AUTOPROTECTION", "ON", "OFF")
-		TEXTE("gris", 934, 510, 25, "g", "BANDS") TEXTE("blanc", 1314, 510, 28, "d", "C TO K") TEXTE("gris", 934, 552, 25, "g", "EMITTERS") TEXTE("blanc", 1314, 552, 28, "d", "0")
-		BLOC(914, 670, 422, 200, "EMITTER LIST") TEXTE("gris", 1125, 780, 28, "m", "NO EMITTER")
+	SI("CHRONO_OP"..N, 0.5, 1e9, function() VAL("cyan", 1220, 29, 26, "d", "CHR %.0f S", "CHRONO_OP"..N) end)
+	est("APPEL_OP"..N, 1, function() TEXTE("ambre", 960, 29, 28, "g", "CALL") end) est("APPEL_POSTE", 1, function() TEXTE("ambre", 730, 29, 28, "g", "COCKPIT CALL") end)
+	est(PAGE_OP, 0, function() TEXTE("gris", 680, 470, 40, "m", "DISPLAY OFF") end)
+	for k, t in ipairs({"AIR PICTURE", "SURFACE PICTURE", "ELECTRONIC SUPPORT", "ELECTRO OPTICAL TURRET", "LINK 16"}) do est(PAGE_OP, k, function() TEXTE("blanc", 230, 29, 32, "g", t) end) end
+	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle) est(PAGE_OP, 5, liaison)
+	SI(PAGE_OP, 0.5, 5.5, function()
+		est(E.."ROSE", 1, rose) est(E.."CARTE", 1, carte)
+		symboles() piste() bandeau()
+		SI(MENU, 1.5, 3.5, liste) est(MENU, 1, comms) est(MENU, 4, actions)
 	end)
-	page(4, "ELECTRO OPTICAL TURRET", function()
-		BOITE("noir", "trait", 24, 72, 866, 798, 3)
-		for _, k in ipairs({-1, 1}) do RECT("blanc", CX + 17 + (k < 0 and -90 or 30), 470, 60, 3) RECT("blanc", CX + 16, k < 0 and 382 or 502, 3, 60) end
-		SI("CDE_OPTRONIQUE_MISSION", -0.5, 0.5, function() TEXTE("ambre", CX + 17, 620, 40, "m", "TURRET OFF") end)
-		SI("CDE_OPTRONIQUE_MISSION", 0.5, 1.5, function() TEXTE("vert", CX + 17, 620, 40, "m", "TURRET READY") TEXTE("gris", CX + 17, 670, 28, "m", "NO VIDEO") end)
-		porteur() BLOC(914, 404, 422, 466, "TURRET") choix(468, "POWER", "CDE_OPTRONIQUE_MISSION", "ON", "OFF")
-		for i, l in ipairs({{"AZIMUTH", "0"}, {"ELEVATION", "0"}, {"FIELD OF VIEW", "WIDE"}, {"LASER", "SAFE"}}) do TEXTE("gris", 934, 468 + i * 42, 25, "g", l[1]) TEXTE("blanc", 1314, 468 + i * 42, 28, "d", l[2]) end
-	end)
-	page(5, "LINK 16", function()
-		BLOC(24, 72, 866, 798, "NETWORK")
-		TEXTE("gris", 60, 150, 28, "g", "TERMINAL") ETAT(850, 150, 32, "d", "CDE_LIAISON_16", {{"IN NET", "vert", 0.5, 1e9}, {"OFF", "ambre", -1e9, 0.5}})
-		TEXTE("gris", 60, 206, 28, "g", "NET TIME") VAL("blanc", 850, 206, 32, "d", "%s", "NAV_HEURE") TEXTE("gris", 60, 262, 28, "g", "ROLE") TEXTE("blanc", 850, 262, 32, "d", "C2 / AEW")
-		RECT("trait", 60, 306, 790, 3) TEXTE("blanc", 60, 344, 28, "g", "PARTICIPANTS") TEXTE("blanc", 850, 344, 32, "d", "1") TEXTE("vert", 60, 400, 30, "g", "OWN SHIP") VAL("vert", 850, 400, 30, "d", "%.0f FT", "S_ALT")
-		TEXTE("gris", 457, 640, 30, "m", "NO OTHER PARTICIPANT") porteur()
-		BLOC(914, 404, 422, 466, "DATALINK") choix(468, "POWER", "CDE_LIAISON_16", "ON", "OFF")
-	end)
+	SI("ALERTE_OP", 0.5, 5.5, function() RECT("rouge", 0, 0, LARGEUR, 57) VAL("blanc", 680, 30, 36, "m", "GENERAL ALERT  -  STATION %.0f", "ALERTE_OP") end)
 end)
