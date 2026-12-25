@@ -3,7 +3,8 @@
 local POIDS = 36000 * 9.81
 local function jambe(t)
 	return {
-		mass = t.masse, damage_element = t.piece, wheel_axle_offset = 0,
+		mass = t.masse, damage_element = t.piece, collision_shell_name = t.forme, -- forme de la roue dans GlobalEye_FR_collision.edm (indispensable : c'est elle qui touche le sol)
+		 wheel_axle_offset = 0,
 		self_attitude = false, yaw_limit = t.braquage or 0, damper_coeff = 100, moment_limit = t.braquage and 4000 or nil,
 		amortizer_min_length = 0, amortizer_max_length = t.course, amortizer_basic_length = t.course, amortizer_reduce_length = t.course,
 		amortizer_spring_force_factor = t.ressort, amortizer_spring_force_factor_rate = 3, amortizer_static_force = t.charge * 1.45,
@@ -16,13 +17,13 @@ local function jambe(t)
 		arg_post = t.post, arg_amortizer = t.amortisseur, arg_wheel_rotation = t.rotation, arg_wheel_yaw = t.braquage and 2 or nil, arg_wheel_damage = t.degat,
 	}
 end
-local function principal(piece, post, amortisseur, rotation, degat)
-	return jambe({masse = 350, piece = piece, course = 0.218, charge = POIDS * 0.46, ressort = 3.0e7, frottement = 2.0e5, rayon = 0.43, inertie = 9, lateral = 0.75, frein = 58000,
+local function principal(forme, piece, post, amortisseur, rotation, degat)
+	return jambe({forme = forme, masse = 350, piece = piece, course = 0.218, charge = POIDS * 0.46, ressort = 3.0e7, frottement = 2.0e5, rayon = 0.43, inertie = 9, lateral = 0.75, frein = 58000,
 		post = post, amortisseur = amortisseur, rotation = rotation, degat = degat})
 end
 suspension = {
-	jambe({masse = 110, piece = 83, course = 0.18, charge = POIDS * 0.08, ressort = 7.0e6, frottement = 3.5e4, rayon = 0.27, inertie = 1.2, lateral = 0.85, braquage = math.rad(75),
+	jambe({forme = "WHEEL_F", masse = 110, piece = 83, course = 0.18, charge = POIDS * 0.08, ressort = 7.0e6, frottement = 3.5e4, rayon = 0.27, inertie = 1.2, lateral = 0.85, braquage = math.rad(75),
 		post = 0, amortisseur = 1, rotation = 101, degat = 135}),
-	principal(84, 5, 6, 103, 136),
-	principal(85, 3, 4, 102, 137),
+	principal("WHEEL_L", 84, 5, 6, 103, 136),
+	principal("WHEEL_R", 85, 3, 4, 102, 137),
 }

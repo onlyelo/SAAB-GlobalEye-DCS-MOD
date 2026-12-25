@@ -67,7 +67,8 @@ inline void sorties() {
 // pièces mobiles extérieures
 inline void arguments(float* d, size_t n) {
 	auto s = [&](size_t i, double v) { if (i < n) d[i] = (float)v; }; double t = A.e.t;
-	s(0, A.jambe[0]); s(3, A.jambe[1]); s(5, A.jambe[2]); s(2, borner(A.roue / 65, -1, 1));
+	s(0, A.jambe[0]); s(5, A.jambe[1]); s(3, A.jambe[2]); s(2, borner(A.roue / 65, -1, 1));
+	const size_t AM[3] = {1, 6, 4}; for (int i = 0; i < 3; i++) { if (AM[i] < n) A.arg_susp[i] = d[AM[i]]; s(AM[i], borner(1 - A.susp[i] / 0.16, -0.4, 1)); } // sur ce modèle : 1 = détendu, 0 = posé, -0,4 = enfoncé
 	double v = A.volets / 30; s(9, v); s(10, v); s(13, A.becs); s(14, A.becs);
 	s(11, borner(A.gau / 25, -1, 1)); s(12, borner(A.gau / 25, -1, 1)); s(15, borner(A.prof / 20, -1, 1)); s(16, borner(A.prof / 20, -1, 1)); s(17, borner(A.dir / 30, -1, 1)); s(120, A.spo_d); s(123, A.spo_g);
 	static double r[2] = {}, a[3] = {}, av = 0; double dt = borner(t - av, 0, 0.2); av = t;

@@ -1,3 +1,4 @@
+import math
 """Export de l'avion au format DCS (EDM). Blender 4.5 :
   blender.exe -b blender/globaleye_edm.blend --python scripts/edm/exporter.py -- exterieur|cockpit|collision
 Travaille en memoire sur la copie d'export : le .blend n'est pas enregistre."""
@@ -235,8 +236,28 @@ else:
         P[f'FLAP_{l}_IN'] = pts([f'VOLET_{c}1']); P[f'FLAP_{l}_OUT'] = pts([f'VOLET_{c}2']); P[f'AILERON_{l}'] = pts([f'AILERON_{c}'])
         P[f'STABILIZER_{l}_IN'] = pts([f'STAB_{c}_INT']); P[f'STABILIZER_{l}_OUT'] = pts([f'STAB_{c}_EXT']); P[f'ELEVATOR_{l}'] = pts([f'PROFONDEUR_{c}'])
         P[f'ENGINE_{l}'] = pts([f'NACELLE_{c}_LEVRE', f'NACELLE_{c}_ENTREE', f'NACELLE_{c}_CAPOT', f'NACELLE_{c}_INVERSEUR'])
+    # roues : le jeu pose l'avion au sol sur les formes WHEEL_F, WHEEL_L et WHEEL_R (sans elles il traverse la piste).
+    # Position jambe detendue (sur ce modele : arguments 1, 4 et 6 a 1), qui suit la sortie du train.
+    ROUES = {'WHEEL_F': (0, ['ROUE_AV_G', 'ROUE_AV_D']), 'WHEEL_L': (5, ['ROUE_PRINC_G_INT', 'ROUE_PRINC_G_EXT']), 'WHEEL_R': (3, ['ROUE_PRINC_D_INT', 'ROUE_PRINC_D_EXT'])}
+    for o in bpy.data.objects:
+        if o.animation_data and o.animation_data.action and o.animation_data.action.name.split('_')[0] in ('2', '101', '102', '103'):
+            S.frame_set(100); o.animation_data_clear()
+    trajet = {k: [] for k in ROUES}; forme = {}
+    for image in range(100, 201, 10):
+        S.frame_set(image)
+        for k, (arg, noms) in ROUES.items():
+            p = [bpy.data.objects[x].matrix_world @ Vector(b) for x in noms for b in bpy.data.objects[x].bound_box]
+            lo, hi = (Vector([g(v[i] for v in p) for i in range(3)]) for g in (min, max)); trajet[k].append((image, (lo + hi) / 2))
+            if image == 200: forme[k] = ((hi.z - lo.z) / 2, (hi.y - lo.y) / 2); print('ROUE', k, [round(v, 3) for v in (lo + hi) / 2], 'bas', round(lo.z, 3), 'rayon', round(forme[k][0], 3), 'demi-largeur', round(forme[k][1], 3))
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     n = 0
+    for k, (arg, noms) in ROUES.items():
+        r, l = forme[k]; bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=r, radius2=r, depth=2 * l, matrix=Matrix.Rotation(math.pi / 2, 4, 'X'))
+        bmesh.ops.triangulate(bm, faces=bm.faces); me = bpy.data.meshes.new(k); bm.to_mesh(me); n += len(me.polygons); bm.free()
+        o = bpy.data.objects.new(k, me); C['Export'].objects.link(o); o.EDMProps.SPECIAL_TYPE = 'COLLISION_SHELL'
+        o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{k}')
+        for image, c in trajet[k]: o.location = c; o.keyframe_insert('location', frame=image)
     for nom, p in P.items():
         if len(p) < 4: print('VIDE', nom); continue
         bm = bmesh.new()

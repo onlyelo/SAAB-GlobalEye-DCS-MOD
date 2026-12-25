@@ -24,8 +24,13 @@ local function poser(e, o)
 	if o.parent then e.parent_element = o.parent.name end
 	if o.x or o.y then e.init_pos = {o.x or 0, o.y or 0, 0} end
 	if o.rot then e.init_rot = {o.rot, 0, 0} end
-	if o.p then e.element_params = o.p end
-	if o.c then e.controllers = o.c end
+	local p, c = {}, {}
+	for _, v in ipairs(o.p or {}) do p[#p + 1] = v end
+	for _, v in ipairs(o.c or {}) do c[#c + 1] = v end
+	p[#p + 1] = "ALIM_ECRAN_4" -- écran noir sans courant
+	c[#c + 1] = {"parameter_in_range", #p - 1, 0.5, 1.5}
+	e.element_params = p
+	e.controllers = c
 	Add(e)
 	return e
 end

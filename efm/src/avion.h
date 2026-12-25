@@ -43,7 +43,7 @@ struct Avion {
 	// air
 	double air[2] = {}, cab_p = 101325, cab_alt = 0, cab_vs = 0, cab_dp = 0, temp_cab[3] = {21, 21, 20}; bool pack[2] = {};
 	// train
-	double jambe[3] = {1, 1, 1}, frein[2] = {}, roue = 0, frein_t[2] = {20, 20}, accu = 1; bool jambe_panne[3] = {}, autofrein = false; double susp[3] = {}, vroue[3] = {};
+	double jambe[3] = {1, 1, 1}, frein[2] = {}, roue = 0, frein_t[2] = {20, 20}, accu = 1; bool jambe_panne[3] = {}, autofrein = false; double arg_susp[3] = {}, susp[3] = {}, vroue[3] = {};
 	double frein_axe[2] = {}, ordre_frein = 0;
 	// dégâts
 	double aile[2] = {1, 1}, empennage = 1, derive = 1; bool immortel = false;
