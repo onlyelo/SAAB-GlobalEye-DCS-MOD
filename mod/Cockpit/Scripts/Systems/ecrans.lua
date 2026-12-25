@@ -8,7 +8,7 @@ local alim = {}
 for e, b in pairs(BARRE) do alim[#alim + 1] = {get_param_handle("ALIM_"..e), get_param_handle(b == "M" and "ALIM_MISSION" or "ALIM_BARRE_"..b)} end
 function sur_temps() for _, q in ipairs(alim) do q[1]:set(q[2]:get()) end end
 -- Un texte encore vide compte comme un nombre et fait planter le jeu : on les remplit tous dès le chargement.
-for _, k in ipairs({"S_FMA_AT", "S_FMA_LAT", "S_FMA_VER", "S_FMA_LAT_ARME", "S_FMA_VER_ARME"}) do get_param_handle(k):set(" ") end
+for _, k in ipairs({"NAV_LAT", "NAV_LON", "NAV_HEURE", "NAV_NOM", "S_FMA_AT", "S_FMA_LAT", "S_FMA_VER", "S_FMA_LAT_ARME", "S_FMA_VER_ARME"}) do get_param_handle(k):set(" ") end
 for i = 1, 14 do get_param_handle("CAS_T"..i):set("-") get_param_handle("FPL_NOM"..i):set("-") end
 local page = get_param_handle("PAGE_BAS")
 local portee, voulu = get_param_handle("NAV_PORTEE"), get_param_handle("NAV_ACTIF_VOULU")

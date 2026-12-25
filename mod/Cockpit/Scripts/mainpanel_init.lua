@@ -71,6 +71,8 @@ LUM_OP5_INT_LUM = jauge(7508, "LUM_OP5_INT_LUM", 0, 1)
 LUM_OP5_AUD_ECLAIR = jauge(7511, "LUM_OP5_AUD_ECLAIR", 0, 1)
 LUM_OP5_HAUT_LUM = jauge(7513, "LUM_OP5_HAUT_LUM", 0, 1)
 LUM_OP5_LUM_ECRAN = jauge(7550, "LUM_OP5_LUM_ECRAN", 0, 1)
+-- Plafonnier de la salle de mission (Systems/operateurs.lua)
+LUM_CABINE = jauge(7900, "LUM_CABINE", 0, 1)
 -- Voyants
 LAMPE_ALARME_TRAIN_MUTE = jauge(3012, "LAMPE_ALARME_TRAIN_MUTE", 0, 1)
 LAMPE_TRAIN_SECOURS = jauge(3013, "LAMPE_TRAIN_SECOURS", 0, 1)

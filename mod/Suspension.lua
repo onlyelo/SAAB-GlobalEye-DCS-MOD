@@ -11,7 +11,7 @@ local function jambe(t)
 		amortizer_direct_damper_force_factor = t.frottement, amortizer_back_damper_force_factor = t.frottement * 1.3,
 		allowable_hard_contact_length = t.course + 0.05,
 		wheel_radius = t.rayon, wheel_moment_of_inertia = t.inertie,
-		wheel_static_friction_factor = 0.80, wheel_glide_friction_factor = 0.45, wheel_side_friction_factor = t.lateral, wheel_roll_friction_factor = 0.02,
+		wheel_static_friction_factor = 0.80, wheel_glide_friction_factor = 0.45, wheel_side_friction_factor = t.lateral, wheel_roll_friction_factor = 0.012,
 		wheel_brake_moment_max = t.frein or 0, wheel_kz_factor = 0.3, noise_k = 0.15, wheel_damage_force_factor = 450, wheel_damage_speed = 115,
 		anti_skid_installed = t.frein ~= nil, anti_skid_improved = t.frein ~= nil, anti_skid_gain = 200,
 		arg_post = t.post, arg_amortizer = t.amortisseur, arg_wheel_rotation = t.rotation, arg_wheel_yaw = t.braquage and 2 or -1, arg_wheel_damage = t.degat,

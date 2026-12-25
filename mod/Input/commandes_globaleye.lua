@@ -83,6 +83,10 @@ return function(folder, _, clavier, env, res)
 	for i, titre in ipairs({"planche de bord", "écran de navigation", "pylône central", "console gauche", "panneau du plafond", "écran de vol"}) do
 		ajouter({combos = combo(tostring(i), {"LCtrl"}), down = env["iCommandViewSnapView"..(i - 1)], up = env.iCommandViewSnapViewStop, name = _("Vue : "..titre), category = _('View Cockpit')})
 	end
+	-- Places de l'équipage : 1 à 7
+	for i, titre in ipairs({"pilote", "copilote", "opérateur 1", "opérateur 2", "opérateur 3", "opérateur 4", "opérateur 5"}) do
+		ajouter({combos = combo(tostring(i)), down = env.iCommandViewCockpitChangeSeat, value_down = i, name = _("Aller à la place : "..titre), category = _('View Cockpit')})
+	end
 	-- La plus utile reste affichée sans garder la touche enfoncée.
 	ajouter({combos = combo("J", {"LAlt"}), down = env.iCommandViewSnapView1, name = _("Vue : écran de navigation, à garder"), category = _('View Cockpit')})
 	ajouter({combos = combo("H", {"LAlt"}), down = env.iCommandViewSnapViewStop, name = _("Vue : retour à la vue normale"), category = _('View Cockpit')})

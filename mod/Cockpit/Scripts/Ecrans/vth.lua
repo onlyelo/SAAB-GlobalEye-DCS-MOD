@@ -48,25 +48,25 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	end) end)
 	LIGNES(V, {{0, -120}, {-4, -114}, {4, -114}}, 1.2, true)
 	-- vitesse
-	for _, z in ipairs({{-74, 63}, {11, 63}}) do FENETRE(BORDS(-206, z[1], 62, z[2]), function() REPERE(-150, 0, {dy = {"E_CAS", 1.6}}, function()
+	for _, z in ipairs({{-70, 59}, {11, 63}}) do FENETRE(BORDS(-206, z[1], 62, z[2]), function() REPERE(-150, 0, {dy = {"E_CAS", 1.6}}, function()
 		for v = 40, 420, 10 do RECT(V, v % 20 == 0 and -8 or -5, -v * 1.6 - 0.6, v % 20 == 0 and 8 or 5, 1.2) end
 		for v = 40, 420, 20 do TEXTE(V, -12, -v * 1.6, 11, "d", tostring(v)) end
 	end) end) end
 	RECT(V, -150.6, -74, 1.2, 148)
 	CADRE(V, -200, -10, 46, 20, 1.2) VAL(V, -157, 0, 14, "d", "%.0f", "S_CAS")
-	SI("S_EN_MACH", -0.5, 0.5, function() VAL(V, -172, -83, 12, "m", "%.0f", "S_SEL_IAS") end) SI("S_EN_MACH", 0.5, 1.5, function() VAL(V, -172, -83, 12, "m", "M%.2f", "S_SEL_MACH") end)
-	SI("S_MACH", 0.3, 2, function() VAL(V, -172, 84, 12, "m", "M %.2f", "S_MACH") end)
-	VAL(V, -172, 98, 12, "m", "GS %.0f", "S_SOL")
+	SI("S_EN_MACH", -0.5, 0.5, function() VAL(V, -172, -89, 12, "m", "%.0f", "S_SEL_IAS") end) SI("S_EN_MACH", 0.5, 1.5, function() VAL(V, -172, -89, 12, "m", "M%.2f", "S_SEL_MACH") end)
+	SI("S_MACH", 0.4, 2, function() VAL(V, -172, 84, 12, "m", "M %.2f", "S_MACH") end)
+	VAL(V, -172, 102, 12, "m", "GS %.0f", "S_SOL")
 	-- altitude
-	for _, z in ipairs({{-74, 63}, {11, 63}}) do FENETRE(BORDS(144, z[1], 72, z[2]), function() REPERE(150, 0, {dy = {"E_ALT_RESTE", 0.16}}, function()
+	for _, z in ipairs({{-70, 59}, {11, 63}}) do FENETRE(BORDS(144, z[1], 72, z[2]), function() REPERE(150, 0, {dy = {"E_ALT_RESTE", 0.16}}, function()
 		for i = -8, 9 do RECT(V, 0, -i * 16 - 0.6, i % 2 == 0 and 8 or 5, 1.2) end
 		for i = -3, 4 do VAL(V, 12, -i * 32, 11, "g", "%.0f", "E_ALT_"..(i + 4)) end
 	end) end) end
 	RECT(V, 149.4, -74, 1.2, 148)
 	CADRE(V, 154, -10, 56, 20, 1.2) VAL(V, 207, 0, 14, "d", "%.0f", "E_ALT_10")
-	VAL(V, 178, -83, 12, "m", "%.0f", "S_SEL_ALT")
+	VAL(V, 178, -89, 12, "m", "%.0f", "S_SEL_ALT")
 	VAL(V, 178, 84, 12, "m", "VS %.0f", "E_VS_SIGNE")
-	SI("S_STD", 0.5, 1.5, function() TEXTE(V, 178, 98, 12, "m", "STD") end) SI("S_STD", -0.5, 0.5, function() VAL(V, 178, 98, 12, "m", "%.0f hPa", "S_QNH") end)
+	SI("S_STD", 0.5, 1.5, function() TEXTE(V, 178, 102, 12, "m", "STD") end) SI("S_STD", -0.5, 0.5, function() VAL(V, 178, 102, 12, "m", "%.0f hPa", "S_QNH") end)
 	SI("S_RA_VU", 0.5, 1.5, function() VAL(V, 0, 106, 15, "m", "%.0f", "E_RA") end)
 	SI("S_MINIMA_VU", 0.5, 1.5, function() TEXTE(V, 46, 106, 12, "g", "MINIMUMS") end)
 	-- modes
@@ -82,7 +82,7 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	-- point suivant hors approche
 	SI("E_ILS", -0.5, 0.5, function() SI("NAV_POINT", 0.5, 999, function() VAL(V, -140, 126, 12, "g", "%s", "NAV_NOM") VAL(V, 140, 126, 12, "d", "%.1f NM", "NAV_DIST") end) end)
 	-- décollage
-	SI("S_VVUES", 0.5, 1.5, function() VAL(V, -200, 112, 12, "g", "V1 %.0f", "S_V1") VAL(V, -200, 126, 12, "g", "VR %.0f", "S_VR") VAL(V, -200, 140, 12, "g", "V2 %.0f", "S_V2") end)
+	SI("S_VVUES", 0.5, 1.5, function() VAL(V, -196, 84, 11, "g", "V1 %.0f", "S_V1") VAL(V, -136, 84, 11, "g", "VR %.0f", "S_VR") VAL(V, -136, 102, 11, "g", "V2 %.0f", "S_V2") end)
 	-- alarmes
 	SI("E_DECRO", 0.5, 1.5, function() TEXTE(V, 0, 40, 24, "m", "STALL") end)
 	SI("S_AP_ALERTE", 0.5, 1.5, function() TEXTE(V, 0, -80, 16, "m", "AP OFF") end)

@@ -12,7 +12,7 @@ NOM = 'GlobalEye_FR'
 PREFIXE = 'gefr_'
 OEIL = (11.10, 0.53, 0.61)      # oeil du pilote gauche (repere Blender) = origine du modele du poste ; meme point dans mod/Views.lua et mainpanel_init.lua
 CLARTE_POSTE = 2.5   # ecrans et inscriptions du poste : lisibles en plein jour (juge en jeu)
-ECRANS_ACTIFS = ('ECRAN_1', 'ECRAN_2', 'ECRAN_3', 'ECRAN_4', 'ECRAN_SECOURS', 'ECRAN_LAT_G', 'ECRAN_LAT_D', 'AFF_PA_1', 'AFF_PA_2', 'AFF_PA_3', 'AFF_PA_4', 'AFF_RADIO_G', 'AFF_RADIO_D')   # ecrans dessines par le jeu : dalle noire au lieu de l'image fixe
+ECRANS_ACTIFS = ('ECRAN_1', 'ECRAN_2', 'ECRAN_3', 'ECRAN_4', 'ECRAN_SECOURS', 'ECRAN_LAT_G', 'ECRAN_LAT_D', 'AFF_PA_1', 'AFF_PA_2', 'AFF_PA_3', 'AFF_PA_4', 'AFF_RADIO_G', 'AFF_RADIO_D', 'ECRAN_OP_1', 'ECRAN_OP_2', 'ECRAN_OP_3', 'ECRAN_OP_4', 'ECRAN_OP_5')   # ecrans dessines par le jeu : dalle noire au lieu de l'image fixe
 BAISSE = {'LUM_ATT': 15, 'LUM_TRAIN': 10, 'LUM_ROULAGE': 5, 'LUM_AILE': 3}  # phares trop forts en jeu : puissance divisee
 T0 = time.time()
 S = bpy.data.scenes['Scene']
@@ -179,9 +179,12 @@ if QUOI == 'exterieur':
     textures('textures_utilisees.txt')
 elif QUOI == 'cockpit':
     garde = [o for o in objets('COCKPIT_0') if o.get('edm_type') != 'Connector'] + [bpy.data.objects[n] for n in ('CLOISON_POSTE', 'PORTE_POSTE', 'MARCHE_POSTE')]
+    # salle de mission : consoles, sieges et parois, pour les 5 places arriere
+    garde += objets('CB_CONSOLES') + [bpy.data.objects[n] for n in ('PAROI_CABINE', 'PLANCHER_CABINE', 'CASQUETTE_MISSION_D', 'CASQUETTE_MISSION_G', 'PLAFOND_MISSION', 'LUMIERE_MISSION_D', 'LUMIERE_MISSION_G', 'CLOISON_REPOS', 'RIDEAU_REPOS', 'CLOISON_ARRIERE', 'PORTE_ARRIERE', 'EQUIPEMENT_MISSION', 'CB_EQUIPEMENT_PLAFOND', 'CB_SORTIES', 'ARMOIRE_MISSION')]
     garde += [o for o in objets('CONNECTEURS_COCKPIT') if racine(o) in garde]
-    garde += [o for o in objets('LUMIERES_INT') if o['arg_lum'] > 3000 and o['arg_lum'] < 7000]
+    garde += [o for o in objets('LUMIERES_INT') if o['arg_lum'] > 3000 or o.name.startswith('LUM_MISSION')]
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
+    ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     ancre = bpy.data.objects.new('POSTE', None); C['Export'].objects.link(ancre)
     ancre.location = [-v for v in OEIL]
     # Viseur : son repere est mis d'aplomb (perpendiculaire a l'axe de l'avion), pour que les milliradians du dessin soient ceux du monde.
@@ -205,9 +208,9 @@ elif QUOI == 'cockpit':
     matieres()
     for o in garde:
         if o.type == 'MESH': o.EDMProps.TWO_SIDED = True; o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or -1)
-        elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = int(o['arg_lum'])
-    boite('BOITE_UTILE', 'USER_BOX', (-1.5, -2, -1.8), (2.5, 1.2, 1.2))
-    boite('BOITE_TOTALE', 'BOUNDING_BOX', (-1.6, -2.1, -1.9), (2.6, 1.3, 1.3))
+        elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = 7900 if o['arg_lum'] == 1710 else int(o['arg_lum'])
+    boite('BOITE_UTILE', 'USER_BOX', (-11.9, -2, -1.8), (2.5, 1.2, 1.2))
+    boite('BOITE_TOTALE', 'BOUNDING_BOX', (-12, -2.1, -1.9), (2.6, 1.3, 1.3))
     SORTIE = os.path.join(RACINE, 'mod', 'Cockpit', 'Shapes'); os.makedirs(SORTIE, exist_ok=True)
     print('POSTE', sum(o.type == 'MESH' for o in garde), 'pieces', sum(len(o.data.loop_triangles) or sum(len(p.vertices) - 2 for p in o.data.polygons) for o in garde if o.type == 'MESH'), 'triangles', sum(o.EDMProps.SPECIAL_TYPE == 'CONNECTOR' for o in garde if o.type == 'EMPTY'), 'connecteurs')
     exporter('Cockpit_GlobalEye.edm')

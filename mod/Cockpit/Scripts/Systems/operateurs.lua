@@ -7,6 +7,7 @@ local chrono, marche, appel, essai = {0, 0, 0, 0, 0}, {}, {}, {}
 local page, liste, groupes = {1, 2, 3, 4, 5}, {}, {}
 local MOLETTES = {"AUD_ECLAIR", "LUM_ECRAN", "RAD_LUM", "INT_LUM", "HAUT_LUM"}
 local function h(nom) return get_param_handle(nom) end
+local function lire_param(nom) return tonumber(h(nom):get()) or 0 end
 
 function sur_commande(nom, v)
 	local i, suf = tonumber(nom:sub(3, 3)), nom:sub(5)
@@ -32,6 +33,7 @@ function sur_commande(nom, v)
 end
 
 function sur_temps(dt)
+	h("LUM_CABINE"):set(math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5 and 0.8 or 0) -- plafonnier de la salle de mission
 	for i = 1, 5 do
 		local p = "OP"..i.."_"
 		if marche[i] then chrono[i] = chrono[i] + dt end

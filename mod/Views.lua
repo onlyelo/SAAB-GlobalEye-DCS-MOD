@@ -6,20 +6,29 @@ local function vue(champ, gauche, haut, x, y, z)
 	return {viewAngle = champ, hAngle = gauche, vAngle = haut, x_trans = x or 0, y_trans = y or 0, z_trans = z or 0, rollAngle = 0}
 end
 
+-- une place : œil, orientation du siège (degrés, positif à gauche), limites de tête {recul, avance, bas, haut, gauche, droite}
+local function place(oeil, azimut, t)
+	return {
+		CockpitLocalPoint			= oeil,
+		CockpitLocalPointAzimuth	= azimut,
+		CameraViewAngleLimits		= {20, 120},
+		CameraAngleRestriction		= {false, 90, 0.5},
+		CameraAngleLimits			= {170, -85, 90},
+		EyePoint					= {0.05, 0.08, 0},
+		ShoulderSize				= 0.2,
+		Allow360rotation			= false,
+		limits_6DOF					= {x = {t[1], t[2]}, y = {t[3], t[4]}, z = {t[5], t[6]}, roll = 90},
+	}
+end
+local PLACES = {
+	-- pilote : assez de place à droite pour passer au siège du copilote
+	place(OEIL, 0, {-0.45, 0.45, -0.35, 0.12, -0.20, 1.26}),
+	place({OEIL[1], OEIL[2], -OEIL[3]}, 0, {-0.45, 0.45, -0.35, 0.12, -1.26, 0.20}),
+}
+for i = 1, 5 do PLACES[2 + i] = place({4.20 - 1.05 * (i - 1), 0.42, 0.02}, 90, {-0.35, 0.45, -0.35, 0.25, -0.50, 0.50}) end
+
 ViewSettings = {
-	Cockpit = {
-		[1] = {
-			CockpitLocalPoint		= OEIL,
-			CameraViewAngleLimits	= {20, 120},
-			CameraAngleRestriction	= {false, 90, 0.5},
-			CameraAngleLimits		= {170, -85, 90},
-			EyePoint				= {0.05, 0.08, 0},
-			ShoulderSize			= 0.2,
-			Allow360rotation		= false,
-			-- assez de place à droite pour passer au siège du copilote
-			limits_6DOF				= {x = {-0.45, 0.45}, y = {-0.35, 0.12}, z = {-0.20, 1.26}, roll = 90},
-		},
-	},
+	Cockpit = PLACES,
 	Chase	= {LocalPoint = {-4.0, 3.5, 0.0}, AnglesDefault = {0, 0}},
 	Arcade	= {LocalPoint = {-42.0, 9.0, 0.0}, AnglesDefault = {0, -8}},
 }
@@ -42,3 +51,16 @@ SnapViews = {
 		[14]	= vue(75,   0,   0),						-- casque de réalité virtuelle
 	},
 }
+
+-- copilote : mêmes vues, en miroir
+local copilote = {}
+for i, v in ipairs(SnapViews[1]) do copilote[i] = {viewAngle = v.viewAngle, hAngle = -v.hAngle, vAngle = v.vAngle, x_trans = v.x_trans, y_trans = v.y_trans, z_trans = -v.z_trans, rollAngle = 0} end
+copilote[2] = vue(45, 29, -47, 0.12, 0, -0.20)
+SnapViews[2] = copilote
+-- opérateurs : écran, touches de la console, radios, panneau du haut
+for i = 3, 7 do
+	SnapViews[i] = {
+		vue(45, 0, -10, 0.15), vue(45, 0, -38, 0.10), vue(50, -30, -30, 0.05), vue(50, 30, -30, 0.05), vue(60, 0, 25), vue(35, 0, -10, 0.25), vue(80, 90, -5),
+		vue(75, 0, -10), vue(80, -90, -5), vue(75, 0, -16), vue(75, 0, -16), vue(75, 0, -16), vue(75, 0, -16), vue(75, 0, 0),
+	}
+end

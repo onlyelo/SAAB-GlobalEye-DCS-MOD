@@ -46,9 +46,9 @@ ecran("AFF_RADIO_D") -- 0.052 x 0.044 m
 ecran("VERRE_VISEUR") -- 0.208 x 0.1942 m
 -- ecran("ECRAN_TABLETTE_G") -- 0.236 x 0.174 m
 -- ecran("ECRAN_TABLETTE_D") -- 0.236 x 0.174 m
--- ecran("ECRAN_OP_1") -- 0.64 x 0.42 m
--- ecran("ECRAN_OP_2") -- 0.64 x 0.42 m
--- ecran("ECRAN_OP_3") -- 0.64 x 0.42 m
--- ecran("ECRAN_OP_4") -- 0.64 x 0.42 m
--- ecran("ECRAN_OP_5") -- 0.64 x 0.42 m
+ecran("ECRAN_OP_1") -- 0.64 x 0.42 m
+ecran("ECRAN_OP_2") -- 0.64 x 0.42 m
+ecran("ECRAN_OP_3") -- 0.64 x 0.42 m
+ecran("ECRAN_OP_4") -- 0.64 x 0.42 m
+ecran("ECRAN_OP_5") -- 0.64 x 0.42 m
 dofile(LockOn_Options.common_script_path.."KNEEBOARD/declare_kneeboard_device.lua")

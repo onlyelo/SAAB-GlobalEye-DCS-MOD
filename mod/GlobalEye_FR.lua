@@ -51,9 +51,15 @@ local avion = {
 		{pos = {-8.3, 0.40, -2.35}, elevation = 0, diameter = 0.9, exhaust_length_ab = 0, exhaust_length_ab_K = 0, smokiness_level = 0.02},
 		{pos = {-8.3, 0.40,  2.35}, elevation = 0, diameter = 0.9, exhaust_length_ab = 0, exhaust_length_ab_K = 0, smokiness_level = 0.02},
 	},
+	-- 7 places jouables : pilote, copilote, 5 opérateurs dos à la porte droite, de l'avant vers l'arrière
 	crew_members = {
-		{pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, pos = {11.4, 0.2, -0.55}},
-		{pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, pos = {11.4, 0.2,  0.55}},
+		{role = "pilot", role_display_name = _("Pilote"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {11.4, 0.2, -0.55}},
+		{role = "copilot", role_display_name = _("Copilote"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {11.4, 0.2, 0.55}},
+		{role = "gunner", role_display_name = _("Opérateur 1"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {4.20, 0.0, 0.0}},
+		{role = "gunner", role_display_name = _("Opérateur 2"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {3.15, 0.0, 0.0}},
+		{role = "gunner", role_display_name = _("Opérateur 3"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {2.10, 0.0, 0.0}},
+		{role = "gunner", role_display_name = _("Opérateur 4"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {1.05, 0.0, 0.0}},
+		{role = "gunner", role_display_name = _("Opérateur 5"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {0.00, 0.0, 0.0}},
 	},
 	fires_pos = {
 		{0.0, 0.6, 0.0}, {1.0, -0.9, 3.0}, {1.0, -0.9, -3.0}, {-1.5, -0.9, 6.0}, {-1.5, -0.9, -6.0},
@@ -104,7 +110,7 @@ local avion = {
 		["WHEEL_R"]				= {critical_damage = 6},
 		["ENGINE_L"]			= {critical_damage = 5},
 		["ENGINE_R"]			= {critical_damage = 5},
-	}),
+	}, {["Line_MAIN"] = damage_cells["FUSELAGE_BOTTOM"], ["Line_WING_L"] = 35, ["Line_WING_R"] = 36, ["Line_STABIL_L"] = 47, ["Line_STABIL_R"] = 48, ["Line_ENGINE_L"] = 11, ["Line_ENGINE_R"] = damage_cells["ENGINE_R"]}), -- lignes de contact : cellule touchée
 
 	SFM_Data = {
 		aerodynamics = {
