@@ -766,6 +766,12 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1515 | ACARS (`PTR_ACARS`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1716 | Radio secours (`PTR_RADIO_SECOURS`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3716 | 0 |
 
+## RESEAU
+
+| Arg | Commande | Type | Valeurs | Voyant | Repos |
+|---|---|---|---|---|---|
+
+
 ## TOUCHES
 
 | Arg | Commande | Type | Valeurs | Voyant | Repos |

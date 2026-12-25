@@ -14,7 +14,7 @@ function make_default_activity() end
 function GetDevice() return {performClickableAction = function(_, i, v) n.gestes = (n.gestes or 0) + 1 if type(i) ~= "number" or type(v) ~= "number" then faute("geste faux", tostring(i), tostring(v)) end end} end
 function print_message_to_user() end
 function get_terrain_related_data(k) return k == "beacons" and "G:/DCS World/Mods/terrains/Caucasus/Beacons.lua" or nil end
-function dispatch_action(_, c, v) if type(v) ~= "number" or v ~= v or math.abs(v) > 1 then faute("ordre de vol hors limites", c, v) end n.ordres_vol = (n.ordres_vol or 0) + 1 end
+function dispatch_action(_, c, v) if type(v) ~= "number" or v ~= v or math.abs(v) > (c == 1602 and 7 or 1) then faute("ordre de vol hors limites", c, v) end n.ordres_vol = (n.ordres_vol or 0) + 1 end
 function LoRegisterPanelControls() return {} end
 local jauges = {}
 local dessin = {[0] = 1} -- arguments du modèle extérieur (train sorti)
@@ -29,6 +29,7 @@ function get_base_data() return {
 	getStickPitchPosition = function() return 50 end, getStickRollPosition = function() return -20 end, getRudderPosition = function() return 0 end,
 	getVerticalVelocity = function() return 0 end, getRoll = function() return 0 end, getVerticalAcceleration = function() return 1 end, getWOW_LeftMainLandingGear = function() return 0 end, getWOW_RightMainLandingGear = function() return 0 end} end
 function get_mission_route() return ROUTE end
+function get_player_crew_index() return 0 end
 function get_absolute_model_time() return 36000 end
 function lo_to_geo_coords(x, z) return {lat = 42.18, lon = 42.48} end
 function CreateGauge() local g = {} jauges[#jauges + 1] = g return g end
@@ -170,7 +171,7 @@ for id, c in pairs(creators) do
 		for k, x in pairs(P) do if type(x.v) ~= DEPART[k] and DEPART[k] == "string" then faute("navigation : texte devenu nombre", k, x.v) end end
 		n.navigation = 12
 	end
-	if total == 0 then faute(c[2], "aucune commande") end
+	if total == 0 and not c[2]:find("reseau") then faute(c[2], "aucune commande") end
 	n.recues = (n.recues or 0) + total
 end
 -- Ecrans : chaque page doit se construire.
@@ -237,6 +238,19 @@ end
 local wol = {} setmetatable(_G, {__index = function(_, k) if type(k) == "string" and k:find("^WOLALIGHT_") then wol[k] = wol[k] or #k * 100 + k:byte(-8) return wol[k] end end})
 dofile("mod/lumieres.lua")
 for _, g in pairs(GLOBALEYE_LUMIERES.lights) do for _, l in ipairs(g.lights) do n.feux_declares = (n.feux_declares or 0) + 1 if type(l.argument) ~= "number" then faute("feu declare sans argument") end end end
+-- Noms des valeurs partagées entre joueurs (Systems/reseau.lua) : celles des scripts et celles du modèle de vol (états écrits par le banc d'essai).
+do
+	local tous = {}
+	for nom in pairs(P) do tous[nom] = true end
+	for _, e in ipairs({"croisiere", "froid", "sol", "approche", "panne"}) do local f = io.open("efm/build/etats/"..e..".txt") if f then for l in f:lines() do local nom = l:match("^([%w_]+)") if nom then tous[nom] = true end end f:close() end end
+	local l = {}
+	for nom in pairs(tous) do if not nom:find("^NB_") and not nom:find("^ENT_") and not nom:find("^ESSAI") and nom ~= "INVITE" and nom ~= "DEPART" and nom ~= "POSTE_PRET" and nom ~= "SON_ROUGE_ACQUITTE" then l[#l + 1] = nom end end
+	table.sort(l)
+	local t = "-- Fichier généré par outils/essai_dcs.lua liste : ne pas modifier à la main.\nLISTE_RESEAU = {\n\t\""..table.concat(l, "\", \"").."\"}\n"
+	n.partagees = #l
+	if arg and arg[1] == "liste" then local f = io.open(S.."reseau_liste.lua", "wb") f:write(t) f:close()
+	else local f = io.open(S.."reseau_liste.lua", "rb") if not f or f:read("*a") ~= t then faute("liste du partage à refaire : outils/essai_dcs.lua liste") end if f then f:close() end end
+end
 for k, v in pairs(n) do print(k, v) end
 print(#fautes.." faute(s)")
 for i = 1, math.min(#fautes, 25) do print(" - "..fautes[i]) end

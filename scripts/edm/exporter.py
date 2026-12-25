@@ -209,6 +209,14 @@ elif QUOI == 'cockpit':
     for o in garde:
         if o.type == 'MESH': o.EDMProps.TWO_SIDED = True; o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or -1)
         elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = 7900 if o['arg_lum'] == 1710 else int(o['arg_lum'])
+    # salle sans hublot : lampes plus fortes, sinon noires a cote du plein jour des vitres
+    for o in garde:
+        k = 14 if o.name.startswith('LUM_MISSION') else 6 if o.name.startswith('LUM_CONSOLE') else 1
+        if k == 1 or o.type != 'LIGHT': continue
+        for c in o.data.animation_data.action.fcurves:
+            if c.data_path == 'energy':
+                for q in c.keyframe_points: q.co.y *= k; q.handle_left.y *= k; q.handle_right.y *= k
+        o.data.cutoff_distance = 4.5 if k == 14 else 2.0
     boite('BOITE_UTILE', 'USER_BOX', (-11.9, -2, -1.8), (2.5, 1.2, 1.2))
     boite('BOITE_TOTALE', 'BOUNDING_BOX', (-12, -2.1, -1.9), (2.6, 1.3, 1.3))
     SORTIE = os.path.join(RACINE, 'mod', 'Cockpit', 'Shapes'); os.makedirs(SORTIE, exist_ok=True)

@@ -37,14 +37,15 @@ struct Tableau {                                  // vrai jeu (dcs.cpp) ou banc 
 };
 extern Tableau* tableau;
 extern int partie;                                // change à chaque début de mission : les poignées sont redemandées
+inline bool muet = false;                         // poste d'un équipier : les valeurs viennent de la place 1 (Systems/reseau.lua)
 struct Param {
 	std::string nom; void* h = nullptr; int p = -1; double der = 1e300; std::string texte = "\x01";
 	Param(std::string n) : nom(std::move(n)) {}
 	void* poignee() { if (p != partie) { p = partie; h = tableau ? tableau->prendre(nom.c_str()) : nullptr; der = 1e300; texte = "\x01"; } return h; }
 	double lire() { void* q = poignee(); return q ? tableau->lire(q) : 0; }
-	void ecrire(double v) { void* q = poignee(); if (q && v == v && v != der) { der = v; tableau->ecrire(q, v); } }
+	void ecrire(double v) { void* q = poignee(); if (!muet && q && v == v && v != der) { der = v; tableau->ecrire(q, v); } }
 	void ecrire(int v) { ecrire((double)v); } void ecrire(bool v) { ecrire(v ? 1.0 : 0.0); }
-	void ecrire(const char* v) { void* q = poignee(); if (q && texte != v) { texte = v; tableau->ecrire(q, v); } }
+	void ecrire(const char* v) { void* q = poignee(); if (!muet && q && texte != v) { texte = v; tableau->ecrire(q, v); } }
 };
 inline Param& param(const std::string& nom) {
 	static std::unordered_map<std::string, Param*> t; auto& p = t[nom]; if (!p) p = new Param(nom); return *p;

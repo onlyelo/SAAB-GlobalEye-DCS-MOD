@@ -88,6 +88,7 @@ inline void systemes(double dt) {
 	bool s = susp_connue ? (A.sol_g || A.sol_d) : e.hsol < 0.25 && A.jambe[1] > 0.5; A.sol = s;
 	if (s) { A.t_sol += dt; A.t_vol = 0; } else { A.t_vol += dt; A.t_sol = 0; }
 	for (double& v : A.vroue) if (!susp_connue) v = s ? e.sol : v * 0.99;
+	muet = LIRE("INVITE") > 0.5;                    // place d'équipier : les écrans suivent la place 1
 	entrees(dt); electrique(dt); hydraulique(dt); carburant(dt); air(dt); moteurs(dt); feux(dt); givre(dt); pilote(dt); commandes(dt); train(dt); alertes(dt); voix(dt);
 	static double att = 0; if ((att -= dt) <= 0) { att = 0.012; sorties(); affichage(); }
 }

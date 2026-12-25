@@ -33,7 +33,9 @@ function sur_commande(nom, v)
 end
 
 function sur_temps(dt)
-	h("LUM_CABINE"):set(math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5 and 0.8 or 0) -- plafonnier de la salle de mission
+	local heure = (get_absolute_model_time() / 3600) % 24
+	local jour = heure > 6.5 and heure < 20
+	h("LUM_CABINE"):set(math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5 and (jour and 1 or 0.12) or 0) -- plafonnier de la salle de mission, baissé la nuit
 	for i = 1, 5 do
 		local p = "OP"..i.."_"
 		if marche[i] then chrono[i] = chrono[i] + dt end

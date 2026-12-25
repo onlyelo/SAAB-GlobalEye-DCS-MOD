@@ -22,6 +22,7 @@ creators[devices["NAVIGATION"]] = {"avLuaDevice", LockOn_Options.script_path.."S
 creators[devices["OPERATEURS"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/operateurs.lua"}
 creators[devices["PILOTE_AUTO"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/pilote_auto.lua"}
 creators[devices["RADIO"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/radio.lua"}
+creators[devices["RESEAU"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/reseau.lua"}
 creators[devices["TOUCHES"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/touches.lua"}
 creators[devices["TRAIN"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/train.lua"}
 indicators = {}

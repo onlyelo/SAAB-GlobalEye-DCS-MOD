@@ -72,6 +72,7 @@ local ORDRES = {
 	T_FREIN = function(v) h("ENT_FREIN"):set(v) if v > 0.5 and lire("FREIN_PARC") > 0.5 then geste("FREIN_PARC", 0) end end,
 }
 local APPUIS = {
+	T_PLACE = function() dispatch_action(nil, 1602, (get_player_crew_index() + 1) % 7 + 1) end, -- place suivante
 	T_TRAIN = function() bascule("LEVIER_TRAIN") end,
 	T_TRAIN_RENTRER = function() geste("LEVIER_TRAIN", 1) end,
 	T_TRAIN_SORTIR = function() geste("LEVIER_TRAIN", 0) end,

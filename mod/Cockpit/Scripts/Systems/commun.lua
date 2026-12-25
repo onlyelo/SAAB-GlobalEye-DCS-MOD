@@ -8,6 +8,7 @@ local dev = GetSelf()
 local dt = 0.05
 make_default_activity(dt)
 local essai, courant = get_param_handle("ESSAI_LAMPES"), get_param_handle("ALIM_BARRE_SEC")
+local invite = get_param_handle("INVITE") -- 1 : poste recopié sur celui de la place 1 (Systems/reseau.lua), rien n'est calculé ici
 local valeur, nombre, lampe, allume, voy, miennes, dernier = {}, {}, {}, {}, {}, {}, {}
 local temps, depart = 0, nil
 for id, c in pairs(COMMANDES) do
@@ -44,6 +45,7 @@ end
 local RAPIDE = {PA_HDG = 6, PA_CRS1 = 6, PA_CRS2 = 6, PA_ALT = 5, PA_SPD = 4, BARO_G = 4, BARO_D = 4, MINIMA_G = 5, MINIMA_D = 5, RADIO_G_FREQ = 40, RADIO_D_FREQ = 40}
 function SetCommand(id, v)
 	local c = miennes[id]
+	if invite:get() > 0.5 then GetDevice(devices["RESEAU"]):SetCommand(id, v) return end
 	if not c then if sur_ordre then sur_ordre(id, v) end return end
 	if c.typ == "MOLETTE_P" then
 		if v == 0 then return end
@@ -63,6 +65,7 @@ function SetCommand(id, v)
 	if sur_commande then sur_commande(c.nom, v) end
 end
 function update()
+	if invite:get() > 0.5 then return end
 	temps = temps + dt
 	local tous, sous_tension = essai:get() > 0.5, courant:get() > 0.5
 	for nom, p in pairs(lampe) do
