@@ -108,7 +108,7 @@ inline void pilote(double dt) {
 		case VER_VNAV: {                              // descend ou monte vers l'altitude choisie, à 3° en descente
 			montee = err_alt > 0; g = montee ? flc(consigne_cas()) : -3; break; }
 		case VER_FLC: g = flc(consigne_cas()); if (err_alt > 0) g = std::max(g, 0.3); else g = std::min(g, -0.3); break;
-		case VER_GS: if (!ils) { P.ver = VER_PIT; P.pente_cde = -3; } else g = borner(-3 - gs * 3.2 * borner(dist / 3000, 0.15, 1), -6, 0.5); break; // gs positif : avion au-dessus
+		case VER_GS: if (!ils) { P.ver = VER_PIT; P.pente_cde = -3; } else g = borner(-3 - gs * 4.5 * borner(dist / 3000, 0.15, 1), -6, 0.5); break; // gs positif : avion au-dessus
 		case VER_TO: case VER_GA: g = A.sol ? 8 : flc(std::max(P.vit, 140.0)); g = borner(g, 1.5, 12); break;
 	}
 	P.pente_cde = P.ver == VER_PIT ? g : g;

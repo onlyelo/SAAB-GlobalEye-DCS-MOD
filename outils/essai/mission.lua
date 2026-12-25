@@ -35,6 +35,16 @@ if arg[4] == "froid" or arg[4] == "piste" then
 	arg[4] = "pilote"
 	g1, st = nil, nil
 end
+-- "ils" : à 22 km de la piste 07 de Kutaisi, 2,5 km à droite de l'axe, en palier sous le plan de descente, cap convergent
+if arg[4] == "ils" then
+	local c, r, l = math.rad(74), 22000, 2500
+	u4.x, u4.y = -285264 - r * math.cos(c) - l * math.sin(c), 682978 - r * math.sin(c) + l * math.cos(c)
+	u4.alt, u4.speed, u4.heading, u4.psi = 850, 90, c - 0.45, 0.45 - c
+	g4.x, g4.y = u4.x, u4.y
+	g4.route.points = {pt{type = "Turning Point", action = "Turning Point", x = u4.x, y = u4.y, alt = 850, speed = 90, ETA_locked = true}, pt{type = "Turning Point", action = "Turning Point", name = "AXE", x = -285264 - 15500 * math.cos(c), y = 682978 - 15500 * math.sin(c), alt = 850, speed = 90}, etape("KUTAISI", 0, 0, 100)}
+	arg[4] = "pilote"
+	g1 = nil
+end
 for _, c in pairs(mission.coalition) do c.country = {} end
 mission.coalition.blue.country = {{id = 5, name = "France", plane = {group = arg[4] == "pilote" and {g4, g1} or {g1, g2}}, static = st and {group = {st}} or nil}}
 for _, l in pairs(mission.coalitions) do for i = #l, 1, -1 do if l[i] == 5 then table.remove(l, i) end end end

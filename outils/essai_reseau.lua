@@ -54,6 +54,8 @@ verifier("pas d'écho sans fin", #A.gestes == nb)
 C.gestes = {} A.P.CDE_LEVIER_TRAIN:set(0) tourner(4) A.P.CDE_LEVIER_TRAIN:set(1) tourner(4)
 verifier("le bouton bouge chez l'équipier", #C.gestes == 2 and A.P.CDE_LEVIER_TRAIN.v == 1)
 nb = #A.gestes B.SetCommand(A.device_commands.T_ROULIS, 0.5) C.SetCommand(A.device_commands.T_ROULIS, 0.7) tourner(5)
+nb = nb + 1 B.SetCommand(A.device_commands.T_PLACE, 1) tourner(5)
+verifier("un équipier ne déplace pas le pilote", #A.gestes == nb) nb = nb - 1
 verifier("manche : copilote oui, opérateur non", #A.gestes == nb + 1 and A.gestes[nb + 1][2] == 0.5)
 -- messages abîmés
 local s = package.loadlib("G:\\DCS World\\bin\\lua-socket.dll", "luaopen_socket_core")() local u = s.udp() u:setpeername("127.0.0.1", PORT)

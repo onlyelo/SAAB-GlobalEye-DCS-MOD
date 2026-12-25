@@ -15,7 +15,7 @@ local prise, role, temps = nil, nil, 0
 local poignee, dernier, est_commande, attendu = {}, {}, {}, {}
 local gestes, numero_t = {}, {}
 for id, c in pairs(COMMANDES) do gestes[id] = c end
-for nom, id in pairs(device_commands) do if nom:find("^T_") then numero_t[id] = nom end end
+for nom, id in pairs(device_commands) do if nom:find("^T_") and nom ~= "T_PLACE" then numero_t[id] = nom end end
 local par_nom = {} for id, c in pairs(COMMANDES) do if not par_nom[c.nom] then par_nom[c.nom] = id end end
 for i, nom in ipairs(LISTE_RESEAU) do poignee[i] = get_param_handle(nom) local c = nom:match("^CDE_(.+)") est_commande[i] = c and par_nom[c] or nil end
 
