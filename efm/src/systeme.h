@@ -17,6 +17,7 @@ inline void remise_a_zero(int depart) {
 	ECRIRE("DEPART", depart); ECRIRE("BOUTEILLES", 2);
 }
 inline void repos_consignes() {                   // consignes du pilote auto prises sur l'état présent
+	P.qnh = round(P.qnh_mer); P.alt_baro = 44330.77 * (1 - pow(A.e.p / (P.qnh * 100), 0.190263)) * FT;
 	P.cap = round(P.cap_mag); P.alt = A.depart == 2 ? round(P.alt_baro / 100) * 100 : 5000; P.vit = A.depart == 2 ? round(A.e.cas * KT) : 160; P.qnh = round(P.qnh_mer); P.crs1 = P.crs2 = P.cap;
 	if (A.depart == 2 && A.e.alt > 5500) { P.std = true; P.qnh = 1013.25; }
 }
@@ -80,7 +81,7 @@ inline void systemes(double dt) {
 	Etat& e = A.e; static double gele = 0, regler = 0; static int p = -1; if (p != partie) { p = partie; gele = 0; poste_pret = false; }
 	if (A.fige) {
 		gele += dt; poste_pret = LIRE("POSTE_PRET") > 0.5;
-		if (poste_pret || (gele > 25 && e.t > 25)) { A.fige = false; poste_pret = true; if (A.depart == 1) for (int i : {0, 1}) A.levier[i] = 0; pilote(0); regler = 1; }
+		if (poste_pret || (gele > 25 && e.t > 25)) { A.fige = false; poste_pret = true; if (A.depart == 1) for (int i : {0, 1}) A.levier[i] = 0; regler = 1; }
 	}
 	if (regler > 0 && (regler -= dt) <= 0) repos_consignes(); // une seconde plus tard : altitude et cap magnétique sont alors connus
 	if (equilibre_a_faire && e.tas > 60 && (fabs(MASSE_VIDE + total_carb() - e.masse) < 300 || e.t > 1)) { equilibrer(); equilibre_a_faire = false; }

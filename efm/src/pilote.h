@@ -72,7 +72,7 @@ inline void pilote(double dt) {
 	if (A.fige) return;
 	boutons_pilote();
 	double cas = e.cas * KT, V = std::max(e.tas, 40.0);
-	if (P.v_av < 0 && dt > 0) P.v_av = e.tas; P.vdot = filtre(P.vdot, borner((e.tas - P.v_av) / dt, -8, 8), 0.7, dt); P.v_av = e.tas;
+	if (P.v_av < 0) P.v_av = e.tas; P.vdot = filtre(P.vdot, borner((e.tas - P.v_av) / dt, -8, 8), 0.7, dt); P.v_av = e.tas;
 	double nz_dispo = 1.0;
 	// coupures automatiques
 	bool force = fabs(A.m_tan) > 0.35 || fabs(A.m_rou) > 0.45 || fabs(A.c_tan) > 0.5 || fabs(A.c_rou) > 0.5;

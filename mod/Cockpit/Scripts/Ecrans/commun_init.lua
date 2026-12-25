@@ -5,8 +5,8 @@ purposes = {render_purpose.GENERAL}
 if HUD then purposes = {render_purpose.HUD_ONLY_VIEW, render_purpose.GENERAL} end
 local ici = LockOn_Options.script_path.."Ecrans/"..ECRAN.."/"
 BASE = 1; ESSAI = 2
+-- Le jeu lit les pages d'un écran EN MÊME TEMPS : une seule page de dessin par écran, sinon elles se marchent dessus et DCS se fige.
 -- Le jeu lit chaque fichier de page à part, sans rien garder des autres : chacun repose ECRAN et HUD lui-même.
 page_subsets = {[BASE] = ici.."base.lua", [ESSAI] = ici.."page.lua"}
 pages = {{BASE, ESSAI}}
-if ECRAN == "ECRAN_4" then page_subsets[3] = ici.."page2.lua" pages = {{BASE, ESSAI, 3}} end -- pages systèmes par-dessus la carte
 init_pageID = 1

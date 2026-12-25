@@ -5,6 +5,7 @@ dofile(LockOn_Options.common_script_path.."elements_defs.lua")
 -- viseur (HUD) : un pixel = un milliradian, zéro au centre, dessin vu à l'infini (il reste posé sur le monde quand la tête bouge)
 if HUD then SetScale(MILLYRADIANS) else SetCustomScale(1.0) end -- sinon : mètres
 K = HUD and 1 or DALLE_L / LARGEUR
+local MOUV = HUD and 1 / 3000 or 1 -- viseur : gain mesuré en jeu avec une mire (100 demandés = 300 vus avec 1/1000)
 local HAUTEUR = DALLE_H / K
 HUD = HUD or false
 local TEINTES = {fond = {5, 9, 13}, pan = {12, 21, 28}, pan2 = {23, 39, 51}, trait = {58, 80, 95}, gris = {154, 169, 180}, blanc = {240, 244, 246}, vert = {65, 227, 116},
@@ -124,7 +125,7 @@ function TEXTE(coul, x, y, h, a, v, o)
 	o = o or {}
 	local e = CreateElement "ceStringPoly"
 	e.material = police(coul)
-	local t = h * 0.78 * (HUD and 0.001 or K)
+	local t = h * 0.78 * (HUD and 0.00058 * K or K)
 	e.stringdefs = {t, t * 0.80, 0, 0}
 	e.alignment = ANCRE[a or "g"].."Center"
 	local q = {x = x, y = y, rot = o.rot, dans = o.dans, si = o.si, p = o.p, c = o.c}
@@ -159,8 +160,8 @@ function REPERE(x, y, m, dessin)
 	m = m or {}
 	local e = CreateElement "ceSimple"
 	local p, c = {}, {}
-	if m.dx then p[#p + 1] = m.dx[1] c[#c + 1] = {"move_left_right_using_parameter", #p - 1, m.dx[2] * K} end
-	if m.dy then p[#p + 1] = m.dy[1] c[#c + 1] = {"move_up_down_using_parameter", #p - 1, -m.dy[2] * K} end
+	if m.dx then p[#p + 1] = m.dx[1] c[#c + 1] = {"move_left_right_using_parameter", #p - 1, m.dx[2] * K * MOUV} end
+	if m.dy then p[#p + 1] = m.dy[1] c[#c + 1] = {"move_up_down_using_parameter", #p - 1, -m.dy[2] * K * MOUV} end
 	if m.rot then p[#p + 1] = m.rot[1] c[#c + 1] = {"rotate_using_parameter", #p - 1, m.rot[2]} end
 	local g = finir(e, {x = x, y = y, rot = m.angle, p = p, c = c})
 	local avant = GROUPE
