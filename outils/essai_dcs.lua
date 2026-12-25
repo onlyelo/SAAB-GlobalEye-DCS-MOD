@@ -181,6 +181,7 @@ for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*e
 	local objets = 0
 	FOV = 1 MILLYRADIANS = 2 h_clip_relations = {REWRITE_LEVEL = 1, COMPARE = 2, NULL = 0, INCREASE_IF_LEVEL = 3, DECREASE_IF_LEVEL = 5}
 	for _, page in ipairs(page_subsets) do
+		local ecran_lu = ECRAN ECRAN, HUD = nil, nil -- comme dans le jeu : rien ne passe d'un fichier à l'autre
 		local ok, err = pcall(function()
 			local d = dofile
 			dofile = function(f) if f:find("elements_defs") then return end return d(f) end
@@ -200,7 +201,7 @@ for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*e
 				if e.formats then n.textes = (n.textes or 0) + 1 end end
 			d(page) dofile = d
 		end)
-		if not ok then faute(ECRAN, err) end
+		ECRAN = ecran_lu if not ok then faute(ECRAN, err) end
 	end
 	if objets < 3 then faute(ECRAN, "page vide", objets) end
 end end

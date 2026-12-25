@@ -5,7 +5,7 @@ dofile(LockOn_Options.script_path.."Ecrans/reglages_vth.lua") -- CALAGE_X, CALAG
 local V, DEG = "vert", 1000 * math.rad(1)
 PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	-- horizon et échelle de tangage
-	FENETRE(BORDS(-140, -112, 280, 232), function()
+	FENETRE(BORDS(-140, -146, 280, 262), function()
 		REPERE(0, 0, {rot = {"S_ROULIS", 1}}, function() REPERE(0, 0, {dy = {"H_TANG", 1}}, function()
 			for _, k in ipairs({-1, 1}) do
 				RECT(V, k < 0 and -400 or 24, -0.6, 376, 1.2)
@@ -32,6 +32,8 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 		SI("H_VIT_BAS", 0.5, 1.5, function() FENETRE(BORDS(-18, 0, 3, 34), function() REPERE(-16.5, 0, {dy = {"H_VIT_ERR", -1}}, function() RECT(V, -1, -40, 2, 40) end) end) end)
 	end) end)
 	SI("S_FD", 0.5, 1.5, function() SI("E_VECTEUR", 0.5, 1.5, function() REPERE(0, 0, {dx = {"H_FD_X", 1}, dy = {"H_FD_Y", -1}}, function() CERCLE(V, 0, 0, 3, 1.4) end) end) end)
+	-- le reste n'est pas posé sur le monde : remonté pour rester au-dessus du bord bas du verre
+	REPERE(0, -45, {}, function()
 	-- gîte
 	ARC(V, 0, 0, 104, -30, 30, 1.2)
 	for _, a in ipairs({-30, -20, -10, 0, 10, 20, 30}) do local x1, y1 = POL(0, 0, 104, a) local x2, y2 = POL(0, 0, a % 30 == 0 and 111 or 108, a) TRAIT(V, x1, y1, x2, y2, 1.2) end
@@ -82,7 +84,8 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	-- décollage
 	SI("S_VVUES", 0.5, 1.5, function() VAL(V, -200, 112, 12, "g", "V1 %.0f", "S_V1") VAL(V, -200, 126, 12, "g", "VR %.0f", "S_VR") VAL(V, -200, 140, 12, "g", "V2 %.0f", "S_V2") end)
 	-- alarmes
-	SI("E_DECRO", 0.5, 1.5, function() TEXTE(V, 0, 60, 24, "m", "STALL") end)
+	SI("E_DECRO", 0.5, 1.5, function() TEXTE(V, 0, 40, 24, "m", "STALL") end)
 	SI("S_AP_ALERTE", 0.5, 1.5, function() TEXTE(V, 0, -80, 16, "m", "AP OFF") end)
 	SI("S_ALARME_ROUGE", 0.5, 1.5, function() TEXTE(V, 0, 84, 16, "m", "WARNING") end)
+	end)
 end) end)

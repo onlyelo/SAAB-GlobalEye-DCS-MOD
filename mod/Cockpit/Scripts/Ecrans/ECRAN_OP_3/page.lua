@@ -1,4 +1,4 @@
 -- Fichier généré par outils/generer_cockpit.mjs : ne pas modifier à la main.
-ECRAN = "ECRAN_OP_2"
+ECRAN = "ECRAN_OP_3"
 HUD = false
-dofile(LockOn_Options.script_path.."Ecrans/commun_essai.lua")
+dofile(LockOn_Options.script_path.."Ecrans/commun_page.lua")

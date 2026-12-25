@@ -10,6 +10,7 @@ HUD = HUD or false
 local TEINTES = {fond = {5, 9, 13}, pan = {12, 21, 28}, pan2 = {23, 39, 51}, trait = {58, 80, 95}, gris = {154, 169, 180}, blanc = {240, 244, 246}, vert = {65, 227, 116},
 	cyan = {65, 205, 245}, mag = {242, 112, 232}, ambre = {255, 178, 46}, rouge = {255, 74, 61}, ciel = {37, 115, 196}, terre = {116, 72, 31}, noir = {0, 0, 0}, choix = {31, 86, 115},
 	piste = {85, 96, 106}, vtf = {18, 61, 36}, rgf = {74, 20, 16}, ruban = {11, 24, 34}, jaune = {255, 225, 90}, bleu = {92, 200, 255}}
+if HUD then TEINTES.vert = {30, 255, 70} end
 local M, F, COUL = {}, {}, {}
 for k, c in pairs(TEINTES) do
 	local v = {}
@@ -28,7 +29,7 @@ local function finir(e, o)
 	e.h_clip_relation = o.decoupe or h_clip_relations.COMPARE
 	e.level = NIVEAU
 	e.use_mipfilter = true
-	e.additive_alpha = HUD
+	e.additive_alpha = false
 	e.collimated = HUD
 	local g = o.dans or GROUPE
 	if g then e.parent_element = g.name end

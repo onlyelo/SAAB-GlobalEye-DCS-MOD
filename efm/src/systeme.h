@@ -77,11 +77,12 @@ inline void preparer(double dt) {
 	ac.y -= G0; e.a.x = filtre(e.a.x, borner(point(ac, e.av), -20, 20), 0.15, dt);
 }
 inline void systemes(double dt) {
-	Etat& e = A.e; static double gele = 0; static int p = -1; if (p != partie) { p = partie; gele = 0; poste_pret = false; }
+	Etat& e = A.e; static double gele = 0, regler = 0; static int p = -1; if (p != partie) { p = partie; gele = 0; poste_pret = false; }
 	if (A.fige) {
 		gele += dt; poste_pret = LIRE("POSTE_PRET") > 0.5;
-		if (poste_pret || (gele > 25 && e.t > 25)) { A.fige = false; poste_pret = true; if (A.depart == 1) for (int i : {0, 1}) A.levier[i] = 0; if (A.gaz_axe[0] >= 0) {} repos_consignes(); }
+		if (poste_pret || (gele > 25 && e.t > 25)) { A.fige = false; poste_pret = true; if (A.depart == 1) for (int i : {0, 1}) A.levier[i] = 0; pilote(0); regler = 1; }
 	}
+	if (regler > 0 && (regler -= dt) <= 0) repos_consignes(); // une seconde plus tard : altitude et cap magnétique sont alors connus
 	if (equilibre_a_faire && e.tas > 60 && (fabs(MASSE_VIDE + total_carb() - e.masse) < 300 || e.t > 1)) { equilibrer(); equilibre_a_faire = false; }
 	bool s = susp_connue ? (A.sol_g || A.sol_d) : e.hsol < 0.25 && A.jambe[1] > 0.5; A.sol = s;
 	if (s) { A.t_sol += dt; A.t_vol = 0; } else { A.t_vol += dt; A.t_sol = 0; }

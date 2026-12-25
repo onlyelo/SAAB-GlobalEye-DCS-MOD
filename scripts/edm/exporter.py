@@ -183,6 +183,10 @@ elif QUOI == 'cockpit':
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
     ancre = bpy.data.objects.new('POSTE', None); C['Export'].objects.link(ancre)
     ancre.location = [-v for v in OEIL]
+    # Viseur : son repere est mis d'aplomb (perpendiculaire a l'axe de l'avion), pour que les milliradians du dessin soient ceux du monde.
+    bas, milieu = bpy.data.objects['VERRE_VISEUR_DOWN'], bpy.data.objects['VERRE_VISEUR_CENTER']
+    bpy.context.view_layer.update()
+    m = bas.matrix_world.copy(); m.translation.x = milieu.matrix_world.translation.x; bas.matrix_world = m
     noir = bpy.data.materials.new('ECRAN_ACTIF'); noir.use_nodes = True
     p = next(n for n in noir.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value = (0.002, 0.002, 0.003, 1)
     for o in garde:

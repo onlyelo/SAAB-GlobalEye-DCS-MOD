@@ -20,7 +20,8 @@ function dofile_local(f) return dofile(f) end
 ECRAN = nom
 local m = loadfile(S.."Ecrans/"..nom.."/init.lua")
 m()
-for _, p in ipairs(pages[init_pageID or 1]) do if p ~= BASE then dofile(page_subsets[p]) end end
+local nues = {} for _, p in ipairs(pages[init_pageID or 1]) do if p ~= BASE then nues[#nues + 1] = page_subsets[p] end end
+for _, p in ipairs(nues) do ECRAN, HUD = nil, nil dofile(p) end
 -- place chaque élément
 local function mul(a, b) return {a[1] * b[1] + a[3] * b[2], a[2] * b[1] + a[4] * b[2], a[1] * b[3] + a[3] * b[4], a[2] * b[3] + a[4] * b[4], a[1] * b[5] + a[3] * b[6] + a[5], a[2] * b[5] + a[4] * b[6] + a[6]} end
 local function rot(a) local c, s = math.cos(a), math.sin(a) return {c, s, -s, c, 0, 0} end
