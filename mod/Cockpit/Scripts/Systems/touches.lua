@@ -133,6 +133,14 @@ local function bouger_siege()
 	elseif pas > 0 then dispatch_action(nil, 483) pas = 0 end
 end
 
+-- Tablettes des pilotes : page montrée. Au clavier, celle du pilote assis (gauche, ou droite pour le copilote).
+local PAGES_TABLETTE = #dofile(LockOn_Options.script_path.."Ecrans/tablette_liste.lua")
+local function feuilleter(c, k) local p = h("MB_TAB_"..c) p:set((p:get() - 1 + k) % math.max(1, PAGES_TABLETTE) + 1) end
+h("MB_TAB_G"):set(1) h("MB_TAB_D"):set(math.min(2, PAGES_TABLETTE))
+for _, c in ipairs({"G", "D"}) do APPUIS["T_TAB_"..c.."_SUIV"] = function() feuilleter(c, 1) end APPUIS["T_TAB_"..c.."_PREC"] = function() feuilleter(c, -1) end end
+APPUIS.T_TABLETTE_SUIV = function() feuilleter(get_player_crew_index() == 1 and "D" or "G", 1) end
+APPUIS.T_TABLETTE_PREC = function() feuilleter(get_player_crew_index() == 1 and "D" or "G", -1) end
+
 -- Caméra avant de la VTH, éteinte au départ (elle coûte des images par seconde). S_CAMERA = demandée ; Systems/boule.lua allume et éteint l'image.
 h("S_CAMERA"):set(0)
 APPUIS.T_CAMERA = function() h("S_CAMERA"):set(1 - h("S_CAMERA"):get()) end
@@ -186,15 +194,16 @@ end
 -- Postes opérateurs : la touche agit sur le poste occupé (places 3 à 7), par l'appui de sa molette CANAL avec un numéro d'ordre x 0,01 (liste DIRECTS de Systems/operateurs.lua).
 -- Passer par un bouton du poste suffit pour que l'ordre voyage aussi depuis une place invitée.
 local OPERATEUR, poste_tenu = {}, nil
-for k, n in ipairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PRECEDENTE", "IFF", "AMI", "HOSTILE", "NEUTRE", "INCONNU", "TOURELLE_PISTE", "ZOOM_PLUS", "ZOOM_MOINS", "TOURELLE_G", "TOURELLE_D", "TOURELLE_H", "TOURELLE_B", "RADAR", "", "", "", "", "", "CONTRASTE_PLUS", "CONTRASTE_MOINS", "LUM_PLUS", "LUM_MOINS"}) do
+for k, n in pairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PRECEDENTE", "IFF", "AMI", "HOSTILE", "NEUTRE", "INCONNU", "TOURELLE_PISTE", "ZOOM_PLUS", "ZOOM_MOINS", "TOURELLE_G", "TOURELLE_D", "TOURELLE_H", "TOURELLE_B", "RADAR", "", "", "", "", "", "CONTRASTE_PLUS", "CONTRASTE_MOINS", "LUM_PLUS", "LUM_MOINS",
+	[39] = "LASER_ARMER", [41] = "N0", [42] = "N1", [43] = "N2", [44] = "N3", [45] = "N4", [46] = "N5", [47] = "N6", [48] = "N7", [49] = "N8", [50] = "N9", [51] = "SAISIE_EFFACER", [52] = "SAISIE_VALIDER", [53] = "CAMERA_ROUTE", [54] = "CAMERA_MARQUE"}) do
 	local id = device_commands["T_OP_"..n]
 	if id then OPERATEUR[id] = k GetSelf():listen_command(id) end
 end
 -- Cartes : X un seul côté (DCLT), W sens de l'écran, B marquer, G geler l'écran du radar, N fond de carte ; écran du radar : P caméra à côté, O largeur de sol qu'elle montre, Espace la prendre en main, H la demander ou la rendre.
 -- Cartes (pages 1, 2 et 5) : Z Q S D déplacent le curseur, A E changent la portée, T piste suivante, F y envoie la caméra. Page 2 : R écran du radar du sol, C son mode, V image fine. Écoute (page 3) : T et F seulement.
-local SUR_CARTE = {[3] = 3, [10] = 10, [11] = 2, [12] = 1, [22] = 22, [27] = 27, [28] = 28, [29] = 29, [30] = 30, [31] = 31, [32] = 32, [33] = 33, [34] = 34, [35] = 35, [36] = 36, [37] = 37}
+local SUR_CARTE = {[3] = 3, [10] = 10, [11] = 2, [12] = 1, [22] = 22, [27] = 27, [28] = 28, [29] = 29, [30] = 30, [31] = 31, [32] = 32, [33] = 33, [34] = 34, [35] = 35, [36] = 36, [37] = 37, [39] = 39, [40] = 40}
 -- Page tourelle affichée : les touches de vol servent à la caméra (Z Q S D bouger, A E zoomer, R changer de voie, C petite image, V échanger, T piste suivante, F suivre la piste). Ailleurs, elles gardent leur rôle.
-local EO, tenues, poste_eo = {T_FREIN = {0, 1}, T_EO_BAS = {0, -1}, T_PA = {-1, 0}, T_EO_DROITE = {1, 0}, T_EO_ZOOM_PLUS = 11, T_EO_ZOOM_MOINS = 12, T_EO_VOIE = 22, T_EO_INCRUSTER = 27, T_EO_ECHANGER = 28, T_LACET = 29, T_EO_PISTE = 3, T_VOLETS_PLUS = 10, T_AEROFREINS = 31, T_TRAIN = 32, T_EO_FOND = 33, T_EO_CAMERA = 34, T_EO_CHAMP = 35, T_EO_MAIN = 36, T_EO_PRENDRE = 37}, {}, nil
+local EO, tenues, poste_eo = {T_FREIN = {0, 1}, T_EO_BAS = {0, -1}, T_PA = {-1, 0}, T_EO_DROITE = {1, 0}, T_EO_ZOOM_PLUS = 11, T_EO_ZOOM_MOINS = 12, T_EO_VOIE = 22, T_EO_INCRUSTER = 27, T_EO_ECHANGER = 28, T_LACET = 29, T_EO_PISTE = 3, T_VOLETS_PLUS = 10, T_AEROFREINS = 31, T_TRAIN = 32, T_EO_FOND = 33, T_EO_CAMERA = 34, T_EO_CHAMP = 35, T_EO_MAIN = 36, T_EO_PRENDRE = 37, T_ECLAIRAGE = 40, T_PHARES = 39}, {}, nil
 local SENS = {["-1,0"] = 13, ["1,0"] = 14, ["0,1"] = 15, ["0,-1"] = 16, ["-1,1"] = 18, ["1,1"] = 19, ["-1,-1"] = 20, ["1,-1"] = 21}
 local EO_ID = {}
 for nom, x in pairs(EO) do EO_ID[device_commands[nom]] = {nom, x} if nom:find("^T_EO") then GetSelf():listen_command(device_commands[nom]) end end

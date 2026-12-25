@@ -108,7 +108,7 @@ Systèmes embarqués (30 systèmes, 96 pages d'écran, recherches radar, optroni
 ## Export vers DCS
 Blender 4.5.18 LTS portable (`logiciels/`, réglages à part, Blender 4.1 intact) avec l'exportateur EDM officiel (usage personnel non commercial).
 Refaire l'essai en jeu, dans l'ordre :
-1. `logiciels/blender-4.5.18-windows-x64/blender.exe -b blender/globaleye_edm.blend --python scripts/edm/exporter.py -- exterieur` (30 s), `-- collision` (2 s) et `-- cockpit` (10 s) : écrit `mod/Shapes/` et `mod/Cockpit/Shapes/`. Le .blend n'est pas modifié.
+1. `logiciels/blender-4.5.18-windows-x64/blender.exe -b blender/globaleye_edm.blend --python scripts/edm/exporter.py -- exterieur` (30 s), `-- collision` (2 s) et `-- cockpit` (10 s) : écrit `mod/Shapes/` et `mod/Cockpit/Shapes/`. Le .blend n'est pas modifié. Après toute reprise de l'extérieur, refaire aussi les modèles allégés : `-- lod1`, `lod2`, `lod3`, `epave`, `bout_g`, `bout_d` (10 à 35 s chacun, `scripts/edm/lod.py`). Dégâts visibles et cassures : `scripts/edm/degats.py`, mêmes arguments que `Damage` dans `mod/GlobalEye_FR.lua` ; textures `outils/textures/degats.mjs`.
 2. `node outils/textures/dds.mjs [filtre]` (25 s) : `textures/finales/*.png` vers `mod/Textures/gefr_*.dds`.
 3. `node outils/installer_mod.mjs` : copie dans `Saved Games/DCS/Mods/aircraft/GlobalEye_FR`, seulement ce qui a changé.
 4. `node outils/essai/mission.mjs <dossier>` : écrit les missions `GLOBALEYE_ESSAI`, `_NUIT`, `_PILOTE` (en vol, route), `_FROID` (parking), `_PISTE` (décollage) et `_ILS` (approche) à partir d'une mission du Caucase décompressée.

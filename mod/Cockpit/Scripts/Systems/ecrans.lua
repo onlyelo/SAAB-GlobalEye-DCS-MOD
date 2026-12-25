@@ -2,19 +2,41 @@
 SYSTEME = "ECRANS"
 dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
 -- barre électrique de chaque écran : secours (batterie), gauche, droite, mission. L'horizon de secours marche sur batterie.
-local BARRE = {ECRAN_1 = "SEC", ECRAN_2 = "SEC", ECRAN_3 = "2", ECRAN_4 = "1", ECRAN_SECOURS = "SEC", ECRAN_LAT_G = "1", ECRAN_LAT_D = "2", AFF_PA_1 = "SEC", AFF_PA_2 = "SEC", AFF_PA_3 = "SEC", AFF_PA_4 = "SEC", AFF_RADIO_G = "SEC", AFF_RADIO_D = "2", VERRE_VISEUR = "1", ECRAN_TABLETTE_G = "1", ECRAN_TABLETTE_D = "2",
+local BARRE = {ECRAN_1 = "SEC", ECRAN_2 = "SEC", ECRAN_3 = "2", ECRAN_4 = "1", ECRAN_SECOURS = "SEC", ECRAN_LAT_G = "1", ECRAN_LAT_D = "2", AFF_PA_1 = "SEC", AFF_PA_2 = "SEC", AFF_PA_3 = "SEC", AFF_PA_4 = "SEC", AFF_RADIO_G = "SEC", AFF_RADIO_D = "2", VERRE_VISEUR = "1",
 	ECRAN_OP_1 = "M", ECRAN_OP_2 = "M", ECRAN_OP_3 = "M", ECRAN_OP_4 = "M", ECRAN_OP_5 = "M"}
 local alim = {}
-for e, b in pairs(BARRE) do alim[#alim + 1] = {get_param_handle("ALIM_"..e), get_param_handle(b == "M" and "ALIM_MISSION" or "ALIM_BARRE_"..b)} end
+for i = 1, 5 do for _, g in ipairs({"HAUT", "CHRONO", "RADIO", "INTER"}) do BARRE["AFF_OP_"..g.."_"..i] = "P" end end
+-- Mise en route (Ecrans/demarrage.lua) : durée en secondes, retard au départ. BOOT_<écran> va de 0 à 1 ; -1 = pas de mise en route.
+local DUREES = {ECRAN_1 = {9, 0.6}, ECRAN_2 = {8, 0}, ECRAN_3 = {9, 1.1}, ECRAN_4 = {10, 0.4}, ECRAN_SECOURS = {6, 0}, ECRAN_LAT_G = {5, 0.3}, ECRAN_LAT_D = {5, 0.8}, VERRE_VISEUR = {8, 1}}
+local COUPURE = 1 -- une coupure plus courte (changement de générateur) ne relance pas l'autotest
+for e, b in pairs(BARRE) do
+	local d, i = DUREES[e] or e:find("^AFF_PA") and {2.5, 0} or {3.5, 0.2}, tonumber(e:match("OP_%a*_?(%d)$") or "")
+	if b == "M" then d = {13 + i * 0.7, 0.3 * i} elseif b == "P" then d = {4, 0.3 * i} end
+	alim[#alim + 1] = {p = get_param_handle("ALIM_"..e), barre = get_param_handle(b == "M" and "ALIM_MISSION" or b == "P" and "ALIM_OP"..i or "ALIM_BARRE_"..b), poste = b == "M" and get_param_handle("ALIM_OP"..i), boot = get_param_handle("BOOT_"..e), d = d, t = nil, coupe = 1e9}
+end
+local vecu = 0
+local function allumer(q, dt)
+	local barre = q.barre:get() > 0.5 and not (q.poste and q.poste:get() < 0.5) -- grand écran d'un poste : son interrupteur compte aussi
+	if not barre then
+		q.coupe = q.coupe + dt q.t = nil
+	else
+		if q.coupe > COUPURE and vecu > 2 then q.t = -q.d[2] end -- déjà sous tension au début du vol : pas d'autotest
+		q.coupe = 0
+	end
+	if q.t then q.t = q.t + dt if q.t >= q.d[1] then q.t = nil end end
+	q.p:set(barre and not q.t and 1 or 0)
+	q.boot:set(q.t and math.max(0.001, q.t / q.d[1]) or -1)
+end
 -- Réversions : ce que montre chaque grand écran. ECRAN_1 et 3 : 0 PFD, 1 EICAS, 2 carte. ECRAN_4 : 0 carte et pages, 1 PFD du côté en panne.
 local vue1, vue3, vue4, viseur, assiette = get_param_handle("VUE_ECRAN_1"), get_param_handle("VUE_ECRAN_3"), get_param_handle("VUE_ECRAN_4"), get_param_handle("ALIM_VERRE_VISEUR"), get_param_handle("S_ATT_OK_G")
-function sur_temps()
-	for _, q in ipairs(alim) do q[1]:set(q[2]:get()) end
+function sur_temps(dt)
+	dt = dt or 0.05 vecu = vecu + dt
+	for _, q in ipairs(alim) do allumer(q, dt) end
 	local e, m = lire("REV_EICAS"), lire("REV_MFD")
 	vue1:set(e < 0.05 and 1 or m < 0.05 and 2 or 0)
 	vue3:set(e > 0.15 and 1 or m > 0.15 and 2 or 0)
 	vue4:set((lire("REV_ECRAN_G") > 0.5 or lire("REV_ECRAN_D") > 0.5) and 1 or 0)
-	if lire("VISEUR_BRAS") > 0.5 or assiette:get() < 0.5 then viseur:set(0) end -- bras relevé, ou plus d'assiette à gauche : viseur éteint
+	if lire("VISEUR_BRAS") > 0.5 or assiette:get() < 0.5 then viseur:set(0) get_param_handle("BOOT_VERRE_VISEUR"):set(-1) end -- bras relevé, ou plus d'assiette à gauche : viseur éteint
 end
 -- Un texte encore vide compte comme un nombre et fait planter le jeu : on les remplit tous dès le chargement.
 for _, k in ipairs({"NAV_LAT", "NAV_LON", "NAV_HEURE", "NAV_NOM", "S_FMA_AT", "S_FMA_LAT", "S_FMA_VER", "S_FMA_LAT_ARME", "S_FMA_VER_ARME"}) do get_param_handle(k):set(" ") end

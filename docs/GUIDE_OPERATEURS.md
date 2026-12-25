@@ -156,6 +156,30 @@ Ces touches marchent assis à un poste, page OPTRONIQUE ouverte. Sur les autres 
 
 Changer de place rend la caméra. Les autres postes continuent de voir l'image, sans pouvoir la bouger.
 
+**Pointer la caméra sans la tourner à la main**
+
+| Où | Geste |
+|---|---|
+| Points de la route de l'avion, l'un après l'autre | Alt droite + W |
+| Marques posées sur le radar (touche B), l'une après l'autre | Alt droite + H |
+| Des coordonnées | Maj droite + 13 chiffres, puis Maj droite + Entrée |
+
+Les coordonnées se tapent sans espace, en degrés, minutes et centièmes de minute : latitude (6 chiffres) puis longitude (7 chiffres). N 42°10.50 E 042°28.90 se tape `4210500422890`. La faute de frappe s'efface avec Maj droite + Retour arrière. Nord ou sud, est ou ouest : l'avion prend le plus proche de lui.
+
+**Éclairer une cible au laser**
+
+1. Tenir la caméra (H) et mettre la croix sur la cible ; F pour verrouiller.
+2. Armer : bouton LASER du pupitre, ou Alt droite + L. Voyant orange, `LASER ARMED - CODE 1688`.
+3. Tirer : L. Voyant vert, `LASER ON`. L encore pour arrêter.
+4. Remettre en sécurité : bouton LASER.
+
+- **Changer le code** : Maj droite + 4 chiffres, puis Maj droite + Entrée. De 1111 à 1788, sans 0 ni 9, le même que celui de la bombe ou du chasseur ami.
+- C'est la vraie tache laser de DCS : une bombe ou un missile ami réglé sur ce code la suit.
+- Elle ne marche que si le GlobalEye est en solo ou chez l'hôte de la partie, avec la passerelle installée. Portée : 20 NM (estimation).
+- Rendre la caméra, éteindre le poste ou se poser coupe le laser.
+
+**Allumer un poste** : son interrupteur ALIM lance une mire de couleurs puis un autotest ligne par ligne, une dizaine de secondes. Les lignes reliées à un vrai état (courant, refroidissement…) le suivent ; les autres sont décoratives.
+
 Page écoute radar : la molette choisit un émetteur, l'appui choisit la piste placée dans sa direction.
 
 **Exemple** : touche DATA, tourner jusqu'à la piste jaune voulue (cadre blanc), appuyer pour l'IFF. Elle devient bleue ? C'est un ami. Elle reste jaune ? Elle n'a pas répondu : regarde son type, sa vitesse et sa route, puis touche MENU, SET HOSTILE ou SET NEUTRAL, appuyer.

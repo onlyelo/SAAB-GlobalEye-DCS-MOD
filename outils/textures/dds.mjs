@@ -36,7 +36,7 @@ function reduire(s, w, h, genre) {
       let nx = s[a] + s[b] + s[c] + s[e] - 510, ny = s[a + 1] + s[b + 1] + s[c + 1] + s[e + 1] - 510, nz = s[a + 2] + s[b + 2] + s[c + 2] + s[e + 2] - 510;
       const l = 127.5 / (Math.hypot(nx, ny, nz) || 1);
       d[o] = nx * l + 128; d[o + 1] = ny * l + 128; d[o + 2] = nz * l + 128; d[o + 3] = 255;
-    } else if (genre === 'roughmet') {
+    } else if (genre === 'roughmet' || genre === 'masque') {
       for (let k = 0; k < 4; k++) d[o + k] = (s[a + k] + s[b + k] + s[c + k] + s[e + k] + 2) >> 2;
     } else {
       for (let k = 0; k < 3; k++) d[o + k] = Math.pow((LIN[s[a + k]] + LIN[s[b + k]] + LIN[s[c + k]] + LIN[s[e + k]]) / 4, 1 / 2.2) * 255 + 0.5;

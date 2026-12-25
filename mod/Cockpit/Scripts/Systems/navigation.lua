@@ -256,6 +256,8 @@ function sur_temps(dt)
 		else P.ARRIVEE:set("--:--") P.TEMPS:set("--:--") end
 	end
 
+	get_param_handle("EOP_RTE_N"):set(math.min(n, 40)) -- pour la caméra des postes (place 1 seulement)
+	for k = 1, math.min(n, 40) do local e = "EOP_RTE"..k get_param_handle(e.."_X"):set(route[k].x) get_param_handle(e.."_Z"):set(route[k].z) get_param_handle(e.."_NOM"):set(route[k].nom) end
 	-- carte : les points de la route autour du point visé, tournés dans le sens de l'avion
 	local ech, c, s = CARTE.rayon / (portee * NM), math.cos(math.rad(cap)), math.sin(math.rad(cap))
 	for k, m in ipairs(MRQ) do

@@ -7890,6 +7890,22 @@
    "zone": "OP1"
   },
   {
+   "nom": "OP1_LASER",
+   "objet": "CB_OP1_LASER",
+   "connecteur": "PTR_OP1_LASER",
+   "typ": "BOUTON",
+   "systeme": "OPERATEURS",
+   "arg": 5152,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Poste 1 laser : armer / sécurité",
+   "lampe": 7152,
+   "zone": "OP1"
+  },
+  {
    "nom": "OP2_RAD_VOL",
    "objet": "CB_OP2_RAD_VOL",
    "connecteur": "PTR_OP2_RAD_VOL",
@@ -8805,6 +8821,22 @@
    "positions": [],
    "titre": "Poste 2 caméra : la prendre, la demander ou la rendre",
    "lampe": 7251,
+   "zone": "OP2"
+  },
+  {
+   "nom": "OP2_LASER",
+   "objet": "CB_OP2_LASER",
+   "connecteur": "PTR_OP2_LASER",
+   "typ": "BOUTON",
+   "systeme": "OPERATEURS",
+   "arg": 5252,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Poste 2 laser : armer / sécurité",
+   "lampe": 7252,
    "zone": "OP2"
   },
   {
@@ -9726,6 +9758,22 @@
    "zone": "OP3"
   },
   {
+   "nom": "OP3_LASER",
+   "objet": "CB_OP3_LASER",
+   "connecteur": "PTR_OP3_LASER",
+   "typ": "BOUTON",
+   "systeme": "OPERATEURS",
+   "arg": 5352,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Poste 3 laser : armer / sécurité",
+   "lampe": 7352,
+   "zone": "OP3"
+  },
+  {
    "nom": "OP4_RAD_VOL",
    "objet": "CB_OP4_RAD_VOL",
    "connecteur": "PTR_OP4_RAD_VOL",
@@ -10644,6 +10692,22 @@
    "zone": "OP4"
   },
   {
+   "nom": "OP4_LASER",
+   "objet": "CB_OP4_LASER",
+   "connecteur": "PTR_OP4_LASER",
+   "typ": "BOUTON",
+   "systeme": "OPERATEURS",
+   "arg": 5452,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Poste 4 laser : armer / sécurité",
+   "lampe": 7452,
+   "zone": "OP4"
+  },
+  {
    "nom": "OP5_RAD_VOL",
    "objet": "CB_OP5_RAD_VOL",
    "connecteur": "PTR_OP5_RAD_VOL",
@@ -11559,6 +11623,22 @@
    "positions": [],
    "titre": "Poste 5 caméra : la prendre, la demander ou la rendre",
    "lampe": 7551,
+   "zone": "OP5"
+  },
+  {
+   "nom": "OP5_LASER",
+   "objet": "CB_OP5_LASER",
+   "connecteur": "PTR_OP5_LASER",
+   "typ": "BOUTON",
+   "systeme": "OPERATEURS",
+   "arg": 5552,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Poste 5 laser : armer / sécurité",
+   "lampe": 7552,
    "zone": "OP5"
   }
  ],

@@ -1,6 +1,7 @@
 -- Actionne une commande du poste et relève tout ce qui change par rapport à un avion témoin où l'on n'a rien touché.
 -- Lancé par audit_boutons.mjs : luae.exe outils/essai/audit_boutons.lua <dossier des ponts> <situation> <commande ou -> [préparation]
 -- Situations : froid, sol, vol, bas (450 m, vitesse d'approche), roule (à 65 m/s sur la piste). Les deux avions tournent ensemble : vrais scripts du poste + vrai modèle de vol (audit_boutons.cpp), fonctions du jeu simulées.
+dofile("outils/ecrans/lfs_faux.lua")
 local dossier, situation, commande, preparation = arg[1], arg[2] or "vol", arg[3] or "-", arg[4] or ""
 local S, COMMUN = "mod/Cockpit/Scripts/", "G:/DCS World/Scripts/Aircrafts/_Common/Cockpit/"
 local DEPART = ({froid = 0, sol = 1, vol = 2, bas = 2, roule = 1})[situation]

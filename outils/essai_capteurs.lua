@@ -11,7 +11,7 @@ local function monde(o) -- o : objets, montage ("direct", "jeu", "essai"), monta
 	E.P, E.objets, E.temps, E.journal = P, o.objets or {}, 0, {}
 	E.LockOn_Options = {script_path = S, common_script_path = ""}
 	E.get_param_handle = function(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[n] end
-	E.dofile = function(f) local c = assert(loadfile(f)) setfenv(c, E) local a, b = c() if f:find("reglages_capteurs") then E.PASSERELLE.port, E.PASSERELLE.marche = 10319, o.passerelle or false for k, v in pairs(o.reglages or {}) do E[k] = v end end return a, b end
+	E.dofile = function(f) local c = assert(loadfile(f)) setfenv(c, E) local a, b = c() if f:find("reglages_capteurs") then E.PASSERELLE.port_laser = 10316 E.PASSERELLE.port, E.PASSERELLE.marche = 10319, o.passerelle or false for k, v in pairs(o.reglages or {}) do E[k] = v end end return a, b end
 	E.make_default_activity = function() end
 	E.GetSelf = function() return D end
 	E.log = {INFO = 1, write = function(_, _, l) E.journal[#E.journal + 1] = l end}
@@ -244,11 +244,13 @@ do
 	local moi, permis, temps, unites, rappels, dits = "GlobalEye_FR", true, 0, {}, nil, {}
 	G.require = function(n) return n == "socket" and socket or require(n) end
 	G.log = {INFO = 1, write = function(_, _, l) dits[#dits + 1] = l end}
-	G.DCS = {getRealTime = function() return temps end, setUserCallbacks = function(r) rappels = r end}
+	local appels, permis_mission = {}, true
+	G.net = {dostring_in = function(_, code) appels[#appels + 1] = code if not permis_mission then return nil, false end return "1" end}
+	G.DCS = {UNIT_NAME = 3, getPlayerUnit = function() return "12_4" end, getUnitProperty = function(id) return id == "12" and "GLOBALEYE \"1\"" end, getRealTime = function() return temps end, setUserCallbacks = function(r) rappels = r end}
 	G.Export = {LoIsObjectExportAllowed = function() return permis end,
 		LoGetSelfData = function() return {Name = moi, CoalitionID = 2, Position = {x = E.moi.x, y = E.moi.alt, z = E.moi.z}} end,
 		LoGetWorldObjects = function() return unites end}
-	local f = io.open("outils/passerelle/GlobalEyePasserelle.lua") local texte, n = f:read("*a"):gsub("10318", "10319") f:close() assert(n == 1) -- autre port : l'essai marche aussi pendant que DCS tourne
+	local f = io.open("outils/passerelle/GlobalEyePasserelle.lua") local texte, n = f:read("*a"):gsub("10318", "10319") f:close() assert(n == 1) texte = texte:gsub("10317", "10316") -- autre port : l'essai marche aussi pendant que DCS tourne
 	local c = assert(loadstring(texte)) setfenv(c, G) c()
 	rappels.onSimulationStart()
 	local function unite(id, nom, gis, km, reste) local b = objet(gis, km, 20) local u = {Name = nom, Type = {level1 = 2}, CoalitionID = 1, Position = {x = b.x, y = 20, z = b.z}} for k, v in pairs(reste or {}) do u[k] = v end unites[id] = u return u end
@@ -303,6 +305,18 @@ do
 	end
 	proche("soixante groupes de plus : quatorze pistes au sol", sols, 14, 0) k = piste(colonne[1]) voir("la piste suivie reste", k and E.val("PST"..k.."_NUM") == n) voir("le navire reste", piste(navire))
 	E.ordre("ORD_TUR_PISTE", 0) E.ordre("ORD_RADAR_MODE", 1) voler(130) voir("mode air : plus de véhicules", not piste(colonne[1])) E.ordre("ORD_RADAR_MODE", 3) voler(10) voir("mode mixte : ils reviennent", piste(colonne[1]))
+	-- laser : la caméra tient un point du sol, on arme, on tire ; la passerelle pose la tache là et nulle part ailleurs
+	do
+		local function mettre(c, x) if c:find("^CDE_") then E.bouton(c:sub(5), x) else E.ordre(c, x) end end
+		mettre("CDE_OPTRONIQUE_MISSION", 1) mettre("ORD_LAS_CODE", 1688) mettre("ORD_TUR_PISTE", 0) mettre("ORD_TUR_PX", 3000) mettre("ORD_TUR_PY", 12000) mettre("ORD_TUR_POINT", (E.val("ORD_TUR_POINT") or 0) + 1) voler(3)
+		voir("laser : en sécurité", E.val("LAS_ETAT") == 0 and #appels == 0, E.val("LAS_ETAT")) mettre("ORD_LAS_TIR", 1) voler(2) voir("laser : tir refusé sans armer", E.val("LAS_ETAT") == 0 and #appels == 0)
+		mettre("ORD_LAS_ARME", 1) mettre("ORD_LAS_TIR", 0) voler(1) voir("laser : armé, n'émet pas", E.val("LAS_ETAT") == 1 and #appels == 0) mettre("ORD_LAS_TIR", 1) voler(4) voir("laser : il éclaire", E.val("LAS_ETAT") == 3, E.val("LAS_ETAT"))
+		local c = appels[#appels] or "" voir("laser : texte valable", loadstring(c) ~= nil, c) voir("laser : bon code et bon avion", c:find("1688", 1, true) and c:find('GLOBALEYE \\"1\\"', 1, true))
+		local x, z = c:match("x = ([%-%d%.]+), y = [%-%d%.]+, z = ([%-%d%.]+)") voir("laser : sur le point de la caméra", x and math.abs(x - E.val("TUR_GX")) < 2 and math.abs(z - E.val("TUR_GZ")) < 2, x and x.." "..z)
+		permis_mission = false voler(4) voir("laser : jeu qui refuse, on le dit", E.val("LAS_ETAT") == 4, E.val("LAS_ETAT")) permis_mission = true voler(4) voir("laser : revenu", E.val("LAS_ETAT") == 3)
+		mettre("ORD_LAS_TIR", 0) voler(2) voir("laser : coupé, tache enlevée", appels[#appels]:find("destroy", 1, true) and not appels[#appels]:find("createLaser", 1, true)) local n = #appels voler(3) voir("laser : plus aucun appel", #appels == n)
+		mettre("ORD_LAS_TIR", 1) mettre("CDE_OPTRONIQUE_MISSION", 0) voler(1) voir("laser : boule éteinte, sécurité remise", E.val("ORD_LAS_ARME") == 0 and E.val("LAS_ETAT") == 0) mettre("CDE_OPTRONIQUE_MISSION", 1)
+	end
 	permis = false voler(130) proche("serveur qui refuse : plus rien, sans erreur", E.val("PST_NB"), 0, 0) voir("refus noté", table.concat(dits):find("refusée"))
 	permis = true moi = "F-16C_50" voler(10) proche("autre avion : rien n'est envoyé", E.val("PST_NB"), 0, 0)
 	rappels.onSimulationStop()

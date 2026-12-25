@@ -61,6 +61,17 @@ Postes arrière, caméra comprise (H pour la prendre ou la rendre, Z Q S D, A, E
 | Appui long sur la molette | COM : canaux de la mission ; NAV : retour en automatique ; ATC : IDENT |
 | Volume COM 1 / COM 2 | molette de volume gauche / droite |
 
+## Tablettes, laser et visée de la caméra
+| Action | Touche |
+|---|---|
+| Tablette gauche : page suivante / précédente | Alt droite + $ / ^ (ou clic gauche / droit dessus) |
+| Laser : armer ou sécurité (au poste arrière) | Alt droite + L |
+| Laser : tir / arrêt (au poste arrière) | L |
+| Saisie du code laser ou de coordonnées | Maj droite + chiffres, Retour arrière, Entrée |
+| Caméra : point suivant de la route / marque suivante | Alt droite + W / H |
+
+Détail du laser et des coordonnées : [GUIDE_OPERATEURS.md](GUIDE_OPERATEURS.md).
+
 ## Ajouter un point de route : clavier du pylône
 Taper le nom avec les touches du clavier du poste (souris), puis presser une touche de fonction. La saisie s'affiche en bas de la carte.
 | Saisie | Exemple |

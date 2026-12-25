@@ -6,6 +6,7 @@ local unites, prise, raison = S.unites, nil, nil
 local lots = {} -- envoi en cours : morceaux déjà reçus
 
 function S.lire(m, t)
+	if m == "GEL1|1" then S.tache_t = t return end -- la passerelle confirme : la tache laser existe dans le jeu
 	local envoi, partie, parties, corps = m:match("^GEP1|(%d+)|(%d+)|(%d+)|(.*)$")
 	if not envoi then return end
 	envoi, parties = tonumber(envoi), tonumber(parties)
@@ -39,6 +40,14 @@ function S.maj(t)
 	if prise then for _ = 1, 20 do local m = prise:receive() if not m then break end S.lire(m, t) end end
 	for id, u in pairs(unites) do if t - u.t > 4 then unites[id] = nil end end -- détruit, ou plus rien reçu
 end
+local eclaire = false
+function S.eclairer(p, code) -- point du monde à éclairer, ou nil pour couper
+	if not prise or not p and not eclaire then return end
+	eclaire = p ~= nil
+	prise:sendto(p and string.format("GEL1|%d|%.1f|%.1f|%.1f", code, p.x, p.y, p.z) or "GEL1|0", "127.0.0.1", PASSERELLE.port_laser)
+	if not p then S.tache_t = nil end
+end
+function S.tache(t) return S.tache_t and t - S.tache_t < 1.5 end
 -- Contacts pour les capteurs : chaque navire, et un contact par groupe de véhicules proches, placé sur l'un d'eux (toujours le même).
 function S.contacts()
 	local l, tous = {}, {}

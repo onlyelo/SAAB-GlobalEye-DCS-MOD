@@ -158,6 +158,7 @@ local function quitter(i)
 	pan[i] = nil
 	if lire_param("ORD_TUR_SUIVI") == i then h("ORD_TUR_SUIVI"):set(0) end
 	h("ORD_TUR_MAIN"):set(0) h("ORD_CAM"):set(0)
+	h("ORD_LAS_TIR"):set(0) h("ORD_LAS_ARME"):set(0) -- la caméra change de main : laser coupé et en sécurité
 end
 local function donner(i)
 	if lire_param("ORD_CAM") > 0 then quitter(lire_param("ORD_CAM")) end
@@ -544,15 +545,100 @@ local function contraste(n) return reserve(function(i) local c = borner(lire_par
 local function luminosite(n) return reserve(function(i) local avant = lire_param("TUR_LUM") local l = borner(avant + n, -3, 3) h("TUR_LUM"):set(l)
 	if (l > 0) ~= (avant > 0) then h("TUR_CONTRASTE"):set(l > 0 and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) end -- amplifiée : image brute
 	h("TUR_FORCE"):set(1 + math.min(l, 0) * 0.2) dire(i, "BRIGHTNESS "..l) end) end
+-- Laser de la boule : ORD_LAS_ARME (sécurité), ORD_LAS_TIR (demandé), ORD_LAS_CODE. Il éclaire ce que vise la caméra ; Systems/mission.lua dit ce qui se passe vraiment (LAS_ETAT).
+local function armer_laser(i)
+	if not permis(i) then return end
+	local a = lire_param("ORD_LAS_ARME") > 0.5
+	if not a and lire_param("CDE_OPTRONIQUE_MISSION") < 0.5 then return dire(i, "EO TURRET IS OFF") end
+	h("ORD_LAS_TIR"):set(0) h("ORD_LAS_ARME"):set(a and 0 or 1)
+	dire(i, a and "LASER SAFE" or "LASER ARMED - CODE "..lire_param("ORD_LAS_CODE"))
+end
+local function tirer_laser(i)
+	if not permis(i) then return end
+	if lire_param("ORD_LAS_TIR") > 0.5 then h("ORD_LAS_TIR"):set(0) return dire(i, "LASER OFF") end
+	if lire_param("ORD_LAS_ARME") < 0.5 then return dire(i, "LASER IS SAFE - ARM IT FIRST") end
+	h("ORD_LAS_TIR"):set(1) dire(i, "LASER ON - CODE "..lire_param("ORD_LAS_CODE"))
+end
+local function code_valide(n) return tostring(n):match("^1[1-7][1-8][1-8]$") ~= nil end
+local function mettre_code(i, n)
+	if not permis(i) then return end
+	h("ORD_LAS_CODE"):set(n) dire(i, "LASER CODE "..n)
+end
+local function code_laser(pas) return function(i)
+	local n = lire_param("ORD_LAS_CODE")
+	repeat n = n + pas if n > 1788 then n = 1111 elseif n < 1111 then n = 1788 end until code_valide(n)
+	mettre_code(i, n)
+end end
+-- la caméra sur un point du monde (grille du jeu)
+local function viser_point(i, gx, gz, texte)
+	if not permis(i) then return end
+	if lire_param("CDE_OPTRONIQUE_MISSION") < 0.5 then return dire(i, "EO TURRET IS OFF") end
+	local x, z, c, s = grille()
+	local dn, de = gx - x, gz - z
+	h("ORD_TUR_PX"):set(de * c + dn * s) h("ORD_TUR_PY"):set(dn * c - de * s) h("ORD_TUR_PISTE"):set(0) monter("ORD_TUR_POINT")
+	point_garde(i) dire(i, texte)
+end
+local vise_route, vise_marque = {}, {}
+local function viser_route(i) -- point suivant de la route du FMS, en partant de celui que vise l'avion
+	local n = lire_param("EOP_RTE_N")
+	if n < 1 then return dire(i, "NO ROUTE") end
+	vise_route[i] = vise_route[i] and tourner(math.min(vise_route[i], n), 1, n) or borner(lire_param("NAV_ACTIF"), 1, n)
+	local k = vise_route[i]
+	viser_point(i, lire_param("EOP_RTE"..k.."_X"), lire_param("EOP_RTE"..k.."_Z"), "CAMERA TO "..tostring(h("EOP_RTE"..k.."_NOM"):get()))
+end
+local function viser_marque(i)
+	local k = vise_marque[i] or 0
+	for _ = 1, OP.marques do
+		k = tourner(math.max(k, 1), vise_marque[i] and 1 or 0, OP.marques) vise_marque[i] = k
+		if lire_param("MRQ"..k) > 0.5 then return viser_point(i, lire_param("MRQ"..k.."_X"), lire_param("MRQ"..k.."_Z"), "CAMERA TO MARK "..k) end
+	end
+	dire(i, "NO MARK")
+end
+-- Saisie au poste : 4 chiffres = code laser ; 13 chiffres = coordonnées, degrés minutes centièmes (ddmmcc dddmmcc). L'hémisphère est celui qui tombe le plus près de l'avion.
+local saisie = {}
+local function montrer_saisie(i)
+	local s = saisie[i] or ""
+	if s == "" then return dire(i, "ENTRY CLEARED") end
+	if #s <= 4 then return dire(i, "ENTRY "..s..("_"):rep(4 - #s)) end
+	s = s..("_"):rep(13 - #s)
+	dire(i, "ENTRY "..s:sub(1, 2).." "..s:sub(3, 4).."."..s:sub(5, 6).."  "..s:sub(7, 9).." "..s:sub(10, 11).."."..s:sub(12, 13)) msg_t[i] = 30
+end
+local function chiffre(c) return function(i) saisie[i] = ((saisie[i] or "")..c):sub(1, 13) montrer_saisie(i) end end
+local function effacer_saisie(i) saisie[i] = (saisie[i] or ""):sub(1, -2) montrer_saisie(i) end
+local function valider_saisie(i)
+	local s = saisie[i] or ""
+	if #s == 4 then
+		if not code_valide(s) then return dire(i, "BAD CODE - 1111 TO 1788, NO 0 OR 9") end
+		saisie[i] = nil return mettre_code(i, tonumber(s))
+	elseif #s ~= 13 then return dire(i, "4 DIGITS: CODE - 13 DIGITS: LAT LONG") end
+	local d1, m1, d2, m2 = tonumber(s:sub(1, 2)), tonumber(s:sub(3, 6)) / 100, tonumber(s:sub(7, 9)), tonumber(s:sub(10, 13)) / 100
+	if d1 > 89 or m1 >= 60 or d2 > 179 or m2 >= 60 then return dire(i, "FORMAT ERROR") end
+	local x, z = ici()
+	local g = lo_to_geo_coords(x, z)
+	local lat, lon = d1 + m1 / 60, d2 + m2 / 60
+	if math.abs(-lat - g.lat) < math.abs(lat - g.lat) then lat = -lat end
+	if math.abs(-lon - g.lon) < math.abs(lon - g.lon) then lon = -lon end
+	local p = geo_to_lo_coords(lat, lon)
+	if not p or math.sqrt((p.x - x) ^ 2 + (p.z - z) ^ 2) > OP.saisie_max * 1852 then return dire(i, "POINT TOO FAR - CHECK ENTRY") end
+	saisie[i] = nil
+	for k = 1, OP.marques do if lire_param("MRQ"..k) < 0.5 then
+		h("MRQ"..k.."_X"):set(math.floor(p.x + 0.5)) h("MRQ"..k.."_Z"):set(math.floor(p.z + 0.5)) h("MRQ"..k):set(1)
+		vise_marque[i] = k
+		return viser_point(i, p.x, p.z, "CAMERA TO MARK "..k)
+	end end
+	viser_point(i, p.x, p.z, "CAMERA TO POINT - 9 MARKS MAX")
+end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
-local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander}
+local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander,
+	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque}
 -- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
 local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
 local function portee_ou_zoom(n) local loupe = zoom(-n) return function(i) if a_la_main(i) then loupe(i) else portee(i, n) end end end -- caméra en main : A et E la zooment
 local DIRECTS = {portee_ou_zoom(1), portee_ou_zoom(-1), function(i) piste_suivante(i, 1) end, function(i) piste_suivante(i, -1) end,
 	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), diriger(-1, 0), diriger(1, 0), diriger(0, 1), diriger(0, -1), mode_radar,
-	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), selon(mode_sol, incruster), selon(image_zone, echanger), cote_sol, orienter, marquer, geler_sol, fond, camera_radar, champ_camera, prendre_camera, demander, partir}
+	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), selon(mode_sol, incruster), selon(image_zone, echanger), cote_sol, orienter, marquer, geler_sol, fond, camera_radar, champ_camera, prendre_camera, demander, partir, armer_laser, tirer_laser,
+	chiffre("0"), chiffre("1"), chiffre("2"), chiffre("3"), chiffre("4"), chiffre("5"), chiffre("6"), chiffre("7"), chiffre("8"), chiffre("9"), effacer_saisie, valider_saisie, viser_route, viser_marque}
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)
@@ -609,9 +695,10 @@ function sur_commande(nom, v)
 		for k = 1, 5 do if lire("OP"..k.."_AUD_ALERTE") > 0.5 then h("ALERTE_OP"):set(k) end end
 		if v > 0.5 then h("ALERTE_OP"):set(i) end
 	elseif suf == "CAMERA" then if v > 0.5 then demander(i) end
+	elseif suf == "LASER" then if v > 0.5 then armer_laser(i) end
 	elseif suf == "RAD_CANAL" then molette(i, v)
 	elseif suf == "RAD_CANAL_APPUI" then
-		if v > 0.5 then appuyer(i)
+		if v > 0.99 then appuyer(i)
 		elseif v > 0.005 then local f = DIRECTS[math.floor(v / 0.01 + 0.5)] if f then f(i, true) end
 		elseif pan[i] and pan[i].t > 0.4 then pan[i].t = math.max(0.001, pan[i].t - 29.9) end -- un appui bref bouge quand même un peu
 	elseif suf == "CHRONO" and v > 0.5 then marche[i] = not marche[i]
@@ -633,6 +720,7 @@ function sur_temps(dt)
 		local alim = lire(p.."ALIM") > 0.5
 		h("PAGE_OP"..i):set(alim and page[i] or 0)
 		h("ALIM_OP"..i):set(alim and courant and 1 or 0)
+		if not (alim and courant) and lire_param("ORD_CAM") == i and lire_param("ORD_LAS_ARME") > 0.5 then h("ORD_LAS_TIR"):set(0) h("ORD_LAS_ARME"):set(0) end -- poste éteint : laser en sécurité
 		-- éclat des écrans du poste : 0,85 (réglage d'origine) et plus = plein éclat
 		for e, m in pairs({ECRAN_OP_ = "LUM_ECRAN", AFF_OP_RADIO_ = "RAD_LUM", AFF_OP_INTER_ = "INT_LUM"}) do h("VOILE_"..e..i):set(math.max(0, 1 - lire(p..m) / 0.8) * 0.94) end
 		for _, m in ipairs(MOLETTES) do
@@ -698,6 +786,8 @@ function sur_temps(dt)
 		if armee[i] then armee[i] = armee[i] - dt if armee[i] <= 0 then armee[i] = nil end end
 		voyant("OP"..i.."_CAMERA", n == i or essai[i])
 		local orange = essai[i] or lire_param("CDE_ESSAI_LAMPES") > 0.5 or lire_param("OPS"..i.."_ATT") > 0 and (not armee[i] or heure * 3600 % 0.3 < 0.15) or n == i and demandee and battre
+		voyant("OP"..i.."_LASER", n == i and lire_param("LAS_ETAT") >= 2.5 and lire_param("LAS_ETAT") <= 3.5 or essai[i]) -- vert : il éclaire
+		h("LAMPE_OP"..i.."_LASER_ATT"):set((essai[i] or lire_param("CDE_ESSAI_LAMPES") > 0.5 or n == i and lire_param("ORD_LAS_ARME") > 0.5) and lire_param("COURANT") > 0.5 and 1 or 0) -- orange : armé
 		h("LAMPE_OP"..i.."_CAMERA_ATT"):set(orange and lire_param("COURANT") > 0.5 and 1 or 0)
 	end
 	mettre("ORD_TUR_AZ", borner(az, -1, 1)) mettre("ORD_TUR_SITE", borner(site, -1, 1))
@@ -1013,6 +1103,7 @@ for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") end
 mettre("EOP_SOLC", "---") mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
 h("ALERTE_OP"):set(0) h("PAGE_OP6"):set(0)
 h("ORD_RADAR_MODE"):set(3) h("ORD_SOL_L"):set(RADAR_IMAGE.largeur_depart)
+h("ORD_LAS_CODE"):set(1688) h("ORD_LAS_ARME"):set(0) h("ORD_LAS_TIR"):set(0)
 h("ORD_SOL_MODE"):set(1) h("ORD_SOL_P"):set(RADAR_IMAGE.portee_depart) h("ORD_SOL_AXE"):set(1) h("ORD_SOL_W"):set(1) h("ORD_SOL_AZ"):set(0) h("SOL_PATCH"):set(0) h("ORD_SOL_ORI"):set(1) h("ORD_SOL_FRZ"):set(0)
 for k = 1, OP.marques do for _, c in ipairs({"", "_X", "_Z"}) do h("MRQ"..k..c):set(0) end end
 local heure = (get_absolute_model_time() / 3600) % 24

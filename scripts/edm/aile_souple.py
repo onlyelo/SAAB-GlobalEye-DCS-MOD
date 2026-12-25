@@ -3,10 +3,11 @@ Argument 1721 : aile gauche, 1722 : aile droite. -1 a 1 = -COURSE a COURSE metre
 Un os tous les 1,1 m d'envergure porte la peau ; volets, becs, ailerons et spoilers ont leurs propres os, accroches aux premiers : ils bougent et plient a la fois.
 Argument 1723 : stabilisateur, -1 a 1 = -12 a 12 degres, positif = bord d'attaque vers le bas (cabrer)."""
 import bpy, re, math
+import degats
 from mathutils import Vector, Matrix, Quaternion
 COURSE = 1.4; Y0, Y1, N = 1.95, 13.8, 11          # emplanture, saumon, nombre d'os par aile
-PIECES = re.compile(r'(AILERON|AILE|ANTENNE_AILE|BANDE_FORM_WINGLET|BEC|DEPERDITEURS_AILERON|DEPERDITEURS_AILE|DEPERDITEURS_WINGLET|ESM_BOUT_AILE|FEU_ECLAT|FEU_NAV|FEU_NAV_AR|GRILLE_BEC|RAIL_FIXE|RAIL_VOLET|SPOILER|VOLET|WINGLET)_([DG])(\d?|_EXT|_INT|_MED)$')
-STAB = re.compile(r'(BA_STAB|STAB|PROFONDEUR|DEPERDITEURS_STAB|DERIVE_AUX|DEPERDITEURS_DERIVE_AUX|DEPERDITEURS_PROFONDEUR)_[DG](_EXT|_INT)?$')
+PIECES = re.compile(r'(AILERON|AILE|ANTENNE_AILE|CASSURE_AILE|BANDE_FORM_WINGLET|BEC|DEPERDITEURS_AILERON|DEPERDITEURS_AILE|DEPERDITEURS_WINGLET|ESM_BOUT_AILE|FEU_ECLAT|FEU_NAV|FEU_NAV_AR|GRILLE_BEC|RAIL_FIXE|RAIL_VOLET|SPOILER|VOLET|WINGLET)_([DG])(\d?|_EXT|_INT|_MED)$')
+STAB = re.compile(r'(BA_STAB|CASSURE_STAB|STAB|PROFONDEUR|DEPERDITEURS_STAB|DERIVE_AUX|DEPERDITEURS_DERIVE_AUX|DEPERDITEURS_PROFONDEUR)_[DG](_EXT|_INT)?$')
 PIVOT_STAB = (-12.6, 0, 4.12)
 Y = [Y0 + (Y1 - Y0) * k / (N - 1) for k in range(N)]
 def axe(y): return 1.9 - (y - 1.95) * 0.62        # x du longeron, pour la torsion
@@ -51,13 +52,18 @@ def monter(coll):
     for c, s in ((1, 'G'), (-1, 'D')):
         for k, y in enumerate(Y):
             tete[s, k] = Vector((axe(y), c * y, -0.95)); os_('W%s%d' % (s, k), tete[s, k])
+    # os d'arrachement : sans effet jusqu'a l'argument de degat 1, puis tout se ramasse en un point dans l'aile (cellule detruite)
+    pertes = {o: degats.perte_aile(o) for o in pieces}
+    for a, s in degats.AILES.items():
+        for k in range(N): os_('P%d.%d' % (a, k), tete[s, k], 'W%s%d' % (s, k))
+    def porteur(o, s, k): return 'P%d.%d' % (pertes[o], k) if pertes[o] else 'W%s%d' % (s, k)
     portee = {}
     for o in mobiles:
         s = PIECES.match(o.name).group(2); l = [o] + [x for x in o.children_recursive if x in pieces]
         ys = [abs((monde[x] @ v.co).y) for x in l for v in x.data.vertices]
         k0 = max(0, max([k for k in range(N) if Y[k] <= min(ys)] or [0])); k1 = min(N - 1, min([k for k in range(N) if Y[k] >= max(ys)] or [N - 1]))
         portee[o] = (s, range(k0, k1 + 1))
-        for k in range(k0, k1 + 1): os_('%s.%d' % (o.name, k), tete[s, k], 'W%s%d' % (s, k))
+        for k in range(k0, k1 + 1): os_('%s.%d' % (o.name, k), tete[s, k], porteur(o, s, k))
     bpy.ops.object.mode_set(mode='OBJECT')
     for b in arm.bones: assert (b.matrix_local.to_3x3() - Matrix.Identity(3)).to_4x4().to_3x3().determinant() < 1e-6 and (b.matrix_local.to_3x3() @ Vector((1, 2, 3)) - Vector((1, 2, 3))).length < 1e-4, b.name
     for b in A.pose.bones: b.rotation_mode = 'QUATERNION'
@@ -69,6 +75,14 @@ def monter(coll):
     for s, c, arg in (('G', 1, 1721), ('D', -1, 1722)):
         for k, y in enumerate(Y):
             for f in F: cles(action(arg), 'W%s%d' % (s, k), f, *flexion(y, (f - 100) / 100, c))
+    for a, s in degats.AILES.items():
+        for k in range(N):
+            nom = 'P%d.%d' % (a, k); d = degats.cible(a) - tete[s, k]
+            for f, v, e in ((0, Vector(), 1), (100, Vector(), 1), (199, Vector(), 1), (200, d, 0.0005)):
+                cles(action(a), nom, f, v, Quaternion())
+                for i in range(3):
+                    c = action(a).fcurves.find('pose.bones["%s"].scale' % nom, index=i) or action(a).fcurves.new('pose.bones["%s"].scale' % nom, index=i)
+                    c.keyframe_points.insert(f, e).interpolation = 'LINEAR'
     for o in mobiles:
         s, ks = portee[o]; arg = int(o.animation_data.action.name.split('_')[0])
         for k in ks:
@@ -78,7 +92,7 @@ def monter(coll):
         p = o if o in portee else o.parent if o.parent in portee else None
         s, ks = portee[p] if p else (PIECES.match(o.name).group(2), range(N))
         o.animation_data_clear(); o.data = o.data.copy(); o.parent = None; o.matrix_world = monde[o]
-        g = {k: o.vertex_groups.new(name='%s.%d' % (p.name, k) if p else 'W%s%d' % (s, k)) for k in ks}
+        g = {k: o.vertex_groups.new(name='%s.%d' % (p.name, k) if p else porteur(o, s, k)) for k in ks}
         poids = {}
         for v in o.data.vertices:
             u = (abs((monde[o] @ v.co).y) - Y0) / (Y[1] - Y0); u = min(max(u, ks[0]), ks[-1]); k = min(int(u), max(ks[-1] - 1, ks[0])); t = round(u - k, 3)

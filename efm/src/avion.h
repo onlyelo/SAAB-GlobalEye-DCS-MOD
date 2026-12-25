@@ -46,7 +46,9 @@ struct Avion {
 	double jambe[3] = {1, 1, 1}, frein[2] = {}, roue = 0, frein_t[2] = {20, 20}, accu = 1; bool jambe_panne[3] = {}, autofrein = false; double arg_susp[3] = {}, susp[3] = {}, vroue[3] = {};
 	double frein_axe[2] = {}, ordre_frein = 0;
 	// dégâts
-	double aile[2] = {1, 1}, empennage = 1, derive = 1; bool immortel = false;
+	double intact[60]; Avion() { std::fill(intact, intact + 60, 1.0); }   // état de chaque pièce, par numéro de cellule du jeu : 1 intacte, 0 perdue
+	// ce qu'il en reste pour le vol (calculé par bilan_degats) : portance de chaque aile, ailerons, stabilisateur, profondeur, dérive, gouverne de direction
+	double aile[2] = {1, 1}, aileron[2] = {1, 1}, empennage = 1, profondeur = 1, derive = 1, direction = 1, bascule[2] = {0, 0}, bascule_volets[2] = {0, 0}; bool immortel = false;
 	double secousse = 0;
 };
 extern Avion A;

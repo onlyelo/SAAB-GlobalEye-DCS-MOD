@@ -92,7 +92,7 @@ SORTIE double ed_fm_get_param(unsigned n) {
 SORTIE void ed_fm_on_damage(int e, double k) { degat(e, k); }
 SORTIE void ed_fm_on_planned_failure(const char* n) { if (n) panne(n); }
 SORTIE void ed_fm_repair() { reparer(); }
-SORTIE bool ed_fm_need_to_be_repaired() { return A.m[0].sante < 1 || A.m[1].sante < 1 || A.aile[0] < 1 || A.aile[1] < 1 || A.empennage < 1 || A.derive < 1; }
+SORTIE bool ed_fm_need_to_be_repaired() { return A.m[0].sante < 1 || A.m[1].sante < 1 || *std::min_element(A.intact, A.intact + 60) < 1; }
 SORTIE void ed_fm_set_immortal(bool v) { A.immortel = v; }
 SORTIE void ed_fm_unlimited_fuel(bool v) { A.sans_limite = v; }
 SORTIE void ed_fm_set_easy_flight(bool) {}

@@ -1,6 +1,6 @@
 # Boutons du poste : ce qu'ils font vraiment
 
-Écrit par `node outils/essai/audit_boutons.mjs` le 25/12/2026. Ne pas modifier à la main. 700 commandes essayées une par une, hors du jeu, dans toutes leurs positions.
+Écrit par `node outils/essai/audit_boutons.mjs` le 25/12/2026. Ne pas modifier à la main. 705 commandes essayées une par une, hors du jeu, dans toutes leurs positions.
 
 - **A. Réel** : change le vol, l'énergie, un capteur, une radio ou un ordre de DCS, l'éclairage, une page ou une information utile.
 - **B. Indicateur** : ne change qu'un texte, un voyant ou une alerte ; rien derrière.
@@ -29,8 +29,8 @@
 | DEGIVRAGE | 8 | 2 |  |  | 10 |
 | FEU | 4 | 1 |  |  | 5 |
 | CARBURANT | 4 |  | 1 |  | 5 |
-| OPERATEURS | 115 | 145 |  |  | 260 |
-| **Total** | **469** | **209** | **22** | **0** | **700** |
+| OPERATEURS | 120 | 145 |  |  | 265 |
+| **Total** | **474** | **209** | **22** | **0** | **705** |
 
 ## D. Sans effet
 
@@ -84,7 +84,7 @@
 
 | Système | Nombre | Quoi | Vol ou énergie | Radio ou ordre DCS | Son ou message | Écran | Lampes |
 |---|---:|---|---:|---:|---:|---:|---:|
-| NAVIGATION | 20 | calage altimétrique, minima, instrument de secours, centrales, voix GPWS |  |  | 6 | 19 | 3 |
+| NAVIGATION | 20 | calage altimétrique, minima, instrument de secours, centrales, voix GPWS |  |  | 6 | 18 | 3 |
 | ECRANS | 155 | pages, menus, curseurs, clavier FMS, écrans de secours |  |  |  | 154 | 1 |
 | TRAIN | 6 | train, freins, freinage automatique, roulette de nez | 5 |  | 3 | 5 | 5 |
 | ECLAIRAGE | 12 | lampes et rétroéclairage du poste |  |  |  | 7 | 8 |
@@ -98,19 +98,19 @@
 | ELECTRIQUE | 16 | générateurs, batteries, barres, éolienne | 16 | 5 | 2 | 16 | 9 |
 | HYDRAULIQUE | 6 | pompes et coupure | 6 |  |  | 6 |  |
 | MISSION | 5 | radar, optronique, liaison 16, autoprotection | 1 |  |  | 5 | 1 |
-| FEUX_EXT | 9 | feux et phares extérieurs | 9 |  |  | 1 |  |
+| FEUX_EXT | 9 | feux et phares extérieurs | 9 |  |  |  |  |
 | DEGIVRAGE | 8 | ailes, pare-brise, sondes | 5 |  |  | 7 |  |
 | FEU | 4 | extincteurs | 4 |  | 2 | 4 | 3 |
 | CARBURANT | 4 | pompes, transfert, vidange en vol | 4 |  | 2 | 4 | 3 |
-| OPERATEURS | 115 | pages, pistes, choix radio, caméra, alerte, appel, lampes, alimentation |  | 10 | 10 | 101 | 70 |
+| OPERATEURS | 120 | pages, pistes, choix radio, caméra, alerte, appel, lampes, alimentation |  | 10 | 10 | 105 | 75 |
 
 Les colonnes de droite comptent les commandes où cet effet a été mesuré ; une commande peut en avoir plusieurs.
 
 ## Souris et modèle 3D
 
 - Commandes sans élément cliquable : aucune.
-- Éléments sans point cliquable dans le modèle : aucun. Élément envoyé au mauvais système : aucun.
-- Commandes qui marchent mais dont le bouton ne bouge pas (argument absent du modèle) : `OP1 à 5_RAD_CANAL_APPUI`, `PA_CRS1_APPUI`, `PA_ALT_APPUI`, `BARO_D_APPUI`, `PA_SPD_APPUI`, `PA_CRS2_APPUI`, `RADIO_G/D_FREQ_APPUI`, `SECOURS_REGLAGE_APPUI`, `MINIMA_D_APPUI`, `MINIMA_G_APPUI`, `PA_HDG_APPUI`, `BARO_G_APPUI`.
+- Éléments sans point cliquable dans le modèle : aucun. Élément envoyé au mauvais système : `?`.
+- Commandes qui marchent mais dont le bouton ne bouge pas (argument absent du modèle) : `OP1 à 5_RAD_CANAL_APPUI`, `?`, `PA_CRS1_APPUI`, `PA_ALT_APPUI`, `BARO_D_APPUI`, `PA_SPD_APPUI`, `PA_CRS2_APPUI`, `RADIO_G/D_FREQ_APPUI`, `SECOURS_REGLAGE_APPUI`, `MINIMA_D_APPUI`, `MINIMA_G_APPUI`, `PA_HDG_APPUI`, `BARO_G_APPUI`.
 - Voyants et lampes déclarés mais absents du modèle, donc jamais allumés : `LUM_LAT_G_ECLAIRAGE_PLANCHE`, `LUM_LAT_G_ECLAIRAGE_ECRANS`, `LUM_LAT_D_ECLAIRAGE_PLANCHE`, `LUM_LAT_D_ECLAIRAGE_ECRANS`, `LUM_ECLAIRAGE_PYLONE`, `LUM_ECLAIRAGE_PLAFOND`, `LUM_OP1_RAD_LUM`, `LUM_OP1_INT_LUM`, `LUM_OP1_AUD_ECLAIR`, `LUM_OP1_LUM_ECRAN`, `LUM_OP2_RAD_LUM`, `LUM_OP2_INT_LUM`, `LUM_OP2_AUD_ECLAIR`, `LUM_OP2_LUM_ECRAN`, `LUM_OP3_RAD_LUM`, `LUM_OP3_INT_LUM`, `LUM_OP3_AUD_ECLAIR`, `LUM_OP3_LUM_ECRAN`, `LUM_OP4_RAD_LUM`, `LUM_OP4_INT_LUM`, `LUM_OP4_AUD_ECLAIR`, `LUM_OP4_LUM_ECRAN`, `LUM_OP5_RAD_LUM`, `LUM_OP5_INT_LUM`, `LUM_OP5_AUD_ECLAIR`, `LUM_OP5_LUM_ECRAN`, `ALIM_OP1`, `ALIM_OP2`, `ALIM_OP3`, `ALIM_OP4`, `ALIM_OP5`, `LAMPE_PA_FLC`, `LAMPE_PA_VNAV`, `LAMPE_PA_FD1`, `LAMPE_PA_AP`, `LAMPE_PA_YD`, `LAMPE_PA_AT`, `LAMPE_PA_HDG_SEL`, `LAMPE_PA_NAV`, `LAMPE_PA_APPR`, `LAMPE_PA_VS`, `LAMPE_PA_ALT_HOLD`, `LAMPE_PA_SPD_MAN`, `LAMPE_PA_BANK`, `LAMPE_PA_FD2`.
 
 ## Ce que cet essai ne prouve pas

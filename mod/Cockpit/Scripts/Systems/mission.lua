@@ -288,6 +288,22 @@ local function reconnaitre(p)
 	if p.vue >= TOURELLE.duree then p.nom = propre(p.vrai_nom) return 100 end
 	return math.max(1, arrondi(p.vue / TOURELLE.duree * 99))
 end
+-- Laser de désignation : la tache suit la visée de la caméra. LAS_ETAT : 0 sécurité, 1 armé, 2 rien à éclairer (ni sol ni piste sous la croix, trop loin, ou avion au sol),
+-- 3 éclaire (vraie tache dans le jeu), 4 émet sans tache : ce jeu ne le permet pas (invité d'un serveur, ou passerelle absente).
+local function laser(marche)
+	local arme, tir = valeur("ORD_LAS_ARME") > 0.5, valeur("ORD_LAS_TIR") > 0.5
+	if not marche then if arme or tir then publier("ORD_LAS_ARME", 0) publier("ORD_LAS_TIR", 0) end arme, tir = false, false end
+	local etat, vu = arme and 1 or 0, nil
+	if arme and tir then
+		local p = tourelle.mode == 3 and tourelle.piste > 0 and pistes.par_numero(tourelle.piste)
+		if p then local x, z, alt = pistes.prevoir(p, t) if p.cat ~= 1 then vu = {x = x, y = alt + 1, z = z} end
+		elseif tourelle.point then vu = {x = tourelle.point.x, y = sol(tourelle.point.x, tourelle.point.z) + 0.5, z = tourelle.point.z} end
+		if vu and (math.sqrt((vu.x - moi.x) ^ 2 + (vu.z - moi.z) ^ 2 + (vu.y - moi.alt) ^ 2) > LASER.portee or valeur("S_SOL_VOL") > 0.5) then vu = nil end
+		etat = vu and (passerelle.tache(t) and 3 or 4) or 2
+	end
+	passerelle.eclairer(vu, valeur("ORD_LAS_CODE"))
+	publier("LAS_ETAT", etat)
+end
 local function pointer(marche)
 	local vers, verrou = ordre("ORD_TUR_POINT"), ordre("ORD_TUR_VERROU")
 	local zoom, appuis = ordre("ORD_TUR_ZOOM")
@@ -310,6 +326,7 @@ local function pointer(marche)
 		if zoom then for _ = 1, math.min(9, appuis) do tourelle.zoom(zoom) end end
 		tourelle.maj(PAS, t, moi, {az = valeur("ORD_TUR_AZ"), site = valeur("ORD_TUR_SITE"), piste = valeur("ORD_TUR_PISTE")}, pistes, sol)
 	end
+	laser(marche)
 	for k = 1, pistes.MAX do local p = pistes.cases[k] if p then p.suivie = p.num == tourelle.piste end end
 	local vue = tourelle.piste > 0 and pistes.par_numero(tourelle.piste)
 	publier("TUR_IDENT", marche and tourelle.mode == 3 and reconnaitre(vue) or 0)

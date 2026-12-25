@@ -66,7 +66,7 @@ const RESUME = { NAVIGATION: 'calage altimétrique, minima, instrument de secour
 // ---- copie, compilation, essais
 if (!RELIRE && !SEUL) {
 	fs.mkdirSync(D, { recursive: true }); fs.rmSync(COPIE, { recursive: true, force: true });
-	for (const d of ['mod/Cockpit/Scripts', 'mod/Cockpit/Shapes', 'mod/Shapes/GlobalEye_FR.edm', 'efm/src', 'efm/banc', 'outils/essai']) fs.cpSync(path.join(DEPOT, d), path.join(COPIE, d), { recursive: true });
+	for (const d of ['mod/Cockpit/Scripts', 'mod/Cockpit/Shapes', 'mod/Shapes/GlobalEye_FR.edm', 'efm/src', 'efm/banc', 'outils/essai', 'outils/ecrans/lfs_faux.lua']) fs.cpSync(path.join(DEPOT, d), path.join(COPIE, d), { recursive: true });
 	fs.writeFileSync(path.join(D, 'c.cmd'), `@echo off\r\ncall "${VC}" >nul\r\ncl /nologo /std:c++17 /O2 /EHsc /MT /utf-8 /fp:precise /LD /Fo:"${D}\\pont.obj" outils\\essai\\audit_boutons.cpp /Fe:"${D}\\pont_1.dll" && copy /y "${D}\\pont_1.dll" "${D}\\pont_2.dll"\r\n`);
 	execFileSync('cmd', ['/c', path.join(D, 'c.cmd')], { cwd: COPIE, stdio: 'pipe' });
 }

@@ -289,17 +289,27 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Caméra partagée** : `ORD_CAM` (poste qui la tient, 0 = libre), `OPSi_ATT` (poste en attente), voyants `LAMPE_OPi_CAMERA` et `LAMPE_OPi_CAMERA_ATT` (arguments 7x51 et 8x51), dans `Systems/operateurs.lua`. Vu en jeu, sur un seul PC.
 - **Ailes souples** : `efm/src/souplesse.h` calcule la flèche de chaque aile (portance, carburant dans l'aile, turbulence), arguments 1721 et 1722 ; `scripts/edm/aile_souple.py` plie le modèle et tout ce qui y tient. 0,6 m au bout en croisière, 1,1 à 1,4 m entre 2 et 2,5 g : estimation. Banc : `ailes`, `gouvernes`, `decrochage`.
 - **Éclat des écrans** : voile noir `VOILE_<ÉCRAN>` posé par `Ecrans/commun_page.lua`, dessiné en mètres. Ne jamais rappeler `SetScale` en fin de page : il vaut pour toute la page.
+- **Baisse de nuit** : `Systems/eclairage.lua`, table `NUIT` (part d'éclat retirée), selon l'heure de la mission. VTH : `ECLAT_VTH`, opacité posée par `Ecrans/briques.lua`.
+- **Tablettes** : `Ecrans/tablette.lua` et `tablette_liste.lua`, pages dessinées par nous. `ccKneeboard` ne dessine rien sur nos écrans ; une matière `render_target_N` dans une page fait planter DCS.
+- **Mise en route des écrans** : `Ecrans/demarrage.lua`, vue en jeu devant et aux postes.
+- **Essuie-glaces** : `scripts/edm/essuie.py`, arguments 1724 et 1725, vus en jeu.
+- **Laser** : tache créée par la passerelle ; vue en jeu (journal « laser : tache posée »).
+- **Modèles allégés** : `scripts/edm/lod.py`, 150 809, 35 131 et 5 624 triangles, à partir de 150 m, 500 m et 2 km. Vus en jeu ; gain d'images par seconde non mesuré.
+- **Dégâts** : table `Damage` de `mod/GlobalEye_FR.lua`, pièces par `scripts/edm/degats.py`, images par `outils/textures/degats.mjs`. Mission `GLOBALEYE_ESSAI_DEGATS`, vus en jeu.
+- **Dégâts et vol** : 34 pièces, état dans `A.intact` (numéro de cellule du jeu), effet calculé par `bilan_degats` (`efm/src/systeme.h`) : portance, bascule, ailerons, stabilisateur, profondeur, dérive, direction, chacun à part. Banc `banc.exe degats` : bout d'aile, un aileron, toute la profondeur (reste le compensateur), direction, un demi-stabilisateur : rattrapables ; milieu ou emplanture d'aile, tout le stabilisateur, haut de dérive : perdu en 1 à 7 s. Vu en jeu, mission `GLOBALEYE_ESSAI_MISSILE` (9 kg près de l'aile droite) : bout arraché, sur le dos en moins de 10 s. Parts et bras estimés. Pas de rupture par survitesse ou facteur de charge ; un coup au but n'éteint pas encore radar ni postes.
+- **Braquage au sol** : palonnier 65° à l'arrêt, puis limité à environ 0,2 g de côté (4° à 45 kt, 1° à 80 kt). Banc `banc.exe palonnier` ; vu en jeu à 13 kt et de 53 à 109 kt, sans toupie.
+- **Pannes de l'éditeur** : table `Failures` du même fichier, reçues par `ed_fm_on_planned_failure`. Mission `GLOBALEYE_ESSAI_PANNES` : feu gauche, hydraulique 2 et générateur 3 vus en jeu.
 - **Nuit** (mission `GLOBALEYE_ESSAI_PISTE_NUIT`) : gravures, écrans, VTH, phares et salle arrière vérifiés.
 
 ### Limites connues
-- Boutons : liste complète et classement dans `docs/BOUTONS.md` (`node outils/essai/audit_boutons.mjs`, 2 à 6 min). Sur 700 commandes : 469 agissent, 209 ne font qu'afficher ou allumer un voyant, 22 sont du mobilier. L'ancien contrôle `boutons_sans_effet.mjs` regarde seulement si le nom est cité : ne pas s'y fier seul.
+- Boutons : liste complète et classement dans `docs/BOUTONS.md` (`node outils/essai/audit_boutons.mjs`, 2 à 6 min). Sur 705 commandes : 474 agissent, 209 ne font qu'afficher ou allumer un voyant, 22 sont du mobilier. L'ancien contrôle `boutons_sans_effet.mjs` regarde seulement si le nom est cité : ne pas s'y fier seul.
 - Modèle de vol : coefficients estimés à partir des chiffres publiés du Global 6500, sans données de soufflerie. Vitesses de décrochage calculées, sans source officielle. Vrille et décrochage profond simplifiés.
-- Essuie-glaces : calculés, mais aucun balai animé dans les modèles. Porte du poste : animée dans le modèle (argument 1704), reste à la relier par `jauge(1704, "S_PORTE_POSTE", 0, 1)` dans `generer_cockpit.mjs`.
+- Porte du poste : reliée (`S_PORTE_POSTE`, argument 7901), pas encore vue bouger en jeu. Bouts d'aile qui tombent et épave au sol : pas vus de près.
 - Radar météo : mode, site et gain affichés, aucun écho dessiné.
 - Tourelle : horizon penché en virage vers l'avant, pas d'infrarouge. Audio des opérateurs : affiché, sans son. 28 symboles au plus par écran.
 - Radios : COM 1 et COM 2 reliées à DCS (`Radios/`, classe `avDefaultLuaRadio`, réglées par `Systems/radio.lua`). Le menu de la tour s'ouvre en jeu ; voix entre joueurs jamais essayée. En cas de plantage au chargement : `RADIOS_DU_JEU = false` dans `Radios/reglages_radio.lua`.
 - VHF 3, HF, SATCOM, DME, MKR, ADF, haut-parleur, masque, transpondeur : choix publiés et affichés, sans effet dans DCS.
-- Tablettes des pilotes : image fixe, toujours allumée. Page TERRAIN : hauteur seulement, pas de carte du relief.
+- Laser et passerelle : essayés en solo seulement. Page TERRAIN : hauteur seulement, pas de carte du relief.
 - Boutons « ALARME / ATTENTION » du bandeau : écrits en français dans la texture 3D.
 
 ### Contrat entre la DLL et les scripts

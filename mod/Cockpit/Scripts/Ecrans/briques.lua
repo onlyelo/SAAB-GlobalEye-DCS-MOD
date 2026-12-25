@@ -47,6 +47,7 @@ local function finir(e, o)
 			c[#c + 1] = {"parameter_in_range", #p - 1, q[2], q[3]}
 		end
 	end
+	if HUD and not o.decoupe and not o.plein then p[#p + 1] = "ECLAT_VTH" c[#c + 1] = {"opacity_using_parameter", #p - 1} end -- éclat réglé sur la lumière du jour (Systems/eclairage.lua)
 	if #p > 0 then e.element_params = p end
 	if #c > 0 then e.controllers = c end
 	Add(e)
@@ -166,7 +167,7 @@ function IMAGE_GRILLE(nom, bords, uv, nx, ny, opaque) -- uv(x, y) : où lire l'i
 	end end
 	e.material = MakeMaterial(nom, {10, 150, 35, opaque})
 	e.vertices, e.indices, e.tex_coords = s, ind, c
-	return poser(e, {x = 0, y = 0})
+	return poser(e, {x = 0, y = 0, plein = true})
 end
 -- trait dont les deux bouts bougent : paramètres <p> (visible), <p>X1, <p>Y1, <p>X2, <p>Y2 (y vers le haut)
 function TRAIT_MOBILE(coul, p, e, gain)

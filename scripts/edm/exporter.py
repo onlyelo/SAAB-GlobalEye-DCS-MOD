@@ -1,11 +1,14 @@
 import math
 """Export de l'avion au format DCS (EDM). Blender 4.5 :
   blender.exe -b blender/globaleye_edm.blend --python scripts/edm/exporter.py -- exterieur|cockpit|collision
+Modeles allégés et epave (scripts/edm/lod.py), apres exterieur : -- lod1|lod2|lod3|epave|bout_g|bout_d
 Travaille en memoire sur la copie d'export : le .blend n'est pas enregistre."""
 import bpy, bmesh, sys, os, re, time, json
 from mathutils import Vector, Matrix
 
 QUOI = sys.argv[sys.argv.index('--') + 1]
+NIVEAU = QUOI if QUOI in ('lod1', 'lod2', 'lod3', 'epave', 'bout_g', 'bout_d') else ''   # modele allege : meme chemin que l'exterieur
+if NIVEAU: QUOI = 'exterieur'
 RACINE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 SORTIE = os.path.join(RACINE, 'mod', 'Shapes')
 NOM = 'GlobalEye_FR'
@@ -165,7 +168,10 @@ for n in ('REND_SOL', 'REPERE_OEIL'):
 for o in list(S.collection.objects): bpy.data.objects.remove(o)
 
 if QUOI == 'exterieur':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import tablettes; tablettes.en_portrait()
     vider(['CONNECTEURS_COCKPIT'])
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import degats, lod
+    if NIVEAU: lod.alleger(NIVEAU, C, vider)
     for o in objets('LUMIERES_INT'):
         if o.get('arg_lum') not in (1710,): bpy.data.objects.remove(o)
     # l'interieur vu du dehors : pieces fixes, visibles a moins de 60 m, cachees quand on est au poste (argument 114)
@@ -180,8 +186,11 @@ if QUOI == 'exterieur':
     loin = C.new('LOD_0_60'); C['Export'].children.link(loin)
     for n in ('COCKPIT_0', 'CABINE_0'):
         C['Export'].children.unlink(C[n]); loin.children.link(C[n])
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import aile_souple; aile_souple.monter(C['AILES'])
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import aile_souple
+    degats.preparer(NIVEAU in ('', 'lod1', 'lod2')); SOUPLE = NIVEAU in ('', 'lod1', 'lod2')
+    if SOUPLE: aile_souple.monter(C['AILES'])
     C['LOD_0_300'].name = 'EXTERIEUR'
+    import essuie; NIVEAU or essuie.monter(C['EXTERIEUR'], (1724, 1725))
     ancre.animation_data_create()
     a = bpy.data.actions.new('114_INTERIEUR'); ancre.animation_data.action = a
     for f, v in ((100, True), (199, True), (200, False)):
@@ -204,23 +213,28 @@ if QUOI == 'exterieur':
             if c.data_path == 'energy':
                 for p in c.keyframe_points: p.co.y /= k; p.handle_left.y /= k; p.handle_right.y /= k
     for n in ('PHARE_TRAIN_G', 'PHARE_TRAIN_D'):   # phares de la jambe avant : caches tant que le train n'est pas presque sorti
+        if n not in bpy.data.objects: continue
         o = bpy.data.objects[n]; assert not (o.animation_data and o.animation_data.action), n
         o.animation_data_create(); o.animation_data.action = bpy.data.actions.new('0_' + n)
         for f, v in ((100, False), (179, False), (180, True), (200, True)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
     for o in objets('EXTERIEUR'):
         if o.type == 'MESH' and o.name.startswith('RADAR_'):
             w = o.modifiers.new('NORMALES', 'WEIGHTED_NORMAL'); w.weight = 100; w.keep_sharp = True
+    if NIVEAU in ('', 'lod1', 'lod2', 'lod3'): degats.poser(objets('EXTERIEUR'), image, SOUPLE)
     boite('BOITE_UTILE', 'USER_BOX', (-16.2, -14.5, -2.95), (14.5, 14.5, 5.6))
     boite('BOITE_TOTALE', 'BOUNDING_BOX', (-16.6, -14.8, -3.4), (15.0, 14.8, 5.8))
     boite('BOITE_LUMIERE', 'LIGHT_BOX', (-40, -45, -25), (150, 45, 25))
-    exporter(NOM + '.edm')
-    textures('textures_utilisees.txt')
+    if NIVEAU: lod.regrouper(C, NIVEAU)
+    exporter(NOM + lod.SUFFIXE.get(NIVEAU, '') + '.edm')
+    if NIVEAU: lod.verifier(RACINE, TEXTURES)
+    else: textures('textures_utilisees.txt')
 elif QUOI == 'cockpit':
     garde = [o for o in objets('COCKPIT_0') if o.get('edm_type') != 'Connector'] + [bpy.data.objects[n] for n in ('CLOISON_POSTE', 'PORTE_POSTE', 'MARCHE_POSTE')]
     # salle de mission : consoles, sieges et parois, pour les 5 places arriere
     garde += objets('CB_CONSOLES') + [bpy.data.objects[n] for n in ('PAROI_CABINE', 'PLANCHER_CABINE', 'CASQUETTE_MISSION_D', 'CASQUETTE_MISSION_G', 'PLAFOND_MISSION', 'LUMIERE_MISSION_D', 'LUMIERE_MISSION_G', 'CLOISON_REPOS', 'RIDEAU_REPOS', 'CLOISON_ARRIERE', 'PORTE_ARRIERE', 'EQUIPEMENT_MISSION', 'CB_EQUIPEMENT_PLAFOND', 'CB_SORTIES', 'ARMOIRE_MISSION')]
     garde += [o for o in objets('CONNECTEURS_COCKPIT') if racine(o) in garde]
     garde += [o for o in objets('LUMIERES_INT') if o['arg_lum'] > 3000 or o.name.startswith('LUM_MISSION')]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import essuie, tablettes; tablettes.en_portrait(); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile
@@ -253,7 +267,7 @@ elif QUOI == 'cockpit':
         if o.name == 'PYLONE_CENTRAL':   # fenetre au-dessus des claviers : verre noir, pas une barre verte
             for s in o.material_slots:
                 if s.material and s.material.name == 'INT_VERT': s.link = 'OBJECT'; s.material = noir
-        if o.name in ECRANS_ACTIFS:
+        if o.name in ECRANS_ACTIFS or o.name.startswith('ECRAN_TABLETTE_'):
             for s in o.material_slots: s.link = 'OBJECT'; s.material = noir
     bpy.context.view_layer.update()
     # zones de clic : place et taille calculees par outils/zones_clic.mjs, pour qu'aucune zone n'en cache une autre
@@ -261,6 +275,7 @@ elif QUOI == 'cockpit':
     for o in ptr:
         x, y, z, c = ZONES[o.name[4:]]; q = o.matrix_world.to_3x3().normalized().to_quaternion()
         o.matrix_world = Matrix.LocRotScale((x - OEIL[0], y - OEIL[1], z - OEIL[2]), q, (c, c, c))
+    garde += tablettes.zones(C['Export'], OEIL)
     print('ZONES', len(ptr))
     bpy.context.view_layer.update()
     garde = [p for o in garde for p in (eclater(o) if o.type == 'MESH' else [o])]

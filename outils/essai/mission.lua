@@ -45,6 +45,33 @@ if arg[4] == "ils" then
 	arg[4] = "pilote"
 	g1 = nil
 end
+-- "pannes" : avion en vol, trois pannes de l'éditeur de mission tombent dans la première minute
+if arg[4] == "pannes" then
+	mission.failures = {}
+	for _, id in ipairs({"feu_g", "hyd_2", "gen_3"}) do mission.failures[id] = {id = id, enable = true, prob = 100, hh = 0, mm = 0, mmint = 1, hidden = false} end
+	arg[4] = "pilote"
+	g1, st = nil, nil
+end
+-- "degats" : avion en vol ; de petites charges de plus en plus fortes éclatent près de l'aile droite, de l'empennage, du moteur gauche puis du fuselage
+if arg[4] == "degats" or arg[4] == "missile" then -- "missile" : un seul coup, une charge de 9 kg sous l'aile droite
+	mission.initScript = [[
+local n, lieux = 0, {{-3, 1, 11, "RIGHT WING"}, {-14, 1.5, -4, "LEFT ENGINE"}, {-19, 6, 1.5, "TAIL"}, {5, 0, 2.5, "FUSELAGE"}}
+timer.scheduleFunction(function(_, t)
+	local u = coalition.getPlayers(2)[1]
+	if not u or not u:isExist() then return t + 1 end
+	n = n + 1
+	local l, p, kg = lieux[(n - 1) % 4 + 1], u:getPosition(), 2 * 3 ^ math.floor((n - 1) / 4)
+	local q = {x = p.p.x + p.x.x * l[1] + p.y.x * l[2] + p.z.x * l[3], y = p.p.y + p.x.y * l[1] + p.y.y * l[2] + p.z.y * l[3], z = p.p.z + p.x.z * l[1] + p.y.z * l[2] + p.z.z * l[3]}
+	trigger.action.explosion(q, kg)
+	local d = "DAMAGE TEST "..n.." "..l[4].." "..kg.." kg, life "..math.floor(u:getLife() * 10) / 10 .." / "..u:getLife0()
+	trigger.action.outText(d, 6) env.info(d)
+	return t + 4
+end, nil, timer.getTime() + 12)
+]]
+	if arg[4] == "missile" then mission.initScript = mission.initScript:gsub("2 %* 3 ^ math%.floor%(%(n %- 1%) / 4%)", "9"):gsub("return t %+ 4", "return nil") end
+	arg[4] = "pilote"
+	g1, st = nil, nil
+end
 -- "capteurs" : avion du joueur à 7000 m, chasseurs amis et hostiles, navires et radar au sol autour de lui
 local capteurs = arg[4] == "capteurs"
 if capteurs then

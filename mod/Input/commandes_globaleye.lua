@@ -27,7 +27,7 @@ return function(folder, _, clavier, env, res)
 	}
 	local NOMS = {T_VOLETS_PLUS = "Volets : sortir d'un cran", T_VOLETS_PLEIN = "Volets : tout sortir", T_VOLETS_MOINS = "Volets : rentrer d'un cran", T_PORTE = "Porte : ouvrir / fermer",
 		T_AEROFREINS = "Aérofreins : sortir / rentrer", T_AEROFREINS_SORTIR = "Aérofreins : sortir", T_AEROFREINS_RENTRER = "Aérofreins : rentrer", T_MOTEURS_DEMARRER = "Moteurs : démarrage automatique",
-		T_BATTERIES = "Batteries : marche / arrêt", T_ECLAIRAGE = "Éclairage du poste", T_PHARES = "Phares : éteints / roulage / atterrissage", T_ACQUITTER = "Alarmes : acquitter"}
+		T_BATTERIES = "Batteries : marche / arrêt", T_ECLAIRAGE = "Éclairage du poste (au poste opérateur : laser, tir / arrêt)", T_PHARES = "Phares : éteints / roulage / atterrissage (au poste opérateur : laser, armer / sécurité)", T_ACQUITTER = "Alarmes : acquitter"}
 	local par_numero, sans_objet = {}, {}
 	for nom, o in pairs(R) do if env[nom] then par_numero[env[nom]] = o end end
 	for _, nom in ipairs({"iCommandPlaneShipTakeOff", "iCommandPlaneWingtipSmokeOnOff", "iCommandPlaneParachute", "iCommandPlaneJettisonWeapons", "iCommandPlaneEject", "iCommandPlaneFuelOn", "iCommandPlaneFire", "iCommandPlaneChangeWeapon",
@@ -103,6 +103,8 @@ return function(folder, _, clavier, env, res)
 	-- La plus utile reste affichée sans garder la touche enfoncée.
 	ajouter({combos = combo("J", {"LAlt"}), down = env.iCommandViewSnapView1, name = _("Vue : écran de navigation, à garder"), category = _('View Cockpit')})
 	ajouter({combos = combo("H", {"LAlt"}), down = env.iCommandViewSnapViewStop, name = _("Vue : retour à la vue normale"), category = _('View Cockpit')})
+	ordre("T_TABLETTE_SUIV", "Tablette du pilote : page suivante", 'Kneeboard', "]", {"RAlt"})
+	ordre("T_TABLETTE_PREC", "Tablette du pilote : page précédente", 'Kneeboard', "[", {"RAlt"})
 	-- Postes opérateurs : agissent sur le poste occupé (places 3 à 7)
 	for _, t in ipairs({{"PORTEE_PLUS", "agrandir la portée de la carte", "Up", "RAlt"}, {"PORTEE_MOINS", "réduire la portée de la carte", "Down", "RAlt"},
 		{"PISTE_SUIVANTE", "piste suivante", "N", "RAlt"}, {"PISTE_PRECEDENTE", "piste précédente", "B", "RAlt"}, {"IFF", "interroger la piste (IFF)", "I", "RAlt"},
@@ -110,7 +112,10 @@ return function(folder, _, clavier, env, res)
 		{"TOURELLE_PISTE", "caméra : suivre, verrouiller sous la croix / lâcher", "T", "RAlt"}, {"ZOOM_PLUS", "tourelle : zoom avant", "Right", "RAlt"}, {"ZOOM_MOINS", "tourelle : zoom arrière", "Left", "RAlt"},
 		{"TOURELLE_G", "curseur ou caméra : à gauche", "Left", "RShift"}, {"TOURELLE_D", "curseur ou caméra : à droite", "Right", "RShift"}, {"TOURELLE_H", "curseur ou caméra : vers le haut", "Up", "RShift"}, {"TOURELLE_B", "curseur ou caméra : vers le bas", "Down", "RShift"},
 		{"RADAR", "mode du radar : air / mer / mixte", "R", "RAlt"},
-		{"CONTRASTE_PLUS", "image : plus de contraste", "C", "RAlt"}, {"CONTRASTE_MOINS", "image : moins de contraste", "X", "RAlt"}, {"LUM_PLUS", "image : plus claire", "V", "RAlt"}, {"LUM_MOINS", "image : plus sombre", "K", "RAlt"}}) do
+		{"CONTRASTE_PLUS", "image : plus de contraste", "C", "RAlt"}, {"CONTRASTE_MOINS", "image : moins de contraste", "X", "RAlt"}, {"LUM_PLUS", "image : plus claire", "V", "RAlt"}, {"LUM_MOINS", "image : plus sombre", "K", "RAlt"},
+		{"LASER_ARMER", "laser : armer / sécurité"}, {"CAMERA_ROUTE", "caméra : point suivant de la route", "W", "RAlt"}, {"CAMERA_MARQUE", "caméra : marque suivante", "H", "RAlt"},
+		{"N0", "saisie (code laser, coordonnées) : 0", "0", "RShift"}, {"N1", "saisie : 1", "1", "RShift"}, {"N2", "saisie : 2", "2", "RShift"}, {"N3", "saisie : 3", "3", "RShift"}, {"N4", "saisie : 4", "4", "RShift"}, {"N5", "saisie : 5", "5", "RShift"}, {"N6", "saisie : 6", "6", "RShift"}, {"N7", "saisie : 7", "7", "RShift"}, {"N8", "saisie : 8", "8", "RShift"}, {"N9", "saisie : 9", "9", "RShift"},
+		{"SAISIE_EFFACER", "saisie : effacer le dernier chiffre", "Back", "RShift"}, {"SAISIE_VALIDER", "saisie : valider", "Enter", "RShift"}}) do
 		ordre("T_OP_"..t[1], "Opérateur : "..t[2], 'Opérateurs', t[3], {t[4]}, 1, 0)
 	end
 	ordre("T_EO_FOND", "Fond de carte : éteint, doux, clair (carte des pilotes, ou écran du poste)", 'Navigation', "N", nil, 1, 0)

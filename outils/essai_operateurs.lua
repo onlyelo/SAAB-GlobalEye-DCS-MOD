@@ -1,5 +1,6 @@
 -- Essai hors jeu des consoles des opérateurs, avec des pistes simulées selon docs/CONTRAT_CAPTEURS.md.
 -- "/g/DCS World/bin/luae.exe" outils/essai_operateurs.lua [fichier d'état pour outils/ecrans/apercu_jeu.lua]
+dofile("outils/ecrans/lfs_faux.lua")
 local S = "mod/Cockpit/Scripts/"
 LockOn_Options = {script_path = S, common_script_path = "G:/DCS World/Scripts/Aircrafts/_Common/Cockpit/", init_conditions = {birth_place = "AIR_HOT"}}
 local P, ecritures = {}, 0
@@ -144,6 +145,7 @@ do
 	local avion = {x = 0, z = 0}
 	function get_base_data() return setmetatable({getSelfCoordinates = function() return avion.x, 9000, avion.z end, getHeading = function() return 0 end}, {__index = function() return function() return 0 end end}) end
 	function lo_to_geo_coords(x, z) return {lat = 42 + x / 111120, lon = 42 + z / 82500} end
+	function geo_to_lo_coords(lat, lon) return {x = (lat - 42) * 111120, z = (lon - 42) * 82500} end
 	get_terrain_related_data = get_terrain_related_data or function() end
 	local MIS = charger("MISSION")
 	MIS.post_initialize()
@@ -255,6 +257,24 @@ do
 		place = 3 TOU.update() cam(2) voir("cam : reprise", v("ORD_CAM"), 2) place = 1 TOU.update() voler(1) voir("cam : place quittée, libre", v("ORD_CAM"), 0) voir("cam : l'image reste", v("OPS2_VUE"), 1)
 		place = 3 TOU.update() TOU.SetCommand(cmd.T_EO_DROITE, 1) voler(1) TOU.SetCommand(cmd.T_EO_DROITE, 0) voler(1) voir("cam : revenu, le curseur la reprend", v("ORD_CAM"), 2) cam(2)
 		TOU.SetCommand(cmd.T_EO_DROITE, 1) voler(1) TOU.SetCommand(cmd.T_EO_DROITE, 0) voler(1) voir("cam : rendue exprès, elle reste libre", v("ORD_CAM"), 0)
+		-- laser : armer, tirer, code ; coordonnées tapées ; points de route
+		local function t3(n) TOU.SetCommand(cmd["T_OP_"..n], 1) TOU.SetCommand(cmd["T_OP_"..n], 0) voler(0.2) end
+		local function taper(s) for c in s:gmatch("%d") do t3("N"..c) end end
+		poser("PAGE_OP2", 4) OPE.SetCommand(cmd.OP2_PAGE_OPTRO, 1) voler(1) place = 3 poser("ORD_CAM", 0) poser("ORD_LAS_ARME", 0) poser("ORD_LAS_TIR", 0)
+		t2("T_ECLAIRAGE") voir("laser : L sans armer", v("OPS2_MSG"), "LASER IS SAFE - ARM IT FIRST") voir("laser : rien ne part", v("ORD_LAS_TIR"), 0)
+		OPE.SetCommand(cmd.OP2_LASER, 1) OPE.SetCommand(cmd.OP2_LASER, 0) voler(0.3) voir("laser : bouton, armé", v("ORD_LAS_ARME"), 1) voir("laser : voyant orange", v("LAMPE_OP2_LASER_ATT"), 1) voir("laser : pas vert", v("LAMPE_OP2_LASER") < 0.5, true)
+		t2("T_ECLAIRAGE") voir("laser : tir", v("ORD_LAS_TIR"), 1) t2("T_ECLAIRAGE") voir("laser : arrêt", v("ORD_LAS_TIR"), 0) t2("T_PHARES") voir("laser : Alt droite L, sécurité", v("ORD_LAS_ARME"), 0)
+		taper("151") voir("saisie : en cours", v("OPS2_MSG"), "ENTRY 151_") t3("SAISIE_EFFACER") taper("12") t3("SAISIE_VALIDER") voir("laser : code tapé", v("ORD_LAS_CODE"), 1512) taper("1900") t3("SAISIE_VALIDER") voir("laser : mauvais code refusé", v("ORD_LAS_CODE"), 1512) for _ = 1, 4 do t3("SAISIE_EFFACER") end
+		t2("T_PHARES") t2("T_ECLAIRAGE") place = 4 t2("T_EO_PRENDRE") t2("T_EO_PRENDRE") t2("T_EO_PRENDRE") voir("laser : la caméra change de main, sécurité", v("ORD_CAM") * 10 + v("ORD_LAS_ARME") + v("ORD_LAS_TIR"), 30) t2("T_EO_PRENDRE") place = 3
+		do
+			for k = 1, 9 do poser("MRQ"..k, 0) end
+			local g = lo_to_geo_coords(avion.x + 20000, avion.z + 10000) local function dms(a, n) local m = math.floor(math.abs(a) * 6000 + 0.5) return string.format("%0"..n.."d%04d", math.floor(m / 6000), m % 6000) end
+			taper(dms(g.lat, 2)..dms(g.lon, 3)) t3("SAISIE_VALIDER") voir("coordonnées : marque posée au bon endroit", v("MRQ1") == 1 and math.abs(v("MRQ1_X") - avion.x - 20000) < 30 and math.abs(v("MRQ1_Z") - avion.z - 10000) < 30, true) voir("coordonnées : la caméra y va", v("OPS2_MSG"), "CAMERA TO MARK 1")
+			voler(4) voir("coordonnées : elle le vise", v("TUR_MODE") == 4 and math.abs(v("TUR_GX") - avion.x - 20000) < 60 and math.abs(v("TUR_GZ") - avion.z - 10000) < 60, true)
+			taper("0100000010000") t3("SAISIE_VALIDER") voir("coordonnées : trop loin", v("OPS2_MSG"), "POINT TOO FAR - CHECK ENTRY")
+		end
+		poser("EOP_RTE_N", 2) poser("NAV_ACTIF", 2) for k = 1, 2 do poser("EOP_RTE"..k.."_X", avion.x + 9000 * k) poser("EOP_RTE"..k.."_Z", avion.z) poser("EOP_RTE"..k.."_NOM", "WP0"..k) end
+		t3("CAMERA_ROUTE") voir("route : le point visé par l'avion", v("OPS2_MSG"), "CAMERA TO WP02") t3("CAMERA_ROUTE") voir("route : le suivant", v("OPS2_MSG"), "CAMERA TO WP01") voler(3) voir("route : elle y regarde", math.abs(v("TUR_GX") - avion.x - 9000) < 60, true) t2("T_EO_PRENDRE")
 	end
 end
 print(essais.." essais, "..fautes.." faute(s)")

@@ -81,4 +81,5 @@ inline void arguments(float* d, size_t n) {
 	for (int i : {0, 1}) { r[i] = fmod(r[i] + A.m[i].n1 / 100 * 7.3 * dt, 1); s(1700 + i, r[i]); }
 	const double R[3] = {0.27, 0.43, 0.43}; for (int i = 0; i < 3; i++) { a[i] = fmod(a[i] + A.vroue[i] / (2 * PI * R[i]) * dt, 1); if (a[i] < 0) a[i] += 1; }
 	s(101, a[0]); s(102, a[2]); s(103, a[1]);
+	s(1724, bord.essuie[0]); s(1725, bord.essuie[1]);
 }

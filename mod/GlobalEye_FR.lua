@@ -6,6 +6,11 @@ local function canaux(l, relie) -- canaux proposés par l'éditeur de mission (M
 	for i, f in ipairs(l) do c[i] = {name = _("Channel "..i), default = f, modulation = _("AM"), connect = relie and i == 1 or nil} end
 	return c
 end
+local function pannes(l) -- liste choisie par le créateur de mission (heure, durée, probabilité)
+	local r = {}
+	for i, p in ipairs(l) do r[i] = {id = p[1], label = _(p[2]), enable = false, hh = 0, mm = 0, mmint = 1, prob = 100} end
+	return r
+end
 local avion = {
 	Name			= "GlobalEye_FR",
 	DisplayName		= _("GlobalEye France"),
@@ -15,10 +20,11 @@ local avion = {
 	Shape			= "GlobalEye_FR",
 	shape_table_data = {
 		{
-			file = "GlobalEye_FR", username = "GlobalEye_FR", desrt = "GlobalEye_FR",
+			file = "GlobalEye_FR", username = "GlobalEye_FR", desrt = "GlobalEye_FR_epave",
 			life = 20, vis = 3, fire = {300, 3},
 			index = WSTYPE_PLACEHOLDER, classname = "lLandPlane", positioning = "BYNORMAL",
 		},
+		{name = "GlobalEye_FR_epave", file = "GlobalEye_FR_epave", fire = {240, 2}}, -- épave brûlée au sol
 	},
 	mapclasskey		= "P0091000056",
 	attribute		= {wsType_Air, wsType_Airplane, wsType_Cruiser, WSTYPE_PLACEHOLDER, "AWACS", "Datalink", "Link16"},
@@ -82,44 +88,53 @@ local avion = {
 	Pylons			= {},
 	Tasks			= {aircraft_task(AWACS), aircraft_task(Reconnaissance)},
 	DefaultTask		= aircraft_task(AWACS),
+	-- pannes choisies dans l'éditeur de mission : mêmes noms que panne() dans efm/src/systeme.h
+	Failures		= pannes({
+		{"moteur_g", "Moteur gauche"}, {"moteur_d", "Moteur droit"}, {"feu_g", "Feu moteur gauche"}, {"feu_d", "Feu moteur droit"},
+		{"gen_1", "Générateur 1"}, {"gen_2", "Générateur 2"}, {"gen_3", "Générateur 3"}, {"gen_4", "Générateur 4"}, {"apu", "Groupe auxiliaire"},
+		{"hyd_1", "Fuite hydraulique 1"}, {"hyd_2", "Fuite hydraulique 2"}, {"hyd_3", "Fuite hydraulique 3"}, {"carburant", "Fuite de carburant"},
+		{"volets", "Volets bloqués"}, {"train", "Train principal gauche bloqué"},
+		{"irs_1", "Centrale à inertie 1"}, {"irs_2", "Centrale à inertie 2"}, {"irs_3", "Centrale à inertie 3"}, {"adc_1", "Données air 1"}, {"adc_2", "Données air 2"},
+	}),
 	lights_data		= GLOBALEYE_LUMIERES,
 
-	-- dégâts : mêmes noms que les pièces de GlobalEye_FR_collision.edm
+	-- dégâts : mêmes noms que les pièces de GlobalEye_FR_collision.edm ; args : numéros posés sur le modèle par scripts/edm/degats.py
+	-- droppable : la pièce disparaît du modèle à 1 ; deps_cells : tout ce qui part avec elle
 	Damage = verbose_to_dmg_properties({
-		["NOSE_CENTER"]			= {critical_damage = 5},
-		["COCKPIT"]				= {critical_damage = 10},
-		["FUSELAGE_CENTER_F"]	= {critical_damage = 20},
-		["FUSELAGE_CENTER_T"]	= {critical_damage = 25},
-		["FUSELAGE_BOTTOM"]		= {critical_damage = 10},
-		["TAIL_F"]				= {critical_damage = 15},
-		["TAIL_T"]				= {critical_damage = 10},
-		["RADAR"]				= {critical_damage = 5},
-		["FIN_L_CENTER"]		= {critical_damage = 10, deps_cells = {"FIN_L_TOP", "RUDDER", "STABILIZER_L_IN", "STABILIZER_R_IN"}},
-		["FIN_L_TOP"]			= {critical_damage = 8, deps_cells = {"STABILIZER_L_IN", "STABILIZER_R_IN"}},
-		["RUDDER"]				= {critical_damage = 3},
-		["WING_L_IN"]			= {critical_damage = 20, deps_cells = {"WING_L_CENTER", "FLAP_L_IN"}},
-		["WING_R_IN"]			= {critical_damage = 20, deps_cells = {"WING_R_CENTER", "FLAP_R_IN"}},
-		["WING_L_CENTER"]		= {critical_damage = 12, deps_cells = {"WING_L_OUT", "FLAP_L_OUT"}},
-		["WING_R_CENTER"]		= {critical_damage = 12, deps_cells = {"WING_R_OUT", "FLAP_R_OUT"}},
-		["WING_L_OUT"]			= {critical_damage = 7, deps_cells = {"AILERON_L"}},
-		["WING_R_OUT"]			= {critical_damage = 7, deps_cells = {"AILERON_R"}},
-		["FLAP_L_IN"]			= {critical_damage = 3},
-		["FLAP_R_IN"]			= {critical_damage = 3},
-		["FLAP_L_OUT"]			= {critical_damage = 3},
-		["FLAP_R_OUT"]			= {critical_damage = 3},
-		["AILERON_L"]			= {critical_damage = 3},
-		["AILERON_R"]			= {critical_damage = 3},
-		["STABILIZER_L_IN"]		= {critical_damage = 6, deps_cells = {"STABILIZER_L_OUT", "ELEVATOR_L"}},
-		["STABILIZER_R_IN"]		= {critical_damage = 6, deps_cells = {"STABILIZER_R_OUT", "ELEVATOR_R"}},
-		["STABILIZER_L_OUT"]	= {critical_damage = 4},
-		["STABILIZER_R_OUT"]	= {critical_damage = 4},
-		["ELEVATOR_L"]			= {critical_damage = 3},
-		["ELEVATOR_R"]			= {critical_damage = 3},
-		["WHEEL_F"]				= {critical_damage = 4},
-		["WHEEL_L"]				= {critical_damage = 6},
-		["WHEEL_R"]				= {critical_damage = 6},
-		["ENGINE_L"]			= {critical_damage = 5},
-		["ENGINE_R"]			= {critical_damage = 5},
+		["NOSE_CENTER"]			= {critical_damage = 5, args = {146}, droppable = false},
+		["COCKPIT"]				= {critical_damage = 10, args = {65}, droppable = false},
+		["FUSELAGE_CENTER_F"]	= {critical_damage = 20, args = {154}, droppable = false},
+		["FUSELAGE_CENTER_T"]	= {critical_damage = 25, args = {153}, droppable = false},
+		["FUSELAGE_BOTTOM"]		= {critical_damage = 10, args = {152}, droppable = false},
+		["TAIL_F"]				= {critical_damage = 15, args = {158}, droppable = false},
+		["TAIL_T"]				= {critical_damage = 10, args = {81}, droppable = false},
+		["RADAR"]				= {critical_damage = 5, args = {151}, droppable = false},
+		["FIN_L_CENTER"]		= {critical_damage = 10, args = {243}, droppable = false, deps_cells = {"FIN_L_TOP", "RUDDER", "STABILIZER_L_IN", "STABILIZER_L_OUT", "ELEVATOR_L", "STABILIZER_R_IN", "STABILIZER_R_OUT", "ELEVATOR_R"}},
+		["FIN_L_TOP"]			= {critical_damage = 8, args = {242}, droppable = true, deps_cells = {"RUDDER", "STABILIZER_L_IN", "STABILIZER_L_OUT", "ELEVATOR_L", "STABILIZER_R_IN", "STABILIZER_R_OUT", "ELEVATOR_R"}},
+		["RUDDER"]				= {critical_damage = 3, args = {247}, droppable = true},
+		["WING_L_IN"]			= {critical_damage = 20, args = {225}, droppable = false, deps_cells = {"WING_L_CENTER", "WING_L_OUT", "FLAP_L_IN", "FLAP_L_OUT", "AILERON_L"}},
+		["WING_R_IN"]			= {critical_damage = 20, args = {215}, droppable = false, deps_cells = {"WING_R_CENTER", "WING_R_OUT", "FLAP_R_IN", "FLAP_R_OUT", "AILERON_R"}},
+		["WING_L_CENTER"]		= {critical_damage = 12, args = {224}, droppable = false, deps_cells = {"WING_L_OUT", "FLAP_L_OUT", "AILERON_L"}},
+		["WING_R_CENTER"]		= {critical_damage = 12, args = {214}, droppable = false, deps_cells = {"WING_R_OUT", "FLAP_R_OUT", "AILERON_R"}},
+		["WING_L_OUT"]			= {critical_damage = 7, args = {223}, droppable = true, droppable_shape = "GlobalEye_FR_bout_aile_G", deps_cells = {"AILERON_L"}},
+		["WING_R_OUT"]			= {critical_damage = 7, args = {213}, droppable = true, droppable_shape = "GlobalEye_FR_bout_aile_D", deps_cells = {"AILERON_R"}},
+		["FLAP_L_IN"]			= {critical_damage = 3, args = {227}, droppable = true},
+		["FLAP_R_IN"]			= {critical_damage = 3, args = {217}, droppable = true},
+		["FLAP_L_OUT"]			= {critical_damage = 3, args = {229}, droppable = true},
+		["FLAP_R_OUT"]			= {critical_damage = 3, args = {219}, droppable = true},
+		["AILERON_L"]			= {critical_damage = 3, args = {226}, droppable = true},
+		["AILERON_R"]			= {critical_damage = 3, args = {216}, droppable = true},
+		["STABILIZER_L_IN"]		= {critical_damage = 6, args = {236}, droppable = true, deps_cells = {"STABILIZER_L_OUT", "ELEVATOR_L"}},
+		["STABILIZER_R_IN"]		= {critical_damage = 6, args = {234}, droppable = true, deps_cells = {"STABILIZER_R_OUT", "ELEVATOR_R"}},
+		["STABILIZER_L_OUT"]	= {critical_damage = 4, args = {235}, droppable = true, deps_cells = {"ELEVATOR_L"}},
+		["STABILIZER_R_OUT"]	= {critical_damage = 4, args = {233}, droppable = true, deps_cells = {"ELEVATOR_R"}},
+		["ELEVATOR_L"]			= {critical_damage = 3, args = {240}, droppable = true},
+		["ELEVATOR_R"]			= {critical_damage = 3, args = {238}, droppable = true},
+		["WHEEL_F"]				= {critical_damage = 4, args = {134}, droppable = false},
+		["WHEEL_L"]				= {critical_damage = 6, args = {136}, droppable = false},
+		["WHEEL_R"]				= {critical_damage = 6, args = {135}, droppable = false},
+		["ENGINE_L"]			= {critical_damage = 5, args = {167}, droppable = false},
+		["ENGINE_R"]			= {critical_damage = 5, args = {161}, droppable = false},
 	}, {["Line_MAIN"] = 82, ["Line_WING_L"] = 35, ["Line_WING_R"] = 36, ["Line_STABIL_L"] = 47, ["Line_STABIL_R"] = 48, ["Line_ENGINE_L"] = 11, ["Line_ENGINE_R"] = 12}), -- lignes de contact : cellule touchée
 
 	SFM_Data = {

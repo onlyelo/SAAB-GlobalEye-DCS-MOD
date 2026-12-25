@@ -10,9 +10,15 @@ gefr_GE_CHROME_roughmet
 gefr_GE_CONDUIT_col
 gefr_GE_CONDUIT_nrm
 gefr_GE_CONDUIT_roughmet
+gefr_GE_DEGATS_col
+gefr_GE_DEGATS_masque
+gefr_GE_DEGATS_nrm
 gefr_GE_ECLAT_col
 gefr_GE_ECLAT_nrm
 gefr_GE_ECLAT_roughmet
+gefr_GE_EPAVE_col
+gefr_GE_EPAVE_nrm
+gefr_GE_EPAVE_roughmet
 gefr_GE_FEU_BLANC_col
 gefr_GE_FEU_BLANC_nrm
 gefr_GE_FEU_BLANC_roughmet

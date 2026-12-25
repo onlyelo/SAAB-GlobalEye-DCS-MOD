@@ -1,7 +1,7 @@
 -- Pages définitives ; les autres écrans montrent la page d'essai.
 local PAGES = {ECRAN_1 = "Ecrans/pfd.lua", ECRAN_2 = "Ecrans/eicas.lua", ECRAN_3 = "Ecrans/pfd.lua", ECRAN_4 = "Ecrans/navigation.lua", ECRAN_SECOURS = "Ecrans/secours.lua", VERRE_VISEUR = "Ecrans/vth.lua",
 	AFF_PA_1 = "Ecrans/petits.lua", AFF_PA_2 = "Ecrans/petits.lua", AFF_PA_3 = "Ecrans/petits.lua", AFF_PA_4 = "Ecrans/petits.lua", AFF_RADIO_G = "Ecrans/petits.lua", AFF_RADIO_D = "Ecrans/petits.lua", ECRAN_LAT_G = "Ecrans/petits.lua", ECRAN_LAT_D = "Ecrans/petits.lua"}
-if ECRAN:find("^ECRAN_OP_") then PAGES[ECRAN] = "Ecrans/operateur.lua" elseif ECRAN:find("^AFF_OP_") then PAGES[ECRAN] = "Ecrans/operateur_petits.lua" end
+if ECRAN:find("^ECRAN_TABLETTE") then PAGES[ECRAN] = "Ecrans/tablette.lua" elseif ECRAN:find("^ECRAN_OP_") then PAGES[ECRAN] = "Ecrans/operateur.lua" elseif ECRAN:find("^AFF_OP_") then PAGES[ECRAN] = "Ecrans/operateur_petits.lua" end
 -- une vue : un fichier dessiné seulement quand VUE_<écran> vaut k (réversions, Systems/ecrans.lua) ; n distingue les noms des pièces
 local function vue(k, fichier, n) VUE = {"VUE_"..ECRAN, k - 0.5, k + 0.5, n = n} dofile(LockOn_Options.script_path..fichier) VUE = nil end
 if ECRAN == "ECRAN_1" or ECRAN == "ECRAN_3" then
@@ -10,8 +10,9 @@ elseif ECRAN == "ECRAN_4" then
 	vue(0, "Ecrans/navigation.lua", 0) vue(0, "Ecrans/operateur.lua", 3) vue(0, "Ecrans/systemes.lua", 1) -- pages systèmes par-dessus la carte
 	vue(1, "Ecrans/pfd.lua", 2)
 else dofile(LockOn_Options.script_path..(PAGES[ECRAN] or "Ecrans/commun_essai.lua")) end
+if not ECRAN:find("^ECRAN_TABLETTE") then dofile(LockOn_Options.script_path.."Ecrans/demarrage.lua") end -- mise en route : mire et autotest
 -- luminosité de l'écran : un voile noir par-dessus tout, plus ou moins opaque (VOILE_<écran>, 0 = plein éclat ; Systems/eclairage.lua et operateurs.lua)
-if ECRAN:find("^ECRAN_[1-4]$") or ECRAN:find("^ECRAN_LAT_") or ECRAN:find("^ECRAN_OP_") or ECRAN:find("^AFF_OP_RADIO") or ECRAN:find("^AFF_OP_INTER") then
+if ECRAN:find("^ECRAN_[1-4]$") or ECRAN:find("^ECRAN_TABLETTE") or ECRAN:find("^ECRAN_LAT_") or ECRAN:find("^ECRAN_OP_") or ECRAN:find("^AFF_OP_RADIO") or ECRAN:find("^AFF_OP_INTER") then
 	local v, l, a = CreateElement "ceMeshPoly", DALLE_L / 2 + 0.002, DALLE_H / 2 + 0.002 -- en mètres : l'échelle choisie vaut pour toute la page, ne pas en changer ici
 	v.name = ECRAN.."_voile"
 	v.primitivetype = "triangles"

@@ -31,4 +31,4 @@ local DESSINS = {
 		TEXTE("gris", 30, 450, 62, "g", "PILOT") ETAT(L - 30, 450, 62, "d", "APPEL_POSTE", {{"NO CALL", "gris", -0.5, 0.5}, {"CALL", "ambre", 0.5, 1.5}})
 		VAL("blanc", 30, 580, 50, "g", "%s", E.."AVEC")
 	end}
-SI("ALIM_OP"..N, 0.5, 1.5, DESSINS[genre]) vider()
+SI("ALIM_"..ECRAN, 0.5, 1.5, DESSINS[genre]) vider()

@@ -61,8 +61,8 @@ ecran("AFF_PA_4") -- 0.046 x 0.013 m
 ecran("AFF_RADIO_G") -- 0.052 x 0.044 m
 ecran("AFF_RADIO_D") -- 0.052 x 0.044 m
 ecran("VERRE_VISEUR") -- 0.2422 x 0.162 m
--- ecran("ECRAN_TABLETTE_G") -- 0.236 x 0.174 m
--- ecran("ECRAN_TABLETTE_D") -- 0.236 x 0.174 m
+ecran("ECRAN_TABLETTE_G") -- 0.236 x 0.174 m
+ecran("ECRAN_TABLETTE_D") -- 0.236 x 0.174 m
 ecran("ECRAN_OP_1") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_2") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_3") -- 0.64 x 0.42 m

@@ -164,5 +164,29 @@ static void essai_decrochage() {
 		double al = 0, vb = 0, vp = 0; A.levier[0] = A.levier[1] = 0; for (double f = A.e.t + 120; A.e.t < f && !A.decrochage;) { tenir(); pas(0.006); if (!vp && A.pousseur) { vp = A.e.cas * KT; al = A.e.alpha * DEG; } if (!vb && A.secousse > 0.05) vb = A.e.cas * KT; }
 		printf("%.0f t volets %2.0f : tremblement %.0f kt, pousseur %.0f kt a %.1f deg, decrochage %.0f kt a %.1f deg ; calcul a 1 g %.0f kt, Cz max %.2f\n", m / 1000, CRANS_VOLETS[v], vb, vp, al, A.decrochage ? A.e.cas * KT : 0, A.e.alpha * DEG, v_dec(cz_max()), cz_max()); }
 }
+// Pièces perdues : un pilote simple (ailes à plat, vitesse verticale nulle, sinon le compensateur) essaie de tenir l'avion 40 s
+static void essai_degats() {
+	titre("Pieces perdues a 6000 m, 180 m/s : mains libres 4 s, puis avec un pilote 40 s");
+	struct Cas { const char* nom; std::vector<int> pieces; double k; int attendu; };   // attendu : 1 rattrapable, 0 perdu, -1 pas de consigne
+	for (const Cas& c : std::vector<Cas>{{"rien", {}, 0, 1}, {"aile droite percee (moitie)", {36, 30}, 0.5, 1}, {"aileron droit parti", {26}, 0, 1}, {"bout d'aile droit parti", {24}, 0, 1}, {"aile droite, milieu casse", {30}, 0, -1}, {"aile droite, emplanture cassee", {36}, 0, 0},
+		{"profondeur gauche partie", {51}, 0, 1}, {"toute la profondeur partie", {51, 52}, 0, 1}, {"demi-stabilisateur gauche parti", {47}, 0, -1}, {"tout le stabilisateur parti", {47, 48}, 0, 0}, {"haut de derive et empennage en T", {39}, 0, 0}, {"gouverne de direction partie", {53}, 0, 1}})
+		for (int pilote : {0, 1}) {
+			depart(2, 6000, 180, 9000); vole(4); double h0 = A.e.pos.y; for (int p : c.pieces) degat(p, c.k);
+			double t0 = A.e.t, gm = 0, am = 0, perdu = 0; double duree = pilote ? 40 : 4;
+			while (A.e.t < t0 + duree) {
+				if (pilote) { Etat& e = A.e; A.m_rou = borner(-e.gite * 0.03 - e.w.x * 1.2, -1, 1); double but = borner(-e.vz * 0.35, -6, 6) + 2; A.m_tan = borner((but - e.assiette) * 0.12 - e.w.z * 1.5, -1, 1); cde("TRIM_STAB", fabs(A.m_tan) > 0.15 ? (A.m_tan > 0 ? -1 : 1) : 0); }
+				pas(0.006); gm = std::max(gm, fabs(A.e.gite)); am = std::max(am, fabs(A.e.assiette)); if (!perdu && (fabs(A.e.gite) > 80 || fabs(A.e.assiette) > 45 || A.e.pos.y < 500)) perdu = A.e.t - t0;
+			}
+			A.m_rou = A.m_tan = 0; printf("%-34s %-12s gite max %4.0f  assiette max %3.0f  altitude %+6.0f ft  %s\n", c.nom, pilote ? "avec pilote" : "mains libres", gm, am, (A.e.pos.y - h0) * FT, perdu ? ("PERDU a " + std::to_string((int)perdu) + " s").c_str() : "tenu");
+			if (pilote && c.attendu >= 0) verifie("attendu", (perdu == 0) == (c.attendu == 1));
+		}
+}
+// Palonnier à fond au sol : rayon de virage, accélération de côté, dérapage
+static void essai_palonnier() {
+	titre("Palonnier a fond au sol"); for (double v : {2., 5., 8., 12., 20., 30., 45.}) {
+		depart(1, 0, v, 8000); cde("FREIN_PARC", 0); A.levier[0] = A.levier[1] = v < 6 ? 0.12 : 0.05; A.m_lac = 1; double c0 = A.e.cap, tour = 0, der = 0, gi = 0, lac = 0, t0 = A.e.t, vm = 1e9; while (A.e.t < t0 + 15) { pas(0.006); tour += angle180(A.e.cap - c0); c0 = A.e.cap; if (A.e.sol > 1) der = std::max(der, fabs(angle180(A.e.route - A.e.cap))); gi = std::max(gi, fabs(A.e.gite)); lac = std::max(lac, fabs(A.e.w.y * DEG)); vm = std::min(vm, A.e.sol); }
+		A.m_lac = 0; printf("%4.0f kt : roue %.0f deg, tourne de %4.0f deg en 15 s (max %.0f deg/s), angle nez/route max %.0f, gite max %.1f, vitesse a la fin %.0f kt\n", v * KT, A.roue, tour, lac, der, gi, A.e.sol * KT); verifie("pas de toupie", der < 40 && gi < 8 && lac < 30);
+	}
+}
 int main(int n, char** v) { if (n > 3 && std::string(v[1]) == "etat") { essai_etat(v[2], v[3]); return 0; } std::string q = n > 1 ? v[1] : "tout"; auto t = [&](const char* s) { return q == "tout" || q == s; };
-	if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("gouvernes")) essai_gouvernes(); if (t("ailes")) essai_ailes(); if (t("decrochage")) essai_decrochage(); if (t("croisiere")) essai_vitesses(); if (t("boutons")) essai_boutons(); }
+	if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("gouvernes")) essai_gouvernes(); if (t("ailes")) essai_ailes(); if (t("decrochage")) essai_decrochage(); if (t("degats")) essai_degats(); if (t("palonnier")) essai_palonnier(); if (t("croisiere")) essai_vitesses(); if (t("boutons")) essai_boutons(); }

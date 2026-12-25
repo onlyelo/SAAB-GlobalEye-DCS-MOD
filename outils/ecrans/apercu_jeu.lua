@@ -4,6 +4,7 @@ local etat, sortie, nom = arg[1], arg[2], arg[3]
 local S, COMMUN = "mod/Cockpit/Scripts/", "G:/DCS World/Scripts/Aircrafts/_Common/Cockpit/"
 LockOn_Options = {script_path = S, common_script_path = COMMUN}
 package.preload["i_18n"] = function() return {translate = function(s) return s end} end
+dofile("outils/ecrans/lfs_faux.lua")
 _ = function(s) return s end
 local P = {}
 for l in io.lines(etat) do local k, v = l:match("^(%S+)\t(.*)$") if k then P[k] = tonumber(v) or v end end

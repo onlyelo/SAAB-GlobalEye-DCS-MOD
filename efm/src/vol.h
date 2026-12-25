@@ -24,7 +24,7 @@ inline void commandes(double dt) {
 	// énergie disponible : circuits 1, 2 et 3 en parallèle
 	double h = std::max({A.hyd[0], A.hyd[1], A.hyd[2]}) / 207; A.autorite = A.fige ? 1 : borner((h - 0.15) / 0.5, 0, 1);
 	double k = adouci(e.q), pas = dt * (4 + 41 * A.autorite), au = A.autorite;
-	double prof = courbe(A.tangage) * 20 * k + A.pa_prof, gau = courbe(A.roulis) * 25 * k * mix(1, 0.85, borner((e.cas * KT - 150) / 90, 0, 1)) + A.pa_gau;   // roulis : environ 20 à 25 degrés par seconde manche à fond
+	double prof = courbe(A.tangage) * 20 * k + A.pa_prof, gau = courbe(A.roulis) * 25 * mix(k * mix(1, 0.85, borner((e.cas * KT - 150) / 90, 0, 1)), 1, borner(fabs(A.bascule[0] - A.bascule[1]) / 0.04, 0, 1)) + A.pa_gau;   // roulis : environ 20 à 25 degrés par seconde manche à fond
 	// amortisseur de lacet et virage coordonné
 	double yd = 0; if (A.yd > 0.5 && !A.sol) { double r_but = e.tas > 40 ? G0 / e.tas * sin(e.gite * RAD) * cos(e.assiette * RAD) : 0; yd = borner((r_but + e.w.y) * DEG * 0.9 + e.beta * DEG * 0.8, -8, 8) * borner(k * 2, 0, 1); }
 	double dir = courbe(A.lacet) * 28 * borner(k * 1.15, 0, 1) + yd + A.pa_dir;
@@ -67,17 +67,19 @@ inline Coef coefficients(double al, double be, Vec w, double prof, double stab, 
 	Coef c;
 	double ma = std::max(0.0, M - 0.80 - 0.02 * (0.5 - cl)), induit = 0.047 * (1 - 0.45 * sol);
 	c.cd = 0.0212 + induit * cl * cl + 60 * ma * ma * ma + 0.022 * hv + 0.040 * hv * hv + 0.006 * A.becs + 0.021 * (A.jambe[0] + A.jambe[1] + A.jambe[2]) / 3 + 0.075 * sp + 0.9 * be * be + perdu * 0.35 + 0.006 * A.rat * 0.4;
-	c.cd += 0.02 * ((1 - A.aile[0]) + (1 - A.aile[1])) + 0.0008 * fabs(dir) / 5;
+	c.cd += 0.03 * ((1 - A.aile[0]) + (1 - A.aile[1]) + (1 - A.empennage)) + 0.0008 * fabs(dir) / 5;
 	double prf = prof * RAD, stb = stab * RAD;
 	// centrage : marge statique 20 % ; le stabilisateur et la gouverne de profondeur cabrent quand ils sont positifs
-	c.cm = 0.02 - 0.20 * a * al - 0.05 * hv - 24 * w.z * q2 * pg + (2.9 * stb + 1.25 * prf) * A.empennage * (1 - 0.35 * std::max(0.0, M - 0.5)) + 0.05 * sp - 0.25 * perdu - 0.6 * ma;
-	c.cl = cl - (0.35 * prf + 0.8 * stb) * 0.35;                                                   // cabrer appuie sur l’arrière
-	c.cy = -0.75 * be + 0.17 * dir * RAD;
+	// sans stabilisateur, l'aile seule pique (son profil) puis diverge : c'est lui qui rend l'avion stable et qui amortit
+	c.cm = 0.02 - 0.20 * a * al - 0.05 * hv + (1 - A.empennage) * (0.34 * a * al - 0.10) - 24 * w.z * q2 * pg * mix(0.12, 1, A.empennage) + (2.9 * stb * A.empennage + 1.25 * prf * A.profondeur) * (1 - 0.35 * std::max(0.0, M - 0.5)) + 0.05 * sp - 0.25 * perdu - 0.6 * ma;
+	c.cl = cl - (0.35 * prf * A.profondeur + 0.8 * stb * A.empennage) * 0.35;                                                   // cabrer appuie sur l’arrière
+	double drc = dir * RAD * A.direction, gd = gau * RAD * (A.aileron[0] + A.aileron[1]) / 2;
+	c.cy = -0.75 * be * mix(0.4, 1, A.derive) + 0.17 * drc;
 	double lp = -0.46 * w.x * b2, lr = -(0.07 + 0.22 * cl) * w.y * b2;                                       // w.y positif = nez à gauche
-	c.croul = -(0.075 + 0.055 * cl) * be + lp * (perdu > 0 ? 0.35 : 1) + lr + 0.076 * gau * RAD + (A.spo_d - A.spo_g) * 0.030 + 0.012 * dir * RAD * 0.5;
-	c.croul += (A.aile[0] - A.aile[1]) * 0.05 * cl;
+	c.croul = -(0.075 + 0.055 * cl) * be + lp * (perdu > 0 ? 0.35 : 1) + lr + 0.076 * gd + (A.spo_d * A.aile[1] - A.spo_g * A.aile[0]) * 0.030 + 0.006 * drc;
+	c.croul += (A.bascule[1] - A.bascule[0]) * cl + (A.bascule_volets[1] - A.bascule_volets[0]) * hv;   // portance perdue d'un côté : l'avion bascule vers ce côté
 	if (perdu > 0) c.croul += sin(e.t * 1.7) * 0.02 * std::min(1.0, perdu * 3);
-	double cn = 0.115 * be * mix(0.4, 1, A.derive) + 0.19 * w.y * b2 + 0.085 * dir * RAD * A.derive - 0.05 * cl * w.x * b2 - 0.006 * cl * gau * RAD;
+	double cn = 0.115 * be * mix(-0.35, 1, A.derive) + 0.19 * w.y * b2 * mix(0.2, 1, A.derive) + 0.085 * drc - 0.05 * cl * w.x * b2 - 0.006 * cl * gd + 0.006 * (A.aile[0] - A.aile[1]);
 	c.clac = -cn;                                                                                          // repère du jeu : positif = nez à gauche
 	return c;
 }
@@ -87,7 +89,7 @@ inline void aero(double) {
 	Coef c = coefficients(al, be, e.w, A.prof, A.stab, A.gau, A.dir);
 	double L = c.cl * qs, D = c.cd * qs, Y = c.cy * qs;
 	Vec f{L * sin(e.alpha) - D * cos(e.alpha) * cos(be), L * cos(e.alpha) + D * sin(e.alpha), Y - D * sin(be)};
-	double el = 1 - (1 - A.aile[0]) * 0.25 - (1 - A.aile[1]) * 0.25; f.y *= el;
+	double el = (A.aile[0] + A.aile[1]) / 2; f.y *= el;
 	forces.push_back({f, e.cg});
 	moment = moment + Vec{c.croul * qs * ENV, c.clac * qs * ENV, c.cm * qs * CORDE};
 	// vibrations : approche du décrochage, volets ou train sortis trop vite, aérofreins
@@ -139,8 +141,8 @@ inline void train(double dt) {
 		if (A.sol) A.frein_t[i] += A.frein[i] * e.sol * dt * 0.5 * e.masse / 36000;
 		A.frein_t[i] = filtre(A.frein_t[i], e.temp - 273, (A.jambe[1] > 0.5 ? 420 : 900) / (1 + e.tas / 80), dt);
 	}
-	// roue avant : palonnier, débattement qui diminue avec la vitesse
+	// roue avant : palonnier, 65° à l'arrêt ; en roulant, juste de quoi tourner à 0,2 g, pour ne pas partir en toupie ni se coucher
 	bool dirige = (CDE("NOSE_STEER") > 0.05 || (A.fige && A.depart)) && A.sol && A.hyd[2] > 40;
-	double v = e.sol * KT, maxi = v < 12 ? 65 : v < 40 ? mix(65, 16, (v - 12) / 28) : v < 90 ? mix(16, 5, (v - 40) / 50) : 5;
+	double v = e.sol * KT, maxi = borner(atan2(0.2 * G0 * 12.5, e.sol * e.sol) * DEG, mix(4, 1, borner((v - 45) / 35, 0, 1)), 65);
 	A.roue = vers(A.roue, dirige ? borner(A.lacet, -1, 1) * fabs(A.lacet) * maxi : 0, dt * 35);
 }

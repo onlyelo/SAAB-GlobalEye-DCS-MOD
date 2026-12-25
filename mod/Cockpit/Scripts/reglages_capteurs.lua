@@ -28,7 +28,8 @@ SURFACES = {reference = 5, portee = 420000,	-- une cible de 5 m² est vue une fo
 	{12, "F-15", "F-14", "Su-27", "Su-30", "Su-33", "Su-24", "Su-34", "J-11", "MiG-25", "MiG-31", "Tornado", "F-4", "F-111", "A-10", "UH-", "AH-", "CH-", "Mi-", "Ka-", "OH-", "SA342", "NH90"},
 	{60, "KC", "C-", "An-", "IL-", "Tu-", "B-52", "E-3", "E-2", "A-50", "S-3", "P-3", "Yak-40", "Boeing", "Airbus", "A330", "A320", "A380", "B7"}}
 DOPPLER = {hauteur = 2000, vitesse = 28, reste = 0.05}	-- avion bas sur le relief ou l'eau qui nous présente le flanc : son écho se confond avec le sol. Vitesse d'approche (m/s) sous laquelle ça arrive, chance qui lui reste
-PASSERELLE = {marche = true, port = 10318, groupe = 400}	-- véhicules et navires de la mission (outils/passerelle) ; groupe : véhicules à moins de tant de mètres = une seule piste
+LASER = {portee = 20 * 1852}	-- désignateur de la boule : portée en mètres (estimation)
+PASSERELLE = {marche = true, port_laser = 10317, port = 10318, groupe = 400}	-- véhicules et navires de la mission (outils/passerelle) ; groupe : véhicules à moins de tant de mètres = une seule piste
 RADAR_SOL = {arret = 120000, mobile = 300000, vitesse = 1.5, pistes = 14}	-- radar ventral sur le sol : portée (m) d'un véhicule arrêté, en mouvement, vitesse (m/s) qui les sépare, pistes au plus
 OUBLI = {40, 120, 120}	-- secondes sans détection avant d'effacer une piste : avion, navire, sol
 TOURELLE = {haut = 20, bas = -90, champs = {60, 40, 20, 10, 5, 2, 0.8}, rang_depart = 2, vitesse = 60, portee_sol = 120000, portee_identification = 60000,

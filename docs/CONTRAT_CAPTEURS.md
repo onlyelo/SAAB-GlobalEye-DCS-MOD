@@ -29,6 +29,7 @@ Publié : `TUR_AZ`, `TUR_SITE` (degrés, + à droite et vers le haut), `TUR_CHAM
 `ORD_TUR_VERROU` (compteur : prendre la cible la plus proche de la croix, sinon garder le point du sol), `ORD_TUR_POINT` (compteur : viser le point `ORD_TUR_PX`, `ORD_TUR_PY`, mètres vers l'est et le nord vrais depuis l'avion),
 `ORD_TUR_SUIVI` (poste dont la caméra suit la désignation radar, 0 = aucun), `ORD_TUR_LARGE` (largeur de sol voulue en mètres, 0 = champ réglé à la main), `ORD_TUR_MAIN` (1 = caméra en main : le curseur du radar suit la caméra ; propre à OPERATEURS),
 `ORD_CAM` (poste qui tient la caméra, 0 = libre), `OPSi_ATT` (rang du poste i dans l'attente, 0 = ne la demande pas) : propres à OPERATEURS, seul le poste qui la tient écrit les ordres `ORD_TUR_*`,
+`ORD_LAS_ARME` (0 sécurité, 1 armé), `ORD_LAS_TIR` (tir demandé), `ORD_LAS_CODE` (1111 à 1788) ; réponse de MISSION : `LAS_ETAT` (sens des valeurs : commentaire au-dessus de `laser` dans `Systems/mission.lua`). La tache est posée par la passerelle (`passerelle.eclairer`, UDP 127.0.0.1:10317),
 `ORD_IFF` (compteur : interroger la piste `ORD_IFF_PISTE`), `ORD_ID_PISTE` + `ORD_ID` (compteur `ORD_ID_N` : classer une piste à la main),
 `ORD_RADAR_MODE` (1 air, 2 mer, 3 mixte),
 `ORD_SOL` (compteur : prendre une image radar du sol centrée sur `ORD_SOL_PX`, `ORD_SOL_PY`, mètres vers l'est et le nord vrais depuis l'avion, de largeur n° `ORD_SOL_L` dans `RADAR_IMAGE.largeurs`).

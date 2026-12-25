@@ -67,9 +67,39 @@ Le bouton **SPD MAN** dit qui choisit la vitesse. Sous le chiffre du haut de l'�
 **REFROIDISSEMENT MISSION** doit rester allumé. Éteint, l'alerte MISSION COOL OFF paraît ; après 6 minutes environ les baies sont trop chaudes et les postes arrière se coupent, jusqu'à ce qu'elles refroidissent. Température : page AIR, ligne MISSION RACKS.
 
 ## La nuit
-Deux molettes ÉCRANS (consoles gauche et droite) règlent l'éclat des écrans de chaque pilote.
+Écrans, tablettes et VTH baissent tout seuls entre 19 h et 20 h 30, et remontent entre 5 h et 6 h 30. Les deux molettes ÉCRANS (consoles gauche et droite) baissent encore plus si besoin.
 
 Les inscriptions des boutons s'allument avec les molettes d'éclairage : planche gauche, planche droite, bandeau, plafond, pylône. Chaque poste arrière a la sienne (ÉCLAIR). Sans courant, tout reste noir : c'est normal.
+
+## Les tablettes
+Une à gauche, une à droite. Clic gauche dessus : page suivante. Clic droit : page précédente. Au clavier : Alt droite + $ et Alt droite + ^ pour celle de gauche.
+
+- Cinq fiches de l'avion : démarrage, décollage, approche, postes arrière, laser.
+- Tes propres images (PNG ou JPG) : les poser dans `Saved Games\DCS\KNEEBOARD\GlobalEye_FR`. Elles s'ajoutent à la suite.
+- La carte générale de la région, quand DCS en fournit une.
+
+C'est à nous, pas le bloc-notes de DCS : les pages qu'une mission ajoute au bloc-notes n'y sont pas.
+
+## Mise en route des écrans
+Au démarrage à froid, chaque écran s'allume avec un autotest d'une dizaine de secondes, puis montre sa page. Les drapeaux rouges ATT et HDG restent tant que les centrales à inertie s'alignent : 20 secondes pour l'horizon, 2 minutes pour le cap.
+
+## Les essuie-glaces
+Deux boutons au plafond, première rangée : arrêt, lent, rapide. Pas au-dessus de 250 kt.
+
+## Préparer une panne
+Dans l'éditeur de mission, onglet des pannes de l'avion, 20 au choix : moteurs, feux, générateurs, groupe auxiliaire, fuites hydrauliques, fuite de carburant, volets, train, centrales à inertie, données air.
+
+## Si l'avion est touché
+| Perdu | Ce qui se passe |
+|---|---|
+| Bout d'aile | Il bascule de ce côté : manche à l'opposé, garder de la vitesse. On peut rentrer |
+| Milieu ou emplanture d'aile | Il se retourne en quelques secondes : évacuer |
+| Profondeur | Piloter avec le compensateur de stabilisateur et les gaz |
+| Un aileron, ou la direction | Il reste pilotable, moins vif |
+| Haut de la dérive | Le stabilisateur part avec : perdu |
+
+## Tourner au sol
+Le palonnier braque la roue avant à fond à l'arrêt, puis de moins en moins avec la vitesse. Pour un virage serré : ralentir sous 10 nœuds.
 
 ## Je suis perdu
 - **Rien ne s'allume** : batteries et groupe auxiliaire, ou démarrage automatique (Windows gauche + Début).

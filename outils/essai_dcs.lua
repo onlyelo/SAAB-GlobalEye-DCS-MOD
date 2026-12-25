@@ -7,6 +7,7 @@ local function faute(...) fautes[#fautes + 1] = table.concat({...}, " ") end
 local vrai_dofile = dofile
 LockOn_Options = {script_path = S, common_script_path = COMMUN}
 package.preload["i_18n"] = function() return {translate = function(s) return s end} end
+dofile("outils/ecrans/lfs_faux.lua")
 _ = function(s) return s end
 local P = {}
 function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
@@ -226,7 +227,13 @@ for id, c in pairs(creators) do
 		local function v(k) return P[k].v end
 		local function voir(titre, lu, attendu) n.essais_ecrans = (n.essais_ecrans or 0) + 1 if lu ~= attendu then faute("ecrans :", titre, tostring(lu), "au lieu de", tostring(attendu)) end end
 		local function clic(k) SetCommand(N[k], 1) SetCommand(N[k], 0) update() end
+		for i = 1, 60 do update() end
 		for _, k in ipairs({"ALIM_BARRE_1", "ALIM_BARRE_2", "S_ATT_OK_G"}) do get_param_handle(k):set(1) end
+		local function secondes(s) for i = 1, s * 20 do update() end end
+		secondes(2) voir("mise en route : ecran pas encore pret", v("ALIM_VERRE_VISEUR"), 0) voir("mise en route : mire", v("BOOT_VERRE_VISEUR") > 0 and v("BOOT_VERRE_VISEUR") < 0.3, true)
+		secondes(10) voir("mise en route finie", v("ALIM_VERRE_VISEUR"), 1) voir("mise en route : mire enlevee", v("BOOT_VERRE_VISEUR"), -1)
+		get_param_handle("ALIM_BARRE_1"):set(0) secondes(0.5) voir("coupure : ecran noir", v("ALIM_ECRAN_4"), 0) get_param_handle("ALIM_BARRE_1"):set(1) update() voir("coupure courte : revient aussitot", v("ALIM_ECRAN_4"), 1)
+		get_param_handle("ALIM_BARRE_1"):set(0) secondes(2) get_param_handle("ALIM_BARRE_1"):set(1) secondes(1) voir("coupure longue : autotest", v("BOOT_ECRAN_4") > 0, true) secondes(12)
 		get_param_handle("PAGE_BAS"):set(0) get_param_handle("MENU_BAS"):set(0) get_param_handle("PAGE_LAT_G"):set(0)
 		SetCommand(N.REV_EICAS, 0.1) SetCommand(N.REV_MFD, 0.1) update() voir("normal", v("VUE_ECRAN_1") + v("VUE_ECRAN_3") + v("VUE_ECRAN_4"), 0) voir("viseur", v("ALIM_VERRE_VISEUR"), 1)
 		SetCommand(N.REV_EICAS, 0) SetCommand(N.REV_MFD, 0.2) SetCommand(N.REV_ECRAN_D, 1) update() voir("EICAS a gauche", v("VUE_ECRAN_1"), 1) voir("carte a droite", v("VUE_ECRAN_3"), 2) voir("PFD en bas", v("VUE_ECRAN_4"), 1)

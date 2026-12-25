@@ -194,6 +194,11 @@ local function vue(x, y, l, p)
 		end) end
 	end) end
 end
+-- laser sous la croix : rouge quand il éclaire vraiment
+local function laser_vu(x, y, t)
+	SI("LAS_ETAT", 2.5, 3.5, function() VAL("rouge", x, y, t, "m", "LASER %.0f", "ORD_LAS_CODE") end)
+	ETAT(x, y, t, "m", "LAS_ETAT", {{"LASER ARMED", "ambre", 0.5, 1.5}, {"LASER: NO TARGET", "ambre", 1.5, 2.5}, {"LASER: NO SPOT", "ambre", 3.5, 4.5}})
+end
 local function tourelle()
 	local I, x, l = OP.image, 972, 366
 	RECT("noir", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h)
@@ -213,6 +218,7 @@ local function tourelle()
 		SI("TUR_IDENT", 0.5, 99.5, function() VAL("vert", I.x, 90, 28, "m", "IDENTIFYING %.0f", "TUR_IDENT") end)
 		ETAT(I.x, 90, 28, "m", "TUR_IDENT", {{"ZOOM IN TO IDENTIFY", "ambre", -1.5, -0.5}, {"TOO FAR TO IDENTIFY", "ambre", -2.5, -1.5}})
 	end)
+	laser_vu(I.x, I.y + 135, 30)
 	CADRE("trait", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h, 3)
 	est("CDE_OPTRONIQUE_MISSION", 1, function()
 		CERCLE("cyan", 78, 706, 40, 2) REPERE(78, 706, {rot = {"EOP_TURR", 1}}, function() RECT("cyan", -2, -40, 4, 40) end) RECT("vert", 75, 700, 6, 12) -- direction vue de dessus
@@ -220,13 +226,15 @@ local function tourelle()
 		SI("TUR_SITE", -90.5, 20.5, function() REPERE(936, 280, {dy = {"TUR_SITE", -4}}, function() POLY("cyan", {{-4, 0}, {-20, -9}, {-20, 9}}) end) end)
 	end)
 	BLOC(x, 62, l, 262, "TURRET")
-	local g, d, m, y = x + 14, x + l - 14, x + 178, 122
+	local g, d, m, y, pas = x + 14, x + l - 14, x + 178, 118, 29
 	ETAT(g, y, 25, "g", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}, {"GROUND POINT", "vert", 3.5, 4.5}})
 	SI("TUR_PISTE", 0.5, 1e6, function() VAL("vert", d, y, 25, "d", "TRK %.0f", "TUR_PISTE") end)
-	TEXTE("gris", g, y + 33, 22, "g", "SENSOR") for v, n in ipairs(CAMERA_BOULE.voies) do est("TUR_VOIE", v, function() TEXTE("cyan", d, y + 33, 25, "d", n) end) end
-	local function paire(k, t1, f1, p1, t2, f2, p2) local q = y + 33 * k TEXTE("gris", g, q, 22, "g", t1) VAL("vert", m, q, 25, "d", f1, p1) TEXTE("gris", m + 18, q, 22, "g", t2) VAL("vert", d, q, 25, "d", f2, p2) end
+	TEXTE("gris", g, y + pas, 22, "g", "SENSOR") for v, n in ipairs(CAMERA_BOULE.voies) do est("TUR_VOIE", v, function() TEXTE("cyan", d, y + pas, 25, "d", n) end) end
+	local function paire(k, t1, f1, p1, t2, f2, p2) local q = y + pas * k TEXTE("gris", g, q, 22, "g", t1) VAL("vert", m, q, 25, "d", f1, p1) TEXTE("gris", m + 18, q, 22, "g", t2) VAL("vert", d, q, 25, "d", f2, p2) end
 	paire(2, "FOV", "%.1f", "TUR_CHAMP", "NM", "%.1f", "TUR_DIST") paire(3, "AZ", "%+.1f", "TUR_AZ", "EL", "%+.1f", "TUR_SITE") paire(4, "CONT", "%.0f", "TUR_CONTRASTE", "BRT", "%+.0f", "TUR_LUM")
-	VAL("vert", g, y + 165, 23, "g", "%s", "EOP_TURLAT") VAL("vert", d, y + 165, 23, "d", "%s", "EOP_TURLON")
+	TEXTE("gris", g, y + 5 * pas, 22, "g", "LASER") VAL("vert", d, y + 5 * pas, 25, "d", "%.0f", "ORD_LAS_CODE") TEXTE("gris", d - 74, y + 5 * pas, 22, "d", "CODE")
+	ETAT(g + 82, y + 5 * pas, 25, "g", "LAS_ETAT", {{"SAFE", "gris", -0.5, 0.5}, {"ARMED", "ambre", 0.5, 2.5}, {"LASING", "rouge", 2.5, 3.5}, {"NO SPOT", "ambre", 3.5, 4.5}})
+	VAL("vert", g, y + 6 * pas, 23, "g", "%s", "EOP_TURLAT") VAL("vert", d, y + 6 * pas, 23, "d", "%s", "EOP_TURLON")
 	pistes_etroites(x, l, 332, 468)
 end
 local function liaison()
@@ -318,6 +326,7 @@ local function cadre_camera(x, y0, l, main)
 		end)
 		local bas, h = y + dl * 0.75 - 14, y0 + 53
 		RECT("noir", m - dl, bas - 15, 2 * dl, 29) VAL("vert", x + 12, bas, 22, "g", "%.1f NM", "TUR_DIST") VAL("vert", x + l - 12, bas, 22, "d", "FOV %.1f", "TUR_CHAMP")
+		laser_vu(m, bas - 34, 22)
 		if main then est("TUR_MODE", 3, function() SI(E.."D", 0.5, 4.5, function() VAL("blanc", m, bas, 22, "m", "%s", E.."DNOM") end) end) end
 		for _, q in ipairs({{0.5, 99.5}, {-2.5, -1.5}}) do SI("TUR_IDENT", q[1], q[2], function() RECT("noir", m - dl, h - 15, 2 * dl, 30) end) end
 		SI("TUR_IDENT", 0.5, 99.5, function() VAL("vert", m, h, 22, "m", "IDENTIFYING %.0f", "TUR_IDENT") end)
