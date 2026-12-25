@@ -16,6 +16,7 @@ local function monde(siege, reglages)
 	E.get_player_crew_index = function() return siege end
 	E.package = {cpath = BIN:gsub("%%", ""), loadlib = package.loadlib}
 	E.package.cpath = "G:\\DCS World\\bin\\lua-?.dll"
+	E.print_message_to_user = function() end
 	E.log = {INFO = 1, write = function(_, _, t) print("  siege "..(siege + 1).." : "..t) end}
 	-- un système du poste : le geste change la commande ; chez l'équipier il repart vers RESEAU, comme dans Systems/commun.lua
 	E.GetDevice = function() return {

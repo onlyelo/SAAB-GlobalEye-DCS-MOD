@@ -100,7 +100,7 @@ local function pilote()
 end
 
 -- ---------------------------------------------------------------- autres places
-local file, bonjour, recus, entier = {}, 0, {}, false
+local file, bonjour, recus, entier, vu, rappel = {}, 0, {}, false, 0, 0
 local function equipier()
 	bonjour = bonjour - dt
 	if #file > 0 then prise:send(TETE.."G|"..table.concat(file, ";")) file = {} elseif bonjour <= 0 then prise:send(TETE.."B|") bonjour = 1 end
@@ -109,6 +109,7 @@ local function equipier()
 		if not m then break end
 		local genre, reste = lire_tete(m)
 		if genre == "E" then
+			vu = temps
 			for i, t in reste:gmatch("(%d+)=([^;]*)") do
 				i = tonumber(i)
 				local v = lire_valeur(t)
@@ -125,6 +126,10 @@ local function equipier()
 			end
 		end
 	end
+end
+-- sans nouvelles de la place 1, les écrans restent figés ou noirs : on le dit au joueur
+local function prevenir()
+	if temps - vu > 6 and temps > rappel then rappel = temps + 15 print_message_to_user("Partage du poste : en attente du pilote ("..RESEAU.adresse_pilote..")", 8) end
 end
 -- gestes faits à cette place (Systems/commun.lua les envoie ici)
 function SetCommand(id, v)
@@ -151,6 +156,7 @@ function update()
 	if not prise then return end
 	temps = temps + dt
 	local ok, e = pcall(role == "pilote" and pilote or equipier)
+	if role == "invite" then prevenir() end
 	if not ok then dire("arrêté, "..tostring(e)) pcall(function() prise:close() end) prise = nil invite:set(0) end
 end
 need_to_be_closed = false
