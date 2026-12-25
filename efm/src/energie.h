@@ -1,6 +1,6 @@
 // Carburant, électricité, hydraulique, air et pressurisation.
 #pragma once
-#include "avion.h"
+#include "poste.h"
 
 inline double total_carb() { return A.carb[0] + A.carb[1] + A.carb[2] + A.carb[3]; }
 inline void repartir(double kg) {                 // ailes d'abord, puis central, puis arrière
@@ -42,22 +42,31 @@ inline void electrique(double dt) {
 	bool lien = !OUI("BUS_LIAISON");               // enfoncé : barres isolées
 	int nb = 0; for (bool g : A.gen) nb += g;
 	for (int i = 0; i < 4; i++) A.ac[i] = A.gen[i] || (lien && (A.ext || A.gen_apu || A.gen[i ^ 1] || nb >= 2 || (nb == 1 && i % 2 == 0)));
-	A.ac_sec = A.ac[0] || A.ac[2] || A.ac[1] || A.rat_gen;
 	bool b1 = (chaud || OUI("BATTERIE_AV")) && A.bat[0] > 0.02, b2 = (chaud || OUI("BATTERIE_AR")) && A.bat[1] > 0.02;
+	// générateur de secours : entraîné par l'hydraulique des moteurs ; barre de secours : onduleur sur les batteries, qui se vident plus vite
+	bord.gen_secours = !f && OUI("GENERATEUR_SECOURS") && std::max(A.hyd[0], A.hyd[1]) > 150;
+	A.ac_sec = A.ac[0] || A.ac[2] || A.ac[1] || A.rat_gen || bord.gen_secours;
+	bord.onduleur = !f && !A.ac_sec && OUI("BUS_SECOURS") && (b1 || b2); if (bord.onduleur) A.ac_sec = true;
 	bool extdc = gare && OUI("SERVITUDE_EXT_DC");
 	A.dc[0] = A.ac[0] || A.ac[1] || extdc; A.dc[1] = A.ac[2] || A.ac[3] || extdc;
 	A.dc_bat = b1 || b2 || extdc;
 	A.dc_sec = A.dc[0] || A.dc[1] || A.ac_sec || A.dc_bat;
 	bool charge = A.dc[0] || A.dc[1];
-	for (int i : {0, 1}) { bool b = i ? b2 : b1; if (b) A.bat[i] = borner(A.bat[i] + (charge ? dt / 2400 : -dt / 2100 * (A.apu_marche && A.apu < 95 ? 6 : 1)), 0, 1); }
+	for (int i : {0, 1}) { bool b = i ? b2 : b1; if (b) A.bat[i] = borner(A.bat[i] + (charge ? dt / 2400 : -dt / 2100 * (A.apu_marche && A.apu < 95 ? 6 : bord.gen_secours ? 0 : bord.onduleur ? 2.5 : 1)), 0, 1); }
 	double q = std::max(b1 ? A.bat[0] : 0, b2 ? A.bat[1] : 0);
 	A.volt_bat = filtre(A.volt_bat, charge ? 28.0 : (b1 || b2) ? 21 + 4.4 * pow(q, 0.35) : 0, 0.5, dt);
 	bool delest = OUI("DELESTAGE") || nb < 2;
 	double total = 0; for (int i = 0; i < 4; i++) if (A.ac[i]) total += 9;
 	if (A.ac[1] && !delest && (chaud || OUI("SERVITUDE_MISSION"))) total += 55;
 	for (int p = 2; p < 6; p++) if (A.pompe[p]) total += 5;
+	for (bool c : bord.chauffe_pb) if (c) total += 3;                         // pare-brise chauffants
+	total += CDE("CHAUFFAGE_SIEGES") + 2 * CDE("CHAUFFAGE_POSTE");
 	double src = std::max(1, nb + (A.gen_apu && nb < 4) + A.ext);
 	for (int i = 0; i < 4; i++) A.charge[i] = filtre(A.charge[i], A.gen[i] ? total / src / 40 * 100 : 0, 0.6, dt);
+	// un générateur surchargé (plus de 144 %, une minute) finit par disjoncter : délester la mission ; DISJONCTEURS réarme, si la machine est saine
+	static double surcharge[4] = {}; bool rearme = APPUI("DISJONCTEURS");
+	for (int i = 0; i < 4; i++) { surcharge[i] = !f && A.charge[i] > 144 ? surcharge[i] + dt : 0; if (surcharge[i] > 60) { A.gen_panne[i] = true; surcharge[i] = 0; } if (rearme && A.m[i / 2].sante > 0.7) A.gen_panne[i] = false; }
+	if (rearme) for (bool& p : A.pompe_panne) p = false;
 	ECRIRE("MISSION_ALIM", A.ac[1] && !delest && (chaud || OUI("SERVITUDE_MISSION")) ? 1 : 0);
 }
 
@@ -92,6 +101,8 @@ inline void air(double dt) {
 	if (f) { s[0] = s[1] = s[2] = inter = 0.1; }
 	double src[2]; bool demarre = A.m[0].demarreur || A.m[1].demarreur;
 	for (int i : {0, 1}) src[i] = s[i] > 0.05 && A.m[i].tourne && A.m[i].n2 > 50 && !A.m[i].coupe ? 34 + 0.12 * (A.m[i].n2 - 50) : 0;
+	bord.essai_fuite = OUI("ESSAI_FUITE") && A.dc_sec;                        // fuite d'air chaud : moteur abîmé, tant que sa vanne reste ouverte
+	for (int i : {0, 1}) { bord.fuite_air[i] = A.m[i].sante < 0.5 && src[i] > 0; if (bord.fuite_air[i]) src[i] *= 0.6; if (bord.degivre_ailes) src[i] = std::max(0.0, src[i] - 3); }
 	double apu = s[2] > 0.05 && A.apu > 95 && e.alt < 9100 ? 42 : 0;
 	src[0] = std::max(src[0], apu);                                                        // l'APU souffle dans le côté gauche
 	bool ouvre = inter > 0.15 || (inter > 0.05 && (demarre || (src[0] > 20) != (src[1] > 20)));
@@ -110,6 +121,7 @@ inline void air(double dt) {
 	if (A.sol) vit = std::max(vit, 5.0);
 	A.cab_alt = f ? but : vers(av, but, vit * dt); A.cab_vs = filtre(A.cab_vs, (A.cab_alt - av) / dt, 1, dt);
 	A.cab_p = pression_alt(A.cab_alt); A.cab_dp = (A.cab_p - e.p) / 6894.76;
-	double dehors = e.temp - 273, cons[3] = {18 + 10 * CDE("TEMP_POSTE"), 18 + 10 * CDE("TEMP_MISSION"), 18 + 10 * CDE("TEMP_ARRIERE")};
-	bool n = A.pack[0] || A.pack[1]; for (int i = 0; i < 3; i++) A.temp_cab[i] = f ? 21 : filtre(A.temp_cab[i], n ? cons[i] + 3 : mix(21, dehors, 0.6), n ? 120 : 900, dt);
+	double dehors = e.temp - 273, cons[4] = {18 + 10 * CDE("TEMP_POSTE"), 18 + 10 * CDE("TEMP_MISSION"), 18 + 10 * CDE("TEMP_ARRIERE"), 18 + 10 * CDE("TEMP_REPOS")};
+	double appoint = A.ac_sec ? CDE("CHAUFFAGE_POSTE") : 0; bord.t_siege = filtre(bord.t_siege, A.temp_cab[0] + (A.ac_sec ? 18 * CDE("CHAUFFAGE_SIEGES") : 0), 90, dt);   // chauffage électrique du poste et des sièges
+	bool n = A.pack[0] || A.pack[1]; for (int i = 0; i < 4; i++) A.temp_cab[i] = f ? 21 : filtre(A.temp_cab[i], (n ? cons[i] + 3 : mix(21, dehors, 0.6)) + (i ? 0 : appoint * (n ? 4 : 12)), n ? 120 : 900, dt);
 }

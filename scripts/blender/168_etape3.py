@@ -1,0 +1,166 @@
+# etape 3, 2026-12-24T14:07:25.661Z
+import bpy,bmesh,math
+from math import sin,cos,pi,radians
+from mathutils import Vector,Matrix
+from mathutils.bvhtree import BVHTree
+D=bpy.data;O=D.objects
+LM=["INT_PANNEAU","INT_NOIR","INT_METAL","INT_ROUGE","INT_JAUNE","INT_CUIR","INT_PLASTIQUE","INT_GRAVURE","INT_VERRE","INT_PARE_SOLEIL","INT_BOUTON"]
+PAN,NOI,MET,ROU,JAU,CUI,PLA,GRA,VER,PSO,BOU=range(11)
+def rep(p,n,av):
+    n=Vector(n).normalized();a=Vector(av);a=(a-n*a.dot(n)).normalized();b=n.cross(a);M=Matrix((a,b,n)).transposed().to_4x4();M.translation=Vector(p);return M
+def T(x,y,z): return Matrix.Translation(Vector((x,y,z)))
+def tour(bm,M,pr,s,mi,lis=True):
+    an=[]
+    for r,h in pr: an.append([bm.verts.new(M@Vector((r*cos(2*pi*(i+.5)/s),r*sin(2*pi*(i+.5)/s),h))) for i in range(s)] if r>1e-6 else [bm.verts.new(M@Vector((0,0,h)))])
+    for k in range(len(an)-1):
+        A,B=an[k],an[k+1]
+        for i in range(s):
+            j=(i+1)%s
+            f=bm.faces.new((A[0],B[i],B[j])) if len(A)==1 else bm.faces.new((A[i],A[j],B[0])) if len(B)==1 else bm.faces.new((A[i],A[j],B[j],B[i]))
+            f.material_index=mi[k] if isinstance(mi,list) else mi;f.smooth=lis
+def boite(bm,M,c,d,mi,b=0,seg=2):
+    t=bmesh.new();bmesh.ops.create_cube(t,size=1);bmesh.ops.scale(t,vec=d,verts=t.verts)
+    if b: bmesh.ops.bevel(t,geom=t.edges[:],offset=b,segments=seg,affect='EDGES',profile=.5)
+    for f in t.faces: f.material_index=mi;f.smooth=True
+    t.transform(M@Matrix.Translation(Vector(c)));m=D.meshes.new("_t");t.to_mesh(m);t.free();bm.from_mesh(m);D.meshes.remove(m)
+def lisse(P,n=6):
+    P=[Vector(p) for p in P];R=[]
+    for i in range(len(P)-1):
+        a,b,c,d=P[max(i-1,0)],P[i],P[i+1],P[min(i+2,len(P)-1)]
+        for k in range(n):
+            t=k/n;R.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
+    R.append(P[-1]);return R
+def regul(P,pas):
+    R=[P[0]];reste=pas
+    for a,b in zip(P,P[1:]):
+        l=(b-a).length;x=reste
+        while x<=l: R.append(a+(b-a)*(x/l));x+=pas
+        reste=x-l
+    return R
+def tube(bm,P,rr,s,mi):
+    an=[];u=None
+    for i,p in enumerate(P):
+        d=(P[min(i+1,len(P)-1)]-P[max(i-1,0)]).normalized()
+        if u is None: u=d.orthogonal().normalized()
+        u=(u-d*u.dot(d)).normalized();c=d.cross(u);r=rr[i] if isinstance(rr,list) else rr;an.append([bm.verts.new(p+(u*cos(2*pi*k/s)+c*sin(2*pi*k/s))*r) for k in range(s)])
+    for i in range(len(P)-1):
+        for k in range(s): f=bm.faces.new((an[i][k],an[i][(k+1)%s],an[i+1][(k+1)%s],an[i+1][k]));f.material_index=mi;f.smooth=True
+    for q in(an[0],an[-1]): bm.faces.new(q).material_index=mi
+def rrect(a,b,r,n=5):
+    R=[]
+    for cx,cy,t in((a-r,b-r,0),(r-a,b-r,90),(r-a,r-b,180),(a-r,r-b,270)):
+        for i in range(n+1): w=radians(t+90*i/n);R.append((cx+r*cos(w),cy+r*sin(w)))
+    return R
+def loft(bm,A,mi,f0=None,f1=None):
+    V=[[bm.verts.new(p) for p in q] for q in A];n=len(V[0])
+    for k in range(len(V)-1):
+        for i in range(n): f=bm.faces.new((V[k][i],V[k][(i+1)%n],V[k+1][(i+1)%n],V[k+1][i]));f.material_index=mi[k] if isinstance(mi,list) else mi;f.smooth=True
+    for q,m in((V[0],f0),(V[-1],f1)):
+        if m is not None: bm.faces.new(q).material_index=m
+def cadre(bm,M,S,mi,f0=None,f1=None): loft(bm,[[M@Vector((x,y,h)) for x,y in rrect(a,b,r)] for a,b,r,h in S],mi,f0,f1)
+def vis(bm,M,r=.0032): tour(bm,M,[(r,-.0006),(r*.94,.0010),(r*.35,.0012),(r*.28,.0004),(0,.0004)],14,[MET,MET,NOI,NOI])
+def mail(bm,nom,a=.6):
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    for e in bm.edges: e.smooth=len(e.link_faces)==2 and e.calc_face_angle(3)<a
+    m=D.meshes.new(nom);bm.to_mesh(m);bm.free()
+    for q in LM: m.materials.append(D.materials[q])
+    return m
+def pose(nom,m,col):
+    o=O.get(nom)
+    if o is None: o=O.new(nom,m);D.collections[col].objects.link(o)
+    o.data=m;return o
+def bvh(o): return BVHTree.FromPolygons([o.matrix_world@v.co for v in o.data.vertices],[p.vertices for p in o.data.polygons])
+PP=bvh(O["PAROI_POSTE"])
+def plaf(x,y):
+    h=PP.ray_cast(Vector((x,y,.45)),Vector((0,0,1)))
+    if h[0] is None: return None,None
+    n=h[1] if h[1].z<0 else -h[1];return h[0],n
+for l,s in(("G",1),("D",-1)):
+    yb=.850
+    while plaf(11.43,s*yb)[0] is None or plaf(11.29,s*yb)[0] is None: yb-=.005
+    yb-=.012
+    P1,n1=plaf(11.43,s*.660);P2,n2=plaf(11.43,s*yb);C1=(plaf(11.29,s*.660)[0]+plaf(11.29,s*yb)[0])/2;mi_=(P1+P2)/2
+    a=(P2-P1).normalized();b=(C1-mi_);b=(b-a*b.dot(a)).normalized();nn=a.cross(b)
+    if nn.z>0: a=-a;nn=a.cross(b)
+    c=mi_+nn*.026;M=Matrix((a,b,nn)).transposed().to_4x4();L=(P2-P1).length/2;w=L-.016;bm=bmesh.new()
+    cadre(bm,M@T(0,.070,0),[(w-.003,.055,.012,-.0012),(w-.003,.055,.012,.0012)],PSO,PSO,PSO)
+    cadre(bm,M@T(0,.070,0),[(w-.0042,.0538,.011,-.0022),(w,.058,.015,-.0022),(w+.0006,.0586,.0156,0),(w,.058,.015,.0022),(w-.0042,.0538,.011,.0022)],NOI)
+    tube(bm,[M@Vector((-L-.004,0,0)),M@Vector((L+.004,0,0))],.0040,18,MET)
+    for q in(-1,1):
+        N=M@T(q*w*.55,0,0);boite(bm,N,(0,.010,0),(.026,.028,.0095),NOI,.003,3);vis(bm,N@T(0,.017,.0048),.0026)
+        tour(bm,N@Matrix.Rotation(pi/2,4,'Y')@T(0,0,-.013),[(.0042,0),(.0072,.0005),(.0078,.002),(.0078,.024),(.0072,.0255),(.0042,.026)],22,NOI)
+    boite(bm,M,(0,.1295,0),(.034,.010,.006),NOI,.0025,3)
+    o=O["CK_PARE_SOLEIL_"+l];o.data=mail(bm,"CK_PARE_SOLEIL_"+l);M.translation=c;o.matrix_world=Matrix.Translation(c);o["axe"]=[a.x,a.y,a.z];o["deg"]=95.
+    bm=bmesh.new()
+    for q in(-1,1):
+        pt=M@Vector((q*(L-.001),0,0));h=PP.ray_cast(pt,-nn)
+        if h[0] is None or h[3]>.06: h=PP.find_nearest(pt);print("appui au plus proche",l,q)
+        pc=h[0];hn=h[1] if h[1].dot(nn)>0 else -h[1];S=rep(pc,hn,a)
+        cadre(bm,S,[(.013,.020,.004,-.004),(.013,.020,.004,.0025),(.012,.019,.003,.0035)],PAN,None,PAN)
+        for v in(-.014,.014): vis(bm,S@T(0,v,.0035),.0024)
+        H=(pt-pc).length;boite(bm,rep((pt+pc)/2,pt-pc,a),(0,0,0),(.0075,.014,H),NOI,.002,2)
+        tour(bm,rep(pt-a*.0045,a,nn),[(.0042,0),(.0088,0),(.0096,.001),(.0096,.008),(.0088,.009),(.0042,.009)],26,NOI)
+    pose("SUPPORT_PARE_SOLEIL_"+l,mail(bm,"SUPPORT_PARE_SOLEIL_"+l),"CK_PLAFOND");print(l,"pare-soleil",round(yb,3),[round(k,3) for k in c],[round(k,2) for k in a],round(2*w,3))
+def casque(bm,M):
+    def bande(P,w,e,mi,out=0):
+        A=[]
+        for i,p in enumerate(P):
+            d=(P[min(i+1,len(P)-1)]-P[max(i-1,0)]).normalized();n=Vector((d.y,-d.x,0));A.append([M@(p+n*(y+out)+Vector((0,0,x))) for x,y in rrect(w/2,e/2,min(w,e)*.45,3)])
+        loft(bm,A,mi,mi,mi)
+    def arc(a0,a1,r,n): return [Vector((r*cos(radians(a0+(a1-a0)*i/n)),-.088+(r+.005)*sin(radians(a0+(a1-a0)*i/n)),0)) for i in range(n+1)]
+    bande(arc(-6,186,.081,40),.016,.0022,MET);bande(arc(24,156,.081,34),.034,.0125,CUI,.0016);bande(arc(27,153,.0815,30),.028,.004,PLA,-.0072)
+    for s in(-1,1):
+        boite(bm,M,(s*.0815,-.103,0),(.0065,.036,.021),PLA,.0022,3);vis(bm,M@rep((s*.0848,-.097,0),(s,0,0),(0,1,0)),.0028)
+        for i in range(4): boite(bm,M,(s*.0852,-.106-i*.0035,0),(.001,.0012,.012),NOI)
+        tube(bm,[M@Vector((s*.0815,-.152+.0425*sin(pi*i/20),.0425*cos(pi*i/20))) for i in range(21)],.0028,12,MET)
+        for q in(-1,1): tour(bm,M@rep((s*.0815,-.152,q*.030),(0,0,q),(0,1,0)),[(.0045,0),(.0045,.0145),(.0058,.0145),(.0058,.0170),(.0048,.0180),(0,.0180)],16,[PLA,MET,MET,MET,MET])
+        N=M@rep((s*.0700,-.152,0),(s,0,0),(0,1,0))@Matrix.Diagonal(Vector((1.2,1,1,1)))
+        tour(bm,N,[(0,-.013),(.017,-.013),(.0185,-.018),(.0225,-.0245),(.0280,-.0260),(.0330,-.0225),(.0345,-.016),(.0335,-.009),(.0310,-.006),(.0300,-.004),(.0318,-.003),(.0330,0),(.0330,.010),(.0310,.0165),(.0265,.0205),(.0205,.0220),(.0200,.0210),(.0150,.0212),(0,.0222)],36,[NOI]+[CUI]*8+[NOI]+[PLA]*6+[NOI,NOI])
+    tour(bm,M@rep((-.0905,-.152,0),(-1,0,0),(0,1,0)),[(.0125,-.003),(.0125,.005),(.0110,.0070),(.0045,.0075),(0,.0075)],24,[NOI,NOI,MET,MET]);boite(bm,M@T(-.0945,-.158,.012)@Matrix.Rotation(-.45,4,'X'),(0,0,0),(.0085,.013,.024),NOI,.003,3)
+    P=regul(lisse([(-.0945,-.160,.016),(-.0955,-.172,.036),(-.088,-.193,.054),(-.066,-.210,.062),(-.040,-.217,.062)],10),.0022);tube(bm,[M@p for p in P],[.0030 if i%2 else .0025 for i in range(len(P))],10,MET)
+    d=(P[-1]-P[-3]).normalized();tour(bm,M@rep(P[-1]-d*.004,d,(0,1,0)),[(0,0),(.0042,0),(.0050,.003),(.0050,.008),(.0088,.011),(.0100,.016),(.0100,.026),(.0085,.031),(.0045,.034),(0,.0345)],20,[NOI]*3+[CUI]*6)
+    tour(bm,M@rep((-.074,-.186,0),(0,-1,0),(1,0,0)),[(.0062,-.004),(.0062,.003),(.0050,.005),(.0046,.018),(.0030,.020)],16,NOI)
+    return M@Vector((-.074,-.204,0))
+def prise(bm,J):
+    cadre(bm,J,[(.018,.028,.004,-.004),(.018,.028,.004,.018),(.0165,.0265,.003,.0205)],PAN,None,PAN);R=[]
+    for q in(-1,1):
+        vis(bm,J@T(-.0125,q*.0225,.0205),.0020);E=J@rep((.018,q*.0125,.0085),(1,0,0),(0,1,0));tour(bm,E,[(.0070,-.001),(.0070,.0015),(.0060,.0025),(.0042,.0025)],20,MET)
+        tour(bm,E,[(.0030,0),(.0030,.004),(.0056,.0045),(.0060,.006),(.0060,.022),(.0050,.024),(.0030,.034),(.0020,.036)],18,[MET,NOI,ROU if q>0 else NOI,NOI,NOI,NOI,NOI]);R.append(E@Vector((0,0,.034)))
+    return R
+def cordon(bm,P0,PM,R,dn):
+    P=lisse([P0]+PM,10);tube(bm,P,.0026,12,NOI);y=P[-1];d=(P[-1]-P[-3]).normalized();tour(bm,rep(y-d*.006,d,dn),[(.0026,0),(.0050,.002),(.0062,.008),(.0062,.018),(.0045,.022),(0,.0225)],16,NOI)
+    for r in R:
+        q=y+d*.014;tube(bm,lisse([q,q+d*.018+(r-q)*.12,r+dn*.030+(q-r)*.12,r+dn*.012,r],8),.0019,10,NOI)
+for l,s in(("G",1),("D",-1)):
+    TC=bvh(O["CONSOLE_LAT_"+l]);h=PP.ray_cast(Vector((10.47,.3*s,.26)),Vector((0,s,0)));p=h[0];n=h[1] if h[1].y*s<0 else -h[1];bm=bmesh.new();S=rep(p,n,(0,0,1))
+    cadre(bm,S,[(.030,.018,.005,-.004),(.030,.018,.005,.0035),(.0285,.0165,.004,.005)],PAN,None,PAN)
+    for q in(-.022,.022): vis(bm,S@T(q,0,.005),.0030)
+    M=Matrix(((1,0,0,p.x),(0,0,-s,p.y-s*.052),(0,1,0,p.z-.002),(0,0,0,1)))
+    yk=-.0115;P=lisse([p+Vector((0,.004*s,yk)),p+Vector((0,-.03*s,yk)),p+Vector((0,-.066*s,yk)),p+Vector((0,-.080*s,yk+.005)),p+Vector((0,-.085*s,yk+.020))],8);tube(bm,P,.0052,16,MET);tour(bm,rep(P[-1],P[-1]-P[-2],(1,0,0)),[(.0052,-.002),(.0066,0),(.0066,.004),(.004,.0065),(0,.007)],16,NOI)
+    M=Matrix.Translation(Vector((0,0,yk+.0052+.0110)))@M;b0=casque(bm,M)
+    h=PP.ray_cast(Vector((10.605,.3*s,.085)),Vector((0,s,0)));n=h[1] if h[1].y*s<0 else -h[1];R=prise(bm,rep(h[0],n,(0,0,-1)));zc=TC.ray_cast(Vector((10.5,1.13*s,.3)),Vector((0,0,-1)))[0].z+.0030
+    yy=b0.y;cordon(bm,b0,[Vector((b0.x,yy,b0.z-.03)),Vector((b0.x+.012,yy-.004*s,zc+.008)),Vector((b0.x+.045,yy-.012*s,zc)),Vector((b0.x+.10,yy-.006*s,zc)),Vector((b0.x+.150,yy+.012*s,zc))],R,Vector((0,0,-1)))
+    pose("CASQUE_"+l,mail(bm,"CASQUE_"+l),"CK_STRUCTURE")
+    z=TC.ray_cast(Vector((10.60,.93*s,.4)),Vector((0,0,-1)))[0].z;bm=bmesh.new();M=T(10.58,.93*s,z)
+    cadre(bm,M,[(.112,.092,.008,-.002),(.112,.092,.008,.004),(.110,.090,.007,.005),(.104,.084,.007,.005),(.104,.084,.007,.062),(.102,.082,.006,.064)],[PAN]*5,None,NOI)
+    for q in(-1,1):
+        cadre(bm,M@T(q*.0508,0,0),[(.0500,.0815,.005,.0630),(.0500,.0815,.005,.0685),(.0485,.0800,.004,.0700)],PLA,None,PLA)
+        cadre(bm,M@T(q*.017,-.030*s,0),[(.0125,.019,.004,.069),(.0125,.019,.004,.0745),(.0110,.0175,.003,.0770)],ROU,None,ROU);boite(bm,M,(q*.017,-.030*s,.0772),(.012,.003,.0012),GRA)
+        for v in(-.055,0,.055): tour(bm,M@rep((q*.1035,v-.011,.0655),(0,1,0),(0,0,1)),[(0,0),(.0034,0),(.0034,.022),(0,.022)],14,MET)
+        for v in(-.0875,.0875): vis(bm,M@T(q*.1075,v,.0045),.0026)
+    tour(bm,M@T(.068,.050*s,.070),[(.015,-.001),(.015,.004),(.0135,.0055),(.0115,.0055),(.0110,.0035),(0,.0030)],28,[MET,MET,MET,NOI,JAU]);boite(bm,M,(-.056,.050*s,.0704),(.054,.020,.0010),GRA,.0003,1)
+    q0=Vector((.070,.0835*s,.042));tour(bm,M@rep(q0,(0,s,0),(0,0,1)),[(.0155,-.002),(.0155,.003),(.0125,.005),(.0125,.012),(.0115,.013),(.0115,.016)],24,[MET,MET,PAN,MET,NOI])
+    P=regul(lisse([tuple(q0+Vector((0,.012*s,0))),(.070,.112*s,.047),(.070,.140*s,.045),(.070,.1575*s,.028),(.070,.160*s,.010)],14),.0021);tube(bm,[M@v for v in P],[.0104 if i%2 else .0086 for i in range(len(P))],18,NOI)
+    tour(bm,M@T(.070,.160*s,0),[(.0205,-.002),(.0205,.003),(.0190,.0045),(.0130,.0045),(.0130,.011),(.0118,.0135)],28,[MET,MET,MET,PAN,NOI])
+    for i in range(4): vis(bm,M@T(.070,.160*s,.0045)@Matrix.Rotation(pi/4+pi/2*i,4,'Z')@T(.0165,0,0),.0021)
+    pose("MASQUE_OXYGENE_"+l,mail(bm,"MASQUE_OXYGENE_"+l),"CK_STRUCTURE")
+bm=bmesh.new();M=Matrix(((1,0,0,3.90),(0,-1,0,.362),(0,0,1,-.133+.0450),(0,0,0,1)))
+b0=casque(bm,M);R=prise(bm,rep((3.800,.7262,-.092),(0,-1,0),(0,0,-1)))
+zc=-.1302;cordon(bm,b0,[Vector((b0.x,b0.y+.03,-.102)),Vector((b0.x-.008,b0.y+.065,zc)),Vector((b0.x+.01,b0.y+.095,zc)),Vector((b0.x-.012,b0.y+.118,zc))],R,Vector((0,-.55,-.35)).normalized())
+m=mail(bm,"CB_CASQUE")
+for i in range(5): O["CB_CASQUE_"+str(i+1)].data=m
+print("polys casque",len(m.polygons))
+bpy.context.view_layer.update()
+for n in("PROJECTEUR_VISEUR","CK_PARE_SOLEIL_G","CK_PARE_SOLEIL_D","SUPPORT_PARE_SOLEIL_G","CASQUE_G"):
+    w=[O[n].matrix_world@v.co for v in O[n].data.vertices];print(n,[(round(min([p[i] for p in w]),3),round(max([p[i] for p in w]),3)) for i in range(3)])
+bpy.ops.wm.save_mainfile()

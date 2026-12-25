@@ -40,8 +40,10 @@ function sur_temps(dt)
 		local p = "OP"..i.."_"
 		if marche[i] then chrono[i] = chrono[i] + dt end
 		h("CHRONO_OP"..i):set(math.floor(chrono[i]))
+		h("RETRO_OP"..i):set(lire(p.."AUD_ECLAIR") * (math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5 and 1 or 0)) -- inscriptions de la console
 		local alim = lire(p.."ALIM") > 0.5
 		h("PAGE_OP"..i):set(alim and page[i] or 0)
+		h("ALIM_OP"..i):set(alim and math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5 and 1 or 0)
 		for _, m in ipairs(MOLETTES) do
 			local n = lire(p..m)
 			if m == "HAUT_LUM" then n = lire(p.."AUD_LAMPE") > 0.5 and n or 0 end

@@ -69,6 +69,8 @@ end
 local ILS = setmetatable({}, {__index = function(t, k) local h = get_param_handle("ILS_"..k) rawset(t, k, h) return h end})
 for _, k in ipairs({"INDICATIF", "NOM"}) do ILS[k]:set("---") end
 local balises, choisie, recherche = nil, nil, 0
+local NAV_POSTE = {} -- NAV 1 et NAV 2 (Systems/radio.lua) : une fréquence réglée à la main passe avant le choix automatique
+for i = 1, 2 do NAV_POSTE[i] = {manuel = get_param_handle("NAV"..i.."_MANUEL"), freq = get_param_handle("NAV"..i.."_ACTIVE")} end
 local points = {} -- balises et terrains de la carte, pour le clavier du FMS
 local function charger_ils()
 	balises = {}
@@ -111,17 +113,26 @@ local function ils(dt, x, alt, z, cap)
 	end
 	if recherche <= 0 then
 		recherche = 2
-		local note
 		choisie = nil
-		for _, o in ipairs(balises) do
-			local devant, droite = vu(o)
-			local d = math.sqrt(devant ^ 2 + droite ^ 2)
-			local tourne = math.abs((o.cap - cap + 180) % 360 - 180)
-			if devant > 0 and d < 25 * NM and math.abs(droite) < devant * 0.7 and tourne < 110 then
-				local n = d + math.abs(droite) * 2 + tourne * 60
-				if not note or n < note then note, choisie = n, o end
-			end
+		local function chercher(freq) -- freq en MHz, ou rien : la piste qui se présente
+			local note
+			for _, o in ipairs(balises) do if not freq or math.abs(o.freq - freq) < 0.02 then
+				local devant, droite = vu(o)
+				local d = math.sqrt(devant ^ 2 + droite ^ 2)
+				local tourne = math.abs((o.cap - cap + 180) % 360 - 180)
+				if devant > 0 and d < 25 * NM and math.abs(droite) < devant * 0.7 and (freq or tourne < 110) then
+					local n = d + math.abs(droite) * 2 + tourne * 60
+					if not note or n < note then note, choisie = n, o end
+				end
+			end end
 		end
+		local poste, auto = 0, nil
+		for i = 1, 2 do
+			if NAV_POSTE[i].manuel:get() < 0.5 then auto = auto or i
+			elseif not choisie then chercher(NAV_POSTE[i].freq:get()) if choisie then poste = i end end
+		end
+		if not choisie and auto then chercher() if choisie then poste = auto end end
+		ILS.POSTE:set(poste) -- le poste NAV qui reçoit
 		if choisie then ILS.INDICATIF:set(choisie.id) ILS.NOM:set(choisie.nom) ILS.FREQ:set(choisie.freq) ILS.CAP:set(choisie.cap) end
 	end
 	local o = choisie
@@ -134,6 +145,7 @@ local function ils(dt, x, alt, z, cap)
 	ILS.GS:set(deg(math.atan2(alt - o.gy, math.max(g, 50))) - 3)
 end
 
+local pistes = dofile(LockOn_Options.script_path.."Systems/pistes.lua") -- piste synthétique de la VTH
 local ecart_mag = 0
 local fms = dofile(LockOn_Options.script_path.."Systems/fms.lua")({
 	route = function() return route end, actif = function() return P.ACTIF:get() end,
@@ -201,6 +213,7 @@ function sur_temps(dt)
 	P.LON:set(position(g.lon, "E", "W", 3))
 	P.ECART_MAG:set((ecart + 180) % 360 - 180)
 	ils(dt, x, alt, z, cap)
+	pistes(dt, x, alt, z, cap, choisie)
 	local maintenant = get_absolute_model_time()
 	P.HEURE:set(heure(maintenant))
 	local portee = P.PORTEE:get()

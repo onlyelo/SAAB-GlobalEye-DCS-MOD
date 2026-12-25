@@ -14,6 +14,35 @@ OEIL = (11.10, 0.53, 0.61)      # oeil du pilote gauche (repere Blender) = origi
 CLARTE_POSTE = 2.5   # ecrans et inscriptions du poste : lisibles en plein jour (juge en jeu)
 ECRANS_ACTIFS = ('ECRAN_1', 'ECRAN_2', 'ECRAN_3', 'ECRAN_4', 'ECRAN_SECOURS', 'ECRAN_LAT_G', 'ECRAN_LAT_D', 'AFF_PA_1', 'AFF_PA_2', 'AFF_PA_3', 'AFF_PA_4', 'AFF_RADIO_G', 'AFF_RADIO_D', 'ECRAN_OP_1', 'ECRAN_OP_2', 'ECRAN_OP_3', 'ECRAN_OP_4', 'ECRAN_OP_5')   # ecrans dessines par le jeu : dalle noire au lieu de l'image fixe
 BAISSE = {'LUM_ATT': 15, 'LUM_TRAIN': 10, 'LUM_ROULAGE': 5, 'LUM_AILE': 3}  # phares trop forts en jeu : puissance divisee
+# Rétroéclairage : une valeur par zone (jauges RETRO_* de mainpanel_init.lua, calculées par Systems/eclairage.lua)
+RETRO = {'PLANCHE_G': 8001, 'PLANCHE_D': 8002, 'BANDEAU': 8003, 'PLAFOND': 8004, 'PYLONE': 8005}   # consoles : 8011 à 8015
+RETRO_FORCE = 1.6   # molette à fond, par rapport à l'ancienne force fixe
+def zone(o, m):
+    x = re.match(r'(?:CB_OP|CONSOLE_|CLAVIER_)(\d)', o.name)
+    if x: return 8010 + int(x.group(1))
+    for debut, z in (('PL_BANDEAU', 'BANDEAU'), ('PL_COLONNE_TRAIN', 'PLANCHE_D'), ('PL_LATERAL_DROIT', 'PLANCHE_D'), ('PL_PLAFOND', 'PLAFOND'), ('PL_PYLONE', 'PYLONE'), ('PL_', 'PLANCHE_G')):
+        if m.startswith(debut): return RETRO[z]
+    a = int(o.get('arg') or 0)
+    if a >= 1700 and a < 1800: return RETRO['PLAFOND']
+    if a >= 1100 and a < 1600: return RETRO['PYLONE']
+    if a >= 1040 and a < 1100: return RETRO['BANDEAU']
+    if a >= 1000: return RETRO['PLANCHE_D' if o.matrix_world.translation.y < 0 else 'PLANCHE_G']
+    return -1
+def retro(m): return m.startswith('PL_') or m in ('INT_TOUCHES', 'INT_POUSSOIRS')
+def eclater(o):
+    # un panneau porte les gravures de plusieurs zones : une pièce par gravure, chacune avec sa molette
+    noms = [s.material.name if s.material else '' for s in o.material_slots]
+    pl = [i for i, n in enumerate(noms) if retro(n)]
+    if o.children or o.get('lampe') or len({zone(o, noms[i]) for i in pl}) + (len(noms) > len(pl)) < 2: return [o]
+    r = [o]
+    for i in pl:
+        n = o.copy(); n.data = o.data.copy(); n.name = o.name + '_' + noms[i]
+        for c in o.users_collection: c.objects.link(n)
+        b = bmesh.new(); b.from_mesh(n.data); bmesh.ops.delete(b, geom=[g for g in b.faces if g.material_index != i], context='FACES'); b.to_mesh(n.data); b.free()
+        if len(n.data.polygons): n['retro'] = zone(o, noms[i]); r.append(n)
+        else: bpy.data.objects.remove(n)
+    b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.delete(b, geom=[g for g in b.faces if g.material_index in pl], context='FACES'); b.to_mesh(o.data); b.free()
+    return r
 T0 = time.time()
 S = bpy.data.scenes['Scene']
 bpy.context.window.scene = S
@@ -71,7 +100,7 @@ def convertir(m, descriptions):
         n = t.nodes.new('ShaderNodeTexImage'); n.image = image(images[genre])
         t.links.new(n.outputs['Color'], g.inputs[entree]); return True
     if verre:
-        g.inputs['Glass Color (Color Filter)'].default_value = (0.96, 0.97, 0.97, 1)
+        g.inputs['Glass Color (Color Filter)'].default_value = (0.90, 0.97, 0.92, 1) if 'VTH' in m.name else (0.96, 0.97, 0.97, 1)
         lier('col', 'Diffuse Color (Dirt)'); lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal/Scratches (Non-Color)')
         return
     if not lier('col', 'Base Color'): g.inputs['Base Color'].default_value = coul if sum(coul[:3]) else (0.002, 0.002, 0.002, 1)
@@ -83,7 +112,10 @@ def convertir(m, descriptions):
         if QUOI == 'cockpit' and not m.name.endswith('_LAMPE'): v *= CLARTE_POSTE; print('lumineux', m.name, round(v, 2))
         e = g.inputs['Emissive Value']; e.default_value = v
         if m.name.endswith('_LAMPE'):
-            for f, x in ((100, force), (200, 4.0)):
+            for f, x in ((100, 0.0), (200, 4.0)):   # éteint, puis allumé ; le rétroéclairage envoie une petite valeur entre les deux
+                e.default_value = x; e.keyframe_insert('default_value', frame=f)
+        elif QUOI == 'cockpit' and (retro(m.name) or m.name == 'INT_ECRANS_OP'):
+            for f, x in ((100, 0.0), (200, v if m.name == 'INT_ECRANS_OP' else v * RETRO_FORCE)):
                 e.default_value = x; e.keyframe_insert('default_value', frame=f)
         elif m.name in ARG_FEU or m.name == 'GE_PHARE':
             for f, x in ((100, 0.0), (200, v)):
@@ -185,6 +217,7 @@ elif QUOI == 'cockpit':
     garde += [o for o in objets('LUMIERES_INT') if o['arg_lum'] > 3000 or o.name.startswith('LUM_MISSION')]
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
+    porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile
     ancre = bpy.data.objects.new('POSTE', None); C['Export'].objects.link(ancre)
     ancre.location = [-v for v in OEIL]
     # Viseur : son repere est mis d'aplomb (perpendiculaire a l'axe de l'avion), pour que les milliradians du dessin soient ceux du monde.
@@ -205,9 +238,30 @@ elif QUOI == 'cockpit':
         if o.get('lampe'): separer(o)
         if o.name in ECRANS_ACTIFS:
             for s in o.material_slots: s.link = 'OBJECT'; s.material = noir
+    bpy.context.view_layer.update()
+    garde = [p for o in garde for p in (eclater(o) if o.type == 'MESH' else [o])]
+    zones = {}
+    for o in garde:
+        if o.type != 'MESH' or o.get('lampe') or o.get('retro'): continue
+        n = next((s.material.name for s in o.material_slots if s.material and retro(s.material.name)), None)
+        if n:
+            o['retro'] = zone(o, n)
+            if o['retro'] < 0: print('SANS ZONE', o.name, n)
+    for o in garde:
+        if o.get('retro'): zones[o['retro']] = zones.get(o['retro'], 0) + 1
+    print('RETRO', sorted(zones.items()))
+    # petits afficheurs des consoles : éteints avec leur poste (jauges ALIM_OP1 à 5)
+    for o in garde:
+        x = re.match(r'AFF_OP_\w+_(\d)$', o.name)
+        if o.type != 'MESH' or not x: continue
+        for s in o.material_slots:
+            if s.material and s.material.name.startswith('INT_ECRANS'):
+                m = bpy.data.materials.get('INT_ECRANS_OP')
+                if not m: m = s.material.copy(); m.name = 'INT_ECRANS_OP'
+                s.link = 'OBJECT'; s.material = m; o['retro'] = 8020 + int(x.group(1))
     matieres()
     for o in garde:
-        if o.type == 'MESH': o.EDMProps.TWO_SIDED = True; o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or -1)
+        if o.type == 'MESH': o.EDMProps.TWO_SIDED = True; o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
         elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = 7900 if o['arg_lum'] == 1710 else int(o['arg_lum'])
     # salle sans hublot : lampes plus fortes, sinon noires a cote du plein jour des vitres
     for o in garde:

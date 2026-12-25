@@ -18,6 +18,14 @@
 - Agents en parallèle : 2 ou 3 maximum, sur des morceaux séparés.
 - Dépôt git local créé, jamais envoyé en ligne ; gros fichiers (Blender, textures, EDM) non suivis.
 
+## 25/12/2026, journée : finir le cockpit
+- VTH 3D : verre large 34 x 19 cm, coins très arrondis, bas bombé, **sans cadre** ; un bras noir par le haut et la droite, repliable ; côté pilote seulement. Pas de sauvegarde de l'ancienne.
+- **Inscriptions en anglais partout** (gravures, touches, tablettes, afficheurs). Bulles d'aide et noms de touches restent en français.
+- Rétroéclairage des boutons et inscriptions, réglable par zone avec les molettes du poste, éteint sans courant.
+- Piste synthétique dans la VTH, avec les vraies pistes de la carte.
+- Hauteur du siège du pilote réglable.
+- Caméra infrarouge avant (capteur noir sous le pare-brise) dans la VTH : voulue, à prouver en jeu.
+
 ## Équipage : ce qui est établi
 - 7 sièges déclarables (le CH-47F en a 6). DCS partage la position et les arguments extérieurs, pas les boutons ni les écrans d'un mod.
 - Règle : le siège 1 calcule tout (paramètre `INVITE` = 0, il vaut 1 aux autres places) ; les invités envoient leurs clics et reçoivent l'état.

@@ -21,9 +21,18 @@ Fichiers : `_col` couleur sRGB, `_nrm` normale OpenGL, `_roughmet` (rouge occlus
 - **Écrans** : 24 pages dans une seule image, matière `INT_ECRANS`, emplacements dans `gravures/ecrans.json`. Les 5 écrans opérateur ont chacun leur maillage : ne pas les relier.
 - Couche UV unique nommée `Float2`. Le GLB est exporté sans images ; la visionneuse les ajoute par nom de matière.
 
+## Langue des inscriptions
+- **Poste et consoles : en anglais** (25/12/2026), abréviations d'avion d'affaires (FLC, YD, AT, ANTI-ICE, RAT, WARNING / CAUTION...). Clavier des opérateurs en QWERTY.
+- Restent en français : bulles d'aide (`titre`), noms de touches du jeu, identifiants des scripts, marquages extérieurs.
+- Tablettes et petits afficheurs des consoles (atlas `INT_ECRANS`) : en anglais. Les grandes pages de cet atlas restent en français mais ne sont plus visibles (écrans dessinés par le jeu).
+- Textes à modifier dans `gravures_donnees.mjs` (NOMS, POS, PLANCHES, CLAV, AUD, PAGES), `gravures_consoles.mjs` et `touches.mjs` (OP, VO, BAS, HAUT, CL).
+- `touches.mjs` : les clés de case restent en français, elles fixent la place dans l'atlas, donc les UV du modèle. Ne pas les traduire.
+
 ## Refaire
 `node outils/textures/<script>.mjs`, dans cet ordre : `gravures`, `touches`, `motifs`, `exterieur`, `marquages`, `structure`, `materiaux`, `cuire_peau` (tout 8192, 25 s), `ecrans`, `finaliser`, puis `apercu_gravures`, `apercu_motifs`, `apercu_exterieur`, `apercu_marquages`, `apercu_avion`.
 **Si la géométrie change**, réexporter le GLB puis relancer `gravures`, `touches`, `structure`, `cuire_peau` et `finaliser` : les positions en dépendent.
+
+Inscriptions seules : `gravures`, `touches`, puis `finaliser.mjs "^PL_|^INT_TOUCHES|^INT_POUSSOIRS"`, `apercu_gravures` et `dds.mjs` avec le même filtre.
 
 Format du jeu : `node outils/textures/dds.mjs [filtre]` écrit `mod/Textures/gefr_*.dds` (BC7 pour couleur, émission et rugosité ; BC5 pour les normales, vert inversé ; rugosité ramenée à 4096).
 
@@ -31,7 +40,7 @@ Format du jeu : `node outils/textures/dds.mjs [filtre]` écrit `mod/Textures/gef
 - Conversion au format du jeu faite (`outils/textures/dds.mjs`). À juger de près en jeu : les verres.
 - Pages d'écrans : images fixes et fictives, à animer avec les scripts `mod/Cockpit/Scripts/Ecrans`.
 - Livrée pixelisée : `cuire_peau.mjs tout 8192 pix` (prête, non posée).
-- Panneau supérieur : les boutons sont tournés de 180° (repère vers le bas, ARRET à droite). Les gravures suivent ; relancer `gravures` et `touches` si on les retourne.
-- Commande de roue avant : seuls G et D sont gravés, la place manque pour son nom.
+- Panneau supérieur : les boutons sont tournés de 180° (repère vers le bas, OFF à droite). Les gravures suivent ; relancer `gravures` et `touches` si on les retourne.
+- Commande de roue avant : seuls L et R sont gravés, la place manque pour son nom.
 - Découpe en vague des capots de nacelle : non faite, joints droits.
 - Marquages, codes et insigne sont fictifs ; pressions et valeurs indicatives.

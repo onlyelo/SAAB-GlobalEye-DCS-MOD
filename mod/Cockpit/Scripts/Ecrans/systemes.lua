@@ -28,7 +28,8 @@ end
 local function etat(x, y, w, titre, p, oui, non, cn)
 	TEXTE("gris", x, y, 27, "g", titre) ETAT(x + w, y, 30, "d", p, {{oui or "ON", "vert", 0.5, 1e9}, {non or "OFF", cn or "blanc", -1e9, 0.5}})
 end
-local function page(n, titre, dessin) SI("PAGE_BAS", n - 0.5, n + 0.5, function()
+local TITRES = {[16] = "NAVIGATION MAP"}
+local function page(n, titre, dessin) TITRES[n] = titre SI("PAGE_BAS", n - 0.5, n + 0.5, function()
 	RECT("fond", 0, 0, LARGEUR, 1020) RECT("pan2", 0, 0, LARGEUR, 54) RECT("trait", 0, 54, LARGEUR, 3)
 	TEXTE("gris", 24, 28, 30, "g", "SYSTEMS") TEXTE("blanc", 190, 28, 34, "g", titre)
 	VAL("blanc", 1336, 28, 34, "d", "%s", "NAV_HEURE")
@@ -40,7 +41,7 @@ PAGE(function()
 		BLOC(24, 80, 640, 420, "AIRCRAFT")
 		for i, l in ipairs({{"GROSS WEIGHT", "S_MASSE", "%.0f KG", {{"vert", -1, 45360}, {"rouge", 45360, 1e9}}}, {"FUEL ON BOARD", "S_CARB", "%.0f KG", {{"ambre", -1, 1500}, {"vert", 1500, 1e9}}}, {"FUEL FLOW", "S_CONSO", "%.0f KG/H"}, {"ENDURANCE", "S_AUTONOMIE", "%.1f H"}, {"OUTSIDE AIR", "S_SAT", "%.0f C"}, {"WIND", "S_VENT", "%.0f KT"}, {"VREF", "S_VREF", "%.0f KT"}}) do ligne(48, 110 + i * 50, 592, l[1], l[2], l[3], l[4]) end
 		BLOC(696, 80, 640, 420, "CABIN")
-		for i, l in ipairs({{"CABIN ALTITUDE", "S_CAB_ALT", "%.0f FT", {{"vert", -9999, 8500}, {"ambre", 8500, 10000}, {"rouge", 10000, 1e9}}}, {"CABIN RATE", "S_CAB_VS", "%.0f FPM"}, {"DIFF PRESSURE", "S_CAB_DP", "%.1f PSI"}, {"FLIGHT DECK", "S_TEMP_POSTE", "%.0f C"}, {"MISSION CABIN", "S_TEMP_MISSION", "%.0f C"}, {"AFT EQUIPMENT", "S_TEMP_ARRIERE", "%.0f C"}}) do ligne(720, 110 + i * 50, 592, l[1], l[2], l[3], l[4]) end
+		for i, l in ipairs({{"CABIN ALTITUDE", "S_CAB_ALT", "%.0f FT", {{"vert", -9999, 8500}, {"ambre", 8500, 10000}, {"rouge", 10000, 1e9}}}, {"CABIN RATE", "S_CAB_VS", "%.0f FPM"}, {"DIFF PRESSURE", "S_CAB_DP", "%.1f PSI"}, {"FLIGHT DECK", "S_TEMP_POSTE", "%.0f C"}, {"MISSION CABIN", "S_TEMP_MISSION", "%.0f C"}, {"AFT EQUIPMENT", "S_TEMP_ARRIERE", "%.0f C"}, {"CREW REST", "S_TEMP_REPOS", "%.0f C"}}) do ligne(720, 110 + i * 50, 592, l[1], l[2], l[3], l[4]) end
 		BLOC(24, 520, 1312, 470, "SYSTEMS AVAILABLE")
 		for i, l in ipairs({{"L ENGINE", "S_MARCHE_G"}, {"R ENGINE", "S_MARCHE_D"}, {"APU", "S_APU", 0.95, "gris"}, {"AC BUS 1", "S_AC1"}, {"AC BUS 2", "S_AC2"}, {"AC BUS 3", "S_AC3"}, {"AC BUS 4", "S_AC4"}, {"AC ESS", "S_AC_SEC"}, {"DC BUS 1", "S_DC1"}, {"DC BUS 2", "S_DC2"}, {"DC ESS", "S_DC_SEC"}, {"MISSION PWR", "ALIM_MISSION"}, {"HYD 1", "S_HYD_P1", 1800}, {"HYD 2", "S_HYD_P2", 1800}, {"HYD 3", "S_HYD_P3", 1800}, {"L PACK", "S_PACK_G", 0.1}, {"R PACK", "S_PACK_D", 0.1}, {"YAW DAMPER", "S_YD"}}) do
 			organe(48 + (i - 1) % 6 * 212, 580 + math.floor((i - 1) / 6) * 134, 200, 112, l[1], l[2], {seuil = l[3], arret = l[4] or "ambre", oui = "NORMAL", non = "OFF"})
@@ -71,7 +72,7 @@ PAGE(function()
 		end
 		RECT("trait", 180, 397, 990, 6)
 		organe(530, 300, 300, 100, "AC ESSENTIAL", "S_AC_SEC", {arret = "rouge", oui = "POWERED"})
-		organe(60, 120, 260, 100, "APU GEN", "S_GEN_APU") organe(390, 120, 260, 100, "EXTERNAL", "S_EXT") organe(720, 120, 260, 100, "RAT GEN", "S_RAT_GEN") organe(1050, 120, 260, 100, "MISSION PWR", "ALIM_MISSION", {arret = "cyan", non = "SHED"})
+		for i, q in ipairs({{"APU GEN", "S_GEN_APU"}, {"EXTERNAL", "S_EXT"}, {"RAT GEN", "S_RAT_GEN"}, {"EMER GEN", "S_GEN_SECOURS"}, {"EMER INV", "S_ONDULEUR"}, {"MISSION PWR", "ALIM_MISSION", {arret = "cyan", non = "SHED"}}}) do organe(28 + (i - 1) * 220, 120, 204, 100, q[1], q[2], q[3]) end
 	end)
 	page(4, "ELECTRICAL DC", function()
 		for i, x in ipairs({120, 920}) do
@@ -124,15 +125,19 @@ PAGE(function()
 		flux({{230, 460}, {230, 340}}, "S_PACK_G", 0.1) flux({{1130, 460}, {1130, 340}}, "S_PACK_D", 0.1)
 		organe(110, 230, 240, 110, "L PACK", "S_PACK_G", {seuil = 0.1, arret = "ambre"}) organe(1010, 230, 240, 110, "R PACK", "S_PACK_D", {seuil = 0.1, arret = "ambre"})
 		BLOC(410, 90, 540, 370, "CABIN")
-		for i, l in ipairs({{"ALTITUDE", "S_CAB_ALT", "%.0f FT", {{"vert", -9999, 8500}, {"ambre", 8500, 10000}, {"rouge", 10000, 1e9}}}, {"RATE", "S_CAB_VS", "%.0f FPM"}, {"DIFF", "S_CAB_DP", "%.1f PSI"}, {"FLIGHT DECK", "S_TEMP_POSTE", "%.0f C"}, {"MISSION", "S_TEMP_MISSION", "%.0f C"}, {"AFT", "S_TEMP_ARRIERE", "%.0f C"}}) do ligne(436, 112 + i * 50, 488, l[1], l[2], l[3], l[4]) end
+		for i, l in ipairs({{"ALTITUDE", "S_CAB_ALT", "%.0f FT", {{"vert", -9999, 8500}, {"ambre", 8500, 10000}, {"rouge", 10000, 1e9}}}, {"RATE", "S_CAB_VS", "%.0f FPM"}, {"DIFF", "S_CAB_DP", "%.1f PSI"}, {"FLIGHT DECK", "S_TEMP_POSTE", "%.0f C"}, {"MISSION", "S_TEMP_MISSION", "%.0f C"}, {"AFT", "S_TEMP_ARRIERE", "%.0f C"}, {"CREW REST", "S_TEMP_REPOS", "%.0f C"}}) do ligne(436, 106 + i * 46, 488, l[1], l[2], l[3], l[4]) end
 	end)
 	page(8, "ANTI-ICE", function()
 		POLY("pan", {{60, 620}, {560, 380}, {800, 380}, {1300, 620}, {1300, 690}, {800, 560}, {560, 560}, {60, 690}})
 		for _, k in ipairs({-1, 1}) do
-			flux({{680 + k * 620, 620}, {680 + k * 120, 380}}, "CDE_DEGIVRAGE_AILES", 0.05)
-			organe(680 + k * 330 - 130, 730, 260, 120, k < 0 and "L COWL" or "R COWL", k < 0 and "CDE_DEGIVRAGE_CAPOT_G" or "CDE_DEGIVRAGE_CAPOT_D", {seuil = 0.05})
+			flux({{680 + k * 620, 620}, {680 + k * 120, 380}}, "S_DEGIVRE_AILES", 0.05)
+			organe(680 + k * 330 - 130, 730, 260, 120, k < 0 and "L COWL" or "R COWL", k < 0 and "S_DEGIVRE_CAPOT_G" or "S_DEGIVRE_CAPOT_D", {seuil = 0.05})
+			organe(680 + k * 330 - 130, 870, 260, 110, k < 0 and "L WINDSHIELD" or "R WINDSHIELD", k < 0 and "S_PB_CHAUD_G" or "S_PB_CHAUD_D", {seuil = 0.05})
 		end
-		organe(550, 180, 260, 120, "WING", "CDE_DEGIVRAGE_AILES", {seuil = 0.05}) organe(550, 730, 260, 120, "PROBES", "CDE_DEGIVRAGE_SONDES", {seuil = 0.05, arret = "ambre"})
+		TEXTE("gris", 60, 230, 27, "g", "MODE") ETAT(440, 230, 30, "d", "CDE_DEGIVRAGE_MODE", {{"OFF", "ambre", -1, 0.05}, {"AUTO", "vert", 0.05, 0.15}, {"ON", "vert", 0.15, 1}})
+		TEXTE("gris", 60, 280, 27, "g", "BLEED SOURCE") ETAT(440, 280, 30, "d", "CDE_DEGIVRAGE_SOURCE", {{"LEFT", "cyan", -1, 0.05}, {"BOTH", "vert", 0.05, 0.15}, {"RIGHT", "cyan", 0.15, 1}})
+		for i, q in ipairs({{"L WINDSHIELD ICE", "S_PB_GLACE_G"}, {"R WINDSHIELD ICE", "S_PB_GLACE_D"}}) do ligne(960, 180 + i * 50, 340, q[1], q[2], "%.0f %%", {{"vert", -1, 30}, {"ambre", 30, 101}}) end
+		organe(550, 180, 260, 120, "WING", "S_DEGIVRE_AILES", {seuil = 0.05}) organe(550, 730, 260, 120, "PROBES", "CDE_DEGIVRAGE_SONDES", {seuil = 0.05, arret = "ambre"})
 		ligne(60, 130, 380, "OUTSIDE AIR", "S_SAT", "%.0f C") ligne(60, 180, 380, "TOTAL AIR", "S_TAT", "%.0f C")
 		SI("GIVRE_AILE", 0.05, 99, function() BOITE("pan", "ambre", 960, 110, 340, 80, 4) TEXTE("ambre", 1130, 151, 36, "m", "ICE DETECTED") end)
 	end)
@@ -154,6 +159,9 @@ PAGE(function()
 		SI("PORTE_OUVERTE", 0.02, 2, function() RECT("ambre", 570, 270, 34, 90) TEXTE("ambre", 540, 316, 34, "d", "MAIN DOOR OPEN") end)
 		SI("PORTE_OUVERTE", -1, 0.02, function() RECT("vert", 594, 270, 12, 90) TEXTE("vert", 570, 316, 34, "d", "MAIN DOOR CLOSED") end)
 		for i, t in ipairs({"EMERGENCY EXIT", "EQUIPMENT BAY", "AFT BAGGAGE"}) do local y = 400 + i * 120 RECT("vert", 754, y - 30, 12, 60) TEXTE("vert", 796, y, 30, "g", t.." CLOSED") end
+		SI("S_PORTE_POSTE", 0.02, 2, function() RECT("ambre", 640, 236, 80, 8) TEXTE("ambre", 796, 240, 30, "g", "COCKPIT DOOR OPEN") end)
+		SI("S_PORTE_POSTE", -1, 0.02, function() RECT("vert", 616, 236, 128, 8) SI("S_PORTE_VERROU", 0.5, 1.5, function() TEXTE("vert", 796, 240, 30, "g", "COCKPIT DOOR LOCKED") end) SI("S_PORTE_VERROU", -0.5, 0.5, function() TEXTE("blanc", 796, 240, 30, "g", "COCKPIT DOOR CLOSED") end) end)
+		SI("S_PORTE_APPEL", 0.5, 1.5, function() TEXTE("cyan", 796, 290, 30, "g", "CALL") end)
 	end)
 	page(11, "LANDING GEAR / BRAKES", function()
 		for i, x in ipairs({680, 340, 1020}) do
@@ -172,8 +180,10 @@ PAGE(function()
 		etat(60, 840, 560, "PARKING BRAKE", "CDE_FREIN_PARC", "SET", "RELEASED") ligne(60, 900, 560, "NOSE WHEEL", "S_ROUE", "%.0f DEG") etat(740, 840, 560, "STEERING", "CDE_NOSE_STEER", "ARMED", "OFF") etat(740, 900, 560, "WEIGHT ON WHEELS", "S_SOL_VOL", "GROUND", "AIR")
 	end)
 	page(12, "OXYGEN / CABIN", function()
-		BLOC(24, 90, 640, 420, "CREW OXYGEN") TEXTE("vert", 344, 280, 64, "m", "1850 PSI") TEXTE("gris", 344, 360, 28, "m", "7 MASKS CONNECTED")
-		BLOC(696, 90, 640, 420, "CABIN") ligne(730, 200, 570, "ALTITUDE", "S_CAB_ALT", "%.0f FT", {{"vert", -9999, 8500}, {"ambre", 8500, 10000}, {"rouge", 10000, 1e9}}, 42) ligne(730, 280, 570, "DIFF PRESSURE", "S_CAB_DP", "%.1f PSI", nil, 42)
+		BLOC(24, 90, 640, 420, "CREW OXYGEN") VALC({{"rouge", -1, 200}, {"ambre", 200, 555}, {"vert", 555, 9999}}, 344, 200, 64, "m", "%.0f PSI", "S_OXY")
+		etat(60, 290, 570, "CREW SUPPLY", "CDE_OXYGENE_EQUIPAGE", "ON", "OFF", "ambre") etat(60, 340, 570, "CREW MASKS", "CDE_MASQUES", "ON", "STOWED") etat(60, 390, 570, "PAX SUPPLY", "CDE_OXYGENE_PASSAGERS", "ARMED", "OFF", "ambre")
+		TEXTE("gris", 60, 440, 27, "g", "PAX MASKS") ETAT(630, 440, 30, "d", "S_MASQUES_CABINE", {{"DOWN", "ambre", 0.5, 1.5}, {"STOWED", "vert", -0.5, 0.5}})
+		BLOC(696, 90, 640, 420, "CABIN") ligne(730, 200, 570, "ALTITUDE", "S_CAB_ALT", "%.0f FT", {{"vert", -9999, 8500}, {"ambre", 8500, 10000}, {"rouge", 10000, 1e9}}, 42) ligne(730, 280, 570, "DIFF PRESSURE", "S_CAB_DP", "%.1f PSI", nil, 42) ligne(730, 360, 570, "CABIN OXYGEN", "S_OXY_CABINE", "%.0f %%", {{"ambre", -1, 30}, {"vert", 30, 101}}, 42) ligne(730, 440, 570, "PILOT SEATS", "S_TEMP_SIEGES", "%.0f C", nil, 42)
 		SI("S_CAB_ALT", 10000, 99999, function() BOITE("rgf", "rouge", 240, 600, 880, 130, 6) TEXTE("blanc", 680, 668, 60, "m", "USE OXYGEN MASKS") end)
 	end)
 	page(13, "APU", function()
@@ -184,11 +194,16 @@ PAGE(function()
 		etat(280, 610, 800, "GENERATOR", "S_GEN_APU")
 	end)
 	page(14, "COM / NAV", function()
-		for i, x in ipairs({24, 696}) do BLOC(x, 90, 640, 250, "COM "..i) TEXTE("gris", x + 40, 180, 30, "g", "ACTIVE") VAL("vert", x + 600, 180, 56, "d", "%.3f", "RADIO"..i.."_ACTIVE") TEXTE("gris", x + 40, 270, 30, "g", "STANDBY") VAL("cyan", x + 600, 270, 48, "d", "%.3f", "RADIO"..i.."_ATTENTE") end
+		for i, x in ipairs({24, 696}) do BLOC(x, 90, 640, 250, "COM "..i) TEXTE("gris", x + 40, 180, 30, "g", "ACTIVE") VAL("vert", x + 600, 180, 56, "d", "%.3f", "RADIO"..i.."_ACTIVE") TEXTE("gris", x + 40, 270, 30, "g", "STANDBY") VAL("cyan", x + 600, 270, 48, "d", "%.3f", "RADIO"..i.."_ATTENTE")
+			SI("RADIO"..i.."_MARCHE", -0.5, 0.5, function() TEXTE("ambre", x + 180, 180, 36, "g", "OFF") end) SI("RADIO"..i.."_MARCHE", 0.5, 1.5, function() SI("RADIO"..i.."_EMISSION", 0.5, 1.5, function() TEXTE("vert", x + 180, 180, 36, "g", "TX") end) end) end
 		BLOC(24, 370, 1312, 330, "ILS")
 		SI("ILS_VU", 0.5, 1.5, function() TEXTE("gris", 60, 460, 30, "g", "IDENT") VAL("vert", 640, 460, 46, "d", "%s", "ILS_INDICATIF") TEXTE("gris", 60, 540, 30, "g", "FREQUENCY") VAL("vert", 640, 540, 46, "d", "%.2f", "ILS_FREQ") TEXTE("gris", 60, 620, 30, "g", "COURSE") VAL("vert", 640, 620, 46, "d", "%03.0f", "E_ILS_CAP") TEXTE("gris", 740, 460, 30, "g", "AIRPORT") VAL("vert", 1300, 460, 46, "d", "%s", "ILS_NOM") TEXTE("gris", 740, 540, 30, "g", "DISTANCE") VAL("vert", 1300, 540, 46, "d", "%.1f NM", "E_ILS_NM") end)
 		SI("ILS_VU", -0.5, 0.5, function() TEXTE("gris", 680, 540, 42, "m", "NO SIGNAL") end)
-		BLOC(24, 730, 1312, 260, "POSITION") VAL("vert", 660, 840, 50, "d", "%s", "NAV_LAT") VAL("vert", 1260, 840, 50, "d", "%s", "NAV_LON") TEXTE("gris", 60, 840, 30, "g", "GPS") etat(60, 930, 1200, "NAVIGATION COMPUTER", "ALIM_BARRE_SEC", "ALIGNED", "OFF")
+		TEXTE("gris", 740, 620, 30, "g", "XPDR CODE") VAL("vert", 1300, 620, 46, "d", "%04.0f", "ATC_CODE")
+		BLOC(24, 730, 1312, 260, "POSITION") VAL("vert", 660, 840, 50, "d", "%s", "NAV_LAT") VAL("vert", 1260, 840, 50, "d", "%s", "NAV_LON") TEXTE("gris", 60, 840, 30, "g", "GPS") 
+		for i = 1, 3 do local x = 60 + (i - 1) * 420 TEXTE("gris", x, 930, 30, "g", "IRS "..i)
+			ETAT(x + 340, 930, 34, "d", "S_IRS"..i, {{"OFF", "ambre", -0.5, 0.5}, {"ATT", "cyan", 2.5, 3.5}, {"NAV", "vert", 3.5, 4.5}, {"FAIL", "rouge", 4.5, 5.5}}) SI("S_IRS"..i, 0.5, 2.5, function() VAL("ambre", x + 340, 930, 34, "d", "ALIGN %.0f S", "S_IRS_RESTE"..i) end)
+		end
 	end)
 	page(15, "CHECKLIST", function()
 		local function liste(x, y, titre, l)
@@ -199,10 +214,10 @@ PAGE(function()
 				SI(q[3], q[4], q[5], function() RECT("fond", x + 60, Y - 20, 570, 40) RECT("vert", x + 26, Y - 9, 18, 18) TEXTE("vert", x + 68, Y, 27, "g", q[1]) TEXTE("vert", x + 616, Y, 27, "d", q[2]) end)
 			end
 		end
-		liste(24, 76, "BEFORE START", {{"PARKING BRAKE", "SET", "CDE_FREIN_PARC", 0.5, 2}, {"BATTERIES", "ON", "S_DC_SEC", 0.5, 2}, {"APU", "RUNNING", "S_APU", 0.95, 2}, {"APU GENERATOR", "ON", "S_GEN_APU", 0.5, 2}, {"FUEL PUMPS", "ON", "S_POMPE_C1", 0.5, 2}, {"SEAT BELTS", "ON", "CDE_SIGNE_CEINTURE", 0.5, 2}, {"MAIN DOOR", "CLOSED", "PORTE_OUVERTE", -1, 0.02}})
+		liste(24, 76, "BEFORE START", {{"PARKING BRAKE", "SET", "CDE_FREIN_PARC", 0.5, 2}, {"BATTERIES", "ON", "S_DC_SEC", 0.5, 2}, {"APU", "RUNNING", "S_APU", 0.95, 2}, {"APU GENERATOR", "ON", "S_GEN_APU", 0.5, 2}, {"FUEL PUMPS", "ON", "S_POMPE_C1", 0.5, 2}, {"SEAT BELTS", "ON", "S_CEINTURE", 0.5, 2}, {"MAIN DOOR", "CLOSED", "PORTE_OUVERTE", -1, 0.02}})
 		liste(24, 506, "AFTER START", {{"LEFT ENGINE", "RUNNING", "S_MARCHE_G", 0.5, 2}, {"RIGHT ENGINE", "RUNNING", "S_MARCHE_D", 0.5, 2}, {"GENERATORS", "ON", "S_GEN1", 0.5, 2}, {"HYDRAULICS", "3000 PSI", "S_HYD_P3", 2500, 9999}, {"PROBE HEAT", "ON", "CDE_DEGIVRAGE_SONDES", 0.05, 2}, {"APU", "OFF", "S_APU", -1, 0.05}, {"NOSE STEERING", "ARMED", "CDE_NOSE_STEER", 0.05, 2}})
 		liste(696, 76, "TAKEOFF", {{"FLAPS", "6 OR 16", "S_VOLETS", 5, 17}, {"SPOILERS", "RETRACTED", "S_SPO_G", -1, 0.03}, {"STABILIZER", "GREEN BAND", "S_STAB", 2, 8}, {"PARKING BRAKE", "RELEASED", "CDE_FREIN_PARC", -1, 0.5}, {"YAW DAMPER", "ON", "S_YD", 0.5, 2}, {"FLIGHT DIRECTOR", "ON", "VOY_PA_FD1", 0.5, 2}, {"WARNINGS", "NONE", "CAS_ROUGES", -1, 0.5}})
-		liste(696, 506, "LANDING", {{"LANDING GEAR", "DOWN", "S_TRAIN1", 0.99, 2}, {"FLAPS", "30", "S_VOLETS", 29, 31}, {"HYDRAULICS", "3000 PSI", "S_HYD_P3", 2500, 9999}, {"PARKING BRAKE", "RELEASED", "CDE_FREIN_PARC", -1, 0.5}, {"AUTOTHROTTLE", "AS REQUIRED", "S_AT", -1, 2}, {"SEAT BELTS", "ON", "CDE_SIGNE_CEINTURE", 0.5, 2}, {"WARNINGS", "NONE", "CAS_ROUGES", -1, 0.5}})
+		liste(696, 506, "LANDING", {{"LANDING GEAR", "DOWN", "S_TRAIN1", 0.99, 2}, {"FLAPS", "30", "S_VOLETS", 29, 31}, {"HYDRAULICS", "3000 PSI", "S_HYD_P3", 2500, 9999}, {"PARKING BRAKE", "RELEASED", "CDE_FREIN_PARC", -1, 0.5}, {"AUTOTHROTTLE", "AS REQUIRED", "S_AT", -1, 2}, {"SEAT BELTS", "ON", "S_CEINTURE", 0.5, 2}, {"WARNINGS", "NONE", "CAS_ROUGES", -1, 0.5}})
 	end)
 	page(17, "FLIGHT PLAN", function()
 		RECT("pan2", 24, 80, 1312, 50) for _, c in ipairs({{"WAYPOINT", 110, "g"}, {"COURSE", 660, "d"}, {"LEG NM", 860, "d"}, {"TOTAL NM", 1080, "d"}, {"ALT FT", 1310, "d"}}) do TEXTE("gris", c[2], 106, 27, c[3], c[1]) end
@@ -216,7 +231,30 @@ PAGE(function()
 		SI("NAV_POINT", -0.5, 0.5, function() TEXTE("gris", 680, 500, 44, "m", "NO FLIGHT PLAN") end)
 		CADRE("cyan", 24, 930, 1312, 62, 3) VAL("cyan", 48, 962, 38, "g", "%s", "FMS_SAISIE") VAL("ambre", 1312, 962, 34, "d", "%s", "FMS_MSG")
 	end)
-	for i, t in pairs({[18] = "WEATHER RADAR", [19] = "TRAFFIC", [20] = "TERRAIN", [21] = "CAMERA", [22] = "ERIEYE RADAR", [23] = "ELECTRO-OPTICAL", [24] = "ESM", [25] = "LINK 16", [26] = "SELF PROTECTION"}) do
+	page(18, "WEATHER RADAR", function()
+		BLOC(240, 200, 880, 420, "SETTINGS")
+		TEXTE("gris", 290, 300, 34, "g", "MODE") ETAT(1070, 300, 44, "d", "S_WXR_MODE", {{"OFF", "gris", -0.5, 0.5}, {"STANDBY", "cyan", 0.5, 1.5}, {"TEST", "ambre", 1.5, 2.5}, {"WEATHER", "vert", 2.5, 3.5}, {"WEATHER + TURB", "vert", 3.5, 4.5}, {"FORCED STANDBY", "cyan", 4.5, 5.5}})
+		ligne(290, 400, 780, "ANTENNA TILT", "S_WXR_SITE", "%+.1f DEG", {{"cyan", -99, 99}}, 44) ligne(290, 500, 780, "GAIN", "S_WXR_GAIN", "%+.0f DB", {{"cyan", -99, 99}}, 44)
+		SI("S_WXR_MODE", 4.5, 5.5, function() TEXTE("cyan", 680, 580, 28, "m", "TRANSMITTER INHIBITED ON GROUND") end)
+		TEXTE("gris", 680, 720, 40, "m", "NO WEATHER RETURNS DISPLAYED")
+	end)
+	page(25, "LINK 16", function()
+		BLOC(240, 200, 880, 300, "DATALINK")
+		TEXTE("gris", 290, 310, 34, "g", "STATUS") ETAT(1070, 310, 44, "d", "S_LIAISON", {{"OFF", "ambre", -0.5, 0.5}, {"SEARCHING", "cyan", 0.5, 1.5}, {"IN NET", "vert", 1.5, 2.5}})
+		etat(290, 410, 780, "MISSION POWER", "ALIM_MISSION")
+		TEXTE("gris", 680, 640, 40, "m", "NO TRACK DATA")
+	end)
+	for i, t in pairs({[19] = "TRAFFIC", [20] = "TERRAIN", [21] = "CAMERA", [22] = "ERIEYE RADAR", [23] = "ELECTRO-OPTICAL", [24] = "ESM", [26] = "SELF PROTECTION"}) do
 		page(i, t, function() TEXTE("gris", 680, 480, 60, "m", "NO DATA") TEXTE("gris", 680, 560, 28, "m", "SYSTEM NOT AVAILABLE IN THIS VERSION") end)
 	end
+	-- menu des pages, par-dessus tout : curseurs du pylône
+	SI("MENU_BAS", 0.5, 1.5, function()
+		BOITE("pan", "cyan", 210, 130, 940, 760, 4) RECT("pan2", 214, 134, 932, 56) TEXTE("blanc", 680, 163, 34, "m", "PAGE SELECT")
+		for i = 1, 26 do
+			local x, y = i <= 13 and 230 or 700, 226 + (i - 1) % 13 * 48
+			SI("MENU_CHOIX", i - 0.5, i + 0.5, function() BOITE("choix", "cyan", x, y - 22, 430, 44, 3) end)
+			TEXTE("gris", x + 44, y, 24, "d", tostring(i).." ") TEXTE("blanc", x + 60, y, 26, "g", TITRES[i])
+		end
+		TEXTE("gris", 680, 860, 24, "m", "DISPLAY NEXT   ENTER SELECT   BACK CLOSE")
+	end)
 end)

@@ -8,7 +8,7 @@ extern bool equilibre_a_faire; extern bool susp_connue;
 
 inline void remise_a_zero(int depart) {
 	bool sl = A.sans_limite, im = A.immortel; double c[4]; std::copy(A.carb, A.carb + 4, c); Etat e = A.e; double axe[2] = {A.gaz_axe[0], A.gaz_axe[1]};
-	A = Avion(); P = Pilote(); std::copy(c, c + 4, A.carb); A.sans_limite = sl; A.immortel = im; A.e = e; A.e.t = 0; A.gaz_axe[0] = axe[0]; A.gaz_axe[1] = axe[1];
+	A = Avion(); P = Pilote(); bord = Poste(); std::copy(c, c + 4, A.carb); A.sans_limite = sl; A.immortel = im; A.e = e; A.e.t = 0; A.gaz_axe[0] = axe[0]; A.gaz_axe[1] = axe[1];
 	A.depart = depart; A.fige = true; partie++; poste_pret = false;
 	if (depart) for (int i : {0, 1}) { Moteur& m = A.m[i]; m.tourne = true; m.n1 = N1_RAL; m.n2 = N2_RAL; m.itt = 450; m.huile_p = 54; m.huile_t = 90; A.gen[2 * i] = A.gen[2 * i + 1] = true; A.bp[i] = 1; A.air[i] = 36; }
 	for (double& h : A.hyd) h = depart ? 207 : 0;
@@ -31,8 +31,11 @@ inline void feux(double dt) {
 // ---- givre sur les ailes, dans les nuages par temps froid
 inline void givre(double dt) {
 	static double g = 0; static int p = -1; if (p != partie) { p = partie; g = 0; }
-	bool n = LIRE("NUAGE") > 0.5 && A.e.temp < 275 && A.e.temp > 250, ch = OUI("DEGIVRAGE_AILES") && (A.air[0] > 20 || A.air[1] > 20);
-	g = borner(g + (n && !ch ? dt / 420 : -dt / (ch ? 25 : 300)), 0, 1); ECRIRE("GIVRE_AILE", g);
+	bool n = LIRE("NUAGE") > 0.5 && A.e.temp < 275 && A.e.temp > 250, ch;
+	// SOURCE : air chaud du moteur gauche, des deux, ou du droit. MODE : arrêt, AUTO (le détecteur de givre décide en vol), marche forcée
+	double mode = CDE("DEGIVRAGE_MODE"), src = CDE("DEGIVRAGE_SOURCE"); int air = (src < 0.15 && A.air[0] > 20) + (src > 0.05 && A.air[1] > 20);
+	ch = !A.fige && air && mode > 0.05 && (OUI("DEGIVRAGE_AILES") || (n && !A.sol) || mode > 0.15); bord.degivre_ailes = ch;
+	g = borner(g + (n && !ch ? dt / 420 : -dt / (ch ? (air > 1 ? 25 : 50) : 300)), 0, 1); ECRIRE("GIVRE_AILE", g);
 }
 
 inline void degat(int el, double k) {             // k : 1 intact, 0 détruit
@@ -58,8 +61,9 @@ inline void panne(const std::string& n) {         // pannes choisies dans l'édi
 	if (n == "moteur_g") A.m[0].sante = 0.1; else if (n == "moteur_d") A.m[1].sante = 0.1; else if (n == "feu_g") A.m[0].feu = true; else if (n == "feu_d") A.m[1].feu = true;
 	else if (n == "gen_1") A.gen_panne[0] = true; else if (n == "gen_2") A.gen_panne[1] = true; else if (n == "gen_3") A.gen_panne[2] = true; else if (n == "gen_4") A.gen_panne[3] = true;
 	else if (n == "hyd_1") A.fuite_h[0] = 0.02; else if (n == "hyd_2") A.fuite_h[1] = 0.02; else if (n == "hyd_3") A.fuite_h[2] = 0.02; else if (n == "volets") A.volets_panne = true; else if (n == "train") A.jambe_panne[1] = true; else if (n == "carburant") A.fuite_c[0] = 2; else if (n == "apu") A.apu_panne = true;
+	else if (n == "irs_1") bord.irs[0].panne = true; else if (n == "irs_2") bord.irs[1].panne = true; else if (n == "irs_3") bord.irs[2].panne = true; else if (n == "adc_1") bord.adc_panne[0] = true; else if (n == "adc_2") bord.adc_panne[1] = true;
 }
-inline void reparer() { double c[4]; std::copy(A.carb, A.carb + 4, c); for (auto& m : A.m) { m.sante = 1; m.feu = false; } for (int i = 0; i < 4; i++) { A.gen_panne[i] = false; A.fuite_c[i] = 0; } for (int i = 0; i < 3; i++) { A.fuite_h[i] = 0; A.hyd_q[i] = 1; A.jambe_panne[i] = false; } A.volets_panne = A.apu_panne = A.apu_feu = false; A.aile[0] = A.aile[1] = A.empennage = A.derive = 1; ECRIRE("BOUTEILLES", 2); }
+inline void reparer() { double c[4]; std::copy(A.carb, A.carb + 4, c); for (auto& m : A.m) { m.sante = 1; m.feu = false; } for (int i = 0; i < 4; i++) { A.gen_panne[i] = false; A.fuite_c[i] = 0; } for (int i = 0; i < 3; i++) { A.fuite_h[i] = 0; A.hyd_q[i] = 1; A.jambe_panne[i] = false; } A.volets_panne = A.apu_panne = A.apu_feu = false; A.aile[0] = A.aile[1] = A.empennage = A.derive = 1; ECRIRE("BOUTEILLES", 2); for (int i = 0; i < 3; i++) { bord.irs[i].panne = bord.adc_panne[i] = false; } for (bool& p : A.pompe_panne) p = false; bord.oxy = bord.oxy_cabine = bord.bat_issues = 1; bord.masques_cabine = bord.impact = false; }
 
 // ---- état de l'avion : axes, vent, angles
 inline void etat_quaternion(double x, double y, double z, double w) {
@@ -67,7 +71,6 @@ inline void etat_quaternion(double x, double y, double z, double w) {
 	e.av = {1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)}; e.ht = {2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)}; e.dr = {2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)};
 	e.assiette = asin(borner(e.av.y, -1, 1)) * DEG; e.cap = angle360(atan2(e.av.z, e.av.x) * DEG); e.gite = atan2(-e.dr.y, e.ht.y) * DEG;
 }
-inline double point(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 inline void preparer(double dt) {
 	Etat& e = A.e; e.dt = dt; e.t += dt; Vec r = e.vs - e.vent; e.vb = {point(r, e.av), point(r, e.ht), point(r, e.dr)};
 	e.tas = sqrt(point(r, r)); e.mach = e.tas / std::max(200.0, e.son); e.q = 0.5 * e.rho * e.tas * e.tas;
@@ -89,7 +92,7 @@ inline void systemes(double dt) {
 	if (s) { A.t_sol += dt; A.t_vol = 0; } else { A.t_vol += dt; A.t_sol = 0; }
 	for (double& v : A.vroue) if (!susp_connue) v = s ? e.sol : v * 0.99;
 	muet = LIRE("INVITE") > 0.5;                    // place d'équipier : les écrans suivent la place 1
-	entrees(dt); electrique(dt); hydraulique(dt); carburant(dt); air(dt); moteurs(dt); feux(dt); givre(dt); pilote(dt); commandes(dt); train(dt); alertes(dt); voix(dt);
+	entrees(dt); electrique(dt); hydraulique(dt); carburant(dt); air(dt); moteurs(dt); feux(dt); givre(dt); poste(dt); pilote(dt); commandes(dt); train(dt); alertes(dt); voix(dt);
 	static double att = 0; if ((att -= dt) <= 0) { att = 0.012; sorties(); affichage(); }
 }
 inline void simuler(double dt) {                  // forces et moments, puis systèmes

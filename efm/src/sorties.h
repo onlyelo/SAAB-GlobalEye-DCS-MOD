@@ -22,8 +22,11 @@ inline void sorties() {
 	ECRIRE("S_SOL_VOL", A.sol);
 	// ---- consignes et modes
 	ECRIRE("S_SEL_VIT", consigne_cas()); ECRIRE("S_SEL_IAS", P.vit); ECRIRE("S_SEL_MACH", P.mach); ECRIRE("S_EN_MACH", P.en_mach); ECRIRE("S_SEL_ALT", P.alt); ECRIRE("S_SEL_CAP", P.cap < 0.5 ? 360 : P.cap); ECRIRE("S_SEL_CAP_RAD", P.cap * RAD); ECRIRE("S_SEL_VS", P.vs); ECRIRE("S_CRS1", P.crs1 < 0.5 ? 360 : P.crs1); ECRIRE("S_CRS2", P.crs2 < 0.5 ? 360 : P.crs2);
-	ECRIRE("S_QNH", P.qnh); ECRIRE("S_STD", P.std); ECRIRE("S_MINIMA", P.minima); ECRIRE("S_MINIMA_VU", !A.sol && ra < P.minima && A.t_vol > 40);
-	bool fd = P.fd1 || P.fd2; ECRIRE("S_FD", fd && P.ver && P.lat); ECRIRE("S_FD_T", P.fd_t * RAD); ECRIRE("S_FD_R", P.fd_r * RAD);
+	ECRIRE("S_QNH", P.qnh); ECRIRE("S_STD", P.std); ECRIRE("S_MINIMA", P.minima_baro ? P.mda : P.minima); ECRIRE("S_MINIMA_BARO", P.minima_baro); ECRIRE("S_MINIMA_VU", !A.sol && (P.minima_baro ? P.alt_baro < P.mda : ra < P.minima) && A.t_vol > 40);
+	bool fd = (P.fd1 || P.fd2) && P.ver && P.lat && bord.att(); ECRIRE("S_FD", fd);
+	// directeur de vol de chaque côté ; réversion : ce côté montre celui de l'autre
+	{ bool g = fd && (OUI("FD_REVERSION_G") ? P.fd2 : P.fd1), d = fd && (OUI("FD_REVERSION_D") ? P.fd1 : P.fd2), cote = OUI("REV_ECRAN_G"); ECRIRE("S_FD_G", g); ECRIRE("S_FD_D", d); ECRIRE("S_FD_B", cote ? g : d);
+		double c1 = P.crs1 < 0.5 ? 360 : P.crs1, c2 = P.crs2 < 0.5 ? 360 : P.crs2; ECRIRE("S_CRS_G", c1); ECRIRE("S_CRS_D", c2); ECRIRE("S_CRS_B", cote ? c1 : c2); } ECRIRE("S_FD_T", P.fd_t * RAD); ECRIRE("S_FD_R", P.fd_r * RAD);
 	ECRIRE("S_AP", P.ap); ECRIRE("S_AT", P.at); ECRIRE("S_YD", A.yd > 0.5); ECRIRE("S_AP_ALERTE", e.t - P.coupure_t < 4 && P.coupure_t > 0 && fmod(e.t, 0.6) < 0.35);
 	auto txt = [](Param& p, const char* t) { p.ecrire(*t ? t : " "); };
 	txt(PARAM("S_FMA_LAT"), NOM_LAT[P.lat]); txt(PARAM("S_FMA_VER"), NOM_VER[P.ver]); txt(PARAM("S_FMA_LAT_ARME"), P.arme_loc ? "LOC" : ""); txt(PARAM("S_FMA_VER_ARME"), P.arme_gs ? "GS" : (P.ver == VER_FLC || P.ver == VER_VS || P.ver == VER_VNAV || P.ver == VER_PIT || P.to()) ? "ALTS" : "");
@@ -52,7 +55,7 @@ inline void sorties() {
 	static Param* ph[3][2]; for (int i = 0; i < 3; i++) { if (!ph[i][0]) { ph[i][0] = &param("S_HYD_P" + std::to_string(i + 1)); ph[i][1] = &param("S_HYD_Q" + std::to_string(i + 1)); } ph[i][0]->ecrire(round(A.hyd[i] * 14.5038 / 10) * 10); ph[i][1]->ecrire(A.hyd_q[i] * 100); }
 	static Param* pp[6]; for (int i = 0; i < 6; i++) { if (!pp[i]) pp[i] = &param("S_HYD_POMPE" + std::to_string(i + 1)); pp[i]->ecrire(A.pompe[i] && !A.pompe_panne[i]); }
 	ECRIRE("S_AIR_G", A.air[0]); ECRIRE("S_AIR_D", A.air[1]); ECRIRE("S_PACK_G", A.pack[0]); ECRIRE("S_PACK_D", A.pack[1]); ECRIRE("S_CAB_ALT", A.cab_alt * FT); ECRIRE("S_CAB_VS", A.cab_vs * FT * 60); ECRIRE("S_CAB_DP", A.cab_dp);
-	ECRIRE("S_TEMP_POSTE", A.temp_cab[0]); ECRIRE("S_TEMP_MISSION", A.temp_cab[1]); ECRIRE("S_TEMP_ARRIERE", A.temp_cab[2]);
+	ECRIRE("S_TEMP_POSTE", A.temp_cab[0]); ECRIRE("S_TEMP_MISSION", A.temp_cab[1]); ECRIRE("S_TEMP_ARRIERE", A.temp_cab[2]); ECRIRE("S_TEMP_REPOS", A.temp_cab[3]);
 	ECRIRE("S_SAT", e.temp - 273.15); ECRIRE("S_TAT", e.temp * (1 + 0.2 * e.mach * e.mach) - 273.15);
 	double vn = e.vent.x, ve = e.vent.z, vf = sqrt(vn * vn + ve * ve); ECRIRE("S_VENT", vf * KT); ECRIRE("S_VENT_DE", vf > 0.5 ? angle360(atan2(-ve, -vn) * DEG - e.cap + P.cap_mag) : 0); ECRIRE("S_VENT_REL", vf > 0.5 ? -angle180(atan2(ve, vn) * DEG - e.cap) * RAD : 0);
 	// ---- voyants du poste
@@ -63,6 +66,7 @@ inline void sorties() {
 	PANNE("TRAIN_SECOURS", OUI("TRAIN_SECOURS")); PANNE("SERVITUDE_MISSION", LIRE("MISSION_ALIM") > 0.5);
 	ECRIRE("GAZ_G_VU", A.levier[0]); ECRIRE("GAZ_D_VU", A.levier[1]); ECRIRE("MANCHE_T", A.tangage); ECRIRE("MANCHE_R", A.roulis); ECRIRE("MANCHE_L", A.lacet);
 	ECRIRE("COURANT", A.dc_sec);
+	sorties_poste();
 }
 // pièces mobiles extérieures
 inline void arguments(float* d, size_t n) {

@@ -11,7 +11,7 @@ const double Y_ROUES = -2.75;                     // bas des roues, amortisseurs
 
 struct Moteur {
 	double n1 = 0, n2 = 0, itt = 15, debit = 0, huile_p = 0, huile_t = 15, vib = 0, brute = 0, poussee = 0, inv = 0, n1_cde = 0;
-	bool tourne = false, demarreur = false, feu = false, coupe = false, panne = false; double sante = 1, t_dem = 0, glace = 0;
+	bool tourne = false, noye = false, demarreur = false, feu = false, coupe = false, panne = false; double sante = 1, t_dem = 0, glace = 0;
 };
 struct Avion {
 	Etat e;
@@ -41,7 +41,7 @@ struct Avion {
 	double carb[4] = {3000, 3000, 2000, 400}, bp[2] = {}, conso = 0, fuite_c[4] = {}; bool sans_limite = false; double masse_due = 0;
 	bool pompe_c[2] = {};
 	// air
-	double air[2] = {}, cab_p = 101325, cab_alt = 0, cab_vs = 0, cab_dp = 0, temp_cab[3] = {21, 21, 20}; bool pack[2] = {};
+	double air[2] = {}, cab_p = 101325, cab_alt = 0, cab_vs = 0, cab_dp = 0, temp_cab[4] = {21, 21, 20, 21}; bool pack[2] = {};
 	// train
 	double jambe[3] = {1, 1, 1}, frein[2] = {}, roue = 0, frein_t[2] = {20, 20}, accu = 1; bool jambe_panne[3] = {}, autofrein = false; double arg_susp[3] = {}, susp[3] = {}, vroue[3] = {};
 	double frein_axe[2] = {}, ordre_frein = 0;

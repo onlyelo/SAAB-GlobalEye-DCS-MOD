@@ -1,6 +1,6 @@
 // Deux Rolls-Royce Pearl 15 et l'APU : allumage, régimes, température, consommation, poussée, inverseurs.
 #pragma once
-#include "avion.h"
+#include "poste.h"
 
 inline double poussee_max() {                     // par moteur, selon altitude et Mach
 	double s = A.e.rho / 1.225, M = A.e.mach;
@@ -17,13 +17,17 @@ inline void moteurs(double dt) {
 		bool appui = i ? APPUI("DEMARRAGE_D") : APPUI("DEMARRAGE_G");
 		if (A.fige) { marche = m.tourne; coupe_feu = appui = false; }
 		bool fadec = A.dc_sec || A.dc_bat || m.n2 > 35;
-		bool carbu = marche && !coupe_feu && A.bp[i] > 0.5 && fadec;
+		bool allumage = !A.fige && OUI("ALLUMAGE"), ventile = !A.fige && OUI("VENTILATION_MOTEUR") && !m.tourne; // ventilation : le démarreur brasse le moteur sans l'allumer
+		bool carbu = marche && !coupe_feu && A.bp[i] > 0.5 && fadec && !ventile;
 		m.coupe = coupe_feu;
 		// démarreur pneumatique : pousse jusqu'à 45 % ; un nouvel appui l'arrête
 		if (appui) { if (m.demarreur) m.demarreur = false; else if (A.air[i] > 25 && A.dc_sec && m.n2 < 45) { m.demarreur = true; m.t_dem = 0; } }
-		if (m.demarreur) { m.t_dem += dt; if (m.n2 > 45 || A.air[i] < 15 || m.t_dem > 60) m.demarreur = false; }
+		if (m.demarreur) { m.t_dem += dt; if (m.n2 > 45 || A.air[i] < 15 || m.t_dem > (ventile ? 90 : 60)) m.demarreur = false; }
 		double moulinet = borner(e.cas * KT / 250 * 14, 0, 22);
-		if (!m.tourne && carbu && m.sante > 0.3 && m.n2 > (e.cas * KT > 200 ? 9 : 20)) m.tourne = true;      // allumage
+		// glace avalée : le moteur s'éteint, sauf allumage continu ; il ne repart qu'avec l'allumage, le démarreur, ou manette de marche coupée puis remise
+		if (m.tourne && m.glace > 0.85 && !allumage && !A.immortel) { m.tourne = false; m.noye = true; }
+		if (allumage || m.demarreur || !marche) m.noye = false;
+		if (!m.tourne && carbu && !m.noye && m.sante > 0.3 && m.n2 > (allumage ? 8 : e.cas * KT > 200 ? 9 : 20)) m.tourne = true;      // allumage
 		if (m.tourne && (!carbu || m.sante <= 0.3)) m.tourne = false;
 		if (m.tourne) {
 			bool lance = m.n2 >= N2_RAL - 3;
@@ -45,7 +49,7 @@ inline void moteurs(double dt) {
 		} else {
 			m.n2 = m.demarreur ? m.n2 + (27 - m.n2) * 0.16 * dt : filtre(m.n2, moulinet, m.n2 > 30 ? 6 : 14, dt);
 			m.n1 = filtre(m.n1, m.demarreur ? 5 : moulinet * 1.3, m.n1 > 20 ? 5 : 12, dt);
-			m.itt = filtre(m.itt, e.temp - 273, 45, dt); m.debit = 0; m.brute = 0; m.n1_cde = 0;
+			m.itt = filtre(m.itt, e.temp - 273, ventile && m.demarreur ? 12 : 45, dt); m.debit = 0; m.brute = 0; m.n1_cde = 0;
 		}
 		// inverseurs : seulement au sol, manette au ralenti, avec de la pression hydraulique
 		bool inv = (i ? OUI("INVERSEUR_D") : OUI("INVERSEUR_G")) && A.sol && A.levier[i] < 0.6 && m.tourne;
@@ -55,8 +59,8 @@ inline void moteurs(double dt) {
 		m.huile_p = filtre(m.huile_p, m.n2 < 5 ? 0 : 20 + 0.55 * m.n2 * (m.sante > 0.6 ? 1 : 0.4), 1.5, dt);
 		m.huile_t = filtre(m.huile_t, m.tourne ? 45 + 0.75 * m.n2 : e.temp - 273, 60, dt);
 		m.vib = filtre(m.vib, m.n1 / 100 * 0.4 + (1 - m.sante) * 4 + m.glace * 2, 1, dt);
-		bool chauffe = i ? OUI("DEGIVRAGE_CAPOT_D") : OUI("DEGIVRAGE_CAPOT_G");
-		bool givre = e.temp < 278 && e.temp > 248 && LIRE("NUAGE") > 0.5;
+		bool givre = e.temp < 278 && e.temp > 248 && LIRE("NUAGE") > 0.5; double mode = CDE("DEGIVRAGE_MODE");   // ARRÊT, AUTO (détecteur de givre), MARCHE
+		bool chauffe = !A.fige && m.tourne && mode > 0.05 && ((i ? OUI("DEGIVRAGE_CAPOT_D") : OUI("DEGIVRAGE_CAPOT_G")) || givre || mode > 0.15); bord.degivre_capot[i] = chauffe;
 		m.glace = borner(m.glace + (givre && !chauffe ? dt / 240 : -dt / 40), 0, 1);
 	}
 	// APU

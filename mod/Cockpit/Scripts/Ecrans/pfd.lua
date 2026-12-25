@@ -4,10 +4,14 @@ dofile(LockOn_Options.script_path.."Ecrans/briques.lua")
 local rad = math.rad
 local CX, CY, PX = 680, 372, 15 -- centre de l'horizon, pixels par degré
 local PXR = math.deg(PX)        -- pixels par radian
+local COTE = ({ECRAN_1 = "_G", ECRAN_3 = "_D"})[ECRAN] or "_B" -- centrale, données air, directeur de vol et course de ce côté ; _B : côté reporté sur l'écran du bas
+local function valide(p, dessin) SI(p..COTE, 0.5, 1.5, dessin) end
+local function drapeau(p, x, y, t) SI(p..COTE, -0.5, 0.5, function() BOITE("noir", "rouge", x - 50, y - 25, 100, 50, 4) TEXTE("rouge", x, y, 36, "m", t) end) end
 
 PAGE(function()
 	-- ------------------------------------------------ horizon
-	FENETRE(BORDS(0, 0, LARGEUR, 662), function()
+	drapeau("S_ATT_OK", CX, CY - 60, "ATT")
+	valide("S_ATT_OK", function() FENETRE(BORDS(0, 0, LARGEUR, 662), function()
 		REPERE(CX, CY, {rot = {"S_ROULIS", 1}}, function()
 			REPERE(0, 0, {dy = {"E_TANG", PXR}}, function()
 				RECT("ciel", -1100, -1900, 2200, 1900)
@@ -48,7 +52,7 @@ PAGE(function()
 			REPERE(0, 0, {dx = {"S_BILLE", 34}}, function() RECT("blanc", -16, -207, 32, 8) end)
 		end)
 		-- directeur de vol
-		SI("S_FD", 0.5, 1.5, function()
+		SI("S_FD"..COTE, 0.5, 1.5, function()
 			REPERE(CX, CY, {dy = {"E_FD_Y", 1}}, function() RECT("mag", -130, -3, 260, 6) end)
 			REPERE(CX, CY, {dx = {"E_FD_X", 1}}, function() RECT("mag", -3, -120, 6, 240) end)
 		end)
@@ -67,12 +71,17 @@ PAGE(function()
 				RECT("vert", -37, -2, 24, 4) RECT("vert", 13, -2, 24, 4) RECT("vert", -2, -29, 4, 16)
 			end)
 		end)
+	end) end)
+	FENETRE(BORDS(0, 0, LARGEUR, 662), function()
 		SI("S_AP_ALERTE", 0.5, 1.5, function() BOITE("noir", "rouge", CX - 74, 210, 148, 46, 4) TEXTE("rouge", CX, 233, 34, "m", "AP OFF") end)
 		SI("E_DECRO", 0.5, 1.5, function() BOITE("rgf", "rouge", CX - 110, 486, 220, 56, 5) TEXTE("blanc", CX, 514, 42, "m", "STALL") end)
 	end)
 
 	-- ------------------------------------------------ vitesse
 	local Y0, H, C, PV = 130, 484, 372, 5
+	SI("S_SRC_IRS"..COTE, 2.5, 3.5, function() TEXTE("ambre", 250, 640, 26, "g", "IRS 3") end) SI("S_SRC_ADC"..COTE, 2.5, 3.5, function() TEXTE("ambre", 340, 640, 26, "g", "ADC 3") end)
+	drapeau("S_ADC_OK", 123, C, "IAS") drapeau("S_ADC_OK", 1107, C, "ALT") drapeau("S_ADC_OK", 1268, C, "VS")
+	valide("S_ADC_OK", function()
 	RECT("ruban", 62, Y0, 122, H)
 	FENETRE(BORDS(40, Y0, 160, H), function()
 		REPERE(62, C, {dy = {"E_CAS", PV}}, function()
@@ -146,6 +155,7 @@ PAGE(function()
 	SI("E_VS_SENS", -1.5, -0.5, function() FENETRE(BORDS(1290, C, 14, 225), function() REPERE(1290, C, {dy = {"E_VS_Y", 1}}, function() RECT("vert", 0, -300, 12, 300) end) end) end)
 	SI("E_VS_GRAND", 0.5, 1.5, function() VAL("vert", 1268, C - 246, 30, "m", "%.0f", "E_VS_TXT", {si = {{"E_VS_SENS", 0.5, 1.5}}}) VAL("vert", 1268, C + 248, 30, "m", "%.0f", "E_VS_TXT", {si = {{"E_VS_SENS", -1.5, -0.5}}}) end)
 
+	end) -- fin des données air
 	-- ------------------------------------------------ bandeau des modes : gaz, latéral, état, vertical
 	BOITE("fond", "trait", 200, 8, 820, 92, 2)
 	for i = 1, 3 do RECT("trait", 200 + i * 205, 14, 2, 80) end
@@ -176,6 +186,8 @@ PAGE(function()
 	-- ------------------------------------------------ rose des caps
 	RECT("fond", 0, 662, LARGEUR, 358) RECT("trait", 0, 661, LARGEUR, 3)
 	local RX, RY, Q = CX, 978, 256
+	drapeau("S_CAP_OK", RX, RY - 90, "HDG")
+	valide("S_CAP_OK", function()
 	FENETRE(BORDS(300, 716, 760, 304), function()
 		REPERE(RX, RY, {rot = {"S_CAP", 1}}, function()
 			for a = 0, 355, 5 do
@@ -206,6 +218,7 @@ PAGE(function()
 	POLY("blanc", {{RX, RY - Q - 2}, {RX - 10, RY - Q - 16}, {RX + 10, RY - Q - 16}})
 	BOITE("noir", "blanc", RX - 50, 668, 100, 40, 3)
 	VAL("vert", RX, 688, 38, "m", "%03.0f", "E_CAP")
+	end)
 	-- colonne gauche : source, route, point suivant
 	SI("E_SOURCE_ILS", -0.5, 0.5, function()
 		TEXTE("mag", 30, 700, 32, "g", "FMS 1")
@@ -218,6 +231,7 @@ PAGE(function()
 		VAL("vert", 30, 700, 32, "g", "ILS %s", "ILS_INDICATIF") VAL("vert", 30, 744, 30, "g", "%.2f", "ILS_FREQ") VAL("vert", 30, 788, 30, "g", "CRS %03.0f", "E_ILS_CAP") VAL("vert", 30, 832, 30, "g", "%.1f NM", "E_ILS_NM")
 		VAL("blanc", 30, 876, 26, "g", "%s", "ILS_NOM")
 	end)
+	VAL("cyan", 30, 918, 28, "g", "CRS %03.0f", "S_CRS"..COTE)
 	VAL("blanc", 30, 960, 28, "g", "WIND %03.0f", "S_VENT_DE") VAL("blanc", 232, 960, 28, "g", "/ %.0f", "S_VENT")
 	SI("S_VENT", 2, 400, function() REPERE(330, 950, {rot = {"S_VENT_REL", 1}}, function() RECT("blanc", -2, -26, 4, 40) POLY("blanc", {{0, -34}, {-10, -14}, {10, -14}}) end) end)
 	-- colonne droite
@@ -225,6 +239,6 @@ PAGE(function()
 		TEXTE("gris", 1140, 656 + i * 44, 28, "g", l[1]) VAL("blanc", 1330, 656 + i * 44, 30, "d", l[3], l[2])
 	end
 	TEXTE("gris", 1140, 876, 28, "g", "HDG") VAL("cyan", 1330, 876, 30, "d", "%03.0f", "S_SEL_CAP")
-	TEXTE("gris", 1140, 920, 28, "g", "MINS") VAL("cyan", 1330, 920, 30, "d", "%.0f RA", "S_MINIMA")
+	ETAT(1140, 920, 28, "g", "S_MINIMA_BARO", {{"DH", "gris", -0.5, 0.5}, {"MDA", "gris", 0.5, 1.5}}) VAL("cyan", 1330, 920, 30, "d", "%.0f", "S_MINIMA")
 	VAL("blanc", 1330, 964, 28, "d", "%s", "NAV_HEURE")
 end)

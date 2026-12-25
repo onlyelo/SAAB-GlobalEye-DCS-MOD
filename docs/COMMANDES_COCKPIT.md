@@ -808,7 +808,7 @@ Chaque écran a trois connecteurs : `_CENTER`, `_DOWN` (milieu du bas), `_RIGHT`
 | AFF_PA_4 | 0.046 | 0.013 |
 | AFF_RADIO_G | 0.052 | 0.044 |
 | AFF_RADIO_D | 0.052 | 0.044 |
-| VERRE_VISEUR | 0.208 | 0.1942 |
+| VERRE_VISEUR | 0.3401 | 0.194 |
 | ECRAN_TABLETTE_G | 0.236 | 0.174 |
 | ECRAN_TABLETTE_D | 0.236 | 0.174 |
 | ECRAN_OP_1 | 0.64 | 0.42 |

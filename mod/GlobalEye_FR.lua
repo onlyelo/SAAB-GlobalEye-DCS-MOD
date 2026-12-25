@@ -1,5 +1,11 @@
 -- Fiche de l'avion. Repère du jeu : x vers l'avant, y vers le haut, z vers la droite (mètres).
 -- Positions mesurées sur le modèle 3D ; modèle de vol simple, provisoire (l'EFM le remplacera).
+local BANDES_RADIO = {{min = 118.0, max = 136.975, modulation = MODULATION_AM}, {min = 225.0, max = 399.975, modulation = MODULATION_AM}}
+local function canaux(l, relie) -- canaux proposés par l'éditeur de mission (MHz) ; relie : le premier suit la fréquence du groupe
+	local c = {}
+	for i, f in ipairs(l) do c[i] = {name = _("Channel "..i), default = f, modulation = _("AM"), connect = relie and i == 1 or nil} end
+	return c
+end
 local avion = {
 	Name			= "GlobalEye_FR",
 	DisplayName		= _("GlobalEye France"),
@@ -68,7 +74,11 @@ local avion = {
 
 	CanopyGeometry	= makeAirplaneCanopyGeometry(LOOK_AVERAGE, LOOK_BAD, LOOK_BAD),
 	Sensors			= {RWR = "Abstract RWR"}, -- radar : voir docs/SYSTEMES.md
-	HumanRadio		= {frequency = 251.0, editable = true, minFrequency = 225.0, maxFrequency = 399.975, modulation = MODULATION_AM},
+	HumanRadio		= {frequency = 251.0, editable = true, minFrequency = 118.0, maxFrequency = 399.975, rangeFrequency = BANDES_RADIO, modulation = MODULATION_AM},
+	panelRadio		= { -- mêmes canaux que Cockpit/Scripts/Radios/reglages_radio.lua
+		{name = _("COM 1"), range = BANDES_RADIO, channels = canaux({124.0, 118.1, 119.7, 120.5, 122.1, 125.0, 127.5, 130.0, 133.0, 136.0})},
+		{name = _("COM 2"), range = BANDES_RADIO, channels = canaux({251.0, 225.5, 243.0, 252.0, 254.0, 256.0, 260.0, 270.0, 280.0, 305.0}, true)},
+	},
 	Pylons			= {},
 	Tasks			= {aircraft_task(AWACS), aircraft_task(Reconnaissance)},
 	DefaultTask		= aircraft_task(AWACS),

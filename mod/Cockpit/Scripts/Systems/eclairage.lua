@@ -1,16 +1,22 @@
--- Système ECLAIRAGE : chaque molette règle ses lampes (argument de la molette + 2000), sans à-coup.
+-- Système ECLAIRAGE : chaque molette règle ses lampes (argument de la molette + 2000), sans à-coup, et le rétroéclairage de sa zone.
+-- Sans courant sur la barre de secours, tout s'éteint.
 SYSTEME = "ECLAIRAGE"
-local niveau, sortie = {}, {}
+local ZONES = {PLANCHE_G = "LAT_G_ECLAIRAGE_PLANCHE", PLANCHE_D = "LAT_D_ECLAIRAGE_PLANCHE", BANDEAU = "ECLAIRAGE_BANDEAU", PLAFOND = "ECLAIRAGE_PLAFOND", PYLONE = "ECLAIRAGE_PYLONE"}
+local niveau, sortie, retro = {}, {}, {}
+local alim = get_param_handle("ALIM_BARRE_SEC")
+for z in pairs(ZONES) do retro[z] = get_param_handle("RETRO_"..z) end
 function sur_temps(dt)
+	local courant = alim:get() > 0.5 and 1 or 0
 	for id, c in pairs(COMMANDES) do
 		if c.systeme == SYSTEME and c.typ == "AXE" then
 			sortie[c.nom] = sortie[c.nom] or get_param_handle("LUM_"..c.nom)
-			local n, but = niveau[c.nom] or 0, lire(c.nom)
+			local n, but = niveau[c.nom] or 0, lire(c.nom) * courant
 			n = n + (but - n) * math.min(1, dt * 8)
 			if math.abs(but - n) < 0.005 then n = but end
 			niveau[c.nom] = n
 			sortie[c.nom]:set(n)
 		end
 	end
+	for z, molette in pairs(ZONES) do retro[z]:set(niveau[molette] or 0) end
 end
 dofile(LockOn_Options.script_path.."Systems/commun.lua")

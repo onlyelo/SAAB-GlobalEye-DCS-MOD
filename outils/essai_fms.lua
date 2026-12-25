@@ -43,4 +43,13 @@ A.x, A.z = -290000, 650000 taper("SENAKI", "LEGS") voir("ajout en fin", "SENAKI-
 touche("NAVDATA") print("       terrain le plus proche : "..P.FMS_SAISIE.v.."  "..P.FMS_MSG.v) touche("NAVDATA") print("       suivant : "..P.FMS_SAISIE.v.."  "..P.FMS_MSG.v)
 for i = 1, 30 do touche("CLR") end for i = 1, 12 do taper("DEL", "EXEC") end voir("route vidée", "NO WAYPOINT", P.FMS_MSG.v) voir("plus de point", 0, P.NAV_POINT.v)
 touche("CLR") for i = 1, 5 do touche("CLR") end taper("BATUMI", "EXEC") voir("route recréée", "BATUMI", P.NAV_NOM.v)
+-- ILS : choix automatique, puis fréquence réglée à la main sur NAV 1 ou NAV 2
+local function attendre() for i = 1, 60 do sur_temps(0.05) end end
+A.x, A.z, A.cap = -284887 - 12000 * math.cos(math.rad(74)), 683859 - 12000 * math.sin(math.rad(74)), math.rad(74) attendre()
+voir("ILS automatique", 1, P.ILS_VU.v) voir("reçu par NAV 1", 1, P.ILS_POSTE.v) print("       "..P.ILS_INDICATIF.v.."  "..P.ILS_FREQ.v.." MHz")
+local f = P.ILS_FREQ.v
+get_param_handle("NAV1_MANUEL"):set(1) get_param_handle("NAV1_ACTIVE"):set(108.05) get_param_handle("NAV2_MANUEL"):set(1) get_param_handle("NAV2_ACTIVE"):set(108.05) attendre() voir("fréquence sans balise", 0, P.ILS_VU.v)
+P.NAV2_ACTIVE:set(f) attendre() voir("réglé à la main sur NAV 2", 1, P.ILS_VU.v) voir("reçu par NAV 2", 2, P.ILS_POSTE.v)
+P.NAV1_ACTIVE:set(f) attendre() voir("NAV 1 passe avant", 1, P.ILS_POSTE.v)
+P.NAV1_MANUEL:set(0) P.NAV2_MANUEL:set(0) attendre() voir("retour en automatique", 1, P.ILS_VU.v)
 print(fautes.." faute(s)")

@@ -17,6 +17,7 @@
 | Freins (garder appuyé) | Z (`W`) |
 | Frein de parc | Maj gauche + Z (`LShift + W`) |
 | Inverseurs de poussée | Alt gauche + R |
+| Siège : monter / descendre (garder appuyé) | Alt gauche + Page haut / Page bas |
 | Démarrer les deux moteurs | Maj droite + Début |
 | Moteur gauche : démarrer / arrêter | AltGr + Début / Fin |
 | Moteur droit : démarrer / arrêter | Ctrl droite + Début / Fin |
@@ -44,6 +45,16 @@ Cap, vitesse et altitude choisis : molettes du bandeau, à la souris (assignable
 | Écran de navigation, à garder / retour | Alt gauche + J / H |
 | **Place suivante** | Alt gauche + P |
 | Pilote, copilote, opérateurs 1 à 5 | 1 à 7 |
+
+## Radios (reliées à DCS, à vérifier en jeu)
+| Action | Commande |
+|---|---|
+| Menu radio de DCS | `*` (`\`) |
+| Alternat : tenu = voix entre joueurs, coup bref = menu radio | Ctrl droite + `*` (`RCtrl + \`), ou bouton du volant |
+| Choisir la page de l'afficheur : COM, NAV, ATC | touches sous l'afficheur ; une 2e fois sur COM = émettre sur cette radio |
+| Régler / échanger attente et active | tourner la molette (vite : par MHz) / appui court |
+| Appui long sur la molette | COM : canaux de la mission ; NAV : retour en automatique ; ATC : IDENT |
+| Volume COM 1 / COM 2 | molette de volume gauche / droite |
 
 ## Ajouter un point de route : clavier du pylône
 Taper le nom avec les touches du clavier du poste (souris), puis presser une touche de fonction. La saisie s'affiche en bas de la carte.

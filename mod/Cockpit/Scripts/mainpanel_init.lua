@@ -73,6 +73,24 @@ LUM_OP5_HAUT_LUM = jauge(7513, "LUM_OP5_HAUT_LUM", 0, 1)
 LUM_OP5_LUM_ECRAN = jauge(7550, "LUM_OP5_LUM_ECRAN", 0, 1)
 -- Plafonnier de la salle de mission (Systems/operateurs.lua)
 LUM_CABINE = jauge(7900, "LUM_CABINE", 0, 1)
+-- Porte du poste de pilotage
+PORTE_POSTE = jauge(7901, "S_PORTE_POSTE", 0, 1)
+-- Rétroéclairage des inscriptions et des boutons, une valeur par zone (Systems/eclairage.lua et operateurs.lua)
+RETRO_PLANCHE_G = jauge(8001, "RETRO_PLANCHE_G", 0, 1)
+RETRO_PLANCHE_D = jauge(8002, "RETRO_PLANCHE_D", 0, 1)
+RETRO_BANDEAU = jauge(8003, "RETRO_BANDEAU", 0, 1)
+RETRO_PLAFOND = jauge(8004, "RETRO_PLAFOND", 0, 1)
+RETRO_PYLONE = jauge(8005, "RETRO_PYLONE", 0, 1)
+RETRO_OP1 = jauge(8011, "RETRO_OP1", 0, 1)
+RETRO_OP2 = jauge(8012, "RETRO_OP2", 0, 1)
+RETRO_OP3 = jauge(8013, "RETRO_OP3", 0, 1)
+RETRO_OP4 = jauge(8014, "RETRO_OP4", 0, 1)
+RETRO_OP5 = jauge(8015, "RETRO_OP5", 0, 1)
+ALIM_OP1 = jauge(8021, "ALIM_OP1", 0, 1) -- petits afficheurs de la console
+ALIM_OP2 = jauge(8022, "ALIM_OP2", 0, 1) -- petits afficheurs de la console
+ALIM_OP3 = jauge(8023, "ALIM_OP3", 0, 1) -- petits afficheurs de la console
+ALIM_OP4 = jauge(8024, "ALIM_OP4", 0, 1) -- petits afficheurs de la console
+ALIM_OP5 = jauge(8025, "ALIM_OP5", 0, 1) -- petits afficheurs de la console
 -- Voyants
 LAMPE_ALARME_TRAIN_MUTE = jauge(3012, "LAMPE_ALARME_TRAIN_MUTE", 0, 1)
 LAMPE_TRAIN_SECOURS = jauge(3013, "LAMPE_TRAIN_SECOURS", 0, 1)
@@ -303,4 +321,14 @@ LAMPE_OP5_AUD_EMISSION = jauge(7544, "LAMPE_OP5_AUD_EMISSION", 0, 1)
 LAMPE_OP5_AUD_VEILLE = jauge(7545, "LAMPE_OP5_AUD_VEILLE", 0, 1)
 LAMPE_OP5_AUD_ALERTE = jauge(7546, "LAMPE_OP5_AUD_ALERTE", 0, 1)
 LAMPE_OP5_AUD_LAMPE = jauge(7548, "LAMPE_OP5_AUD_LAMPE", 0, 1)
+-- Caméra avant
+dofile(LockOn_Options.script_path.."camera_avant.lua")
+if CAMERA > 0 then
+	mirrors_data = CAMERA_MIROIR
+	mirrors_draw = CreateGauge()
+	mirrors_draw.arg_number = 8100
+	mirrors_draw.input = {0, 1}
+	mirrors_draw.output = {1, 0}
+	mirrors_draw.controller = controllers.mirrors_draw
+end
 need_to_be_closed = true

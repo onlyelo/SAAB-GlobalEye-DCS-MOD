@@ -22,8 +22,8 @@ local function place(oeil, azimut, t)
 end
 local PLACES = {
 	-- pilote : assez de place à droite pour passer au siège du copilote
-	place(OEIL, 0, {-0.45, 0.45, -0.35, 0.12, -0.20, 1.26}),
-	place({OEIL[1], OEIL[2], -OEIL[3]}, 0, {-0.45, 0.45, -0.35, 0.12, -1.26, 0.20}),
+	place(OEIL, 0, {-0.45, 0.45, -0.35, 0.20, -0.20, 1.26}),
+	place({OEIL[1], OEIL[2], -OEIL[3]}, 0, {-0.45, 0.45, -0.35, 0.20, -1.26, 0.20}),
 }
 for i = 1, 5 do PLACES[2 + i] = place({4.20 - 1.05 * (i - 1), 0.42, 0.02}, 90, {-0.35, 0.45, -0.35, 0.25, -0.50, 0.50}) end
 

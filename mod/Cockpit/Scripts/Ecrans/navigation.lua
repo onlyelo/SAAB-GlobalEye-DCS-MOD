@@ -4,7 +4,7 @@ dofile(LockOn_Options.common_script_path.."elements_defs.lua")
 dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
 SetCustomScale(1.0) -- tout est en mètres
 local C = {blanc = {240, 244, 246, 255}, gris = {143, 166, 180, 255}, trait = {58, 90, 108, 255}, pan = {12, 21, 28, 255}, haut = {20, 34, 44, 255},
-	noir = {5, 9, 13, 255}, vert = {65, 227, 116, 255}, cyan = {65, 205, 245, 255}, mag = {242, 112, 232, 255}}
+	noir = {5, 9, 13, 255}, vert = {65, 227, 116, 255}, cyan = {65, 205, 245, 255}, mag = {242, 112, 232, 255}, rouge = {255, 74, 61, 255}, ambre = {255, 178, 46, 255}}
 local M, F = {}, {}
 for k, c in pairs(C) do
 	-- le jeu éclaircit les teintes à l'affichage : on les donne assombries d'autant pour retrouver la couleur voulue
@@ -27,8 +27,9 @@ local function poser(e, o)
 	local p, c = {}, {}
 	for _, v in ipairs(o.p or {}) do p[#p + 1] = v end
 	for _, v in ipairs(o.c or {}) do c[#c + 1] = v end
-	p[#p + 1] = "ALIM_ECRAN_4" -- écran noir sans courant
+	p[#p + 1] = "ALIM_"..ECRAN -- écran noir sans courant
 	c[#c + 1] = {"parameter_in_range", #p - 1, 0.5, 1.5}
+	if VUE then p[#p + 1] = VUE[1] c[#c + 1] = {"parameter_in_range", #p - 1, VUE[2], VUE[3]} end
 	e.element_params = p
 	e.controllers = c
 	Add(e)
@@ -144,6 +145,17 @@ texte("gris", 0.0050, "Left", "MAP", {x = -0.0880, y = 0.1045})
 rect("noir", av.x - 0.0120, 0.0740, av.x + 0.0120, 0.0850)
 cadre("blanc", av.x - 0.0120, 0.0740, av.x + 0.0120, 0.0850)
 texte("vert", 0.0076, "Center", nil, {x = av.x, y = 0.0795, f = "%03.0f", p = {"NAV_CAP_TXT"}})
+do -- plus aucune centrale ne donne le cap : drapeau rouge
+	local function vu() return {p = {"S_CAP_OK"}, c = {{"parameter_in_range", 0, -0.5, 0.5}}} end
+	rect("noir", av.x - 0.0120, 0.0740, av.x + 0.0120, 0.0850, vu()) cadre("rouge", av.x - 0.0120, 0.0740, av.x + 0.0120, 0.0850, vu())
+	local o = vu() o.x, o.y = av.x, 0.0795 texte("rouge", 0.0076, "Center", "HDG", o)
+end
+-- radar météo : mode, site de l'antenne et gain choisis au pylône (réglages seulement, pas d'échos)
+for i, m in ipairs({{"WX OFF", "gris"}, {"WX STBY", "cyan"}, {"WX TEST", "ambre"}, {"WX", "vert"}, {"WX+TURB", "vert"}, {"WX STBY", "cyan"}}) do
+	texte(m[2], 0.0046, "Left", m[1], {x = CARTE.x1 + 0.0020, y = 0.0880, p = {"S_WXR_MODE"}, c = {{"parameter_in_range", 0, i - 1.5, i - 0.5}}})
+end
+texte("cyan", 0.0042, "Left", nil, {x = CARTE.x1 + 0.0020, y = 0.0815, f = "TILT %+.1f", p = {"S_WXR_SITE", "S_WXR_MODE"}, c = {{"parameter_in_range", 1, 0.5, 9}}})
+texte("cyan", 0.0042, "Left", nil, {x = CARTE.x1 + 0.0020, y = 0.0755, f = "GAIN %+.0f", p = {"S_WXR_GAIN", "S_WXR_MODE"}, c = {{"parameter_in_range", 1, 0.5, 9}}})
 forme("blanc", {{av.x, 0.0640}, {av.x + 0.0030, 0.0700}, {av.x - 0.0030, 0.0700}})
 texte("gris", 0.0050, "Right", "RANGE", {x = 0.0350, y = 0.1045})
 texte("cyan", 0.0056, "Right", nil, {x = 0.0660, y = 0.1045, f = "%.0f NM", p = {"NAV_PORTEE"}})

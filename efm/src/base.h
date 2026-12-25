@@ -21,6 +21,7 @@ inline Vec operator+(Vec a, Vec b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
 inline Vec operator-(Vec a, Vec b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
 inline Vec operator*(Vec a, double k) { return {a.x * k, a.y * k, a.z * k}; }
 inline Vec croix(Vec a, Vec b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+inline double point(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 // table de points (x croissants), interpolation droite
 template <int N> double table(const double (&t)[N][2], double x) {
 	if (x <= t[0][0]) return t[0][1];

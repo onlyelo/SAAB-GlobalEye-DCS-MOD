@@ -742,3 +742,5 @@ device_commands["T_ACQUITTER"] = 3940
 device_commands["T_PORTE"] = 3941
 device_commands["T_DEMARRAGE_AUTO"] = 3942
 device_commands["T_ARRET_AUTO"] = 3943
+device_commands["T_SIEGE_HAUT"] = 3944
+device_commands["T_SIEGE_BAS"] = 3945

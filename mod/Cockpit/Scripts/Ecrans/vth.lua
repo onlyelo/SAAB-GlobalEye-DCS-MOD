@@ -1,14 +1,20 @@
 -- VTH de base : tout est posé sur le monde réel (horizon, vecteur vitesse, pente). Milliradians, x à droite, y vers le bas.
-DALLE_L, DALLE_H, LARGEUR = 460, 430, 460
+DALLE_L, DALLE_H, LARGEUR = 1180, 600, 1180
 dofile(LockOn_Options.script_path.."Ecrans/briques.lua")
 dofile(LockOn_Options.script_path.."Ecrans/reglages_vth.lua") -- CALAGE_X, CALAGE_Y : axe de l'avion vu dans le verre
+dofile(LockOn_Options.script_path.."camera_avant.lua")
 local V, DEG = "vert", 1000 * math.rad(1)
 PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
+	if CAMERA > 0 then for i, nom in ipairs(CAMERA_IMAGES) do IMAGE(nom, -440 + ((i - 1) % 4) * 220, i > 4 and 10 or -140, 210, 120) TEXTE(V, -430 + ((i - 1) % 4) * 220, i > 4 and 140 or -150, 16, "g", string.upper(nom)) end end
 	-- horizon et échelle de tangage
-	FENETRE(BORDS(-205, -260, 410, 380), function()
+	FENETRE(BORDS(-215, -250, 430, 480), function()
+		REPERE(0, 0, {rot = {"S_ROULIS", 1}}, function() REPERE(0, 0, {dy = {"H_TANG", 1}}, function()
+			for _, k in ipairs({-1, 1}) do RECT(V, k < 0 and -700 or 32, -0.8, 668, 1.6) end
+		end) end)
+	end)
+	FENETRE(BORDS(-215, -150, 430, 295), function() -- entre l'arc de gîte et la radiosonde
 		REPERE(0, 0, {rot = {"S_ROULIS", 1}}, function() REPERE(0, 0, {dy = {"H_TANG", 1}}, function()
 			for _, k in ipairs({-1, 1}) do
-				RECT(V, k < 0 and -700 or 32, -0.8, 668, 1.6)
 				for a = -90, 90, 5 do if a ~= 0 then
 					local y = -a * DEG
 					if a > 0 then RECT(V, k < 0 and -72 or 30, y - 0.6, 42, 1.2)
@@ -21,6 +27,8 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 			SI("H_PENTE3", 0.5, 1.5, function() for i = 0, 5 do for _, k in ipairs({-1, 1}) do RECT(V, k * (26 + i * 9) - 2.5, 3 * DEG - 0.6, 5, 1.2) end end TEXTE(V, 84, 3 * DEG, 9, "g", "-3.0") end)
 		end) end)
 	end)
+	-- piste synthétique : contour et axe de la vraie piste, posés sur le monde (calcul : efm/src/piste.h)
+	SI("H_PISTE", 0.5, 1.5, function() for k = 1, 5 do TRAIT_MOBILE(V, "H_PI"..k, k == 5 and 0.9 or 1.6, GAIN_TRAIT) end end)
 	-- axe de l'avion
 	RECT(V, -14, -0.7, 9, 1.4) RECT(V, 5, -0.7, 9, 1.4) RECT(V, -0.7, -9, 1.4, 5)
 	-- vecteur vitesse, accélération, écart de vitesse, directeur
@@ -32,8 +40,8 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 		SI("H_VIT_BAS", 0.5, 1.5, function() FENETRE(BORDS(-18, 0, 3, 34), function() REPERE(-16.5, 0, {dy = {"H_VIT_ERR", -1}}, function() RECT(V, -1, -40, 2, 40) end) end) end)
 	end) end)
 	SI("S_FD", 0.5, 1.5, function() SI("E_VECTEUR", 0.5, 1.5, function() REPERE(0, 0, {dx = {"H_FD_X", 1}, dy = {"H_FD_Y", -1}}, function() CERCLE(V, 0, 0, 3, 1.4) end) end) end)
-	-- le reste n'est pas posé sur le monde : remonté pour rester au-dessus du bord bas du verre
-	REPERE(0, -86, {}, function() K = 1.5
+	-- le reste n'est pas posé sur le monde : centré sur l'axe de l'avion
+	REPERE(0, 0, {}, function() K = 1.5
 	-- gîte
 	ARC(V, 0, 0, 104, -30, 30, 1.2)
 	for _, a in ipairs({-30, -20, -10, 0, 10, 20, 30}) do local x1, y1 = POL(0, 0, 104, a) local x2, y2 = POL(0, 0, a % 30 == 0 and 111 or 108, a) TRAIT(V, x1, y1, x2, y2, 1.2) end

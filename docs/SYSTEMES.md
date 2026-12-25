@@ -248,13 +248,23 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Clavier du FMS** (`Systems/fms.lua`) : points par nom, coordonnées ou relèvement/distance, ajout, suppression, altitude, approche ILS. Contrôle : `luae outils/essai_fms.lua`.
 - **Énergie** (`energie.h`, `moteurs.h`) : moteurs, APU, 4 générateurs, batteries, 3 circuits hydrauliques, carburant, air et pressurisation, antigivrage, incendie. Pannes de l'éditeur de mission : essayées au banc, pas dans DCS.
 - **Écrans** : vol (×2), moteurs et alertes, navigation, 14 pages systèmes sur l'écran du bas (10 vues en jeu), secours, bandeau, VTH, 5 consoles opérateurs.
+- **Petits systèmes du poste** (`poste.h`, au banc : `banc.exe boutons` ; pas encore essayés en jeu) : trois centrales à inertie (OFF, NAV, ATT, OFF à chaque appui ; assiette après 20 s, cap après 2 min à l'arrêt), trois sources de données air dont les sondes givrent, réversions, instrument de secours autonome, oxygène et hypoxie, vitres et essuie-glaces, générateur et barre de secours, disjoncteurs, allumage continu, ventilation moteur, signaux cabine, enregistreurs, balises, porte du poste, réglages du radar météo, état de la liaison de données. Noms de panne ajoutés pour l'éditeur : `irs_1` à `irs_3`, `adc_1`, `adc_2`.
+- **Réversions d'écrans** : `Systems/ecrans.lua` choisit la vue (`VUE_ECRAN_1`, `3`, `4`), `Ecrans/commun_page.lua` charge toutes les vues de l'écran. Menu des pages de l'écran du bas : touches MENU, DISPLAY, BACK, ENTER du pylône.
 - **Sons** : 22 annonces en anglais (sol, décrochage, pente, hauteurs de 1000 à 10 ft…), carillons rouge et ambre, coupure du pilote auto, altitude choisie. Fabriqués par `node outils/sons/generer.mjs` (voix de Windows), joués par `Systems/alarmes.lua`. Le jeu confirme leur lecture ; volume et rendu jamais écoutés.
 - **Équipage** : 7 places (Alt gauche + P). Partage du poste : `Systems/reseau.lua`, coupé par défaut.
 
+- **Éclairage du poste** : `Systems/eclairage.lua` donne `RETRO_<zone>` (arguments 8001 à 8005 devant, 8011 à 8015 pour les consoles, 8021 à 8025 pour leurs petits afficheurs). L'exporteur sépare les gravures en une pièce par zone (`zone()` dans `scripts/edm/exporter.py`, même règle dans `generer_cockpit.mjs`). Un bouton à voyant reçoit le plus fort des deux : allumé 1, rétroéclairé 0,3 x zone (`commun.lua`).
+- **Piste synthétique** : `Systems/pistes.lua` lit les pistes de la carte (`Terrain.getRunwayList`) et choisit celle où l'avion se présente (celle de l'ILS réglé d'abord) ; `efm/src/piste.h` la projette vue de l'œil du pilote, `vth.lua` la trace. Effacée sous 20 m au-dessus du seuil.
+- **Siège** : impulsions des commandes de vue 484 / 485 / 483 (`touches.lua`), avec courant.
+- **Caméra avant** : `camera_avant.lua`, coupée (`CAMERA = 0`) ; `1` affiche une mire des images que le jeu pourrait fournir.
+
 ### Limites connues
-- Boutons encore sans effet : `node outils/essai/boutons_sans_effet.mjs` les liste (surtout panneaux audio, radios et interphones des consoles, réversions, oxygène, essuie-glaces, sièges).
+- Boutons encore sans effet : `node outils/essai/boutons_sans_effet.mjs` les liste (il ne reste que les consoles des opérateurs ; caches et mobilier ne comptent pas).
+- Essuie-glaces : calculés, mais aucun balai animé dans les modèles. Porte du poste : animée dans le modèle (argument 1704), reste à la relier par `jauge(1704, "S_PORTE_POSTE", 0, 1)` dans `generer_cockpit.mjs`.
+- Radar météo : mode, site et gain affichés, aucun écho dessiné.
 - Radar, écoute, tourelle et Liaison 16 : consoles alimentées et reliées à leurs boutons, mais **aucune piste ni image réelle** pour l'instant (« NO TRACK »).
-- Radios : fréquences affichées, pas reliées aux radios de DCS.
+- Radios : COM 1 et COM 2 reliées à DCS (`Radios/`, classe `avDefaultLuaRadio`, réglées par `Systems/radio.lua`), **essayées hors jeu seulement**. Chercher « radio : » dans `dcs.log`. En cas de plantage au chargement : `RADIOS_DU_JEU = false` dans `Radios/reglages_radio.lua`.
+- VHF 3, HF, SATCOM, DME, MKR, ADF, haut-parleur, masque, transpondeur : choix publiés et affichés, sans effet dans DCS.
 - Petits afficheurs des consoles arrière (horloge 02:14:37, alimentation) : images fixes, qui restent allumées sans courant.
 - Boutons « ALARME / ATTENTION » du bandeau : écrits en français dans la texture 3D.
 

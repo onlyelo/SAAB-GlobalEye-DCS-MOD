@@ -14,6 +14,7 @@ local function volets(k) -- 0, 6, 16, 30 degrés
 	local n = math.floor(lire("LEVIER_VOLETS") * 3 + 0.5) + k
 	geste("LEVIER_VOLETS", math.max(0, math.min(3, n)) / 3)
 end
+local function eclairage(v) tous(v, "ECLAIRAGE_PYLONE", "ECLAIRAGE_PLAFOND", "ECLAIRAGE_BANDEAU", "LAT_G_ECLAIRAGE_PLANCHE", "LAT_D_ECLAIRAGE_PLANCHE") end
 local function dire(t) print_message_to_user(t, 6) end
 
 -- Une étape : faire(), puis attendre {pret() ou durée}, limite en secondes.
@@ -29,6 +30,10 @@ end
 local function preparation()
 	return {
 		{faire = function() dire("Démarrage auto : batteries") tous(1, "BATTERIE_AV", "BATTERIE_AR", "FREIN_PARC", "FEU_NAV") tous(0, "MANETTE_GAZ_G", "MANETTE_GAZ_D") end, duree = 3},
+		{faire = function()
+			for i = 1, 3 do if h("S_IRS"..i):get() < 0.5 then appui("CALAGE_IRS_"..i) end end -- centrales : alignées avant la fin du démarrage
+			tous(1, "OXYGENE_EQUIPAGE", "OXYGENE_PASSAGERS", "PORTE_POSTE_VERROU") tous(0, "SIGNE_CEINTURE", "SIGNE_FUMEE", "ISSUES_SECOURS")
+		end, duree = 0.5},
 		{faire = function() if h("S_APU"):get() < 90 then dire("Démarrage auto : groupe auxiliaire (APU)") geste("APU_MARCHE", 1) end end, duree = 0.7},
 		{faire = function() geste("APU_MARCHE", 0) end, pret = function() return h("S_APU"):get() > 95 end, limite = 90},
 		{faire = function() tous(1, "GENERATEUR_APU", "FEU_BALISE") for _, p in ipairs(POMPES) do tous(0.1, p) end end, duree = 4},
@@ -38,17 +43,19 @@ local function joindre(...) local r = {} for _, l in ipairs({...}) do for _, e i
 local function demarrage_auto()
 	return joindre(preparation(), moteur("D"), moteur("G"), {
 		{faire = function()
-			tous(1, "GENERATEUR_1", "GENERATEUR_2", "GENERATEUR_3", "GENERATEUR_4", "DEGIVRAGE_SONDES", "SERVITUDE_MISSION", "RADAR_MISSION", "OPTRONIQUE_MISSION", "LIAISON_16", "AUTOPROTECTION", "REFROIDISSEMENT_MISSION", "PHARE_ROULAGE", "FEU_ECLAT")
+			tous(1, "GENERATEUR_1", "GENERATEUR_2", "GENERATEUR_3", "GENERATEUR_4", "DEGIVRAGE_SONDES", "DEGIVRAGE_PB_G", "DEGIVRAGE_PB_D", "SERVITUDE_MISSION", "RADAR_MISSION", "OPTRONIQUE_MISSION", "LIAISON_16", "AUTOPROTECTION", "REFROIDISSEMENT_MISSION", "PHARE_ROULAGE", "FEU_ECLAT")
 			tous(0.1, "NOSE_STEER", "RADAR_METEO_MODE") tous(0.4, "TCAS")
 			if h("S_YD"):get() < 0.5 then appui("PA_YD") end
 		end, duree = 4},
-		{faire = function() tous(0, "GENERATEUR_APU") geste("APU_MARCHE", -1) tous(0.6667, "LEVIER_VOLETS") dire("Démarrage auto terminé. Volets 16, frein de parc serré.") end, duree = 1},
+		{faire = function() if lire("ECLAIRAGE_PYLONE") < 0.05 then eclairage(0.6) end tous(0, "GENERATEUR_APU") geste("APU_MARCHE", -1) tous(0.6667, "LEVIER_VOLETS") dire("Démarrage auto terminé. Volets 16, frein de parc serré.") end, duree = 1},
 	})
 end
 local function arret_auto()
+	local function centrales() for i = 1, 3 do if h("S_IRS"..i):get() > 0.5 then appui("CALAGE_IRS_"..i) end end end -- NAV, ATT, OFF : deux appuis au plus
 	return {
 		{faire = function() dire("Arrêt auto") tous(1, "FREIN_PARC") tous(0, "MANETTE_GAZ_G", "MANETTE_GAZ_D", "LEVIER_VOLETS", "LEVIER_SPOILERS", "INVERSEUR_G", "INVERSEUR_D", "PHARE_G", "PHARE_D", "PHARE_NEZ", "PHARE_ROULAGE", "FEU_ECLAT") end, duree = 3},
-		{faire = function() tous(0, "RADAR_MISSION", "OPTRONIQUE_MISSION", "LIAISON_16", "AUTOPROTECTION", "SERVITUDE_MISSION", "DEGIVRAGE_SONDES", "MOTEUR_G_MARCHE", "MOTEUR_D_MARCHE") end, duree = 12},
+		{faire = function() tous(0, "RADAR_MISSION", "OPTRONIQUE_MISSION", "LIAISON_16", "AUTOPROTECTION", "SERVITUDE_MISSION", "DEGIVRAGE_SONDES", "DEGIVRAGE_PB_G", "DEGIVRAGE_PB_D", "OXYGENE_EQUIPAGE", "OXYGENE_PASSAGERS", "MOTEUR_G_MARCHE", "MOTEUR_D_MARCHE") tous(-1, "SIGNE_CEINTURE", "SIGNE_FUMEE", "ISSUES_SECOURS") end, duree = 12},
+		{faire = centrales, duree = 0.6}, {faire = centrales, duree = 0.6},
 		{faire = function() for _, p in ipairs(POMPES) do tous(0, p) end tous(0, "NOSE_STEER", "GENERATEUR_1", "GENERATEUR_2", "GENERATEUR_3", "GENERATEUR_4", "GENERATEUR_APU", "FEU_BALISE", "FEU_NAV") geste("APU_MARCHE", -1) end, duree = 3},
 		{faire = function() tous(0, "BATTERIE_AV", "BATTERIE_AR") dire("Arrêt terminé.") end, duree = 1},
 	}
@@ -101,10 +108,7 @@ local APPUIS = {
 		local n = a and 0 or r and 2 or 1
 		tous(n > 0 and 1 or 0, "PHARE_ROULAGE") tous(n > 1 and 1 or 0, "PHARE_G", "PHARE_D", "PHARE_NEZ")
 	end,
-	T_ECLAIRAGE = function()
-		local v = lire("ECLAIRAGE_PYLONE") > 0.05 and 0 or 0.6
-		tous(v, "ECLAIRAGE_PYLONE", "ECLAIRAGE_PLAFOND", "ECLAIRAGE_BANDEAU", "LAT_G_ECLAIRAGE_PLANCHE", "LAT_D_ECLAIRAGE_PLANCHE")
-	end,
+	T_ECLAIRAGE = function() eclairage(lire("ECLAIRAGE_PYLONE") > 0.05 and 0 or 0.6) end,
 	T_ACQUITTER = function() appui("ALARME_ROUGE_G") appui("ALARME_AMBRE_G") end,
 	T_PORTE = function() if au_sol() then h("PORTE_OUVERTE"):set(h("PORTE_OUVERTE"):get() > 0.5 and 0 or 1) end end,
 	T_DEMARRAGE_AUTO = function() if suite then suite = nil dire("Démarrage auto interrompu") else lancer(demarrage_auto()) end end,
@@ -118,8 +122,20 @@ function sur_ordre(id, v)
 	if ORDRES[nom] then ORDRES[nom](v) elseif v > 0.5 then APPUIS[nom]() end
 end
 
+-- Hauteur du siège : on déplace le point de vue par petites impulsions (484 monte, 485 descend, 483 arrête), tant que la touche est tenue.
+local siege, pas = 0, 0
+ORDRES.T_SIEGE_HAUT = function(v) siege = v > 0.5 and 1 or 0 end
+ORDRES.T_SIEGE_BAS = function(v) siege = v > 0.5 and -1 or 0 end
+local function bouger_siege()
+	if siege ~= 0 and h("ALIM_BARRE_SEC"):get() > 0.5 then
+		if pas % 4 == 0 then dispatch_action(nil, siege > 0 and 484 or 485) elseif pas % 4 == 1 then dispatch_action(nil, 483) end
+		pas = pas + 1
+	elseif pas > 0 then dispatch_action(nil, 483) pas = 0 end
+end
+
 local pret = false
 function sur_temps()
+	bouger_siege()
 	if not pret then pret = true h("POSTE_PRET"):set(1) end
 	for i = #relache, 1, -1 do
 		local r = relache[i]

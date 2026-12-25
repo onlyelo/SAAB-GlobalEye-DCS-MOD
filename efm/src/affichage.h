@@ -1,6 +1,7 @@
 // Positions prêtes à dessiner pour les écrans et la VTH (E_*, H_*) : calculées ici pour bouger sans à-coups.
 #pragma once
 #include "sorties.h"
+#include "piste.h"
 inline void affichage() {
 	Etat& e = A.e; double cas = std::max(0.0, e.cas * KT), alt = P.alt_baro, PV = 5, PA = 0.42, PXR = 15 * DEG;
 	auto lim = [](double v, double m) { return borner(v, -m, m); };
@@ -35,12 +36,13 @@ inline void affichage() {
 	static Param* pm[2][3]; for (int i : {0, 1}) { if (!pm[i][0]) { std::string c = i ? "_D" : "_G"; pm[i][0] = &param("E_N1" + c); pm[i][1] = &param("E_ITT" + c); pm[i][2] = &param("E_N1C" + c); } pm[i][0]->ecrire(-borner(A.m[i].n1 / 110, 0, 1) * A0); pm[i][1]->ecrire(-borner(A.m[i].itt / 1000, 0, 1) * A0); pm[i][2]->ecrire(-borner(A.m[i].n1_cde / 110, 0, 1) * A0); }
 	ECRIRE("E_N1_MAX", -borner(nm / 110, 0, 1) * A0);
 	// ---- VTH : tout est en milliradians autour de l'axe de l'avion, x à droite, y vers le haut
-	double fx = (der * cg - dv * sg) * 1000, fy = (der * sg + dv * cg) * 1000, LX = 210, LY = 150;
+	double fx = (der * cg - dv * sg) * 1000, fy = (der * sg + dv * cg) * 1000, LX = 210, LY = 200;
 	ECRIRE("H_TANG", tang * 1000); ECRIRE("H_FPV_X", lim(fx, LX)); ECRIRE("H_FPV_Y", borner(fy, -LY, LY)); ECRIRE("H_FPV_LIM", fabs(fx) > LX || fabs(fy) > LY);
 	double gx = P.fd_r * RAD * 160, gy = P.fd_t * RAD * 1000; ECRIRE("H_FD_X", lim(lim(fx, LX) + lim(gx, 60), LX)); ECRIRE("H_FD_Y", borner(borner(fy, -LY, LY) + lim(gy, 90), -LY, LY));
 	ECRIRE("H_ACC", lim(P.vdot / G0 * 1000 * 0.5, 60)); ECRIRE("H_VIT_ERR", lim((cas - consigne_cas()) * 1.6, 32)); ECRIRE("H_VIT_HAUT", cas - consigne_cas() > 1); ECRIRE("H_VIT_BAS", cas - consigne_cas() < -1);
 	ECRIRE("H_CAP", e.cap * RAD * 1000); double base = floor(P.cap_mag / 5) * 5; ECRIRE("H_CAP_RESTE", -(P.cap_mag - base) * RAD * 1000); static Param* pc[11]; for (int i = 0; i < 11; i++) { if (!pc[i]) pc[i] = &param("H_CAP_" + std::to_string(i + 1)); double v = angle360(floor(P.cap_mag / 10) * 10 + (i - 5) * 10); pc[i]->ecrire(v < 1 ? 36 : v / 10); }
 	ECRIRE("H_CAP_RESTE10", -(P.cap_mag - floor(P.cap_mag / 10) * 10) * RAD * 1000); ECRIRE("H_BUG_CAP", lim(angle180(P.cap - P.cap_mag) * RAD * 1000, 150));
-	// piste dessinée sur le monde réel : centre du seuil vu de l'avion, repères de pente à 3°
+	// piste dessinée sur le monde réel, repères de pente à 3°
+	piste_synthetique();
 	ECRIRE("H_PENTE3", ils && !A.sol && (P.arme_loc || P.lat == LAT_LOC || P.ver == VER_GS || A.volets > 10));
 }

@@ -25,6 +25,14 @@ creators[devices["RADIO"]] = {"avLuaDevice", LockOn_Options.script_path.."System
 creators[devices["RESEAU"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/reseau.lua"}
 creators[devices["TOUCHES"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/touches.lua"}
 creators[devices["TRAIN"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/train.lua"}
+-- Radios du jeu (réglées par Systems/radio.lua), coupées par RADIOS_DU_JEU = false
+dofile(LockOn_Options.script_path.."Radios/reglages_radio.lua")
+if RADIOS_DU_JEU then
+	creators[devices["COM1"]] = {"avDefaultLuaRadio", LockOn_Options.script_path.."Radios/radio_1.lua", {devices["INTERCOM"], devices["ELEC_RADIO"]}}
+	creators[devices["COM2"]] = {"avDefaultLuaRadio", LockOn_Options.script_path.."Radios/radio_2.lua", {devices["INTERCOM"], devices["ELEC_RADIO"]}}
+	creators[devices["INTERCOM"]] = {"avIntercom", LockOn_Options.script_path.."Radios/interphone.lua", {devices["COM1"], devices["COM2"]}}
+	creators[devices["ELEC_RADIO"]] = {"avSimpleElectricSystem", LockOn_Options.script_path.."Radios/courant.lua"}
+end
 indicators = {}
 local function ecran(nom)
 	indicators[#indicators + 1] = {"ccIndicator", LockOn_Options.script_path.."Ecrans/"..nom.."/init.lua", nil,
@@ -44,7 +52,7 @@ ecran("AFF_PA_3") -- 0.046 x 0.013 m
 ecran("AFF_PA_4") -- 0.046 x 0.013 m
 ecran("AFF_RADIO_G") -- 0.052 x 0.044 m
 ecran("AFF_RADIO_D") -- 0.052 x 0.044 m
-ecran("VERRE_VISEUR") -- 0.208 x 0.1942 m
+ecran("VERRE_VISEUR") -- 0.3401 x 0.194 m
 -- ecran("ECRAN_TABLETTE_G") -- 0.236 x 0.174 m
 -- ecran("ECRAN_TABLETTE_D") -- 0.236 x 0.174 m
 ecran("ECRAN_OP_1") -- 0.64 x 0.42 m

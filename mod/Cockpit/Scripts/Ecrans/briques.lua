@@ -10,23 +10,24 @@ local HAUTEUR = DALLE_H / K
 HUD = HUD or false
 local TEINTES = {fond = {5, 9, 13}, pan = {12, 21, 28}, pan2 = {23, 39, 51}, trait = {58, 80, 95}, gris = {154, 169, 180}, blanc = {240, 244, 246}, vert = {65, 227, 116},
 	cyan = {65, 205, 245}, mag = {242, 112, 232}, ambre = {255, 178, 46}, rouge = {255, 74, 61}, ciel = {37, 115, 196}, terre = {116, 72, 31}, noir = {0, 0, 0}, choix = {31, 86, 115},
-	piste = {85, 96, 106}, vtf = {18, 61, 36}, rgf = {74, 20, 16}, ruban = {11, 24, 34}, jaune = {255, 225, 90}, bleu = {92, 200, 255}}
+	piste = {85, 96, 106}, vtf = {18, 61, 36}, rgf = {74, 20, 16}, ruban = {11, 24, 34}, jaune = {255, 225, 90}, bleu = {92, 200, 255}, voile = {0, 0, 0, 70}}
 if HUD then TEINTES.vert = {30, 255, 70} end
 local M, F, COUL = {}, {}, {}
 for k, c in pairs(TEINTES) do
 	local v = {}
 	for i = 1, 3 do v[i] = math.floor(255 * (c[i] / 255) ^ 2.2 + 0.5) end -- le jeu éclaircit les teintes : on les donne assombries d'autant
-	v[4] = 255
+	v[4] = c[4] or 255
 	COUL[k] = v
 	M[k] = MakeMaterial("arcade.tga", v)
 end
 local function police(k) F[k] = F[k] or MakeFont({used_DXUnicodeFontData = "font_cockpit_usa"}, COUL[k]) return F[k] end
-local n, NIVEAU, CONDITIONS, GROUPE, ATTENTE = 0, 8, {}, nil, nil
+local n, NIVEAU, CONDITIONS, GROUPE, ATTENTE = 0, 8, VUE and {VUE} or {}, nil, nil -- VUE : condition de toute la page quand un écran en a plusieurs (commun_page.lua)
+local PREFIXE = ECRAN..(VUE and "_V"..VUE.n or "").."_"
 
 -- Conditions d'affichage en cours (page choisie, option…) : ajoutées à chaque élément. {nom, mini, maxi}
 local function finir(e, o)
 	n = n + 1
-	e.name = o.nom or (ECRAN.."_"..n)
+	e.name = o.nom or (PREFIXE..n)
 	e.h_clip_relation = o.decoupe or h_clip_relations.COMPARE
 	e.level = NIVEAU
 	e.use_mipfilter = true
@@ -152,6 +153,24 @@ function ETAT(x, y, h, a, p, cas, o)
 		for _, s in ipairs(o and o.si or {}) do si[#si + 1] = s end
 		TEXTE(c[2], x, y, h, a, c[1], {si = si, dans = o and o.dans})
 	end
+end
+-- image fournie par le jeu (caméra), en vert ; miroir : gauche et droite inversées
+function IMAGE(nom, x, y, w, h, miroir)
+	local e = CreateElement "ceTexPoly"
+	e.material = MakeMaterial(nom, {60, 255, 90, 255})
+	e.vertices = {{0, 0}, {w * K, 0}, {w * K, -h * K}, {0, -h * K}}
+	e.indices = {0, 1, 2, 0, 2, 3}
+	e.tex_coords = miroir and {{1, 0}, {0, 0}, {0, 1}, {1, 1}} or {{0, 0}, {1, 0}, {1, 1}, {0, 1}}
+	return poser(e, {x = x, y = y})
+end
+-- trait dont les deux bouts bougent : paramètres <p> (visible), <p>X1, <p>Y1, <p>X2, <p>Y2 (y vers le haut)
+function TRAIT_MOBILE(coul, p, e, gain)
+	local l = CreateElement "ceSimpleLineObject"
+	l.material = MakeMaterial(nil, COUL[coul]) -- matière sans image et tex_params obligatoires, sinon la ligne est invisible
+	l.width = e * K
+	l.vertices = {{0, 0}, {0, 1}}
+	l.tex_params = {{0, 0}, {1, 0}, {1, 1}}
+	return poser(l, {p = {p, p.."X1", p.."Y1", p.."X2", p.."Y2"}, c = {{"parameter_in_range", 0, 0.5, 1.5}, {"line_object_set_point_using_parameters", 0, 1, 2, gain, gain}, {"line_object_set_point_using_parameters", 1, 3, 4, gain, gain}}})
 end
 -- repère mobile : tout ce qui est dessiné dans la fonction bouge avec lui.
 -- m = {rot = {"P", échelle}, dx = {"P", px par unité}, dy = {"P", px par unité vers le bas}, si = …}

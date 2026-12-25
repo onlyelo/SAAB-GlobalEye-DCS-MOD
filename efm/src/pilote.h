@@ -8,7 +8,7 @@ struct Pilote {
 	bool ap = false, at = false, fd1 = false, fd2 = false; int lat = 0, ver = 0; bool arme_nav = false, arme_loc = false, arme_gs = false, demi = false;
 	double cap = 0, vit = 250, mach = 0.8, alt = 5000, vs = 0, crs1 = 0, crs2 = 0; bool en_mach = false, vit_man = true;
 	double assiette = 0, gite = 0, i_prof = 0, i_gau = 0, tang_cde = 0, gite_cde = 0, pente_cde = 0, fd_t = 0, fd_r = 0;
-	double pot = 0, vdot = 0, v_av = -1, alt_tenue = 0; bool at_poussee = false; double qnh = 1013.25, qnh_mer = 1013.25; bool std = false; double minima = 200;
+	double pot = 0, vdot = 0, v_av = -1, alt_tenue = 0; bool at_poussee = false; double qnh = 1013.25, qnh_mer = 1013.25; bool std = false; double minima = 200, mda = 500; bool minima_baro = false;
 	double cap_mag = 0, alt_baro = 0, vs_f = 0; double coupure_t = -9;
 	bool to() const { return ver == VER_TO || ver == VER_GA; }
 };
@@ -35,8 +35,13 @@ inline void boutons_pilote() {
 	if ((c = CRANS("PA_CRS2"))) P.crs2 = angle360(P.crs2 + c);
 	if ((c = CRANS("BARO_G") + CRANS("BARO_D"))) { P.std = false; P.qnh = borner(P.qnh + c, 940, 1060); }
 	if (APPUI("BARO_G_APPUI") || APPUI("BARO_D_APPUI")) { P.std = !P.std; if (P.std) P.qnh = 1013.25; else P.qnh = round(P.qnh_mer); }
-	if ((c = CRANS("MINIMA_G") + CRANS("MINIMA_D"))) P.minima = borner(P.minima + c * 10, 0, 2000);
-	bool alim = A.dc_sec || A.fige;
+	if ((c = CRANS("MINIMA_G") + CRANS("MINIMA_D"))) { if (P.minima_baro) P.mda = borner(P.mda + c * 10, 0, 15000); else P.minima = borner(P.minima + c * 10, 0, 2000); }
+	if (APPUI("MINIMA_G_APPUI") + APPUI("MINIMA_D_APPUI")) P.minima_baro = !P.minima_baro;       // hauteur radiosonde ou altitude barométrique
+	// appui sur les molettes de course : droit vers la balise (axe de l'ILS s'il est reçu, sinon point suivant)
+	auto direct = [&](double& crs) { if (LIRE("ILS_VU") > 0.5) crs = round(angle360(LIRE("ILS_CAP") + LIRE("NAV_ECART_MAG"))); else if (LIRE("NAV_POINT") > 0.5) crs = round(angle360(LIRE("NAV_RELEVEMENT"))); };
+	if (APPUI("PA_CRS1_APPUI")) direct(P.crs1);
+	if (APPUI("PA_CRS2_APPUI")) direct(P.crs2);
+	bool alim = (A.dc_sec && bord.att() && bord.air()) || A.fige;
 	auto base = [&] { if (!P.lat) { P.lat = LAT_ROLL; P.gite = fabs(e.gite) < 6 ? 0 : borner(e.gite, -30, 30); P.assiette = 0; } if (!P.ver) { P.ver = VER_PIT; P.pente_cde = e.pente; } };
 	if (APPUI("PA_FD1")) { P.fd1 = !P.fd1; if (P.fd1) base(); }
 	if (APPUI("PA_FD2")) { P.fd2 = !P.fd2; if (P.fd2) base(); }
@@ -56,6 +61,12 @@ inline void boutons_pilote() {
 	if (APPUI("PA_BANK")) P.demi = !P.demi;
 	if (APPUI("PA_SPD_MAN")) P.vit_man = !P.vit_man;
 	if (APPUI("ENT_TOGA")) { P.fd1 = P.fd2 = true; P.lat = LAT_HDG; P.cap = round(P.cap_mag); P.ver = A.sol ? VER_TO : VER_GA; P.at_poussee = true; if (!A.sol) couper_ap(); P.arme_loc = P.arme_gs = false; }
+	// SYNC du volant : les consignes tenues deviennent ce que fait l'avion à cet instant, sans couper le pilote auto
+	if ((APPUI("VOLANT_G_SYNC") + APPUI("VOLANT_D_SYNC")) && cds) {
+		if (P.lat == LAT_ROLL) P.gite = fabs(e.gite) < 3 ? 0 : borner(e.gite, -30, 30);
+		if (P.ver == VER_PIT) P.pente_cde = e.pente; else if (P.ver == VER_VS) P.vs = borner(round(P.vs_f * 60 / 100) * 100, -8000, 6000); else if (P.ver == VER_ALT || P.ver == VER_ALTS) { P.ver = VER_ALT; P.alt_tenue = P.alt_baro; }
+		else if (P.ver == VER_FLC || P.ver == VER_VNAV) { if (P.en_mach) P.mach = borner(round(e.mach * 200) / 200, 0.4, 0.88); else P.vit = borner(round(cas), 100, 340); }
+	}
 	// la commande de compensateur du volant change la consigne verticale quand le pilote auto tient l'avion
 	double tr = CDE("VOLANT_G_TRIM") + CDE("VOLANT_D_TRIM") - CDE("TRIM_STAB") + LIRE("ENT_TRIM_TANGAGE"); static double att = 0;
 	if (P.ap && fabs(tr) > 0.5 && (att -= e.dt) <= 0) { att = 0.18; if (P.ver == VER_VS) P.vs = borner(P.vs + (tr > 0 ? 100 : -100), -8000, 6000); else if (P.ver == VER_PIT) P.pente_cde = borner(P.pente_cde + (tr > 0 ? 0.25 : -0.25), -12, 15); else if (P.ver == VER_ALT || P.ver == VER_ALTS) { P.ver = VER_VS; P.vs = tr > 0 ? 100 : -100; } }
@@ -76,8 +87,9 @@ inline void pilote(double dt) {
 	double nz_dispo = 1.0;
 	// coupures automatiques
 	bool force = fabs(A.m_tan) > 0.35 || fabs(A.m_rou) > 0.45 || fabs(A.c_tan) > 0.5 || fabs(A.c_rou) > 0.5;
-	if (P.ap && (force || A.pousseur || A.autorite < 0.3 || !(A.dc_sec) || fabs(e.gite) > 50 || (A.sol && A.t_sol > 1))) couper_ap();
+	if (P.ap && (force || A.pousseur || A.autorite < 0.3 || !(A.dc_sec) || !bord.att() || !bord.air() || fabs(e.gite) > 50 || (A.sol && A.t_sol > 1))) couper_ap();
 
+	if (!bord.cap() && P.lat > LAT_ROLL) { P.lat = LAT_ROLL; P.gite = 0; P.arme_loc = P.arme_gs = false; }   // plus de cap : retour au maintien de l'inclinaison
 	// ---- latéral : gîte voulue
 	double gm = P.demi ? 15 : 27, but = 0;
 	bool ils = LIRE("ILS_VU") > 0.5; double loc = LIRE("ILS_LOC"), gs = LIRE("ILS_GS"), dist = LIRE("ILS_DIST"); // degrés, mètres
@@ -135,7 +147,7 @@ inline void pilote(double dt) {
 	ECRIRE("PA_ENGAGE", P.ap);
 	if (A.sol && A.t_sol > 2 && !P.to()) { P.lat = P.ver = 0; P.arme_loc = P.arme_gs = false; if (A.e.sol > 5) P.fd1 = P.fd2 = false; }
 	// ---- manettes automatiques
-	if (P.at && (!A.dc_sec || (A.gaz_bouge[0] && A.gaz_bouge[1] && !P.to()))) P.at = false;
+	if (P.at && (!A.dc_sec || !bord.air() || (A.gaz_bouge[0] && A.gaz_bouge[1] && !P.to()))) P.at = false;
 	A.gaz_bouge[0] = A.gaz_bouge[1] = false;
 	if (P.at) {
 		static double lent = 0; double L = (A.levier[0] + A.levier[1]) / 2, but_l = L; bool plein = P.to() || ((P.ver == VER_FLC || (P.ver == VER_VNAV)) && err_alt > 200), mini = (P.ver == VER_FLC || P.ver == VER_VNAV) && err_alt < -200;

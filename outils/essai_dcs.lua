@@ -11,10 +11,27 @@ _ = function(s) return s end
 local P = {}
 function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
 function make_default_activity() end
-function GetDevice() return {performClickableAction = function(_, i, v) n.gestes = (n.gestes or 0) + 1 if type(i) ~= "number" or type(v) ~= "number" then faute("geste faux", tostring(i), tostring(v)) end end} end
+-- Radios et interphone du jeu, simulés. Le jeu ne documente pas set_on_off : COM1 n'accepte ici que vrai/faux, COM2 que 1/0.
+JEU = {ordres = {}}
+local function fausse_radio(genre)
+	local r = {hz = 0, volume = 0, allumee = false}
+	function r:is_on() return r.allumee end
+	function r:set_on_off(v) if type(v) ~= genre then error("type refuse") end r.allumee = v == true or v == 1 end
+	function r:get_frequency() return r.hz end
+	function r:is_frequency_in_range(f) return f >= 118e6 and f <= 136.975e6 or f >= 225e6 and f <= 399.975e6 end
+	function r:set_frequency(f) if not r:is_frequency_in_range(f) or f % 25000 ~= 0 then faute("radio : frequence fausse", tostring(f)) end r.hz = f end
+	function r:set_volume(v) if v < 0 or v > 1 then faute("radio : volume faux", v) end r.volume = v end
+	function r:set_modulation(m) r.modulation = m end
+	return r
+end
+JEU.COM1, JEU.COM2 = fausse_radio("boolean"), fausse_radio("number")
+JEU.INTERCOM = {set_communicator = function(s, i) s.choix = i end, make_setup_for_communicator = function() end}
+JEU.ELEC_RADIO = {DC_Battery_on = function(s, v) s.batterie = v end, AC_Generator_1_on = function() end}
+function get_aircraft_mission_data(k) return k == "Radio" and {{channels = {127.5, 119.0, 500.0}}, {channels = {260.0, 243.0}}} or nil end
+function GetDevice(id) for k, o in pairs(JEU) do if devices and id == devices[k] then return o end end return {performClickableAction = function(_, i, v) n.gestes = (n.gestes or 0) + 1 if type(i) ~= "number" or type(v) ~= "number" then faute("geste faux", tostring(i), tostring(v)) end end} end
 function print_message_to_user() end
 function get_terrain_related_data(k) return k == "beacons" and "G:/DCS World/Mods/terrains/Caucasus/Beacons.lua" or nil end
-function dispatch_action(_, c, v) if type(v) ~= "number" or v ~= v or math.abs(v) > (c == 1602 and 7 or 1) then faute("ordre de vol hors limites", c, v) end n.ordres_vol = (n.ordres_vol or 0) + 1 end
+function dispatch_action(_, c, v) JEU.ordres[#JEU.ordres + 1] = c.."="..tostring(v) if c >= 483 and c <= 485 then v = v or 0 end if type(v) ~= "number" or v ~= v or math.abs(v) > (c == 1602 and 7 or 1) then faute("ordre de vol hors limites", c, v) end n.ordres_vol = (n.ordres_vol or 0) + 1 end
 function LoRegisterPanelControls() return {} end
 local jauges = {}
 local dessin = {[0] = 1} -- arguments du modèle extérieur (train sorti)
@@ -75,6 +92,24 @@ for _, g in ipairs(jauges) do
 end
 dofile(S.."device_init.lua")
 -- Systemes : on les charge un par un et on envoie toutes leurs commandes.
+-- Radios du jeu : leurs fichiers se chargent, le menu radio y trouve ce qu'il lui faut, et leurs liens existent.
+for nom, objet in pairs(JEU) do if nom ~= "ordres" then
+	local c = creators[devices[nom]]
+	creators[devices[nom]] = nil -- essayés ici, pas avec nos systèmes
+	for _, l in ipairs(c[3] or {}) do if type(l) ~= "number" then faute(nom, "lien vers un appareil inconnu") end end
+	local monde = setmetatable({}, {__index = _G})
+	monde.GetSelf = function() return objet end
+	monde.dofile = function(f) local l = assert(loadfile(f)) setfenv(l, monde) l() end
+	local ok, e = pcall(function() monde.dofile(c[2]) monde.post_initialize() monde.update() end)
+	if not ok then faute(nom, tostring(e)) end
+	if monde.need_to_be_closed ~= false then faute(nom, "script ferme par le jeu") end
+	if nom:find("^COM") and ok then
+		local g = monde.GUI
+		if type(g.displayName) ~= "string" or not g.AM or g.range or #g.ranges ~= 2 or g.ranges[1].min ~= 118e6 or g.ranges[2].max ~= 399.975e6 then faute(nom, "menu radio incomplet") end
+		if not (monde.innerNoise > 0 and monde.power > 0 and monde.agr.input_signal_deviation > 0) then faute(nom, "caracteristiques fausses") end
+	end
+	n.radios_du_jeu = (n.radios_du_jeu or 0) + 1
+end end
 for id, c in pairs(creators) do
 	n.systemes = (n.systemes or 0) + 1
 	local ecoute, D = {}, {}
@@ -111,8 +146,65 @@ for id, c in pairs(creators) do
 		end
 	end
 	if c[2]:find("eclairage") then
+		get_param_handle("ALIM_BARRE_SEC"):set(1)
 		for i in pairs(ecoute) do SetCommand(i, 1) end for i = 1, 60 do update() end
 		for i in pairs(ecoute) do local k = COMMANDES[i] if k.typ == "AXE" then n.molettes_lumiere = (n.molettes_lumiere or 0) + 1 if P["LUM_"..k.nom].v ~= 1 then faute(k.nom, "lampe non allumee") end end end
+	end
+	-- Radios : bandes, échange, canaux, courant, émission unique, écoute, alternat, appels, transpondeur.
+	if c[2]:find("radio%.lua") then
+		dofile(c[2]) get_param_handle("ALIM_BARRE_SEC"):set(1) get_param_handle("ALIM_BARRE_2"):set(1) get_param_handle("INVITE"):set(0) post_initialize()
+		local N = {} for i, k in pairs(COMMANDES) do if k.systeme == "RADIO" then N[k.nom] = i end end
+		local function v(k) return P[k] and P[k].v end
+		local function passer(s) for i = 1, s * 20 do update() end end
+		local function appui(nom, s) SetCommand(N[nom], 1) passer(s or 0.1) SetCommand(N[nom], 0) passer(0.1) end
+		local function voir(titre, lu, attendu) n.essais_radio = (n.essais_radio or 0) + 1 if type(lu) == "number" and math.abs(lu - attendu) > 0.0001 or type(lu) ~= "number" and lu ~= attendu then faute("radio :", titre, tostring(lu), "au lieu de", tostring(attendu)) end end
+		passer(1)
+		voir("canal 1 de la mission", v("RADIO1_ACTIVE"), 127.5) voir("COM 1 du jeu", JEU.COM1.hz, 127.5e6) voir("COM 2 du jeu", JEU.COM2.hz, 260e6)
+		voir("COM 1 allumee", JEU.COM1.allumee, true) voir("COM 2 allumee", JEU.COM2.allumee, true) voir("volume", JEU.COM1.volume, 0.7)
+		local att = v("RADIO1_ATTENTE") SetCommand(N.RADIO_G_FREQ, 0.05) voir("un cran", v("RADIO1_ATTENTE"), att + 0.025)
+		for i = 1, 700 do passer(0.2) SetCommand(N.RADIO_G_FREQ, 0.05) end voir("la molette passe de VHF en UHF", v("RADIO1_ATTENTE"), 225 + (701 - (136.975 - 121.5) / 0.025 - 1) * 0.025)
+		appui("RADIO_G_FREQ_APPUI") voir("echange", v("RADIO1_ATTENTE"), 127.5) voir("frequence envoyee", JEU.COM1.hz, v("RADIO1_ACTIVE") * 1e6)
+		appui("RADIO_G_FREQ_APPUI", 0.8) voir("canaux", v("RADIO1_CANAL"), 1) SetCommand(N.RADIO_G_FREQ, 0.05) voir("canal 2", v("RADIO1_ATTENTE"), 119) voir("canal hors bande ignore", v("RADIO1_CANAL"), 2)
+		JEU.COM1.hz = 131e6 passer(1) voir("reglee par le menu du jeu", v("RADIO1_ACTIVE"), 131) voir("le menu radio garde la main", JEU.COM1.hz, 131e6)
+		appui("RADIO_SECOURS", 0.1) voir("secours relache", v("RADIO1_ACTIVE"), 131) SetCommand(N.RADIO_SECOURS, 1) passer(0.2) voir("secours VHF", JEU.COM1.hz, 121.5e6) voir("secours UHF", JEU.COM2.hz, 243e6) SetCommand(N.RADIO_SECOURS, 0) passer(0.2)
+		appui("AUDIO_G_18") voir("emission COM 2", v("EMIS_G_COM"), 2) voir("interphone", JEU.INTERCOM.choix, devices.COM2)
+		appui("AUDIO_G_01") voir("ecoute COM 1 coupee", JEU.COM1.volume, 0) appui("AUDIO_G_15") voir("on s'entend emettre", JEU.COM1.volume, 0.7) voir("une seule emission", v("EMIS_G"), 1) appui("AUDIO_G_01")
+		local alt = get_param_handle("CDE_VOLANT_G_ALTERNAT") JEU.ordres = {}
+		alt:set(1) passer(1) voir("parole", v("RADIO1_PAROLE"), 1) alt:set(0) passer(0.2) voir("alternat tenu", table.concat(JEU.ordres, " "), "1731=1 1731=0") JEU.ordres = {}
+		alt:set(1) passer(0.1) alt:set(0) passer(0.2) voir("alternat bref", table.concat(JEU.ordres, " "), "1731=1 1731=0 179=1") JEU.ordres = {}
+		appui("AUDIO_G_21") alt:set(1) passer(0.5) alt:set(0) passer(0.2) voir("cabine : rien sur les radios", #JEU.ordres, 0) appui("AUDIO_G_15")
+		get_param_handle("ALIM_BARRE_2"):set(0) passer(0.5) voir("COM 2 sans courant", JEU.COM2.allumee, false) voir("COM 1 garde le sien", JEU.COM1.allumee, true)
+		get_param_handle("ALIM_BARRE_SEC"):set(0) passer(0.5) voir("COM 1 sans courant", JEU.COM1.allumee, false) JEU.ordres = {} alt:set(1) passer(0.2) alt:set(0) passer(0.2) voir("radio morte : pas d'emission", #JEU.ordres, 0)
+		get_param_handle("ALIM_BARRE_SEC"):set(1) get_param_handle("ALIM_BARRE_2"):set(1) passer(0.5) voir("courant revenu", JEU.COM2.allumee, true)
+		appui("RADIO_D_NAV") voir("page NAV", v("RADIO_D_PAGE"), 3) appui("RADIO_D_FREQ_APPUI") voir("NAV a la main", v("NAV1_MANUEL"), 1) voir("NAV reglee", v("NAV1_ACTIVE"), 109.3) appui("RADIO_D_FREQ_APPUI", 0.8) voir("NAV automatique", v("NAV1_MANUEL"), 0)
+		appui("RADIO_D_ATC") voir("code", v("ATC_CODE"), 2000) appui("RADIO_D_FREQ_APPUI") voir("code echange", v("ATC_CODE"), 7000) passer(0.5) for i = 1, 8 do SetCommand(N.RADIO_D_FREQ, 0.05) passer(0.2) end voir("chiffres de 0 a 7", v("ATC1_ATTENTE"), 2010)
+		SetCommand(N.TCAS, 0.4) appui("RADIO_D_FREQ_APPUI", 0.8) voir("ident", v("ATC_IDENT"), 1) voir("mode", v("ATC_MODE"), 4) passer(19) voir("ident fini", v("ATC_IDENT"), 0)
+		local s = sons_joues appui("APPEL_CABINE") voir("carillon", sons_joues, s + 1) local vu = 0 for i = 1, 20 do update() vu = vu + v("LAMPE_APPEL_CABINE") end if vu == 0 then faute("radio : voyant d'appel") end
+		get_param_handle("APPEL_OP3"):set(0) passer(0.1) get_param_handle("APPEL_OP3"):set(1) passer(0.2) voir("appel d'un operateur", sons_joues, s + 2) voir("pas un appel de l'avant", v("APPEL_POSTE"), 0) get_param_handle("APPEL_OP3"):set(0)
+		appui("LAT_G_MICRO_MASQUE") SetCommand(N.LAT_G_MICRO_MASQUE, 1) passer(0.1) voir("masque", v("MASQUE_G"), 1) SetCommand(N.LAT_G_MICRO_MASQUE, 0)
+		-- place invitée : la radio du joueur suit les valeurs reçues
+		get_param_handle("INVITE"):set(1) get_param_handle("RADIO1_ACTIVE"):set(133.5) passer(0.5) voir("invite", JEU.COM1.hz, 133.5e6) get_param_handle("INVITE"):set(0)
+		for i, k in pairs(COMMANDES) do if k.systeme == "RADIO" then get_param_handle("CDE_"..k.nom):set(0) end end
+	end
+	-- Écrans du poste avant : réversions, menu des pages, pages latérales, viseur ; imprimante.
+	if c[2]:find("Systems/ecrans") then
+		local N = {} for i in pairs(ecoute) do N[COMMANDES[i].nom] = i end
+		local function v(k) return P[k].v end
+		local function voir(titre, lu, attendu) n.essais_ecrans = (n.essais_ecrans or 0) + 1 if lu ~= attendu then faute("ecrans :", titre, tostring(lu), "au lieu de", tostring(attendu)) end end
+		local function clic(k) SetCommand(N[k], 1) SetCommand(N[k], 0) update() end
+		for _, k in ipairs({"ALIM_BARRE_1", "ALIM_BARRE_2", "S_ATT_OK_G"}) do get_param_handle(k):set(1) end
+		get_param_handle("PAGE_BAS"):set(0) get_param_handle("MENU_BAS"):set(0) get_param_handle("PAGE_LAT_G"):set(0)
+		SetCommand(N.REV_EICAS, 0.1) SetCommand(N.REV_MFD, 0.1) update() voir("normal", v("VUE_ECRAN_1") + v("VUE_ECRAN_3") + v("VUE_ECRAN_4"), 0) voir("viseur", v("ALIM_VERRE_VISEUR"), 1)
+		SetCommand(N.REV_EICAS, 0) SetCommand(N.REV_MFD, 0.2) SetCommand(N.REV_ECRAN_D, 1) update() voir("EICAS a gauche", v("VUE_ECRAN_1"), 1) voir("carte a droite", v("VUE_ECRAN_3"), 2) voir("PFD en bas", v("VUE_ECRAN_4"), 1)
+		SetCommand(N.REV_EICAS, 0.1) SetCommand(N.REV_MFD, 0.1) SetCommand(N.REV_ECRAN_D, 0) SetCommand(N.VISEUR_BRAS, 1) update() voir("bras releve", v("ALIM_VERRE_VISEUR"), 0) SetCommand(N.VISEUR_BRAS, 0)
+		clic("CURSEUR_G_MENU") voir("menu", v("MENU_BAS"), 1) voir("sur la carte", v("MENU_CHOIX"), 16) clic("CURSEUR_D_ECRAN") clic("SYSTEME_28") clic("SYSTEME_27") voir("choix", v("MENU_CHOIX"), 17) voir("pas encore change", v("PAGE_BAS"), 0)
+		clic("CURSEUR_G_VALIDE") voir("page choisie", v("PAGE_BAS"), 17) voir("menu ferme", v("MENU_BAS"), 0) clic("CURSEUR_G_ECRAN") voir("page suivante", v("PAGE_BAS"), 18) clic("CURSEUR_G_RETOUR") voir("retour carte", v("PAGE_BAS"), 0)
+		clic("LAT_G_3") voir("page laterale", v("PAGE_LAT_G"), 3) clic("LAT_G_3") voir("resume", v("PAGE_LAT_G"), 0)
+	end
+	if c[2]:find("cabine") then
+		local texte get_param_handle("NAV_HEURE"):set("10:00") get_param_handle("CAS_N1"):set(3) get_param_handle("CAS_T1"):set("ESSAI") print_message_to_user = function(t) texte = t end
+		for i in pairs(ecoute) do if COMMANDES[i].nom == "IMPRIMANTE" then SetCommand(i, 1) SetCommand(i, 0) end end
+		if not texte or not texte:find("CAS  ESSAI") then faute("imprimante : compte rendu", tostring(texte)) end print_message_to_user = function() end
 	end
 	-- Postes operateur : une seule touche par groupe, pages, chrono, essai des voyants.
 	if c[2]:find("operateurs") then

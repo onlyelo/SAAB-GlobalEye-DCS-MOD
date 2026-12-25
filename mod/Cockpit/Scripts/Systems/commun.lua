@@ -9,6 +9,8 @@ local dt = 0.05
 make_default_activity(dt)
 local essai, courant = get_param_handle("ESSAI_LAMPES"), get_param_handle("ALIM_BARRE_SEC")
 local invite = get_param_handle("INVITE") -- 1 : poste recopié sur celui de la place 1 (Systems/reseau.lua), rien n'est calculé ici
+local RETRO_LAMPE = 0.3 -- un bouton rétroéclairé mais non allumé, par rapport à son voyant
+local retro = {}
 local valeur, nombre, lampe, allume, voy, miennes, dernier = {}, {}, {}, {}, {}, {}, {}
 local temps, depart = 0, nil
 for id, c in pairs(COMMANDES) do
@@ -19,7 +21,7 @@ for id, c in pairs(COMMANDES) do
 		valeur[c.nom]:set(c.defaut)
 		nombre[c.nom] = get_param_handle("NB_"..c.nom)
 		nombre[c.nom]:set(0)
-		if c.lampe then lampe[c.nom] = get_param_handle("LAMPE_"..c.nom); allume[c.nom] = false end
+		if c.lampe then lampe[c.nom] = get_param_handle("LAMPE_"..c.nom); allume[c.nom] = false; retro[c.nom] = get_param_handle("RETRO_"..c.zone) end
 		if c.voy then voy[c.nom] = get_param_handle("VOY_"..c.nom) end
 	end
 end
@@ -71,7 +73,7 @@ function update()
 	for nom, p in pairs(lampe) do
 		local v = allume[nom]
 		if voy[nom] then v = voy[nom]:get() > 0.5 end
-		p:set(sous_tension and (tous or v) and 1 or 0)
+		p:set(sous_tension and (tous or v) and 1 or retro[nom]:get() * RETRO_LAMPE)
 	end
 	if sur_temps then sur_temps(dt) end
 end

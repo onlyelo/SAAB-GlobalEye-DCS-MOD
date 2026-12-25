@@ -380,6 +380,7 @@ elements["PTR_POMPE_HYD_3B"] = crans(_("Pompe hydraulique 3b : ARRET / AUTO / MA
 elements["PTR_APU_MARCHE"] = rappel_haut(_("APU marche : ARRET / MARCHE / DEMARRAGE"), devices["MOTEURS"], device_commands["APU_MARCHE"], 1765)
 elements["PTR_PRESSURISATION_MODE"] = crans(_("Pressurisation mode : AUTO 1 / AUTO 2 / MANUEL"), devices["AIR"], device_commands["PRESSURISATION_MODE"], 1766, 0, 0.2, 0.1)
 elements["PTR_RADAR_MISSION"] = deux_positions(_("Radar mission : ARRET / MARCHE"), devices["MISSION"], device_commands["RADAR_MISSION"], 1767)
+elements["PTR_OPTRONIQUE_MISSION"] = deux_positions(_("Optronique mission : ARRET / MARCHE"), devices["MISSION"], device_commands["OPTRONIQUE_MISSION"], 1768)
 elements["PTR_LIAISON_16"] = deux_positions(_("Liaison 16 : ARRET / MARCHE"), devices["MISSION"], device_commands["LIAISON_16"], 1769)
 elements["PTR_AUTOPROTECTION"] = deux_positions(_("Autoprotection : ARRET / MARCHE"), devices["MISSION"], device_commands["AUTOPROTECTION"], 1770)
 elements["PTR_SERVITUDE_MISSION"] = deux_positions(_("Servitude mission : ARRET / MARCHE"), devices["ELECTRIQUE"], device_commands["SERVITUDE_MISSION"], 1771)

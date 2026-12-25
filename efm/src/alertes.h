@@ -16,7 +16,8 @@ inline std::vector<Alerte>& alertes_liste() {
 		{"DUAL ENGINE FAIL", ROUGE, [] { return !A.sol && !A.m[0].tourne && !A.m[1].tourne; }, 1},
 		{"HYD 1-2-3 LO PRESS", ROUGE, [] { return A.hyd[0] < 90 && A.hyd[1] < 90 && A.hyd[2] < 90 && (!A.sol || m_marche()); }, 3},
 		{"L ENG OIL PRESS", ROUGE, [] { return A.m[0].tourne && A.m[0].n2 > 50 && A.m[0].huile_p < 25; }, 4}, {"R ENG OIL PRESS", ROUGE, [] { return A.m[1].tourne && A.m[1].n2 > 50 && A.m[1].huile_p < 25; }, 4},
-		{"BATTERY ONLY", ROUGE, [] { return !A.sol && A.dc_bat && !A.dc[0] && !A.dc[1] && !A.ac_sec; }, 2},
+		{"BATTERY ONLY", ROUGE, [] { return !A.sol && A.dc_bat && !A.dc[0] && !A.dc[1] && (!A.ac_sec || bord.onduleur); }, 2},
+		{"DON OXY MASKS", ROUGE, [] { return !bord.protege && bord.hypoxie > 0.06; }, 0},
 		{"CONFIG FLAPS", ROUGE, [] { return gaz_decollage() && (A.volets < 5 || A.volets > 17); }, 0.3}, {"CONFIG STAB TRIM", ROUGE, [] { return gaz_decollage() && (A.stab < 0.5 || A.stab > 8.5); }, 0.3},
 		{"CONFIG SPOILERS", ROUGE, [] { return gaz_decollage() && LIRE("CDE_LEVIER_SPOILERS") > 0.05; }, 0.3}, {"PARKING BRAKE ON", ROUGE, [] { return gaz_decollage() && LIRE("CDE_FREIN_PARC") > 0.5; }, 0.3},
 		{"GEAR DISAGREE", ROUGE, [] { double v = LIRE("CDE_LEVIER_TRAIN") > 0.5 ? 0 : 1; return !A.sol && (fabs(A.jambe[0] - v) > 0.02 || fabs(A.jambe[1] - v) > 0.02 || fabs(A.jambe[2] - v) > 0.02); }, 25},
@@ -31,7 +32,7 @@ inline std::vector<Alerte>& alertes_liste() {
 		{"FUEL LO QTY", AMBRE, [] { return total_carb() < 1500; }, 3}, {"FUEL IMBALANCE", AMBRE, [] { return fabs(A.carb[0] - A.carb[1]) > 450; }, 4},
 		{"L FUEL PUMP OFF", AMBRE, [] { return A.m[0].tourne && !A.pompe_c[0]; }, 3}, {"R FUEL PUMP OFF", AMBRE, [] { return A.m[1].tourne && !A.pompe_c[1]; }, 3},
 		{"L PACK OFF", AMBRE, [] { return en_haut() && !A.pack[0]; }, 6}, {"R PACK OFF", AMBRE, [] { return en_haut() && !A.pack[1]; }, 6}, {"CABIN DIFF PRESS", AMBRE, [] { return A.cab_dp > 10.6 || A.cab_dp < -0.6; }, 2},
-		{"FLAPS FAIL", AMBRE, [] { return fabs(A.volets - CRANS_VOLETS[A.cran]) > 1; }, 30}, {"STAB TRIM FAIL", AMBRE, [] { return LIRE("CDE_STAB_COUPURE_G") > 0.5 && LIRE("CDE_STAB_COUPURE_D") > 0.5; }, 0.5},
+		{"FLAPS FAIL", AMBRE, [] { return fabs(A.volets - CRANS_VOLETS[A.cran]) > 1; }, 30}, {"STAB TRIM FAIL", AMBRE, [] { return !stab_libre(); }, 0.5},
 		{"BRAKES OVHT", AMBRE, [] { return A.frein_t[0] > 420 || A.frein_t[1] > 420; }, 1}, {"SPOILERS EXTENDED", AMBRE, [] { return !A.sol && A.e.hsol > 0 && A.e.hsol < 245 && LIRE("CDE_LEVIER_SPOILERS") > 0.05; }, 1},
 		{"YAW DAMPER OFF", AMBRE, [] { return en_haut() && A.yd < 0.5; }, 3}, {"AP DISCONNECT", AMBRE, [] { return A.e.t - P.coupure_t < 6 && P.coupure_t > 0; }, 0},
 		{"PITOT HEAT OFF", AMBRE, [] { return m_marche() && LIRE("CDE_DEGIVRAGE_SONDES") < 0.5; }, 6}, {"DOOR OPEN", AMBRE, [] { return LIRE("PORTE_OUVERTE") > 0.5 && m_marche(); }, 2},
@@ -41,8 +42,25 @@ inline std::vector<Alerte>& alertes_liste() {
 		{"NOSE STEER OFF", AVIS, [] { return A.sol && m_marche() && LIRE("CDE_NOSE_STEER") < 0.05; }, 3}, {"GPWS TERR INHIB", AVIS, [] { return LIRE("CDE_GPWS_TERRAIN") > 0.5; }, 0},
 		{"APU ON", STATUT, [] { return A.apu > 95; }, 0}, {"APU START", STATUT, [] { return A.apu_marche && A.apu <= 95; }, 0}, {"PARK BRAKE SET", STATUT, [] { return LIRE("CDE_FREIN_PARC") > 0.5 && !gaz_decollage(); }, 0},
 		{"EXT POWER ON", STATUT, [] { return A.ext; }, 0}, {"L ENG START", STATUT, [] { return A.m[0].demarreur; }, 0}, {"R ENG START", STATUT, [] { return A.m[1].demarreur; }, 0},
-		{"GND SPOILERS OUT", STATUT, [] { return A.sol_spo > 0.5; }, 0}, {"AUTOBRAKE ON", STATUT, [] { return A.autofrein; }, 0}, {"SEAT BELTS ON", STATUT, [] { return LIRE("CDE_SIGNE_CEINTURE") > 0.5; }, 0},
-		{"L COWL A/I ON", STATUT, [] { return LIRE("CDE_DEGIVRAGE_CAPOT_G") > 0.5; }, 0}, {"R COWL A/I ON", STATUT, [] { return LIRE("CDE_DEGIVRAGE_CAPOT_D") > 0.5; }, 0}, {"WING A/I ON", STATUT, [] { return LIRE("CDE_DEGIVRAGE_AILES") > 0.5; }, 0},
+		{"GND SPOILERS OUT", STATUT, [] { return A.sol_spo > 0.5; }, 0}, {"AUTOBRAKE ON", STATUT, [] { return A.autofrein; }, 0}, {"SEAT BELTS ON", STATUT, [] { return bord.ceinture; }, 0}, {"NO SMOKING ON", STATUT, [] { return bord.fumee; }, 0},
+		{"L COWL A/I ON", STATUT, [] { return bord.degivre_capot[0]; }, 0}, {"R COWL A/I ON", STATUT, [] { return bord.degivre_capot[1]; }, 0}, {"WING A/I ON", STATUT, [] { return bord.degivre_ailes; }, 0},
+		// centrales, données air
+		{"IRS 1 FAIL", AMBRE, [] { return bord.irs[0].panne; }, 1}, {"IRS 2 FAIL", AMBRE, [] { return bord.irs[1].panne; }, 1}, {"IRS 3 FAIL", AMBRE, [] { return bord.irs[2].panne; }, 1},
+		{"IRS 1 OFF", AMBRE, [] { return m_marche() && bord.irs[0].mode == IRS_OFF; }, 3}, {"IRS 2 OFF", AMBRE, [] { return m_marche() && bord.irs[1].mode == IRS_OFF; }, 3}, {"IRS 3 OFF", AMBRE, [] { return m_marche() && bord.irs[2].mode == IRS_OFF; }, 3},
+		{"IRS 1 ATT MODE", AVIS, [] { return bord.irs[0].mode == IRS_ATT; }, 2}, {"IRS 2 ATT MODE", AVIS, [] { return bord.irs[1].mode == IRS_ATT; }, 2}, {"IRS 3 ATT MODE", AVIS, [] { return bord.irs[2].mode == IRS_ATT; }, 2},
+		{"IRS ALIGNING", STATUT, [] { for (auto& c : bord.irs) if (c.mode == IRS_NAV && !c.cap && !c.panne) return true; return false; }, 0},
+		{"ADC 1 FAIL", AMBRE, [] { return !bord.adc[0]; }, 1}, {"ADC 2 FAIL", AMBRE, [] { return !bord.adc[1]; }, 1}, {"ADC 3 FAIL", AMBRE, [] { return !bord.adc[2]; }, 1},
+		// oxygène, vitres, air chaud
+		{"CREW OXY OFF", AMBRE, [] { return m_marche() && LIRE("CDE_OXYGENE_EQUIPAGE") < 0.5; }, 6}, {"CREW OXY LO PRESS", AMBRE, [] { return bord.oxy < 0.3; }, 1}, {"PAX MASKS DOWN", AMBRE, [] { return bord.masques_cabine; }, 0}, {"PAX OXY OFF", AVIS, [] { return en_haut() && LIRE("CDE_OXYGENE_PASSAGERS") < 0.5; }, 5},
+		{"L WSHLD ICE", AMBRE, [] { return bord.glace_pb[0] > 0.3; }, 1}, {"R WSHLD ICE", AMBRE, [] { return bord.glace_pb[1] > 0.3; }, 1}, {"L WSHLD HEAT OFF", AVIS, [] { return en_haut() && !bord.chauffe_pb[0]; }, 8}, {"R WSHLD HEAT OFF", AVIS, [] { return en_haut() && !bord.chauffe_pb[1]; }, 8},
+		{"L BLEED LEAK", AMBRE, [] { return bord.fuite_air[0] || bord.essai_fuite; }, 0.8}, {"R BLEED LEAK", AMBRE, [] { return bord.fuite_air[1] || bord.essai_fuite; }, 0.8}, {"WIPER SPEED", AVIS, [] { return bord.essuie_vite; }, 0.5}, {"WIPERS ON", STATUT, [] { return bord.essuie_marche[0] || bord.essuie_marche[1]; }, 0},
+		// électricité, moteurs, stabilisateur
+		{"GEN OVERLOAD", AMBRE, [] { for (double c : A.charge) if (c > 144) return true; return false; }, 3}, {"EMER GEN ON", AVIS, [] { return bord.gen_secours; }, 0}, {"EMER BUS ON BATT", AVIS, [] { return bord.onduleur; }, 0},
+		{"STAB CH 1 OFF", AVIS, [] { return LIRE("CDE_STAB_COUPURE_G") > 0.5 && stab_libre(); }, 0.5}, {"STAB CH 2 OFF", AVIS, [] { return LIRE("CDE_STAB_COUPURE_D") > 0.5 && stab_libre(); }, 0.5},
+		{"CONT IGNITION ON", STATUT, [] { return LIRE("CDE_ALLUMAGE") > 0.5; }, 0}, {"ENG CRANK ON", STATUT, [] { return LIRE("CDE_VENTILATION_MOTEUR") > 0.5; }, 0},
+		// cabine et mission
+		{"ELT ON", AMBRE, [] { return bord.elt; }, 0}, {"LOCATOR BEACON ON", AMBRE, [] { return bord.balise; }, 0}, {"EMER LTS OFF", AMBRE, [] { return m_marche() && LIRE("CDE_ISSUES_SECOURS") < -0.5; }, 5}, {"EMER LTS ON", STATUT, [] { return bord.issues; }, 0},
+		{"CKPT DOOR OPEN", AVIS, [] { return m_marche() && bord.porte > 0.02; }, 1}, {"CKPT DOOR UNLKD", STATUT, [] { return !A.sol && !bord.porte_verrou && bord.porte < 0.02; }, 3}, {"DATALINK OFF", AVIS, [] { return LIRE("MISSION_ALIM") > 0.5 && LIRE("CDE_LIAISON_16") > 0.5 && !bord.liaison_voulue; }, 1},
 	};
 	return l;
 }
@@ -59,6 +77,7 @@ inline void alertes(double dt) {
 		if (!on && a.on) { bool r = false, m = false; for (auto& b : l) if (&b != &a && b.on && !b.vue) { r |= b.niveau == ROUGE; m |= b.niveau == AMBRE; } mr = mr && r; ma = ma && m; }
 		a.on = on;
 	}
+	if (APPUI("SYSTEME_32")) { mr = ma = false; for (auto& a : l) if (a.on) a.vue = true; }      // EFFACER ALARMES : acquitte tout
 	if (APPUI("ALARME_ROUGE_G") + APPUI("ALARME_ROUGE_D")) { mr = false; for (auto& a : l) if (a.on && a.niveau == ROUGE) a.vue = true; }
 	if (APPUI("ALARME_AMBRE_G") + APPUI("ALARME_AMBRE_D")) { ma = false; for (auto& a : l) if (a.on && a.niveau == AMBRE) a.vue = true; }
 	bool essai = OUI("ESSAI_ALARMES") || OUI("ESSAI_LAMPES"), clig = fmod(t, 0.7) < 0.42;
@@ -107,7 +126,8 @@ inline void voix(double dt) {
 		if (fabs(e.gite) > (ra > 150 ? 40 : 15)) dire(V_GITE, 4);
 		const int H[] = {1000, 500, 400, 300, 200, 100, 50, 40, 30, 20, 10};
 		if (haut || ra_av < 1100) for (int i = 0; i < 11; i++) if (ra_av > H[i] && ra <= H[i] && vs < -60 && A.t_vol > 40) dire(V_1000 + i, 8);
-		if (ra_av > P.minima && ra <= P.minima && vs < -60 && P.minima > 0 && A.t_vol > 40) dire(V_MINIMA, 20);
+		static double alt_av = 0; double h = P.minima_baro ? P.alt_baro : ra, hav = P.minima_baro ? alt_av : ra_av, mini = P.minima_baro ? P.mda : P.minima; alt_av = P.alt_baro;
+		if (hav > mini && h <= mini && vs < -60 && mini > 0 && A.t_vol > 40) dire(V_MINIMA, 20);
 		if (ra < 18 && A.levier[0] > 0.1 && sorti && vs < 0 && A.t_vol > 40 && !P.to()) dire(V_RETARD, 1.5);
 		static double err_av = 0; double err = fabs(P.alt - P.alt_baro); if (err_av > 1000 && err <= 1000 && P.ver != VER_GS) dire(V_ALTITUDE, 5); if (err_av < 200 && err >= 200 && (P.ver == VER_ALT || P.ver == VER_ALTS)) dire(V_ALTITUDE, 5); err_av = err;
 	}

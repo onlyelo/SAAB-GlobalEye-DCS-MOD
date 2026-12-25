@@ -11,12 +11,16 @@ const double CRANS_VOLETS[4] = {0, 6, 16, 30};
 // ---------------------------------------------------------------- commandes
 inline double courbe(double v) { return 0.55 * v + 0.45 * v * v * v; }
 inline double adouci(double q) { return borner(3000 / std::max(q, 1.0), 0.16, 1); }   // les gouvernes braquent moins quand la vitesse monte
+// deux canaux de stabilisateur : le 1 sur les barres de secours (coupure gauche), le 2 sur la barre continue 2 (coupure droite). AUTO prend celui qui marche.
+inline bool canal_stab(int i) { return i ? !OUI("STAB_COUPURE_D") && (A.dc[1] || A.ac_sec) : !OUI("STAB_COUPURE_G") && (A.ac_sec || A.dc_sec); }
+inline bool stab_libre() { double c = CDE("STAB_CANAL"); return (c < 0.15 && canal_stab(0)) || (c > 0.05 && canal_stab(1)); }
 inline void commandes(double dt) {
 	Etat& e = A.e;
 	// flèches du clavier : le manche va doucement jusqu'à mi-course et revient
 	static double kt = 0, kr = 0, kl = 0;
 	kt = vers(kt, A.c_tan * 0.45, dt * (A.c_tan ? 0.7 : 1.8)); kr = vers(kr, A.c_rou * 0.6, dt * (A.c_rou ? 1.3 : 2.5)); kl = vers(kl, A.c_lac * 0.7, dt * (A.c_lac ? 1.2 : 2.5));
-	A.tangage = borner(A.m_tan + kt, -1, 1); A.roulis = borner(A.m_rou + kr, -1, 1); A.lacet = borner(A.m_lac + kl, -1, 1);
+	double ev = bord.eveil;                        // pilote en manque d'oxygène : gestes de plus en plus faibles
+	A.tangage = borner(A.m_tan + kt, -1, 1) * ev; A.roulis = borner(A.m_rou + kr, -1, 1) * ev; A.lacet = borner(A.m_lac + kl, -1, 1) * ev;
 	// énergie disponible : circuits 1, 2 et 3 en parallèle
 	double h = std::max({A.hyd[0], A.hyd[1], A.hyd[2]}) / 207; A.autorite = A.fige ? 1 : borner((h - 0.15) / 0.5, 0, 1);
 	double k = adouci(e.q), pas = dt * (4 + 41 * A.autorite), au = A.autorite;
@@ -27,8 +31,7 @@ inline void commandes(double dt) {
 	// compensateurs : direct sur le stabilisateur ; les deux coupures gardées l'immobilisent
 	double tr = CDE("VOLANT_G_TRIM") + CDE("VOLANT_D_TRIM") - CDE("TRIM_STAB") - CDE("TRIM_STAB_SECOURS") + LIRE("ENT_TRIM_TANGAGE");
 	if (LIRE("PA_ENGAGE") > 0.5) tr = LIRE("PA_TRIM");
-	bool bloque = OUI("STAB_COUPURE_G") && OUI("STAB_COUPURE_D");
-	if (!bloque && (A.ac_sec || A.dc_sec || A.fige)) A.stab = borner(A.stab + borner(tr, -1, 1) * (A.volets > 3 || e.cas * KT < 200 ? 0.45 : 0.18) * dt, -2.5, 12);
+	if (stab_libre() || A.fige) A.stab = borner(A.stab + borner(tr, -1, 1) * (A.volets > 3 || e.cas * KT < 200 ? 0.45 : 0.18) * dt, -2.5, 12);
 	A.trim_g = borner(A.trim_g + borner(CDE("TRIM_AILERON") + LIRE("ENT_TRIM_ROULIS"), -1, 1) * 0.8 * dt, -6, 6);
 	A.trim_d = borner(A.trim_d + borner(CDE("TRIM_DIRECTION") + LIRE("ENT_TRIM_LACET"), -1, 1) * 1.0 * dt, -8, 8);
 	A.pousseur = A.alpha_max > 0 && e.alpha * DEG > A.alpha_max + 1.0 && !A.sol && e.hsol > 60 && (A.dc_sec || A.fige);
