@@ -7,3 +7,5 @@ CARTE = {
 	points = 12,
 }
 PORTEES = {10, 20, 40, 80, 160, 320}
+FONDS_NAV = {[0] = 0, 0.30, 0.45} -- fond de carte : force de l'image (éteint, doux, clair)
+CARTE.marques = 9 -- points marqués par les postes arrière

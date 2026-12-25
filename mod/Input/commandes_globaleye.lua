@@ -113,7 +113,8 @@ return function(folder, _, clavier, env, res)
 		{"CONTRASTE_PLUS", "image : plus de contraste", "C", "RAlt"}, {"CONTRASTE_MOINS", "image : moins de contraste", "X", "RAlt"}, {"LUM_PLUS", "image : plus claire", "V", "RAlt"}, {"LUM_MOINS", "image : plus sombre", "K", "RAlt"}}) do
 		ordre("T_OP_"..t[1], "Opérateur : "..t[2], 'Opérateurs', t[3], {t[4]}, 1, 0)
 	end
-	-- Au poste, page tourelle affichée : avec W (frein), A (pilote auto), F (volets) et X (gouverne droite), qui changent alors de rôle (Systems/touches.lua)
+	ordre("T_EO_FOND", "Fond de carte : éteint, doux, clair (carte des pilotes, ou écran du poste)", 'Navigation', "N", nil, 1, 0)
+	-- Au poste : avec W (frein), A (pilote auto), F (volets), X et Z (gouverne : DCLT et sens de l'écran), B (aérofreins : marquer) et G (train : geler le radar), qui changent alors de rôle (Systems/touches.lua)
 	for _, t in ipairs({{"BAS", "vers le bas", "S"}, {"DROITE", "à droite", "D"}, {"ZOOM_PLUS", "zoom avant", "E"}, {"ZOOM_MOINS", "zoom arrière", "Q"}, {"VOIE", "changer de voie, ou écran du radar du sol (page SURFACE)", "R"}, {"INCRUSTER", "petite image de l'autre voie, ou mode du radar du sol", "C"}, {"PISTE", "piste suivante (F : la suivre ou la lâcher)", "T"}, {"ECHANGER", "échanger grande et petite image, ou image fine du sol", "V"}}) do
 		ordre("T_EO_"..t[1], "Au poste, curseur ou caméra : "..t[2], 'Opérateurs', t[3], nil, 1, 0)
 	end

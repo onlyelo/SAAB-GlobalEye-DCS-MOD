@@ -12,6 +12,8 @@ local pret = false
 -- De même, le jeu range "035" comme le nombre 35 : une valeur faite de chiffres s'affiche avec un format de nombre, jamais %s.
 for _, k in ipairs({"LAT", "LON", "HEURE", "NOM", "ARRIVEE", "TEMPS"}) do P[k]:set("---") end
 for i = 1, CARTE.points do P["PT_NOM"..i]:set("---") end
+local GRILLE_N, GRILLE_E, GRILLE_R = get_param_handle("CARTE_N"), get_param_handle("CARTE_E"), get_param_handle("CARTE_R")
+local MRQ = {} for k = 1, CARTE.marques do MRQ[k] = {get_param_handle("MRQ"..k), get_param_handle("MRQ"..k.."_X"), get_param_handle("MRQ"..k.."_Z")} end
 
 local function deux(n) return string.format("%02d", n) end
 local function heure(s) s = math.floor(s % 86400) return deux(math.floor(s / 3600))..":"..deux(math.floor(s / 60) % 60) end
@@ -152,7 +154,13 @@ local fms = dofile(LockOn_Options.script_path.."Systems/fms.lua")({
 	aller = function(k) P.ACTIF:set(k) P.ACTIF_VOULU:set(0) P.DIRECT:set(k) end,
 	position = function() local x, _, z = capteurs.getSelfCoordinates() return x, z end,
 	ecart = function() return ecart_mag end, angle = angle,
-	balises = function() return balises or {} end, ils = function() return choisie end, points = function() return points end,
+	balises = function() return balises or {} end, ils = function() return choisie end, points = function() -- plus les points marqués à l'arrière : MARK1 à MARK9
+		local l = {}
+		for k, m in ipairs(MRQ) do if m[1]:get() > 0.5 then l[#l + 1] = {id = "MARK"..k, nom = "MARK "..k, x = m[2]:get(), z = m[3]:get()} end end
+		if #l == 0 then return points end
+		for _, b in ipairs(points) do l[#l + 1] = b end
+		return l
+	end,
 })
 
 -- garde la partie du segment qui tombe dans la carte
@@ -178,6 +186,8 @@ function sur_temps(dt)
 
 	ecart_mag = (ecart + 180) % 360 - 180
 	fms()
+	-- place dans la grille du jeu (km) et angle, pour le fond de carte de tous les écrans
+	GRILLE_N:set(x / 1000) GRILLE_E:set(z / 1000) GRILLE_R:set(math.rad(cap))
 
 	-- vitesse et route au sol, mesurées sur le déplacement réel toutes les demi-secondes
 	suivi.t = suivi.t + dt
@@ -248,6 +258,13 @@ function sur_temps(dt)
 
 	-- carte : les points de la route autour du point visé, tournés dans le sens de l'avion
 	local ech, c, s = CARTE.rayon / (portee * NM), math.cos(math.rad(cap)), math.sin(math.rad(cap))
+	for k, m in ipairs(MRQ) do
+		local dn, de = m[2]:get() - x, m[3]:get() - z
+		local ex, ey = CARTE.x + (de * c - dn * s) * ech, CARTE.y + (dn * c + de * s) * ech
+		local vu = m[1]:get() > 0.5 and ex > CARTE.x1 + 0.003 and ex < CARTE.x2 - 0.003 and ey > CARTE.y1 and ey < CARTE.y2 - 0.012
+		P["MQ"..k]:set(vu and 1 or 0)
+		if vu then P["MQ_X"..k]:set(ex) P["MQ_Y"..k]:set(ey) end
+	end
 	local premier = math.max(1, math.min(actif - 3, n - CARTE.points + 1))
 	local avant_x, avant_y
 	if premier > 1 then

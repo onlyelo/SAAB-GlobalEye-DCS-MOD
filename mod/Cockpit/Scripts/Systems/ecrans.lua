@@ -21,6 +21,8 @@ for _, k in ipairs({"NAV_LAT", "NAV_LON", "NAV_HEURE", "NAV_NOM", "S_FMA_AT", "S
 for i = 1, 14 do get_param_handle("CAS_T"..i):set("-") get_param_handle("FPL_NOM"..i):set("-") end
 local page = get_param_handle("PAGE_BAS")
 local portee, voulu = get_param_handle("NAV_PORTEE"), get_param_handle("NAV_ACTIF_VOULU")
+local fond, force = get_param_handle("NAV_FOND"), get_param_handle("NAV_FOND_L")
+fond:set(1) force:set(FONDS_NAV[1])
 local touches_fms = get_param_handle("FMS_N") -- file lue par Systems/fms.lua
 touches_fms:set(0)
 -- Menu des pages de l'écran du bas : curseurs du pylône. MENU_CHOIX = numéro du bouton de page (16 = carte).
@@ -45,6 +47,7 @@ function sur_commande(nom, v)
 		touches_fms:set(k)
 		return
 	end
+	if nom == "CURSEUR_D_MENU" then fond:set((fond:get() + 1) % 3) force:set(FONDS_NAV[fond:get()]) return end -- carte aéronautique derrière la page de navigation
 	if nom:find("^CURSEUR_") then curseur(nom:match("(%a+)$")) return end
 	local cote, k = nom:match("^LAT_([GD])_(%d)$") -- écrans latéraux : quatre pages, même bouton pour revenir au résumé
 	if cote then local p = get_param_handle("PAGE_LAT_"..cote) p:set(p:get() == tonumber(k) and 0 or tonumber(k)) return end

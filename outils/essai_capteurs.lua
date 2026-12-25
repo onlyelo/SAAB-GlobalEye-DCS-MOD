@@ -284,7 +284,7 @@ do
 		E.ordre("ORD_SOL_PX", x) E.ordre("ORD_SOL_PY", y) E.ordre("ORD_SOL_L", 5) E.ordre("ORD_SOL", 1) voler(1)
 		voir("image du sol acceptée", E.val("SOL_ETAT") == 1 and E.val("SOL_N") == 1, E.val("SOL_ETAT")) proche("image : côté", E.val("SOL_L"), 4.7 * 1852, 1) voir("image : durée", E.val("SOL_DUREE") >= 4 and E.val("SOL_DUREE") <= 12, E.val("SOL_DUREE"))
 		proche("image : axe", E.val("SOL_AXE"), math.deg(math.atan2(x, y)), 1.5) proche("image : distance du centre", math.sqrt(E.val("SOL_DE") ^ 2 + E.val("SOL_DN") ^ 2), math.sqrt(x * x + y * y), 250)
-		local nb, milieu = 0, false for e = 1, 40 do local v = E.val("SOL_E"..e) if v > 0 then nb = nb + 1 if math.abs(math.floor(v / 1000) - 80) < 15 and math.abs(v % 1000 - 80) < 15 then milieu = true end end end
+		local nb, milieu = 0, false for e = 1, 40 do local v = E.val("SOL_E"..e) if v > 0 then nb = nb + 1 if math.abs(math.floor(v / 1000) - 240) < 45 and math.abs(v % 1000 - 240) < 45 then milieu = true end end end
 		voir("image : véhicules en échos, près du centre", nb >= 5 and milieu, nb)
 		E.ordre("ORD_SOL_PX", 0) E.ordre("ORD_SOL_PY", 30000) E.ordre("ORD_SOL", 2) voler(1) voir("image refusée droit devant", E.val("SOL_ETAT") == -2 and E.val("SOL_N") == 1, E.val("SOL_ETAT"))
 		E.ordre("ORD_SOL_PX", 200000) E.ordre("ORD_SOL", 3) voler(1) voir("image refusée : trop loin", E.val("SOL_ETAT") == -3, E.val("SOL_ETAT"))

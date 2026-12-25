@@ -778,3 +778,4 @@ device_commands["T_OP_CONTRASTE_PLUS"] = 3976
 device_commands["T_OP_CONTRASTE_MOINS"] = 3977
 device_commands["T_OP_LUM_PLUS"] = 3978
 device_commands["T_OP_LUM_MOINS"] = 3979
+device_commands["T_EO_FOND"] = 3980

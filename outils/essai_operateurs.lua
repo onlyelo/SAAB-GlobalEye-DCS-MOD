@@ -166,7 +166,7 @@ do
 	touche("TOURELLE_PISTE") voler(0.4) voir("ensemble : lâchée", v("TUR_PISTE"), 0) TOU.SetCommand(cmd.T_OP_TOURELLE_PISTE, 1) TOU.SetCommand(cmd.T_OP_TOURELLE_PISTE, 0) voler(1) voir("ensemble : verrouillée à la volée", v("TUR_PISTE"), m) voir("ensemble : message", v("OPS4_MSG"), "LOCKED ON TRK "..m) touche("RADAR") voir("ensemble : mode radar", v("ORD_RADAR_MODE"), 2)
 	-- image radar du sol, demandée au poste 2 autour du curseur, puis agrandie, puis retour à la carte
 	do
-		place = 3
+		place = 3 poser("ORD_SOL_ORI", 2)
 		local function t2(n) TOU.SetCommand(cmd[n], 1) TOU.SetCommand(cmd[n], 0) voler(1) end
 		poser("OPS2_CUR", 0) poser("OPS2_SEL", 0) t2("T_EO_ECHANGER") voir("sol : sans curseur ni piste", v("OPS2_MSG"), "PUT CURSOR ON AREA")
 		poser("OPS2_CUR", 1) poser("OPS2_CX", 100) poser("OPS2_CY", 100) voler(1)
@@ -195,7 +195,23 @@ do
 		t2("T_EO_ECHANGER") voir("radar : V fait l'image fine", v("EOP_SOLVUE"), 4) voir("radar : distance de l'image", math.abs(v("EOP_SOLD") - 20) < 0.5, true) voir("radar : cadre plus petit sur l'image", v("EOP2_ZT"), "MAP 4.7 NM")
 		t2("T_EO_ECHANGER") t2("T_LACET") voir("radar : X regarde à gauche", v("OPS2_MSG"), "LOOK LEFT") voir("radar : curseur hors de vue", v("OPS2_CUR"), 0)
 		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 262 - 60) voler(1) voir("radar : azimut compté du nez", v("EOP2_CURT"):sub(1, 7), "AZ 090L") voir("radar : taille permise à 4 milles", v("EOP2_ZT"), "MAP 1.3 NM")
-		t2("T_LACET") t2("T_LACET") voir("radar : de nouveau devant", v("ORD_SOL_AXE"), 1) t2("T_EO_INCRUSTER") voir("radar : retour au premier mode", v("ORD_SOL_MODE"), 1) t2("T_EO_VOIE")
+		t2("T_LACET") t2("T_LACET") voir("radar : de nouveau devant", v("ORD_SOL_AXE"), 1) t2("T_EO_INCRUSTER") voir("radar : retour au premier mode", v("ORD_SOL_MODE"), 1)
+		-- gel : le curseur garde son point quand l'avion avance ; W tourne l'écran ; tout réglage dégèle
+		poser("OPS2_CUR", 1) poser("OPS2_CX", 100) poser("OPS2_CY", 0) t2("T_TRAIN") voir("gel : annoncé", v("OPS2_MSG"), "RADAR FROZEN") voir("gel : ordre", v("ORD_SOL_FRZ"), 1)
+		voler(1) avion.x = 5000 voler(1) voir("gel : l'éventail est resté 5 km derrière", math.abs(v("SOL_FN") + 5000) < 150 and math.abs(v("SOL_FE")) < 50, true) voir("gel : le curseur mesure depuis le gel", v("EOP2_CURT"):sub(1, 3), "AZ ") avion.x = 0
+		TOU.SetCommand(cmd.T_LACET, -1) TOU.SetCommand(cmd.T_LACET, 0) voler(1) voir("sens : W, nez en haut", v("ORD_SOL_ORI"), 1)
+		t2("T_LACET") voir("sens : à gauche, éventail couché", math.abs(math.deg(v("EOP_SOLTOUR")) - 90) < 1, true) voir("gel : X dégèle", v("ORD_SOL_FRZ"), 0)
+		t2("T_LACET") t2("T_LACET") t2("T_EO_VOIE")
+		-- DCLT sur la carte : un seul côté, avion au bord, l'autre côté compté sans être dessiné
+		voir("dclt : tout autour", v("EOP2_VUE"), 0) t2("T_LACET") voir("dclt : gauche", v("OPS2_DCLT"), 1) voir("dclt : avion au bord droit", v("EOP2_AX"), 330) voir("dclt : vue carrée", v("EOP2_VUE"), 1)
+		t2("T_LACET") voir("dclt : droite", v("OPS2_DCLT"), 2) voir("dclt : avion au bord gauche", v("EOP2_AX"), -330) voir("dclt : même échelle qu'une portée deux fois plus courte", v("EOP2_ECH"), v("OPS2_PORTEE") / 2)
+		TOU.SetCommand(cmd.T_LACET, -1) TOU.SetCommand(cmd.T_LACET, 0) voler(1) voir("dclt : côté en haut, avion en bas", v("EOP2_AY"), 330) voir("dclt : nez vers la gauche", math.abs(math.deg(v("EOP2_NEZ")) - 90) < 1, true)
+		-- marques : au curseur, à la bonne place, effacée en remarquant dessus, connue du FMS par sa place dans la grille
+		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 0) voler(1) t2("T_AEROFREINS") voir("marque : posée", v("MRQ1"), 1)
+		voir("marque : à droite, à la moitié de la portée", math.abs(v("MRQ1_Z") / 1852 - v("OPS2_PORTEE") / 2) < 0.5 and math.abs(v("MRQ1_X")) < 500, true) voir("marque : dessinée sous le curseur", v("EOP2_M1") == 1 and math.abs(v("EOP2_M1X")) < 2 and math.abs(v("EOP2_M1Y")) < 2, true)
+		t2("T_LACET") voler(1) voir("marque : même point, tout autour", math.abs(v("EOP2_M1X") - 165) < 2 and math.abs(v("EOP2_M1Y")) < 2, true)
+		poser("OPS2_CX", 168) poser("OPS2_CY", 0) t2("T_VOLETS_PLUS") voir("marque : F accroche la caméra dessus", v("OPS2_MSG"), "TURRET TO MARK 1") t2("T_AEROFREINS") voir("marque : effacée", v("MRQ1"), 0)
+		t2("T_EO_FOND") voir("fond : clair", v("OPS2_FOND"), 2) t2("T_EO_FOND") voir("fond : éteint", v("EOP2_FOND"), 0)
 	end
 end
 print(essais.." essais, "..fautes.." faute(s)")

@@ -41,6 +41,11 @@ Pour bien voir l'écran : Alt gauche + J (garder), Alt gauche + H pour revenir.
 
 La portée des pages des opérateurs est celle de la carte : la régler avant de les ouvrir (Alt gauche + V).
 
+## La carte aéronautique
+Derrière la route, la carte de navigation montre les vraies cartes aéronautiques de la région. **N** (ou un clic sur le curseur droit, côté MENU) change la force : doux, clair, éteint. L'échelle suit la portée.
+
+Les épingles ambre sont les points marqués par les postes arrière. Pour y aller, taper `MARK1` au FMS, puis **EXEC**.
+
 ## Ajouter un point de route (clavier FMS)
 1. Taper le nom sur l'un des deux claviers du pylône, par exemple `KUTAISI`. Le texte apparaît en bas de l'écran.
 2. **EXEC** : l'avion va droit dessus. **LEGS** : le point s'ajoute au bout de la route.

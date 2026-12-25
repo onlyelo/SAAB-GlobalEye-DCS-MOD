@@ -65,6 +65,8 @@ function vider()
 end
 -- éléments à part (texte, ligne mobile, groupe) : on pose d'abord les formes en attente, l'ordre de dessin est gardé
 function poser(e, o) vider() return finir(e, o or {}) end
+-- pose en mètres depuis le coin haut gauche, y vers le haut, comme le veut carte_fond.lua
+function poser_metres(e, x, y, dans, p, c) vider() return finir(e, {x = x / K, y = -y / K, dans = dans, p = p, c = c}) end
 -- Pour chaque appel : polygone convexe, points {x, y} en pixels
 local function memes(a, b)
 	if a == b then return true end
@@ -193,10 +195,11 @@ function REPERE(x, y, m, dessin)
 	GROUPE = avant
 	return g
 end
--- fenêtre : ce qui est dessiné dans la fonction est coupé à ses bords (polygone convexe en pixels)
-function FENETRE(points, dessin)
+-- fenêtre : ce qui est dessiné dans la fonction est coupé à ses bords (polygone convexe en pixels). formes : plusieurs bords au choix, {points, condition}
+function FENETRE(points, dessin, formes)
 	vider()
-	local function masque(relation)
+	local function masque(relation) for _, forme in ipairs(formes or {{points}}) do
+		local points = forme[1]
 		local e = CreateElement "ceMeshPoly"
 		e.primitivetype = "triangles"
 		e.material = M.noir
@@ -206,8 +209,8 @@ function FENETRE(points, dessin)
 		e.vertices = v
 		e.indices = i
 		e.isvisible = false
-		finir(e, {decoupe = relation})
-	end
+		finir(e, {decoupe = relation, si = forme[2] and {forme[2]}})
+	end end
 	masque(h_clip_relations.INCREASE_IF_LEVEL)
 	NIVEAU = NIVEAU + 1
 	dessin()

@@ -28,8 +28,19 @@ L'avion est au centre, l'avant est en haut. Le grand cercle est la portée chois
 | Choisir un contact | poser le curseur dessus, ou T pour le suivant |
 | Envoyer la caméra sur ce contact, ou sur ce point du sol s'il n'y a rien dessous | F |
 | Portée plus petite / plus grande | E / A |
+| **DCLT** : tout autour, côté gauche seul, côté droit seul | X |
+| Avec un seul côté : nez de l'avion en haut, ou côté regardé en haut | W |
+| **Marquer** le point du curseur (sinon le contact choisi) | B |
+| Effacer une marque | curseur dessus, puis B |
+| Fond de carte : doux, clair, éteint | N |
 
 Le relèvement et la distance du curseur s'affichent en haut à droite (CUR). Il disparaît après 20 secondes.
+
+**DCLT** : le côté choisi prend tout l'écran, deux fois plus grand. L'avion se place au bord opposé (nez en haut) ou en bas (côté en haut). Les contacts de l'autre côté sont comptés en ambre : 3 NOT DRAWN.
+
+**Les marques** (9 au plus) : une épingle ambre numérotée, avec ses coordonnées dans la ligne de message. Elle paraît sur les cartes de tous les postes, sur le radar du sol et sur la carte des pilotes. F envoie la caméra dessus, V fait l'image radar autour. Page OPTRONIQUE, B marque le point du sol sous la croix. Elles ne paraissent ni sur la carte F10 du jeu, ni dans l'image de la caméra.
+
+**Le fond de carte** : les vraies cartes aéronautiques fournies avec chaque région de DCS. L'échelle suit la portée et s'écrit en bas (CHART 1:1M). Certaines régions n'ont pas de carte pour les plus grandes portées : le fond reste noir. Cartes anciennes : fréquences et espaces aériens ne sont pas à jour.
 
 ## Ce que voit le radar
 - **Plus la cible est grosse, plus on la voit loin** : gros porteur au-delà de 480 km, chasseur vers 300 à 400, avion furtif à moins de 100. Navire jusqu'à l'horizon. Véhicule arrêté à 120 km, en mouvement à 300, un peu plus en groupe.
@@ -42,14 +53,17 @@ Il voit le terrain de jour, de nuit et à travers les nuages. Ses modes sont ceu
 |---|---|
 | Passer de la carte des pistes à l'écran du radar, et revenir | R |
 | Changer de mode : RBM, GMT, HRM | C |
-| Regarder devant, à gauche, à droite | X |
+| Regarder devant, à gauche, à droite (DCLT) | X |
+| Nez de l'avion en haut, ou côté regardé en haut | W |
+| **FRZ** : geler l'écran, puis repartir | G |
+| Marquer le point du curseur | B |
 | Portée plus petite / plus grande (4,7 à 160 NM) | E / A |
 | Faire une image fine autour du curseur, ou de la piste choisie | V |
 | Quitter l'image fine | V |
 | Envoyer la caméra sur le curseur | Z / Q / S / D puis F |
 
-**Les trois modes**, en éventail, l'avion en bas :
-- **RBM** : la carte large. Elle se redessine sans arrêt, voit aussi droit devant, mais reste grossière.
+**Les trois modes**, en éventail. La finesse est écrite en bas à droite (RES 617 M : un point de l'écran couvre 617 m) ; elle s'améliore quand la portée diminue :
+- **RBM** : la carte large. Elle se redessine toutes les 2 secondes, voit aussi droit devant, mais reste grossière.
 - **GMT** : les croix jaunes sont les véhicules qui roulent, jusqu'à 32 NM. Un véhicule qui passe de travers, sans s'approcher ni s'éloigner, reste invisible. Jusqu'à 40 NM de portée, ces croix paraissent aussi sur la carte RBM.
 - **HRM** : la même vue en haute résolution, refaite toutes les 8 secondes. Une bande noire de 8° de chaque côté de la route : le radar n'y arrive pas à faire d'image fine.
 
@@ -57,15 +71,18 @@ En haut à gauche, la direction du curseur depuis le nez et sa distance : AZ 026
 
 **L'image fine (V)** : une zone carrée, prise comme une photo.
 1. Pose le curseur. Le cadre rose montre ce qui sera pris ; ambre, c'est impossible, avec la raison.
-2. Appuie sur V. L'écran devient noir et compte les secondes (3 à 12 : plus la zone est petite et proche de la route, plus c'est long).
+2. Appuie sur V. L'écran devient noir et compte les secondes (environ 15 : plus la zone est petite et proche de la route, plus c'est long).
 3. L'image paraît. Pour resserrer, pose le curseur dessus : un cadre plus petit s'affiche, E le prend. A élargit.
+4. Tant que l'écran reste ouvert, l'image est refaite toute seule, environ toutes les 25 secondes. AGE dit son âge, UPDATING qu'une nouvelle se prépare. **G** la gèle (FRZ).
+
+Finesse : 480 points de côté, comme le F-15E. La plus petite zone (0,67 NM) donne 2,6 m par point : on distingue chaque maison, et un camion seul fait un point brillant, vu en jeu à 20 km. Zone de 4,7 NM : 18 m ; de 10 NM : 39 m ; de 80 NM : 309 m.
 
 Tailles : 80, 40, 20, 10, 4,7, 3,3, 1,3 et 0,67 NM de côté. Chacune a sa distance : les plus petites jusqu'à 39 NM, celle de 10 NM entre 11 et 155 NM. V choisit tout seul la taille permise la plus proche.
 
 **Lire l'image**
 - **Clair** : pentes tournées vers nous, bâtiments, véhicules et navires (points brillants).
 - **Noir** : eau, rivières, pistes d'aéroport, et ombre derrière le relief : là, le radar ne voit rien.
-- Le bas est le côté le plus proche de nous. La flèche N montre le nord. Le petit avion vert au bord dit de quel côté nous sommes et où nous volons.
+- Côté en haut : le bas est le plus proche de nous. Nez en haut : c'est le bord où se trouve l'avion. La flèche N montre le nord. Le petit avion vert au bord dit de quel côté nous sommes et où nous volons.
 - En bas à droite, un petit plan : l'avion au centre (son avant en haut), la zone et les angles morts, puis le relèvement (BRG), la distance (NM) et le côté.
 - Sur la carte des pistes, le cadre bleu montre la dernière image prise.
 - Les routes et les forêts n'apparaissent pas.

@@ -12,12 +12,12 @@ for k, c in pairs(C) do
 	M[k] = MakeMaterial("arcade.tga", c)
 	F[k] = MakeFont({used_DXUnicodeFontData = "font_cockpit_usa"}, c)
 end
-local n = 0
+local n, NIVEAU = 0, 8
 local function poser(e, o)
 	n = n + 1
 	e.name = o.nom or ("NAV_"..n)
-	e.h_clip_relation = h_clip_relations.COMPARE
-	e.level = 8 -- le même que le fond (commun_base.lua), sinon rien ne se voit
+	e.h_clip_relation = o.decoupe or h_clip_relations.COMPARE
+	e.level = NIVEAU -- 8 : le même que le fond (commun_base.lua), sinon rien ne se voit
 	e.use_mipfilter = true
 	e.additive_alpha = false
 	e.collimated = false
@@ -81,6 +81,21 @@ end
 
 -- ---------------------------------------------------------------- carte
 local av = {x = CARTE.x, y = CARTE.y}
+-- fond : cartes aéronautiques du jeu, coupées au cadre
+if ECRAN == "ECRAN_4" then
+	dofile(LockOn_Options.script_path.."Ecrans/carte_fond.lua")
+	local function masque(relation)
+		local e = CreateElement "ceMeshPoly"
+		e.primitivetype, e.material, e.isvisible = "triangles", M.noir, false
+		e.vertices, e.indices = {{CARTE.x1, CARTE.y2}, {CARTE.x2, CARTE.y2}, {CARTE.x2, CARTE.y1}, {CARTE.x1, CARTE.y1}}, {0, 1, 2, 0, 2, 3}
+		poser(e, {decoupe = relation})
+	end
+	masque(h_clip_relations.INCREASE_IF_LEVEL)
+	NIVEAU = 9
+	FOND_CARTE({poser = function(e, x, y, dans, p, c) return poser(e, {x = x, y = y, parent = dans, p = p, c = c}) end, x = av.x, y = av.y, r = CARTE.rayon, portees = PORTEES, portee = "NAV_PORTEE", force = "NAV_FOND_L", cap = "CARTE_R", loin = 1.6})
+	masque(h_clip_relations.DECREASE_IF_LEVEL)
+	NIVEAU = 8
+end
 cercle("trait", CARTE.rayon / 2, 0.0004, {x = av.x, y = av.y})
 cercle("gris", CARTE.rayon, 0.0005, {x = av.x, y = av.y})
 local rose = groupe({nom = "NAV_rose", x = av.x, y = av.y, p = {"NAV_CAP"}, c = {{"rotate_using_parameter", 0, 1}}})
@@ -117,6 +132,14 @@ for i = 1, CARTE.points do
 		forme("noir", {{-b, b}, {b, b}, {b, -b}, {-b, -b}}, {parent = g, p = {"NAV_PT"..i}, c = vu})
 		texte(coul, 0.0044, "Left", nil, {parent = g, x = 0.0048, y = 0.0030, f = "%s", p = {"NAV_PT_NOM"..i, "NAV_PT"..i}, c = {{"parameter_in_range", 1, j - 0.5, j + 0.5}}})
 	end
+end
+-- points marqués par les postes arrière : une épingle et son numéro
+for k = 1, CARTE.marques do
+	local function vu() return {p = {"NAV_MQ"..k}, c = {{"parameter_in_range", 0, 0.5, 1.5}}} end
+	local g = groupe({p = {"NAV_MQ"..k, "NAV_MQ_X"..k, "NAV_MQ_Y"..k}, c = {{"parameter_in_range", 0, 0.5, 1.5}, {"move_left_right_using_parameter", 1, 1}, {"move_up_down_using_parameter", 2, 1}}})
+	local a, b, t = vu(), vu(), vu() a.parent, b.parent, t.parent, t.y = g, g, g, 0.0058
+	forme("noir", {{0, -0.0008}, {0.0036, 0.0094}, {-0.0036, 0.0094}}, a) forme("ambre", {{0, 0}, {0.0030, 0.0088}, {-0.0030, 0.0088}}, b)
+	texte("noir", 0.0042, "Center", tostring(k), t)
 end
 -- direction du point visé sur la rose, route au sol
 local vise = groupe({nom = "NAV_vise", x = av.x, y = av.y, p = {"NAV_RELEVEMENT_ECRAN"}, c = {{"rotate_using_parameter", 0, 1}}})

@@ -262,7 +262,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1423 | Clavier droit +/- (`PTR_CLAVIER_D_48`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1424 | Clavier droit 0 (`PTR_CLAVIER_D_49`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1425 | Clavier droit . (`PTR_CLAVIER_D_50`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1426 | Curseur menu droite (`PTR_CURSEUR_D_MENU`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1426 | Fond de carte : éteint, doux, clair (`PTR_CURSEUR_D_MENU`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1427 | Curseur ecran droite (`PTR_CURSEUR_D_ECRAN`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1428 | Curseur retour droite (`PTR_CURSEUR_D_RETOUR`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1429 | Curseur valide droite (`PTR_CURSEUR_D_VALIDE`) | poussoir à impulsion | 0 à 1 |  | 0 |

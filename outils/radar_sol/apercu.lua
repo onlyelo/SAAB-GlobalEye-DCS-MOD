@@ -1,4 +1,4 @@
--- Image radar du sol hors du jeu, sur un relief inventé : "/g/DCS World/bin/luae.exe" outils/radar_sol/apercu.lua [taille en milles, ou RBM, ou HRM] [n° de portée] [n° de côté] [secondes] > image.pgm
+-- Image radar du sol hors du jeu, sur un relief inventé : "/g/DCS World/bin/luae.exe" outils/radar_sol/apercu.lua [taille en milles, ou RBM, ou HRM] [n° de portée] [n° de côté] [secondes] [sens de l'écran, 1 ou 2] > image.pgm
 LockOn_Options = {script_path = "mod/Cockpit/Scripts/"}
 local P = {}
 function get_param_handle(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = v end, get = function(s) return s.v end} return P[n] end
@@ -11,10 +11,10 @@ package.loaded.terrain = T
 local faire = dofile("mod/Cockpit/Scripts/Systems/radar_sol.lua")
 local mode = ({RBM = 1, GMT = 2, HRM = 3})[arg[1]]
 dofile("mod/Cockpit/Scripts/Ecrans/reglages_operateur.lua")
-for k, v in pairs({OPS2_SOL = 1, SOL_MARCHE = 1, SOL_PATCH = mode and 0 or 1, SOL_DUREE = 3, ORD_SOL_MODE = mode or 1, ORD_SOL_P = tonumber(arg[2]) or 3, ORD_SOL_AXE = tonumber(arg[3]) or 1, ORD_SOL_W = 1, SOL_VALT = 7000, SOL_X = 32000, SOL_Z = 0, SOL_L = (tonumber(arg[1]) or 10) * 1852, SOL_AX = 0, SOL_AZ = 0, SOL_ALT = 7000, SOL_N = 1, SOL_E1 = 80080, SOL_E2 = 81080}) do get_param_handle(k).v = v end
+for k, v in pairs({OPS2_SOL = 1, SOL_MARCHE = 1, SOL_PATCH = mode and 0 or 1, SOL_DUREE = 3, ORD_SOL_MODE = mode or 1, ORD_SOL_P = tonumber(arg[2]) or 3, ORD_SOL_AXE = tonumber(arg[3]) or 1, ORD_SOL_W = 1, ORD_SOL_ORI = tonumber(arg[5]) or 2, SOL_ZONE = 1, SOL_COTE = 1, SOL_VALT = 7000, SOL_X = 32000, SOL_Z = 0, SOL_L = (tonumber(arg[1]) or 10) * 1852, SOL_AX = 0, SOL_AZ = 0, SOL_ALT = 7000, SOL_N = 1, SOL_E1 = 240240, SOL_E2 = 300200}) do get_param_handle(k).v = v end
 local pire, debut = 0, os.clock() for _ = 1, (tonumber(arg[4]) or 20) * 20 do local a = os.clock() faire(0.05) pire = math.max(pire, os.clock() - a) end
 io.stderr:write(string.format("%.2f ms par pas, pire %.1f ms, reste %s s, antenne %s\n", (os.clock() - debut) / (tonumber(arg[4]) or 20) / 20 * 1000, pire * 1000, P.EOP_SOLT.v, P.EOP_SOLK.v))
-local N, rang, o = RADAR_IMAGE.points, {}, {}
+local N, rang, o = mode and RADAR_IMAGE.grille or RADAR_IMAGE.points, {}, {}
 for k, c in ipairs(RADAR_IMAGE.lettres) do rang[c] = k - 1 end
-for j = N, 1, -1 do local t = P["EOP_SOL"..j].v for k = 1, N / 2 do local r = rang[t:byte(k)] o[#o + 1] = math.floor(r / 8) * 36 o[#o + 1] = r % 8 * 36 end end
+for j = N, 1, -1 do local t = P[(mode and "EOP_SOL" or "EOP_SOI")..j].v for k = 1, N / 2 do local r = rang[t:byte(k)] o[#o + 1] = math.floor(r / 8) * 36 o[#o + 1] = r % 8 * 36 end end
 io.write("P2\n", N, " ", N, "\n255\n", table.concat(o, " "), "\n")

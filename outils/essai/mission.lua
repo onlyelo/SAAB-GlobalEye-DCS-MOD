@@ -86,7 +86,8 @@ if capteurs then
 	end
 	mission.coalition.blue.country[2] = {id = 2, name = "USA", vehicle = {group = {colonne({"M1A2 Abrams", "M1A2 Abrams", "M-2 Bradley", "Hummer"}, 25, 20)}}, plane = {group = {autre("F-16C_50", AX + 60000, AY - 20000, 7500, 220, 1.5), proche, autre("FA-18C_hornet", AX - 50000, AY - 60000, 6000, 220, 0)}}, ship = {group = {pose("PERRY", AX - 15000, AY - 105000, 0, 8)}}}
 	mission.coalition.red.country[1] = {id = 0, name = "Russia", plane = {group = {autre("Su-27", AX + 110000, AY + 20000, 8000, 230, 1.5), autre("MiG-29S", AX + 95000, AY - 70000, 5000, 220, 1.5)}}, ship = {group = {pose("MOSCOW", AX + 60000, AY - 140000, 3, 8)}},
-		vehicle = {group = {pose("Kub 1S91 str", AX + 45000, AY - 45000, 0), colonne({"T-72B", "T-72B", "T-72B", "Ural-375", "Ural-375", "BMP-2"}, 18, 14), colonne({"Ural-375", "Ural-375", "Ural-375"}, 30, 10, 12)}}}
+		vehicle = {group = {pose("Kub 1S91 str", AX + 45000, AY - 45000, 0), colonne({"T-72B", "T-72B", "T-72B", "Ural-375", "Ural-375", "BMP-2"}, 18, 14), colonne({"Ural-375", "Ural-375", "Ural-375"}, 30, 10, 12),
+			colonne({"Ural-375"}, 14, -27)}}} -- camion seul, arrêté : il passe à 20 km à droite après une minute de vol
 end
 for _, l in pairs(mission.coalitions) do for i = #l, 1, -1 do if l[i] == 5 or capteurs and (l[i] == 0 or l[i] == 2) then table.remove(l, i) end end end
 table.insert(mission.coalitions.blue, 5)

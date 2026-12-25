@@ -1,18 +1,20 @@
 -- Radar du sol, calculé à chaque place à partir de la vraie carte du jeu (Terrain), un peu à chaque pas.
 -- Éventail (RBM et HRM) : rayon par rayon depuis l'avion, SOL_VX, SOL_VZ, SOL_VALT, SOL_VCAP ; mode ORD_SOL_MODE, portée ORD_SOL_P, côté ORD_SOL_AXE, largeur ORD_SOL_W.
--- Image carrée (SOL_PATCH = 1) : comptée pendant SOL_DUREE, puis montrée d'un coup.
+-- Image carrée (SOL_PATCH = 1) : formée pendant SOL_DUREE au moins. Première image d'une zone (SOL_ZONE change) : montrée d'un coup ; ensuite l'ancienne reste, puis la nouvelle passe par-dessus.
+-- ORD_SOL_FRZ = 1 : tout s'arrête, l'écran garde ce qu'il montre. ORD_SOL_ORI : sens de l'écran.
 -- Ordre reçu de Systems/mission.lua : SOL_N (n° d'image), SOL_X, SOL_Z (centre), SOL_L (côté, mètres), SOL_AX, SOL_AZ, SOL_ALT (avion au moment de l'image), SOL_E<k> (échos).
--- Résultat : EOP_SOL<j> (ligne j, 1 = la plus proche, en bas), EOP_SOLT (secondes restantes), EOP_SOLK (direction de l'antenne, degrés depuis l'axe).
--- Le haut de l'image est le côté opposé à l'avion : les ombres montent toujours.
+-- Résultat : EOP_SOL<j> (éventail) et EOP_SOI<j> (image), j = 1 en bas de l'écran ; EOP_SOIV (image prête), EOP_SOLT (secondes avant la première image), EOP_SOLFAIT (n° de la dernière image finie), EOP_SOLK (direction de l'antenne, degrés depuis l'axe).
+-- L'image est calculée en s'éloignant de l'avion : les ombres partent toujours à l'opposé.
 dofile(LockOn_Options.script_path.."radar_sol.lua")
 local ok, Terrain = pcall(require, "terrain")
 if not ok then Terrain = nil end
-local N, NIV = RADAR_IMAGE.points, RADAR_IMAGE.niveaux
+local N, G, NIV = RADAR_IMAGE.points, RADAR_IMAGE.grille, RADAR_IMAGE.niveaux
 local ln, sin, cos, atan, floor, sqrt, hasard = math.log, math.sin, math.cos, math.atan, math.floor, math.sqrt, math.random
 local H = setmetatable({}, {__index = function(t, nom) local p = get_param_handle(nom) rawset(t, nom, p) return p end})
 local function lu(nom) return tonumber(H[nom]:get()) or 0 end
 local lettre = {} for k, c in ipairs(RADAR_IMAGE.lettres) do lettre[k - 1] = string.char(c) end
-local VIDE = string.rep(lettre[0], N / 2)
+local VIDE = string.rep(lettre[0], G / 2)
+local heure = os and os.clock or function() return 0 end
 local EAU = {sea = true, lake = true, river = true}
 local pistes -- toutes les pistes de la carte, lues une fois
 local function lire_pistes()
@@ -32,10 +34,18 @@ local function commencer(n)
 	local cx, cz, l = lu("SOL_X"), lu("SOL_Z"), math.max(100, lu("SOL_L"))
 	local ax, az = lu("SOL_AX"), lu("SOL_AZ")
 	local d = math.max(1, sqrt((cx - ax) ^ 2 + (cz - az) ^ 2))
-	I = {n = n, j = 0, pas = l / N, d = d, alt = lu("SOL_ALT"), ux = (cx - ax) / d, uz = (cz - az) / d, cx = cx, cz = cz, pente = {}, h = {}, pistes = {}, echos = {}, texte = {}, duree = math.max(1, lu("SOL_DUREE"))}
+	I = {n = n, j = 0, t = 0, pas = l / N, d = d, alt = lu("SOL_ALT"), ux = (cx - ax) / d, uz = (cz - az) / d, cx = cx, cz = cz, pente = {}, h = {}, pistes = {}, echos = {}, lignes = {}, duree = math.max(1, lu("SOL_DUREE"))}
 	if not pistes then lire_pistes() end
 	for _, p in ipairs(pistes) do if math.abs(p.x - cx) < l + p.l and math.abs(p.z - cz) < l + p.l then I.pistes[#I.pistes + 1] = p end end
-	for k = 1, RADAR_IMAGE.echos do local e = lu("SOL_E"..k) if e > 0 then I.echos[#I.echos + 1] = {i = floor(e / 1000), j = e % 1000} end end
+	for k = 1, RADAR_IMAGE.echos do 
+		local e = lu("SOL_E"..k) -- négatif : morceau de navire
+		if e ~= 0 then
+			local q, i, j = e < 0 and 7.5 or 3, floor(math.abs(e) / 1000), math.abs(e) % 1000
+			local m = math.max(I.pas < 4 and 2 or I.pas < 60 and 1 or 0, floor(q / I.pas + 0.5)) -- le véhicule entier, plus une traînée en croix comme sur les vrais radars
+			for a = -m, m do for b = -m, m do I.echos[(j + b) * 1000 + i + a] = 8 end end
+			if I.pas < 12 then for a = 1, 3 do local v = 6.5 - 1.3 * a for _, c in ipairs({(j + m + a) * 1000 + i, (j - m - a) * 1000 + i, j * 1000 + i + m + a, j * 1000 + i - m - a}) do I.echos[c] = math.max(I.echos[c] or 0, v) end end end
+		end
+	end
 	-- relief entre l'avion et la zone : il peut déjà cacher le premier plan
 	local devant = math.min(d - l / 2 - 500, 25000)
 	local r0 = d - l / 2
@@ -84,32 +94,46 @@ local function ligne(j)
 				n = n + batiment(x, z, I.ux, I.uz)
 				if I.pas > 20 then n = math.max(n, 2.3 + batiment(x + (hasard() - 0.5) * I.pas, z + (hasard() - 0.5) * I.pas, I.ux, I.uz) * 0.9) end
 			end
-			for _, e in ipairs(I.echos) do if e.i == i and e.j == j then n = 8 end end
+			local e = I.echos[j * 1000 + i] if e then n = math.max(n, e) end
 		end
 		I.h[i] = h
 		n = n + (hasard() + hasard() - 1) * (n < 0 and 0.6 or n < 0.5 and 0.9 or 1.3) -- grain du radar
 		v[i] = math.max(0, math.min(NIV - 1, floor(n + 0.5)))
 	end
-	local t = {}
-	for k = 1, N / 2 do t[k] = lettre[v[2 * k - 1] * NIV + v[2 * k]] end
-	I.texte[j] = table.concat(t)
+	I.lignes[j] = v
 end
 
 -- ---------------------------------------------------------------- écriture des lignes : seulement celles qui changent
 local ecrit = {}
 local function ecrire(j, s) if ecrit[j] ~= s then ecrit[j] = s H["EOP_SOL"..j]:set(s) end end
-local function effacer() for j = 1, N do ecrire(j, VIDE) end end
+local function effacer() for j = 1, G do ecrire(j, VIDE) end end
+-- image finie : 40 lignes par pas, dans le sens voulu par l'écran
+local A, compose = {k = N, debut = 0}, {}
+local function montrer_image(lignes, tour) A = {lignes = lignes, tour = tour, k = 0, debut = A.debut} end
+local function composer()
+	for _ = 1, 40 do
+		if A.k >= N then return end
+		A.k = A.k + 1
+		local k, L, t = A.k, A.lignes, compose
+		if A.tour == 90 then for c = 1, N, 2 do t[(c + 1) / 2] = lettre[L[c][N + 1 - k] * NIV + L[c + 1][N + 1 - k]] end -- le loin est à droite
+		elseif A.tour == -90 then for c = 1, N, 2 do t[(c + 1) / 2] = lettre[L[N + 1 - c][k] * NIV + L[N - c][k]] end
+		else local v = L[k] for c = 1, N, 2 do t[(c + 1) / 2] = lettre[v[c] * NIV + v[c + 1]] end end
+		H["EOP_SOI"..k]:set(table.concat(t))
+	end
+	if A.k >= N then H.EOP_SOIV:set(1) end
+end
 
 -- ---------------------------------------------------------------- éventail
 local DEMI, PIED, RAYON = RADAR_IMAGE.demi[1], RADAR_IMAGE.pied, RADAR_IMAGE.rayon
-local FORMES = {[1] = {n = 50, b = 80, dup = 2}, [3] = {n = 160, b = 160, dup = 1}} -- rayons, points par rayon, points d'écran par case
-local function preparer(F) -- pour chaque case de l'écran : son rayon et son rang dessus (0 : hors de l'éventail)
-	local pas, m = 2 * OP.sol / N * F.dup, N / F.dup
-	F.m, F.r, F.k = m, {}, {}
+local FORMES = {[1] = RADAR_IMAGE.eventail_large, [3] = RADAR_IMAGE.eventail_fin} -- rayons, points par rayon, cases d'écran par point
+local function preparer(F, tour) -- pour chaque case de l'écran : son rayon et son rang dessus (0 : hors de l'éventail)
+	local pas, m = 2 * OP.sol / G * F.dup, G / F.dup
+	F.m, F.r, F.k, F.tour = m, {}, {}, tour
 	for j = 1, m do
 		F.r[j], F.k[j] = {}, {}
 		for i = 1, m do
-			local x, y = (i - m / 2 - 0.5) * pas, PIED - (OP.sol - (j - 0.5) * pas)
+			local x, y = RADAR_IMAGE.tourner((i - m / 2 - 0.5) * pas, OP.sol - (j - 0.5) * pas, -tour)
+			y = PIED - y
 			local d, a = sqrt(x * x + y * y) / RAYON, math.deg(math.atan2(x, y))
 			local r, b = floor((a + DEMI) / (2 * DEMI) * F.n) + 1, floor(d * F.b) + 1
 			if y <= 0 or r < 1 or r > F.n or b > F.b then r = 0 end
@@ -171,10 +195,11 @@ local function rangee(F, j) -- une rangée de cases, donc une ou deux lignes de 
 end
 local function balayer(dt, mode)
 	local F = FORMES[mode] or FORMES[1]
-	if not F.m then preparer(F) end
+	local tour = RADAR_IMAGE.tour_eventail(lu("ORD_SOL_AXE"), lu("ORD_SOL_ORI"))
+	if F.tour ~= tour then preparer(F, tour) end
 	local demi = RADAR_IMAGE.demi[math.max(1, lu("ORD_SOL_W"))] or DEMI
 	local milieu = demi < DEMI and math.max(demi - DEMI, math.min(DEMI - demi, lu("ORD_SOL_AZ"))) or 0
-	local cle = table.concat({mode, lu("ORD_SOL_P"), lu("ORD_SOL_AXE"), demi, floor(milieu / 2)}, "/")
+	local cle = table.concat({mode, lu("ORD_SOL_P"), lu("ORD_SOL_AXE"), demi, floor(milieu / 2), tour}, "/")
 	if cle ~= E.cle then E = {cle = cle, val = {}, file = {}, a = milieu - demi, sens = 1, rang = 0, fait = nil} end
 	local avant, attend = E.a, #E.file > 0 -- terrain pas encore lu : l'antenne attend
 	if not attend then
@@ -187,53 +212,60 @@ local function balayer(dt, mode)
 	local r = math.max(1, math.min(F.n, floor((E.a + DEMI) / (2 * DEMI) * F.n) + 1))
 	local de = E.fait and math.abs(E.a - avant) < 2 * DEMI / 4 and E.fait + (r > E.fait and 1 or r < E.fait and -1 or 0) or r
 	if de ~= E.fait then for q = de, r, r >= de and 1 or -1 do E.file[#E.file + 1] = rayon(F, mode, q, (q - 0.5) / F.n * 2 * DEMI - DEMI) end E.fait = r end
-	local heure = os and os.clock or function() return 0 end
 	local debut = heure()
-	while E.file[1] and heure() - debut < 0.003 do if E.file[1]() then table.remove(E.file, 1) end end
-	for _ = 1, F.dup == 2 and 12 or 16 do E.rang = E.rang % F.m + 1 rangee(F, E.rang) end
+	while E.file[1] and heure() - debut < RADAR_IMAGE.budget do if E.file[1]() then table.remove(E.file, 1) end end
+	for _ = 1, F.dup == 2 and 8 or 12 do E.rang = E.rang % F.m + 1 rangee(F, E.rang) end
 end
 
 effacer()
-H.EOP_SOLT:set(0) H.EOP_SOLK:set(0)
-local faite, prete, montre = 0, nil, nil
+H.EOP_SOLT:set(0) H.EOP_SOLK:set(0) H.EOP_SOIV:set(0) H.EOP_SOLFAIT:set(0) H.EOP_SOLAGE:set(0) H.EOP_SOLMAJ:set(0)
+for j = 1, N do H["EOP_SOI"..j]:set(string.rep(lettre[0], N / 2)) end
+local faite, zone, finie, age, montre = 0, 0, nil, 0, nil
 local function noter(s) if log and log.write then log.write("GLOBALEYE", log.INFO, s) end end
+local function former(dt) -- image carrée : des lignes entières, sans dépasser le temps permis
+	I.t = I.t + dt
+	local debut = heure()
+	while I and I.j < math.min(N, floor(N * I.t / I.duree)) and heure() - debut < RADAR_IMAGE.budget do
+		I.j = I.j + 1
+		local bon, e = pcall(ligne, I.j)
+		if not bon then noter("image radar, ligne : "..tostring(e)) I = nil return end
+	end
+	I.cout = (I.cout or 0) + heure() - debut
+	if I.j >= N then
+		noter(string.format("image radar du sol : %.1f km de côté, %.0f ms de calcul en %.1f s", I.pas * N / 1000, I.cout * 1000, I.t))
+		finie, age = I.lignes, 0
+		montrer_image(finie, RADAR_IMAGE.tour_image(lu("SOL_COTE"), lu("ORD_SOL_ORI")))
+		H.EOP_SOLFAIT:set(I.n) I = nil
+	end
+end
 return function(dt) -- à chaque pas, même invité
 	if not Terrain then return end
-	local n = lu("SOL_N")
+	local n, gel = lu("SOL_N"), lu("ORD_SOL_FRZ") > 0.5
 	if n ~= faite then
-		faite, I, prete = n, nil, nil
+		faite, I = n, nil
+		if lu("SOL_ZONE") ~= zone then zone, finie = lu("SOL_ZONE"), nil A.k = N H.EOP_SOIV:set(0) end -- autre zone : l'ancienne image ne vaut plus rien
 		if n > 0 then
 			local bon, e = pcall(commencer, n)
 			if not bon then I = nil noter("image radar : "..tostring(e)) end
 		end
-	elseif I then
-		I.reste = (I.reste or 0) + N * dt / I.duree
-		while I and I.reste >= 1 do
-			I.reste, I.j = I.reste - 1, I.j + 1
-			local avant = os and os.clock and os.clock() or 0
-			local bon, e = pcall(ligne, I.j)
-			I.cout = (I.cout or 0) + (os and os.clock and os.clock() or 0) - avant
-			if not bon then noter("image radar, ligne : "..tostring(e)) I = nil break end
-			if I.j >= N then
-				noter(string.format("image radar du sol : %.1f km de côté, %d échos, %.0f ms de calcul en %d s", I.pas * N / 1000, #I.echos, I.cout * 1000, I.duree))
-				prete, I = I.texte, nil
-			end
-		end
+	elseif I and not (gel and finie) then former(dt) end
+	if finie then
+		age = age + dt
+		local tour = RADAR_IMAGE.tour_image(lu("SOL_COTE"), lu("ORD_SOL_ORI"))
+		if A.lignes == finie and A.tour ~= tour then montrer_image(finie, tour) end
+		if A.k < N then composer() end
 	end
-	H.EOP_SOLT:set(I and math.ceil((N - I.j) / N * I.duree) or 0)
-	-- ce qui est montré : l'image carrée, l'éventail, ou rien
+	H.EOP_SOLT:set(I and not finie and math.max(1, math.ceil(math.max(I.duree - I.t, (N - I.j) / math.max(I.j, 1) * I.t))) or 0)
+	H.EOP_SOLMAJ:set(I and finie and 1 or 0) H.EOP_SOLAGE:set(floor(age))
+	-- éventail
 	local vu = false for i = 1, 5 do vu = vu or lu("OPS"..i.."_SOL") > 0.5 end
-	local mode = not vu and 0 or lu("SOL_PATCH") > 0.5 and (prete and 5 or 4) or lu("SOL_MARCHE") > 0.5 and lu("ORD_SOL_MODE") or 0
-	if mode ~= montre then
-		montre = mode effacer() E = {val = {}}
-		if mode == 5 then for j = 1, N do ecrire(j, prete[j]) end end
-	end
-	if mode >= 1 and mode <= 3 then
-		local avant = os and os.clock and os.clock() or 0
-		local bon, e = pcall(balayer, dt, mode)
-		local cout = (os and os.clock and os.clock() or 0) - avant
-		E.cout, E.pire, E.pas = (E.cout or 0) + cout, math.max(E.pire or 0, cout), (E.pas or 0) + 1
-		if E.pas == 400 then noter(string.format("radar du sol, éventail %s : %.2f ms par pas de 50 ms, %.0f au pire", RADAR_IMAGE.modes[mode], E.cout / 400 * 1000, E.pire * 1000)) end -- une fois par réglage, après 20 s
-		if not bon and E.erreur ~= e then E.erreur = e noter("éventail radar : "..tostring(e)) end
-	end
+	local mode = vu and lu("SOL_PATCH") < 0.5 and lu("SOL_MARCHE") > 0.5 and lu("ORD_SOL_MODE") or 0
+	if gel or mode == 0 then return end
+	if mode ~= montre then montre = mode effacer() E = {val = {}} end
+	local avant = heure()
+	local bon, e = pcall(balayer, dt, mode)
+	local cout = heure() - avant
+	E.cout, E.pire, E.pas = (E.cout or 0) + cout, math.max(E.pire or 0, cout), (E.pas or 0) + 1
+	if E.pas == 400 then noter(string.format("radar du sol, éventail %s : %.2f ms par pas de 50 ms, %.0f au pire", RADAR_IMAGE.modes[mode], E.cout / 400 * 1000, E.pire * 1000)) end -- une fois par réglage, après 20 s
+	if not bon and E.erreur ~= e then E.erreur = e noter("éventail radar : "..tostring(e)) end
 end
