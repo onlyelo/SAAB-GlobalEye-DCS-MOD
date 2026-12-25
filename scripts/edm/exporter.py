@@ -2,7 +2,7 @@ import math
 """Export de l'avion au format DCS (EDM). Blender 4.5 :
   blender.exe -b blender/globaleye_edm.blend --python scripts/edm/exporter.py -- exterieur|cockpit|collision
 Travaille en memoire sur la copie d'export : le .blend n'est pas enregistre."""
-import bpy, bmesh, sys, os, re, time
+import bpy, bmesh, sys, os, re, time, json
 from mathutils import Vector, Matrix
 
 QUOI = sys.argv[sys.argv.index('--') + 1]
@@ -226,6 +226,7 @@ elif QUOI == 'cockpit':
     m = bas.matrix_world.copy(); m.translation.x = milieu.matrix_world.translation.x; bas.matrix_world = m
     noir = bpy.data.materials.new('ECRAN_ACTIF'); noir.use_nodes = True
     p = next(n for n in noir.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value = (0.002, 0.002, 0.003, 1)
+    ZONES = json.load(open(os.path.join(RACINE, 'cockpit', 'zones_clic.json')))
     for o in garde:
         if o.parent is None: o.parent = ancre; o.matrix_parent_inverse = Matrix.Identity(4)
         if o.get('edm_type') == 'Connector':
@@ -238,6 +239,13 @@ elif QUOI == 'cockpit':
         if o.get('lampe'): separer(o)
         if o.name in ECRANS_ACTIFS:
             for s in o.material_slots: s.link = 'OBJECT'; s.material = noir
+    bpy.context.view_layer.update()
+    # zones de clic : place et taille calculees par outils/zones_clic.mjs, pour qu'aucune zone n'en cache une autre
+    ptr = [o for o in garde if o.name.startswith('PTR_')]
+    for o in ptr:
+        x, y, z, c = ZONES[o.name[4:]]; q = o.matrix_world.to_3x3().normalized().to_quaternion()
+        o.matrix_world = Matrix.LocRotScale((x - OEIL[0], y - OEIL[1], z - OEIL[2]), q, (c, c, c))
+    print('ZONES', len(ptr))
     bpy.context.view_layer.update()
     garde = [p for o in garde for p in (eclater(o) if o.type == 'MESH' else [o])]
     zones = {}
