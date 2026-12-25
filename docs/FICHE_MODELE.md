@@ -101,7 +101,7 @@ Essai dans la visionneuse : `visionneuse/`, configuration `globaleye`, http://lo
 - `blender/globaleye_edm.blend` : copie de travail où chaque pièce mobile porte son animation `<argument>_<PIECE>` (773 pièces, 710 arguments, 40 lampes dont l'énergie suit l'argument ; image 100 = 0, image 200 = 1, image 0 = -1). Elle se régénère depuis `globaleye.blend` (dernier script de `scripts/blender/`), ne pas la modifier.
 - Écrans : une pièce par écran, nom `ECRAN_*`, `AFF_*` ou `VERRE_VISEUR`, avec un dossier du même nom dans `Ecrans/`.
 
-Systèmes embarqués (30 systèmes, 96 pages d'écran, recherches radar, optronique et navigation, ordre) : voir `docs/SYSTEMES.md`. Les pages se dessinent dans `outils/ecrans/` ; celles du modèle 3D sont encore des images fixes, pas des pages Lua.
+Systèmes embarqués (30 systèmes, 96 pages d'écran, recherches radar, optronique et navigation, ordre) : voir `docs/SYSTEMES.md`. Les pages se dessinent dans `outils/ecrans/` ; celles du poste avant et des 5 consoles sont maintenant de vraies pages Lua.
 
 ## Export vers DCS
 Blender 4.5.18 LTS portable (`logiciels/`, réglages à part, Blender 4.1 intact) avec l'exportateur EDM officiel (usage personnel non commercial).
@@ -109,8 +109,8 @@ Refaire l'essai en jeu, dans l'ordre :
 1. `logiciels/blender-4.5.18-windows-x64/blender.exe -b blender/globaleye_edm.blend --python scripts/edm/exporter.py -- exterieur` (30 s), `-- collision` (2 s) et `-- cockpit` (10 s) : écrit `mod/Shapes/` et `mod/Cockpit/Shapes/`. Le .blend n'est pas modifié.
 2. `node outils/textures/dds.mjs [filtre]` (25 s) : `textures/finales/*.png` vers `mod/Textures/gefr_*.dds`.
 3. `node outils/installer_mod.mjs` : copie dans `Saved Games/DCS/Mods/aircraft/GlobalEye_FR`, seulement ce qui a changé.
-4. `node outils/essai/mission.mjs <dossier>` : écrit les missions `GLOBALEYE_ESSAI`, `_NUIT` et `_PILOTE` (départ en vol, route de points) à partir d'une mission du Caucase décompressée.
-- Fiche de l'avion : `mod/GlobalEye_FR.lua` (vol simple provisoire, pilotable). Déclaration : `mod/entry.lua`.
+4. `node outils/essai/mission.mjs <dossier>` : écrit les missions `GLOBALEYE_ESSAI`, `_NUIT`, `_PILOTE` (en vol, route), `_FROID` (parking), `_PISTE` (décollage) et `_ILS` (approche) à partir d'une mission du Caucase décompressée.
+- Fiche de l'avion : `mod/GlobalEye_FR.lua` (7 places, modèle de vol dans `efm/`). Déclaration : `mod/entry.lua`.
 - Œil du pilote : (11.10, 0.61, −0.53) dans le repère du jeu. Le même point est dans `mod/Views.lua`, dans `OEIL` de l'exporteur et dans `outils/generer_cockpit.mjs`. Pour changer seulement l'angle ou le recul, toucher la ligne `[13]` de `mod/Views.lua`.
 - Luminosité des écrans et inscriptions du poste : `CLARTE_POSTE` dans l'exporteur.
 - Relire après une modification : Maj+R en vol pour les scripts du poste ; redémarrer DCS pour les touches, les vues, la fiche de l'avion et le modèle 3D.
@@ -121,6 +121,7 @@ Refaire l'essai en jeu, dans l'ordre :
 - Exporter le GLB avec `export_lights=True`, collections de lampes comprises.
 - Arguments : poste = numéro de la molette + 2000 ; extérieur 1709 phares du train avant (`LUM_TRAIN_G/D`, une lampe par phare), 1710 cabine, 1711 abat-jour des consoles vus du dehors, 1712 projecteurs d'aile, 1713 projecteurs de dérive.
 - `mod/lumieres.lua` (généré) déclare les feux au jeu : `lights_data = GLOBALEYE_LUMIERES` dans la fiche de l'avion.
+- Dans le poste du jeu (EDM du cockpit), la salle arrière s'éclaire avec l'argument 7900 (1710 y est déjà pris) : `LUM_CABINE` dans `Systems/operateurs.lua`.
 - Pas de commande au poste pour les bandes de formation (200), et la cabine (1710) : boutons de la visionneuse seulement. Chaque console a sa touche LAMPE et sa molette (arguments 7113 à 7513).
 - Visionneuse : `visionneuse/lib/lumieres.js` (ambiances, réglages, tri des lampes intérieures et extérieures).
 

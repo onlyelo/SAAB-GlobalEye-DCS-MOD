@@ -20,5 +20,5 @@
 
 ## Équipage : ce qui est établi
 - 7 sièges déclarables (le CH-47F en a 6). DCS partage la position et les arguments extérieurs, pas les boutons ni les écrans d'un mod.
-- Règle : le siège 1 calcule tout (paramètre `HOTE` = 1) ; les invités envoient leurs clics et reçoivent l'état.
+- Règle : le siège 1 calcule tout (paramètre `INVITE` = 0, il vaut 1 aux autres places) ; les invités envoient leurs clics et reçoivent l'état.
 - Siège : commande 1602 (valeur = numéro du siège) ; demander les commandes : 1672.

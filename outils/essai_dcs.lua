@@ -30,6 +30,11 @@ function get_base_data() return {
 	getVerticalVelocity = function() return 0 end, getRoll = function() return 0 end, getVerticalAcceleration = function() return 1 end, getWOW_LeftMainLandingGear = function() return 0 end, getWOW_RightMainLandingGear = function() return 0 end} end
 function get_mission_route() return ROUTE end
 function get_player_crew_index() return 0 end
+sons_joues = 0
+function create_sound_host() return {create_sound = function(_, nom) -- le fichier de description et le son doivent exister
+	local f = io.open("mod/Sounds/sdef/"..nom..".sdef") local w = f and io.open("mod/Sounds/Effects/"..nom..".wav", "rb")
+	if not w then faute("son absent : "..nom) else f:close() w:close() end
+	return {play_once = function() sons_joues = sons_joues + 1 end, stop = function() end} end} end
 function get_absolute_model_time() return 36000 end
 function lo_to_geo_coords(x, z) return {lat = 42.18, lon = 42.48} end
 function CreateGauge() local g = {} jauges[#jauges + 1] = g return g end

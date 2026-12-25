@@ -22,7 +22,7 @@ Lecture seule de `G:\DCS World` faite le 24/12/2026 (FA-18C, F-16C, AH-64D, A-10
 Le calcul (radar, navigation, calculateurs) est dans la DLL de chaque avion, compilée : seules la déclaration et une partie des pages sont lisibles. Presque aucun n'utilise de système en Lua (AJS37 : 9 lignes ; JF-17 et OH-58D : 1).
 
 ## Notre architecture
-1. **Écrans** : `ccIndicator`, l'afficheur générique, avec nos pages Lua. 21 sont déclarés, avec leurs repères ; ils n'affichent qu'une mire d'essai.
+1. **Écrans** : `ccIndicator`, l'afficheur générique, avec nos pages Lua. 21 sont déclarés, avec leurs repères, tous reliés à de vraies valeurs.
 2. **Systèmes** : `avLuaDevice`, 19 déclarés. Ils reçoivent les 678 commandes et rangent leurs valeurs dans des paramètres (`CDE_*`, `LAMPE_*`, `PAGE_OP*`…).
 3. **EFM (C++)** : lit et écrit les mêmes paramètres par `ed_cockpit_get_parameter_handle` et `ed_cockpit_update_parameter_with_number` (`G:\DCS World\API\include\Cockpit\ccParametersAPI.h`). Le modèle de vol et le calcul lourd s'y branchent sans refaire les écrans.
 
@@ -242,11 +242,41 @@ Simulé : DCS ne fournit pas de carte des pluies. Échos placés d'après la mé
 Radio `avDefaultLuaRadio`, interphone `avIntercom`, écoute radar `avSimpleRWR`, alerte missile `avMLWS`, sons `create_sound_host`.
 
 ## Ce qui marche en jeu (25/12/2026)
-- Page NAVIGATION / ROUTE sur `ECRAN_4` (centre bas) : carte cap en haut, route de la mission, point suivant, vitesses, position. Calcul dans `Systems/navigation.lua`, dessin dans `Ecrans/navigation.lua`.
-- Commandes de vol électriques provisoires (`Systems/commandes_vol.lua`) : le manche et les flèches passent par un calculateur ; lâchés, pente et inclinaison sont tenues. À remplacer par l'EFM.
-- Touches : `mod/Input/commandes_globaleye.lua`.
+Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCHES.md`.
+- **Vol** : modèle de vol complet dans `efm/src/` (DLL `GlobalEyeFM.dll`). Démarrage auto à froid, roulage, freinage, décollage, montée, approche ILS, toucher et arrêt sur la piste, arrêt auto.
+- **Pilote automatique** (`pilote.h`) : ROLL, PITCH, HDG, FMS (route, avec passage au point suivant), LOC, GS, ALT, ALTS, VS, FLC, VNAV, automanette. TOGA avec pilote auto : au banc seulement. Pas d'arrondi automatique : le pilote reprend la main vers 200 ft.
+- **Énergie** (`energie.h`, `moteurs.h`) : moteurs, APU, 4 générateurs, batteries, 3 circuits hydrauliques, carburant, air et pressurisation, antigivrage, incendie. Pannes de l'éditeur de mission : essayées au banc, pas dans DCS.
+- **Écrans** : vol (×2), moteurs et alertes, navigation, 14 pages systèmes sur l'écran du bas (10 vues en jeu), secours, bandeau, VTH, 5 consoles opérateurs.
+- **Sons** : 22 annonces en anglais (sol, décrochage, pente, hauteurs de 1000 à 10 ft…), carillons rouge et ambre, coupure du pilote auto, altitude choisie. Fabriqués par `node outils/sons/generer.mjs` (voix de Windows), joués par `Systems/alarmes.lua`. Le jeu confirme leur lecture ; volume et rendu jamais écoutés.
+- **Équipage** : 7 places (Alt gauche + P). Partage du poste : `Systems/reseau.lua`, coupé par défaut.
 
-### Pièges des écrans DCS
+### Limites connues
+- Radar, écoute, tourelle et Liaison 16 : consoles alimentées et reliées à leurs boutons, mais **aucune piste ni image réelle** pour l'instant (« NO TRACK »).
+- Radios : fréquences affichées, pas reliées aux radios de DCS.
+- Petits afficheurs des consoles arrière (horloge 02:14:37, alimentation) : images fixes, qui restent allumées sans courant.
+- Boutons « ALARME / ATTENTION » du bandeau : écrits en français dans la texture 3D.
+
+### Contrat entre la DLL et les scripts
+Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_*` (manche, gaz, touches), `NAV_*`, `ILS_*`, `INVITE`. DLL vers Lua : `S_*` (valeurs affichées), `E_*` et `H_*` (positions des dessins), `VOY_*` (voyants), `CAS_*` (alertes), `ALIM_*` (courant).
+
+### Partage entre joueurs
+- La place 1 calcule tout et envoie l'état (UDP, texte `GE1|code|nb|genre|n=v;…`, 1150 octets au plus, 20 fois par seconde) ; les autres affichent et renvoient leurs gestes. Une place invitée n'écrit rien (`muet` dans la DLL).
+- Filtres : mot commun, numéros connus seulement, valeurs bornées, manche réservé au copilote, 6 équipiers au plus.
+- `reseau_liste.lua` est généré : `luae outils/essai_dcs.lua liste` après tout ajout de valeur.
+- Essayé dans DCS des deux côtés avec un joueur simulé sur le même PC. **Jamais essayé entre deux PC.**
+
+### Essais
+- Hors jeu : `luae outils/essai_dcs.lua`, `essai_avion.lua`, `essai_reseau.lua` ; `efm/build/banc.exe <palier|pa|pique|decollage|ils|froid|pannes|croisiere>`.
+- Dans le jeu : `outils/essai/telecommande.lua` appuie sur les boutons et relève les valeurs du vrai jeu, par le partage (mettre `actif = true` dans la copie installée, puis réinstaller).
+
+### Pièges de DCS
+- Fiche de l'avion : une erreur Lua fait disparaître l'avion, remplacé par un A-10C. Lancer `essai_avion.lua`. Les cellules de dégâts des lignes de contact `Line_…` se donnent en **numéros**.
+- Le modèle de collision doit porter les palpeurs `FRONT_WHEEL`, `LEFT_WHEEL`, `RIGHT_WHEEL`, sinon l'avion traverse le sol.
+- Une seule page de dessin par écran ; chaque page est lue à part et repose ses propres réglages.
+- VTH en milliradians : gains des mouvements = unités / 3000.
+- Éclairage de la salle arrière : argument 7900 (1710 était déjà pris).
+- Équipage : une entrée par siège dans `Views.lua` ; le jeu compte les sièges à partir de 0, la commande 1602 à partir de 1.
+- `require("socket")` échoue dans le poste ; charger `bin-mt/lua-socket.dll` par `package.loadlib`.
 - Tous les éléments d'une page ont le même `level` que le fond qui découpe (8 ici), sinon ils sont masqués.
 - Un élément lit une valeur au moment où on la lui donne : remplir une liste à part, puis l'affecter. Ne jamais affecter `nil` à un élément (plantage).
 - `ceSimpleLineObject` : `tex_params` obligatoire et matière sans image, sinon ligne invisible.
@@ -258,13 +288,12 @@ Radio `avDefaultLuaRadio`, interphone `avIntercom`, écoute radar `avSimpleRWR`,
 - Maj+R ne recharge pas l'EDM : redémarrer le jeu.
 - `outils/essai_dcs.lua` contrôle ces points, sauf la ligne et les couleurs : le lancer avant chaque essai.
 
-## Ordre conseillé
-0. Premier essai réel dans DCS : écran fait, boutons cliquables vérifiés (levier de train, interrupteur de phare, viseur) ; reste une aiguille.
-1. Navigation : position, route et points, pages FMS, carte, circuit de patrouille, ILS.
-2. Vol : écran de vol, moteurs, alertes, pilote automatique, puis EFM.
-3. Énergie et cellule : électricité, hydraulique, carburant, air, antigivrage.
-4. Capteurs : écoute radar, Erieye en solo, ventral, météo, optronique.
-5. Liaisons : radios, IFF, Liaisons 16 et 22, partage entre équipiers.
+## Suite conseillée
+1. Avis de Luke sur le vol, les écrans et la VTH.
+2. Vraies radios DCS.
+3. Capteurs : écoute radar, Erieye, optronique, puis Liaison 16.
+4. Partage essayé entre deux PC.
+5. VTH de nuit (verre tout vert, relief en lignes).
 
 ## À vérifier dans le jeu
 - Le nombre d'écrans actifs en même temps et leur coût en images par seconde (page la plus lourde : 226 formes).

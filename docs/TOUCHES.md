@@ -49,7 +49,7 @@ Cap, vitesse et altitude choisis : molettes du bandeau, à la souris (assignable
 1. Mission `GLOBALEYE_ESSAI_FROID` : Windows gauche + Début, puis attendre « Démarrage auto terminé ».
 2. Ou `GLOBALEYE_ESSAI_PISTE` : moteurs déjà en marche. Gaz à fond, tirer doucement vers 130 nœuds, train rentré (G), volets rentrés (Ctrl gauche + F).
 3. Q pour le pilote auto, Maj gauche + Q pour l'automanette, Alt gauche + 2 pour suivre la route.
-4. Approche : `GLOBALEYE_ESSAI_ILS`. Q, Maj gauche + Q, puis Alt gauche + 3 : l'avion capture l'axe et le plan de descente tout seul. Sortir les volets et le train, puis descendre la vitesse choisie vers VREF + 5 (VREF est affichée sur l'écran de vol). À 200 pieds (« MINIMUMS »), couper le pilote auto, arrondir doucement, puis freiner.
+4. Approche : `GLOBALEYE_ESSAI_ILS`. Q, Maj gauche + Q, Alt gauche + 4 (rester en palier), puis Alt gauche + 3 : l'avion capture l'axe et le plan de descente tout seul. Sortir les volets et le train, puis descendre la vitesse choisie vers VREF + 5 (VREF est affichée sur l'écran de vol). À 200 pieds (« MINIMUMS »), couper le pilote auto, arrondir doucement, puis freiner.
 
 ## Manettes
 Les axes du manche, du palonnier et des **deux manettes de gaz séparées** s'assignent dans les réglages DCS, avion « GlobalEye ». Rien n'a été changé dans les réglages des autres avions.
