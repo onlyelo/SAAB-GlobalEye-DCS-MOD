@@ -180,24 +180,36 @@ local function liaison()
 	SI("L16_ETAT", 1.5, 2.5, function() VAL("vert", 24, 690, 24, "g", "%.0f UNITS", "L16_NB") end)
 end
 
--- image radar du sol (Systems/radar_sol.lua) : une ligne de texte par ligne de points, avec une police faite de nuances
-local function image_du_sol()
+-- éventail vu de dessus, avion en bas : RBM (carte large), GMT (ce qui roule), HRM (haute résolution)
+local function eventail_du_sol()
+	local s, y0, r = OP.sol, OP.sol_y + RADAR_IMAGE.pied, RADAR_IMAGE.rayon
+	for k = 1, 4 do local q = r * k / 4 local a = math.min(RADAR_IMAGE.demi[1], math.deg(math.asin(math.min(1, s / q)))) ARC("trait", CX, y0, q, -a, a, k % 2 == 0 and 2.5 or 1.5) end
+	for _, a in ipairs({-RADAR_IMAGE.demi[1], RADAR_IMAGE.demi[1]}) do local x, y = POL(CX, y0, s / math.sin(math.rad(math.abs(a))), a) TRAIT("trait", CX, y0, x, y, 2) end
+	RECT("trait", CX - 1, y0 - r, 2, r - 24)
+	for k, p in ipairs(RADAR_IMAGE.portees) do est("ORD_SOL_P", k, function()
+		TEXTE("cyan", CX + 6, y0 - r / 2 + 14, 20, "g", tostring(p / 2)) VAL("cyan", CX + s - 12, OP.sol_y + s - 20, 28, "d", "%.4g NM", "EOP_SOLPNM")
+		if p > RADAR_IMAGE.portee_mobile then est("ORD_SOL_MODE", 2, function() local q = r * RADAR_IMAGE.portee_mobile / p local a = math.min(50, math.deg(math.asin(math.min(1, s / q)))) ARC("cyan", CX, y0, q, -a, a, 2) end) end -- au-delà, rien n'est vu rouler
+	end) end
+	-- véhicules qui roulent
+	for k = 1, RADAR_IMAGE.mobiles do est("EOP_G"..k, 1, function() REPERE(CX, CY, {dx = {"EOP_G"..k.."X", 1}, dy = {"EOP_G"..k.."Y", 1}}, function() RECT("noir", -9, -3.5, 18, 7) RECT("noir", -3.5, -9, 7, 18) RECT("jaune", -8, -1.5, 16, 3) RECT("jaune", -1.5, -8, 3, 16) end) end) end
+	est("SOL_MARCHE", 1, function() REPERE(CX, y0, {rot = {"EOP_SOLK", -math.pi / 180}}, function() RECT("vert", -1, -430, 2, 400) end) end) -- antenne
+	est("SOL_MARCHE", 0, function() BOITE("fond", "ambre", CX - 150, OP.sol_y - 60, 300, 50, 2) TEXTE("ambre", CX, OP.sol_y - 34, 34, "m", "SEA RADAR OFF") end)
+	for k, a in ipairs(RADAR_IMAGE.axes) do est("ORD_SOL_AXE", k, function()
+		REPERE(CX, y0, {angle = a}, function() POLY("vert", {{0, -16}, {14, 9}, {3, 6}, {3, 14}, {-3, 14}, {-3, 6}, {-14, 9}}) end)
+		TEXTE(k == 1 and "cyan" or "ambre", CX, OP.sol_y + s - 20, 26, "m", RADAR_IMAGE.noms_axes[k])
+	end) end
+	for k, n in ipairs(RADAR_IMAGE.modes) do est("ORD_SOL_MODE", k, function() TEXTE("cyan", CX - s + 12, OP.sol_y + s - 20, 28, "g", n) end) end
+	for k, n in ipairs(RADAR_IMAGE.noms_demi) do est("ORD_SOL_W", k, function() TEXTE("cyan", CX + s - 12, OP.sol_y + s - 52, 24, "d", n) end) end
+	est(E.."CUR", 1, function() VAL("mag", CX - s + 10, OP.sol_y - s + 19, 24, "g", "%s", E.."CURT") end)
+	est(E.."W", 1, function() carre("cyan", E.."W", CX, CY, 2, true) end)
+	for k, c in ipairs({"mag", "ambre"}) do est(E.."Z", k, function() carre(c, E.."Z", CX, CY, 3, true) VAL(c, CX + s - 10, OP.sol_y - s + 19, 24, "d", "%s", E.."ZT") end) end -- ce que prendra V
+end
+-- image carrée d'une zone, en haute résolution
+local function image_fine()
 	local s, h = OP.sol, OP.sol_y
-	RECT("noir", CX - s - 3, h - s - 3, 2 * s + 6, 2 * s + 6)
-	fontdescription = fontdescription or {}
-	fontdescription["font_radar_sol"] = RADAR_IMAGE.police()
-	local police, pas = MakeFont(fontdescription["font_radar_sol"], {55, 255, 75, 255}), 2 * s / RADAR_IMAGE.points
-	for j = 1, RADAR_IMAGE.points do
-		local e = CreateElement "ceStringPoly"
-		e.material = police
-		e.stringdefs = {4 * pas * K, 4 * pas * K, 0, 0} -- une case de la police = 4 points de côté, le dessin en occupe 2 x 1
-		e.alignment = "LeftCenter"
-		e.formats = {"%s"}
-		poser(e, {net = true, x = CX - s, y = h + s - (j - 0.5) * pas, p = {"EOP_SOL"..j}, c = {{"text_using_parameter", 0, 0}}})
-	end
-	CADRE("trait", CX - s - 3, h - s - 3, 2 * s + 6, 2 * s + 6, 3)
-	BOITE("fond", "trait", CX - s, h - s, 188, 36, 2) VAL("cyan", CX - s + 94, h - s + 19, 24, "m", "MAP %.1f NM", "EOP_SOLL")
-	SI("EOP_SOLP", -1, 99.5, function() BOITE("fond", "trait", CX - 95, h - s, 190, 36, 2) VAL("ambre", CX, h - s + 19, 24, "m", "MAPPING %.0f", "EOP_SOLP") end)
+	BOITE("fond", "trait", CX - s, h - s, 188, 36, 2) VAL("cyan", CX - s + 94, h - s + 19, 24, "m", "HRM %.3g NM", "EOP_SOLL")
+	SI("EOP_SOLT", 0.5, 99, function() TEXTE("ambre", CX, h - 108, 34, "m", "MAPPING") VAL("ambre", CX, h - 62, 44, "m", "%.0f SEC", "EOP_SOLT") end)
+	for k, c in ipairs({"mag", "ambre"}) do est(E.."Z", k, function() carre(c, E.."Z", CX, CY, 2, true) BOITE("fond", "trait", CX - 92, h - s, 184, 36, 2) VAL(c, CX, h - s + 19, 24, "m", "%s", E.."ZT") end) end -- ce que prendra E
 	-- petit plan : l'avion au centre, son avant en haut, la zone et les angles morts
 	local x, y, g, d = CX + s - 90, h + s - 84, CX + s - 168, CX + s - 12
 	BOITE("fond", "trait", CX + s - 180, h + s - 272, 180, 272, 2)
@@ -213,7 +225,27 @@ local function image_du_sol()
 		for _, q in ipairs({{"noir", 3}, {"vert", 0}}) do local c, m = q[1], q[2] RECT(c, -2.5 - m, -20 - m, 5 + 2 * m, 38 + 2 * m) RECT(c, -20 - m, -3 - m, 40 + 2 * m, 6 + 2 * m) RECT(c, -9 - m, 12 - m, 18 + 2 * m, 5 + 2 * m) end
 	end)
 	est(E.."CUR", 1, function() BOITE("fond", "trait", CX + s - 206, h - s, 206, 36, 2) VAL("mag", CX + s - 10, h - s + 19, 24, "d", "%s", E.."CURT") end)
-	REPERE(CX - s + 40, h + s - 44, {rot = {"EOP_SOLR", -1}}, function() LIGNES("cyan", {{0, 26}, {0, -26}}, 3) LIGNES("cyan", {{-8, -14}, {0, -28}, {8, -14}}, 3) TEXTE("cyan", 0, -42, 22, "m", "N") end)
+end
+
+-- écran du radar du sol (Systems/radar_sol.lua) : une ligne de texte par ligne de points, avec une police faite de nuances
+local function image_du_sol()
+	local s, h = OP.sol, OP.sol_y
+	RECT("noir", CX - s - 3, h - s - 3, 2 * s + 6, 2 * s + 6)
+	fontdescription = fontdescription or {}
+	fontdescription["font_radar_sol"] = RADAR_IMAGE.police()
+	local police, pas = MakeFont(fontdescription["font_radar_sol"], {55, 255, 75, 255}), 2 * s / RADAR_IMAGE.points
+	for j = 1, RADAR_IMAGE.points do
+		local e = CreateElement "ceStringPoly"
+		e.material = police
+		e.stringdefs = {4 * pas * K, 4 * pas * K, 0, 0} -- une case de la police = 4 points de côté, le dessin en occupe 2 x 1
+		e.alignment = "LeftCenter"
+		e.formats = {"%s"}
+		poser(e, {net = true, x = CX - s, y = h + s - (j - 0.5) * pas, p = {"EOP_SOL"..j}, c = {{"text_using_parameter", 0, 0}}})
+	end
+	CADRE("trait", CX - s - 3, h - s - 3, 2 * s + 6, 2 * s + 6, 3)
+	SI("EOP_SOLVUE", 0.5, 3.5, eventail_du_sol) est("EOP_SOLVUE", 4, image_fine)
+	local function nord(y) REPERE(CX - s + 40, y, {rot = {"EOP_SOLR", -1}}, function() LIGNES("cyan", {{0, 26}, {0, -26}}, 3) LIGNES("cyan", {{-8, -14}, {0, -28}, {8, -14}}, 3) TEXTE("cyan", 0, -42, 22, "m", "N") end) end
+	SI("EOP_SOLVUE", 0.5, 3.5, function() nord(h + s - 100) end) est("EOP_SOLVUE", 4, function() nord(h + s - 60) end)
 end
 
 local X, L = 822, 516 -- colonne de droite
@@ -260,10 +292,11 @@ local function comms()
 end
 local function actions()
 	BLOC(X, Y, L, H, "ACTIONS")
+	local rangs = math.ceil(#OP.actions / 2) -- deux colonnes
 	for k, t in ipairs(OP.actions) do
-		local y = Y + 34 + k * 19
-		est(O.."ACTION", k, function() RECT("choix", X + 4, y - 10, L - 8, 19) end)
-		TEXTE("blanc", X + 24, y, 18, "g", t)
+		local x, y = X + (k > rangs and L / 2 or 0), Y + 30 + ((k - 1) % rangs + 1) * 27
+		est(O.."ACTION", k, function() RECT("choix", x + 4, y - 13, L / 2 - 8, 26) end)
+		TEXTE("blanc", x + 12, y, 20, "g", t)
 	end
 end
 local function bandeau()

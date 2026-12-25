@@ -5,7 +5,8 @@
 --   OPSi_* : choix de l'opérateur, partagés entre joueurs (PORTEE en NM, SEL n° de piste, EMET n° d'émetteur, MENU, ACTION, RADIO, EMIS, MSG).
 --   OPSi_CUR (1 : curseur montré), OPSi_CX, OPSi_CY : curseur de la carte, en pixels depuis le centre (x à droite, y vers le bas).
 --   EOPi_* : tout ce que dessine l'écran, en pixels ; calculé à chaque place, jamais partagé.
---   OPSi_SOL (1 : page SURFACE sur l'image radar du sol, OPSi_CX et CY comptent alors depuis le centre de l'image).
+--   OPSi_SOL (1 : page SURFACE sur l'écran du radar du sol, OPSi_CX et CY comptent alors depuis le centre de cet écran).
+--   Écran du radar : SOL_PATCH = 0, éventail RBM, GMT ou HRM (ORD_SOL_MODE) ; 1, image carrée d'une zone.
 --   ALERTE_OP : poste qui a lancé l'alerte générale (0 = aucun).
 SYSTEME = "OPERATEURS"
 dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
@@ -84,7 +85,11 @@ local function piste_choisie(i)
 end
 local taille_sol_i
 local function portee(i, n)
-	if page[i] == 2 and lire_param("OPS"..i.."_SOL") > 0.5 then return taille_sol_i(i, -n) end
+	if page[i] == 2 and lire_param("OPS"..i.."_SOL") > 0.5 then
+		if lire_param("SOL_PATCH") > 0.5 then return taille_sol_i(i, -n) end
+		local r = borner(lire_param("ORD_SOL_P") + n, 1, #RADAR_IMAGE.portees)
+		h("ORD_SOL_P"):set(r) return dire(i, "RADAR RANGE "..RADAR_IMAGE.portees[r].." NM")
+	end
 	local k = 1
 	for q, v in ipairs(OP.portees) do if v == lire_param("OPS"..i.."_PORTEE") then k = q end end
 	h("OPS"..i.."_PORTEE"):set(OP.portees[borner(k + n, 1, #OP.portees)])
@@ -119,9 +124,22 @@ end
 local function lacher(i) h("ORD_TUR_PISTE"):set(0) dire(i, "TURRET MANUAL") end
 local function sur_carte(i) return page[i] ~= 3 and page[i] ~= 4 end
 local function image_sol(i, pg) return (pg or page[i]) == 2 and lire_param("OPS"..i.."_SOL") > 0.5 end
+local function eventail(i, pg) return image_sol(i, pg) and lire_param("SOL_PATCH") < 0.5 end
+local function axe_eventail() return RADAR_IMAGE.axes[borner(lire_param("ORD_SOL_AXE"), 1, #RADAR_IMAGE.axes)] end
+local function portee_eventail() return RADAR_IMAGE.portees[borner(lire_param("ORD_SOL_P"), 1, #RADAR_IMAGE.portees)] * 1852 end
+-- éventail : distance (mètres) et gisement depuis le nez, en pixels ; rien si c'est hors de l'éventail, sauf si tout est demandé
+local function sur_eventail(d, rel, tout)
+	local a, r = (rel - axe_eventail() + 180) % 360 - 180, d / portee_eventail() * RADAR_IMAGE.rayon
+	local x, y = r * math.sin(math.rad(a)), RADAR_IMAGE.pied - r * math.cos(math.rad(a))
+	if tout or math.abs(a) <= RADAR_IMAGE.demi[1] and r <= RADAR_IMAGE.rayon and math.abs(x) < OP.sol then return x, y end
+end
 -- point de l'écran (pixels depuis le centre) en mètres vers l'est et le nord vrais depuis l'avion, et l'inverse pour l'image du sol
 local function vers_monde(i, x, y)
-	if image_sol(i) then
+	if eventail(i) then
+		local dy = RADAR_IMAGE.pied - y
+		local d, a = math.sqrt(x * x + dy * dy) / RADAR_IMAGE.rayon * portee_eventail(), math.atan2(x, dy) + math.rad(axe_eventail() + cap_vrai)
+		return d * math.sin(a), d * math.cos(a)
+	elseif image_sol(i) then
 		local k, a = lire_param("SOL_L") / (2 * OP.sol), math.rad(lire_param("SOL_AXE"))
 		return lire_param("SOL_DE") + (x * math.cos(a) - y * math.sin(a)) * k, lire_param("SOL_DN") + (-x * math.sin(a) - y * math.cos(a)) * k
 	end
@@ -182,20 +200,69 @@ local function diriger(az, site) -- touches de direction : le curseur sur une ca
 		pan[i] = {curseur = true, az = az, site = site, t = tenu and 30 or 0.4, depuis = pan[i] and pan[i].depuis or 0}
 	end
 end
--- image radar du sol : R depuis la carte la demande autour du curseur, sinon de la piste choisie ; R sur l'image ramène la carte ; A et E changent la taille de la zone
+-- radar du sol. R : carte des pistes ou écran du radar, comme on l'avait laissé. C : mode RBM, GMT, HRM. X : côté regardé. V : image fine autour du curseur, sinon de la piste choisie ; V sur l'image ramène l'éventail. A et E : portée, ou taille de la zone sur l'image.
+local function taille_possible(rang, d) -- la taille permise à cette distance (mètres) la plus proche de celle voulue
+	for n = 0, #RADAR_IMAGE.bornes do for _, q in ipairs({rang + n, rang - n}) do
+		local b = RADAR_IMAGE.bornes[q]
+		if b and d >= b[1] * 1852 and d <= b[2] * 1852 then return q end
+	end end
+	return rang
+end
+-- change de vue en gardant le curseur sur le même point du sol, s'il est encore à l'écran
+local function changer_vue(i, faire)
+	recevoir()
+	local e, n
+	if curseur(i) then e, n = vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY")) end
+	faire()
+	if not e then return end
+	local d = math.sqrt(e * e + n * n)
+	local x, y = placer({X = e, Y = n, dist = d / 1852, rel = math.deg(math.atan2(e, n)) - cap_vrai}, page[i], math.max(1, lire_param("OPS"..i.."_PORTEE")), nil, i)
+	if x then h("OPS"..i.."_CX"):set(x) h("OPS"..i.."_CY"):set(y) else h("OPS"..i.."_CUR"):set(0) end
+end
+local NOMS_MODES = {"REAL BEAM MAP", "GROUND MOVING TARGETS", "HIGH RESOLUTION MAP"}
+local function annoncer_mode(i) dire(i, lire_param("SOL_MARCHE") > 0.5 and (lire_param("SOL_PATCH") > 0.5 and "HRM IMAGE" or NOMS_MODES[lire_param("ORD_SOL_MODE")]) or "SEA RADAR OFF") end
 local function demander_sol(i, e, n)
 	h("ORD_SOL_PX"):set(e) h("ORD_SOL_PY"):set(n) monter("ORD_SOL")
 	sol_t[i] = {t = 1.2, rep = lire_param("SOL_REP")} dire(i, "RADAR MAPPING")
 end
 local function image_ou_carte(i)
 	if page[i] ~= 2 then return end
-	if image_sol(i) then h("OPS"..i.."_SOL"):set(0) h("OPS"..i.."_CUR"):set(0) return end
+	changer_vue(i, function() h("OPS"..i.."_SOL"):set(image_sol(i) and 0 or 1) end)
+	if image_sol(i) then annoncer_mode(i) end
+end
+local function mode_sol(i)
+	if page[i] ~= 2 then return end
+	local suivant = eventail(i)
+	changer_vue(i, function() h("OPS"..i.."_SOL"):set(1) h("SOL_PATCH"):set(0) end)
+	if suivant then h("ORD_SOL_MODE"):set(tourner(lire_param("ORD_SOL_MODE"), 1, #RADAR_IMAGE.modes)) end
+	annoncer_mode(i)
+end
+local function image_zone(i)
+	if page[i] ~= 2 then return end
+	if image_sol(i) and not eventail(i) then changer_vue(i, function() h("SOL_PATCH"):set(0) end) return annoncer_mode(i) end
 	recevoir()
-	local p = trouver(lire_param("OPS"..i.."_SEL"))
-	if curseur(i) then demander_sol(i, vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY")))
-	elseif p then demander_sol(i, p.X, p.Y)
-	elseif lire_param("SOL_N") > 0 then h("OPS"..i.."_SOL"):set(1) -- la dernière image faite
+	local p, e, n = trouver(lire_param("OPS"..i.."_SEL"))
+	if curseur(i) then e, n = vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY")) elseif p then e, n = p.X, p.Y end
+	if e then
+		h("ORD_SOL_L"):set(taille_possible(lire_param("ORD_SOL_L"), math.sqrt(e * e + n * n)))
+		demander_sol(i, e, n)
+	elseif lire_param("SOL_N") > 0 then h("OPS"..i.."_SOL"):set(1) h("SOL_PATCH"):set(1) dire(i, "LAST IMAGE")
 	else dire(i, "PUT CURSOR ON AREA") end
+end
+local function cote_sol(i)
+	if not eventail(i) then return end
+	changer_vue(i, function() h("ORD_SOL_AXE"):set(tourner(lire_param("ORD_SOL_AXE"), 1, #RADAR_IMAGE.axes)) end)
+	dire(i, "LOOK "..RADAR_IMAGE.noms_axes[lire_param("ORD_SOL_AXE")])
+end
+local function largeur_sol(i) -- balayage étroit, donc plus vif, autour du curseur
+	if not eventail(i) then return end
+	recevoir()
+	local n, az = tourner(lire_param("ORD_SOL_W"), 1, #RADAR_IMAGE.demi), 0
+	if curseur(i) then
+		local e, v = vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY"))
+		az = (math.deg(math.atan2(e, v)) - cap_vrai - axe_eventail() + 180) % 360 - 180
+	end
+	h("ORD_SOL_AZ"):set(math.floor(az + 0.5)) h("ORD_SOL_W"):set(n) dire(i, "SCAN "..RADAR_IMAGE.noms_demi[n])
 end
 local function taille_sol(i, n)
 	recevoir()
@@ -220,11 +287,13 @@ local function luminosite(n) return function(i) local avant = lire_param("TUR_LU
 	if (l > 0) ~= (avant > 0) then h("TUR_CONTRASTE"):set(l > 0 and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) end -- amplifiée : image brute
 	h("TUR_FORCE"):set(1 + math.min(l, 0) * 0.2) dire(i, "BRIGHTNESS "..l) end end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
-local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte}
+local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol}
+-- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
+local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
 local DIRECTS = {function(i) portee(i, 1) end, function(i) portee(i, -1) end, function(i) piste_suivante(i, 1) end, function(i) piste_suivante(i, -1) end,
 	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), diriger(-1, 0), diriger(1, 0), diriger(0, 1), diriger(0, -1), mode_radar,
-	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger}
+	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), selon(mode_sol, incruster), selon(image_zone, echanger), cote_sol}
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)
@@ -318,7 +387,7 @@ function sur_temps(dt)
 				sol_t[i] = nil
 				local e = lire_param("SOL_ETAT")
 				if e ~= 1 and lire_param("SOL_L") > 0 then for k, l in ipairs(RADAR_IMAGE.largeurs) do if math.abs(l * 1852 - lire_param("SOL_L")) < 50 then h("ORD_SOL_L"):set(k) end end end -- refusée : on garde la taille de l'image affichée
-				if e == 1 then h("OPS"..i.."_SOL"):set(1) h("OPS"..i.."_CX"):set(0) h("OPS"..i.."_CY"):set(0) end
+				if e == 1 then h("OPS"..i.."_SOL"):set(1) h("SOL_PATCH"):set(1) h("OPS"..i.."_CX"):set(0) h("OPS"..i.."_CY"):set(0) end
 				dire(i, ({[1] = "RADAR MAPPING", [-1] = "SEA RADAR OFF", [-2] = "TOO CLOSE TO TRACK LINE", [-3] = "AREA TOO FAR", [-4] = "AREA TOO CLOSE"})[e] or "NO MAP")
 			elseif q.t <= 0 then sol_t[i] = nil dire(i, "SEA RADAR OFF") end
 		end
@@ -337,7 +406,7 @@ function sur_temps(dt)
 			local pas = math.min(420, 90 + 260 * q.depuis) * dt -- part doucement, puis accélère
 			local x, y = lire_param("OPS"..i.."_CX") + q.az * pas, lire_param("OPS"..i.."_CY") - q.site * pas
 			local r = math.sqrt(x * x + y * y)
-			if image_sol(i) then x, y = borner(x, -OP.sol, OP.sol), borner(y, -OP.sol, OP.sol)
+			if image_sol(i) then x, y = borner(x, -OP.sol, OP.sol), borner(y, -OP.sol, eventail(i) and RADAR_IMAGE.pied - 15 or OP.sol)
 			elseif r > OP.r then x, y = x * OP.r / r, y * OP.r / r end
 			h("OPS"..i.."_CX"):set(x) h("OPS"..i.."_CY"):set(y)
 			curseur_t[i] = 20
@@ -372,6 +441,7 @@ local function aide(m, pg)
 end
 -- place d'une piste à l'écran, en pixels depuis le centre (x à droite, y vers le bas) ; rien si elle est hors champ
 function placer(p, pg, por, avant, poste)
+	if poste and eventail(poste, pg) then return sur_eventail(p.dist * 1852, p.rel) end
 	if poste and image_sol(poste, pg) then
 		local x, y = vers_image(p.X, p.Y)
 		if math.abs(x) < OP.sol and math.abs(y) < OP.sol then return x, y end
@@ -399,20 +469,24 @@ function placer(p, pg, por, avant, poste)
 		return r * math.sin(a), -r * math.cos(a)
 	end
 end
--- carré de côté l (mètres) centré à e, n (mètres vers l'est et le nord vrais), tourné vers axe : ses quatre bords et le trait qui part de l'avion, en pixels, avant de l'avion en haut
-local function carre(P, etat, e, n, l, axe, echelle, borne)
+-- carré de côté l (mètres) centré à e, n (mètres vers l'est et le nord vrais), tourné vers axe : ses quatre bords et le trait qui part de l'avion, en pixels ; proj place un point du sol à l'écran
+local function vue_carte(echelle) -- avion au centre, son avant en haut
+	local ca, sa = math.cos(math.rad(cap_vrai)), math.sin(math.rad(cap_vrai))
+	return function(e, n) return (e * ca - n * sa) * echelle, -(e * sa + n * ca) * echelle end
+end
+local function vue_eventail(e, n) return sur_eventail(math.sqrt(e * e + n * n), math.deg(math.atan2(e, n)) - cap_vrai, true) end
+local function carre(P, etat, e, n, l, axe, proj, borne)
 	mettre(P, etat)
 	for b = 1, 5 do mettre(P..b, etat ~= 0 and 1 or 0) end
 	if etat == 0 then return end
-	local c, s, ca, sa, t = math.cos(math.rad(axe)), math.sin(math.rad(axe)), math.cos(math.rad(cap_vrai)), math.sin(math.rad(cap_vrai)), {}
-	local function point(a, b) -- a vers la droite de la zone, b vers le loin
-		local x, y = e + a * l * c + b * l * s, n - a * l * s + b * l * c
-		return borner((x * ca - y * sa) * echelle, -borne, borne), borner((x * sa + y * ca) * echelle, -borne, borne)
-	end
+	local c, s, t = math.cos(math.rad(axe)), math.sin(math.rad(axe)), {}
+	local function ecrire(x, y) return borner(x, -borne, borne), borner(-y, -borne, borne) end -- y vers le haut, comme le veut TRAIT_MOBILE
+	local function point(a, b) return ecrire(proj(e + a * l * c + b * l * s, n - a * l * s + b * l * c)) end -- a vers la droite de la zone, b vers le loin
 	for k, q in ipairs({{-0.5, -0.5}, {0.5, -0.5}, {0.5, 0.5}, {-0.5, 0.5}}) do t[k] = {point(q[1], q[2])} end
 	for k = 1, 4 do local a, b = t[k], t[k % 4 + 1] mettre(P..k.."X1", a[1]) mettre(P..k.."Y1", a[2]) mettre(P..k.."X2", b[1]) mettre(P..k.."Y2", b[2]) end
 	local x, y = point(0, -0.5)
-	mettre(P.."5X1", 0) mettre(P.."5Y1", 0) mettre(P.."5X2", x) mettre(P.."5Y2", y)
+	local x0, y0 = ecrire(proj(0, 0))
+	mettre(P.."5X1", x0) mettre(P.."5Y1", y0) mettre(P.."5X2", x) mettre(P.."5Y2", y)
 end
 local function cote(rel) -- côté regardé, compté depuis le nez
 	rel = (rel + 180) % 360 - 180
@@ -420,29 +494,51 @@ local function cote(rel) -- côté regardé, compté depuis le nez
 end
 local REFUS = {[-1] = "SEA RADAR OFF", [-2] = "BLIND ZONE", [-3] = "TOO FAR", [-4] = "TOO CLOSE"}
 -- page SURFACE : cadre de la prochaine image (ce que fera R) et cadre de la dernière
-local function zones(i, carte, por)
-	local E, O, k = "EOP"..i.."_", "OPS"..i.."_", OP.r / por / 1852
+local function zones(i, pg, por)
+	local E, O = "EOP"..i.."_", "OPS"..i.."_"
+	local fan, patch = eventail(i, pg), image_sol(i, pg) and not eventail(i, pg)
+	local proj, borne, loin = vue_carte(OP.r / por / 1852), OP.r, por * 1852
+	if fan then proj, borne, loin = vue_eventail, OP.sol, portee_eventail() elseif patch then proj, borne, loin = vers_image, OP.sol, 1e9 end
 	local e, n
-	if carte then
+	if pg == 2 then
 		local p = trouver(lire_param(O.."SEL"))
-		if lire_param(O.."CUR") > 0.5 then e, n = vers_monde(i, lire_param(O.."CX"), lire_param(O.."CY")) elseif p then e, n = p.X, p.Y end
+		if lire_param(O.."CUR") > 0.5 then e, n = vers_monde(i, lire_param(O.."CX"), lire_param(O.."CY")) elseif p and not patch then e, n = p.X, p.Y end
 	end
 	local d = e and math.sqrt(e * e + n * n) or 0
-	if e and d > 1 and d * k <= OP.r * 1.01 then
-		local l, axe = RADAR_IMAGE.largeurs[borner(lire_param("ORD_SOL_L"), 1, #RADAR_IMAGE.largeurs)], math.deg(math.atan2(e, n))
-		local etat = RADAR_IMAGE.etat(lire_param("CDE_RADAR_MISSION") > 0.5 and lire_param("ORD_RADAR_MODE") ~= 1, d, l * 1852, lire_param("NAV_ALT") / 3.28084, axe - cap_vrai)
-		carre(E.."Z", etat == 1 and 1 or 2, e, n, l * 1852, axe, k, OP.r)
-		mettre(E.."ZT", REFUS[etat] or string.format(l < 2 and "MAP %.2f NM" or "MAP %.1f NM", l)) mettre(E.."ZC", cote(axe - cap_vrai))
+	if e and d > 1 and d <= loin * 1.01 then
+		local rang, axe = borner(lire_param("ORD_SOL_L"), 1, #RADAR_IMAGE.largeurs), math.deg(math.atan2(e, n))
+		if patch then rang = math.min(rang + 1, #RADAR_IMAGE.largeurs) else rang = taille_possible(rang, d) end -- sur l'image : ce que prendra E
+		local l = RADAR_IMAGE.largeurs[rang]
+		local etat = RADAR_IMAGE.etat(lire_param("CDE_RADAR_MISSION") > 0.5 and lire_param("ORD_RADAR_MODE") ~= 1, rang, d, axe - cap_vrai)
+		carre(E.."Z", etat == 1 and 1 or 2, e, n, l * 1852, axe, proj, borne)
+		mettre(E.."ZT", REFUS[etat] or string.format(l < 1 and "MAP %.2f NM" or "MAP %.1f NM", l)) mettre(E.."ZC", cote(axe - cap_vrai))
 	else carre(E.."Z", 0) end
 	e, n = lire_param("SOL_DE"), lire_param("SOL_DN")
-	carre(E.."W", carte and lire_param("SOL_N") > 0 and math.sqrt(e * e + n * n) * k <= OP.r and 1 or 0, e, n, lire_param("SOL_L"), lire_param("SOL_AXE"), k, OP.r)
+	local vu = pg == 2 and not patch and lire_param("SOL_N") > 0
+	if vu then local r = math.sqrt(e * e + n * n) if fan then vu = sur_eventail(r, math.deg(math.atan2(e, n)) - cap_vrai) else vu = r <= loin end end
+	carre(E.."W", vu and 1 or 0, e, n, lire_param("SOL_L"), lire_param("SOL_AXE"), proj, borne)
+end
+-- écran du radar : ce qu'il montre, son nord, et les véhicules qui roulent
+local function radar_du_sol()
+	local vue = lire_param("SOL_PATCH") > 0.5 and 4 or borner(lire_param("ORD_SOL_MODE"), 1, 3)
+	mettre("EOP_SOLVUE", vue) mettre("EOP_SOLPNM", portee_eventail() / 1852) mettre("EOP_SOLR", -math.rad(vue == 4 and lire_param("SOL_AXE") or cap_vrai + axe_eventail()))
+	local montres = (vue == 2 or vue == 1 and portee_eventail() <= 40 * 1852) and lire_param("SOL_MARCHE") > 0.5
+	for k = 1, RADAR_IMAGE.mobiles do
+		local v, x, y = montres and lire_param("SOL_G"..k) or 0, nil, nil
+		if v > 0 then
+			local e, n = (math.floor(v / 1000) - 500) * RADAR_IMAGE.grain_mobile, (v % 1000 - 500) * RADAR_IMAGE.grain_mobile
+			x, y = sur_eventail(math.sqrt(e * e + n * n), math.deg(math.atan2(e, n)) - cap_vrai)
+		end
+		mettre("EOP_G"..k, x and 1 or 0)
+		if x then mettre("EOP_G"..k.."X", x) mettre("EOP_G"..k.."Y", y) end
+	end
 end
 -- sur l'image : où est la zone par rapport à nous, et où nous sommes par rapport à la zone
 local function situer()
 	if lire_param("SOL_N") == 0 then return carre("EOP_SOLV", 0) end
 	local e, n, l, axe = lire_param("SOL_DE"), lire_param("SOL_DN"), lire_param("SOL_L"), lire_param("SOL_AXE")
 	local d, vers = math.sqrt(e * e + n * n), math.deg(math.atan2(e, n))
-	carre("EOP_SOLV", 1, e, n, l, axe, OP.plan / (d + l * 0.75), OP.plan)
+	carre("EOP_SOLV", 1, e, n, l, axe, vue_carte(OP.plan / (d + l * 0.75)), OP.plan)
 	mettre("EOP_SOLB", cap360(vers + ecart)) mettre("EOP_SOLD", d / 1852) mettre("EOP_SOLC", cote(vers - cap_vrai))
 	local x, y = vers_image(0, 0)
 	local m = (OP.sol - 30) / math.max(math.abs(x), math.abs(y), 1)
@@ -499,9 +595,12 @@ local function ecran(i)
 		local x, y = lire_param(O.."CX"), lire_param(O.."CY")
 		local e, n = vers_monde(i, x, y)
 		local d = math.sqrt(e * e + n * n) / 1852
-		mettre(E.."CURT", string.format(image and "CUR %03d/%5.1f" or "CUR %03d/%3.0f", cap360(math.deg(math.atan2(e, n)) + ecart), d))
+		if eventail(i, pg) then
+			local rel = (math.deg(math.atan2(e, n)) - cap_vrai + 180) % 360 - 180
+			mettre(E.."CURT", string.format("AZ %03.0f%s  R %.1f", math.abs(rel), rel < 0 and "L" or "R", d))
+		else mettre(E.."CURT", string.format(image and "CUR %03d/%5.1f" or "CUR %03d/%3.0f", cap360(math.deg(math.atan2(e, n)) + ecart), d)) end
 	end
-	if not avant then zones(i, pg == 2 and not image, por) end
+	if not avant then zones(i, pg, por) end
 	mettre(E.."NB", pg == 3 and #emetteurs or #montrees) mettre(E.."CACHES", caches)
 	-- piste choisie
 	local p = trouver(sel)
@@ -564,7 +663,7 @@ local function communs()
 		local r, a = OP.r * (0.9 - 0.55 * e.force), math.rad(e.rel) -- plus il est fort, plus il est dessiné près
 		mettre(E.."X", r * math.sin(a)) mettre(E.."Y", -r * math.cos(a))
 	end
-	mettre("EOP_SOLR", -math.rad(lire_param("SOL_AXE"))) mettre("EOP_SOLL", lire_param("SOL_L") / 1852)
+	mettre("EOP_SOLL", lire_param("SOL_L") / 1852) radar_du_sol()
 	situer()
 	mettre("EOP_TURR", -math.rad(lire_param("TUR_AZ")))
 	mettre("EOP_TURLAT", texte(H.TUR_LAT:get(), 14)) mettre("EOP_TURLON", texte(H.TUR_LON:get(), 14))
@@ -581,6 +680,7 @@ for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") end
 mettre("EOP_SOLC", "---") mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
 h("ALERTE_OP"):set(0) h("PAGE_OP6"):set(0)
 h("ORD_RADAR_MODE"):set(3) h("ORD_SOL_L"):set(RADAR_IMAGE.largeur_depart)
+h("ORD_SOL_MODE"):set(1) h("ORD_SOL_P"):set(RADAR_IMAGE.portee_depart) h("ORD_SOL_AXE"):set(1) h("ORD_SOL_W"):set(1) h("ORD_SOL_AZ"):set(0) h("SOL_PATCH"):set(0)
 local heure = (get_absolute_model_time() / 3600) % 24
 local nuit = heure >= 21 or heure < 5 -- départ de nuit : voie verte amplifiée d'office
 h("TUR_VOIE"):set(nuit and 2 or 1) h("TUR_PIP"):set(0) h("TUR_PETIT"):set(0) h("TUR_FORCE"):set(1)

@@ -35,28 +35,41 @@ Le relèvement et la distance du curseur s'affichent en haut à droite (CUR). Il
 - **Plus la cible est grosse, plus on la voit loin** : gros porteur au-delà de 480 km, chasseur vers 300 à 400, avion furtif à moins de 100. Navire jusqu'à l'horizon. Véhicule arrêté à 120 km, en mouvement à 300, un peu plus en groupe.
 - **On peut perdre une piste** : relief, horizon, zones aveugles devant et derrière, cible trop loin, ou avion bas qui vole de flanc (son écho se noie dans celui du sol). Elle continue alors sur sa lancée, son âge (AGE) monte, puis elle s'efface après 40 secondes, 2 minutes pour un navire ou un véhicule.
 
-## L'image radar du sol (page SURFACE)
-Une photo du terrain prise au radar, de jour comme de nuit. Elle se dessine ligne par ligne, du bas vers le haut, en 5 à 12 secondes.
+## Le radar du sol (page SURFACE)
+Il voit le terrain de jour, de nuit et à travers les nuages. Ses modes sont ceux du F-15E.
 
 | Action | Touche |
 |---|---|
-| Prendre l'image autour du curseur, ou de la piste choisie | R |
-| Revenir à la carte | R |
-| Zone plus petite / plus grande (de 1,25 à 40 NM de côté) | E / A |
+| Passer de la carte des pistes à l'écran du radar, et revenir | R |
+| Changer de mode : RBM, GMT, HRM | C |
+| Regarder devant, à gauche, à droite | X |
+| Portée plus petite / plus grande (4,7 à 160 NM) | E / A |
+| Faire une image fine autour du curseur, ou de la piste choisie | V |
+| Quitter l'image fine | V |
 | Envoyer la caméra sur le curseur | Z / Q / S / D puis F |
 
-**Où regarde le radar ?**
-- **Sur la carte, avant l'image** : un cadre rose montre la zone que R va prendre, reliée à l'avion par un trait. En haut à droite : sa taille (MAP 10.0 NM) et le côté regardé depuis le nez (LEFT 071 = 71° à gauche). Cadre **ambre** = image impossible, avec la raison : BLIND ZONE (droit devant ou derrière), TOO FAR, TOO CLOSE, SEA RADAR OFF.
-- **Cadre bleu** : la zone de la dernière image prise.
-- **Sur l'image** : en bas à droite, un petit plan avec l'avion au centre (son avant en haut), la zone et les angles morts, puis le relèvement (BRG), la distance (NM) et le côté. Il suit l'avion en direct.
-- **Petit avion vert au bord de l'image** : de quel côté nous sommes, et dans quel sens nous volons.
+**Les trois modes**, en éventail, l'avion en bas :
+- **RBM** : la carte large. Elle se redessine sans arrêt, voit aussi droit devant, mais reste grossière.
+- **GMT** : les croix jaunes sont les véhicules qui roulent, jusqu'à 32 NM. Un véhicule qui passe de travers, sans s'approcher ni s'éloigner, reste invisible. Jusqu'à 40 NM de portée, ces croix paraissent aussi sur la carte RBM.
+- **HRM** : la même vue en haute résolution, refaite toutes les 8 secondes. Une bande noire de 8° de chaque côté de la route : le radar n'y arrive pas à faire d'image fine.
 
+En haut à gauche, la direction du curseur depuis le nez et sa distance : AZ 026R  R 34.0 = 26° à droite, 34 NM. Dans la molette ACTION, RADAR SCAN WIDTH resserre le balayage autour du curseur (FULL, HALF, QTR) : il repasse plus souvent.
+
+**L'image fine (V)** : une zone carrée, prise comme une photo.
+1. Pose le curseur. Le cadre rose montre ce qui sera pris ; ambre, c'est impossible, avec la raison.
+2. Appuie sur V. L'écran devient noir et compte les secondes (3 à 12 : plus la zone est petite et proche de la route, plus c'est long).
+3. L'image paraît. Pour resserrer, pose le curseur dessus : un cadre plus petit s'affiche, E le prend. A élargit.
+
+Tailles : 80, 40, 20, 10, 4,7, 3,3, 1,3 et 0,67 NM de côté. Chacune a sa distance : les plus petites jusqu'à 39 NM, celle de 10 NM entre 11 et 155 NM. V choisit tout seul la taille permise la plus proche.
+
+**Lire l'image**
 - **Clair** : pentes tournées vers nous, bâtiments, véhicules et navires (points brillants).
 - **Noir** : eau, rivières, pistes d'aéroport, et ombre derrière le relief : là, le radar ne voit rien.
-- Le bas de l'image est le côté le plus proche de nous. La flèche N montre le nord.
+- Le bas est le côté le plus proche de nous. La flèche N montre le nord. Le petit avion vert au bord dit de quel côté nous sommes et où nous volons.
+- En bas à droite, un petit plan : l'avion au centre (son avant en haut), la zone et les angles morts, puis le relèvement (BRG), la distance (NM) et le côté.
+- Sur la carte des pistes, le cadre bleu montre la dernière image prise.
 - Les routes et les forêts n'apparaissent pas.
-- Refus possibles : **TOO CLOSE TO TRACK LINE** (zone droit devant ou derrière), **AREA TOO FAR** (plus de 80 NM), **AREA TOO CLOSE** (trop près sous l'avion), **SEA RADAR OFF** (radar coupé ou en mode air).
-- L'image est une photo : elle ne bouge plus une fois prise. Change de taille (E ou A) pour la refaire au même endroit.
+- Refus possibles : **TOO CLOSE TO TRACK LINE** (droit devant ou derrière), **AREA TOO FAR**, **AREA TOO CLOSE**, **SEA RADAR OFF** (radar coupé ou en mode air).
 
 ## Identifier
 Le radar ne donne pas le type. Un contact s'affiche **UNK**, **SHIP**, **VEHICLE** ou **6 VEHICLES** tant que personne ne l'a identifié.

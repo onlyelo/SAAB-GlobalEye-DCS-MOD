@@ -322,8 +322,9 @@ local function photographier(marche)
 	if ordre("ORD_SOL") then
 		local e, n, c, s = valeur("ORD_SOL_PX"), valeur("ORD_SOL_PY"), math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence))
 		local x, z = moi.x + e * s + n * c, moi.z + e * c - n * s
-		local d, l = distance({x = x, z = z}, moi), RADAR_IMAGE.largeurs[math.max(1, math.min(#RADAR_IMAGE.largeurs, valeur("ORD_SOL_L")))] * NM
-		local etat = RADAR_IMAGE.etat(marche, d, l, moi.alt - math.max(0, sol(x, z)), gisement({x = x, z = z}))
+		local rang = math.max(1, math.min(#RADAR_IMAGE.largeurs, valeur("ORD_SOL_L")))
+		local d, l, g = distance({x = x, z = z}, moi), RADAR_IMAGE.largeurs[rang] * NM, gisement({x = x, z = z})
+		local etat = RADAR_IMAGE.etat(marche, rang, d, g)
 		if etat == 1 then
 			image = {x = x, z = z}
 			local ux, uz, pas, N, nb = (x - moi.x) / d, (z - moi.z) / d, l / RADAR_IMAGE.points, RADAR_IMAGE.points, 0
@@ -338,7 +339,7 @@ local function photographier(marche)
 			end
 			for k = nb + 1, RADAR_IMAGE.echos do publier("SOL_E"..k, 0) end
 			publier("SOL_X", x) publier("SOL_Z", z) publier("SOL_L", l) publier("SOL_AX", moi.x) publier("SOL_AZ", moi.z) publier("SOL_ALT", moi.alt)
-			publier("SOL_N", valeur("SOL_N") + 1)
+			publier("SOL_DUREE", RADAR_IMAGE.duree(rang, g)) publier("SOL_N", valeur("SOL_N") + 1)
 		end
 		publier("SOL_ETAT", etat) publier("SOL_REP", valeur("SOL_REP") + 1)
 	end
@@ -346,6 +347,32 @@ local function photographier(marche)
 		local dn, de, c, s = image.x - moi.x, image.z - moi.z, math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence))
 		publier("SOL_DE", arrondi(de * c + dn * s)) publier("SOL_DN", arrondi(dn * c - de * s)) publier("SOL_AXE", arrondi((image.axe + moi.convergence) * 100) / 100)
 	end
+end
+
+-- éventail (RBM, GMT, HRM) : où est l'avion, deux fois par seconde, et ce qui roule. Le terrain est calculé à chaque place.
+local reste_eventail, reste_mobile = 0, 0
+local function eventail(marche)
+	publier("SOL_MARCHE", marche and 1 or 0)
+	local vu = false for i = 1, 5 do vu = vu or valeur("OPS"..i.."_SOL") > 0.5 end
+	if not vu or not marche then reste_eventail, reste_mobile = 0, 0 return end
+	reste_eventail, reste_mobile = reste_eventail - PAS, reste_mobile - PAS
+	if reste_eventail <= 0 then
+		reste_eventail = 0.5
+		publier("SOL_VX", arrondi(moi.x)) publier("SOL_VZ", arrondi(moi.z)) publier("SOL_VALT", arrondi(moi.alt)) publier("SOL_VCAP", arrondi(moi.cap * 100) / 100)
+	end
+	local mode = valeur("ORD_SOL_MODE")
+	if not (mode == 2 or mode == 1 and valeur("ORD_SOL_P") <= 4) or reste_mobile > 0 then return end -- aussi par-dessus la carte RBM jusqu'à 40 NM
+	reste_mobile = RADAR_IMAGE.tour_mobile
+	local nb, c, s, g = 0, math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence)), RADAR_IMAGE.grain_mobile
+	for _, u in pairs(passerelle.unites) do
+		local d = math.max(1, distance(u, moi))
+		-- vu seulement s'il s'approche ou s'éloigne assez vite, comme un vrai radar Doppler
+		if nb < RADAR_IMAGE.mobiles and d < RADAR_IMAGE.portee_mobile * NM and math.abs(u.vx * (u.x - moi.x) + u.vz * (u.z - moi.z)) / d > RADAR_IMAGE.vitesse_mobile and math.random() < 0.9 and degage(moi, u) then
+			local dn, de = u.x - moi.x, u.z - moi.z
+			nb = nb + 1 publier("SOL_G"..nb, (arrondi((de * c + dn * s) / g) + 500) * 1000 + arrondi((dn * c - de * s) / g) + 500)
+		end
+	end
+	for k = nb + 1, RADAR_IMAGE.mobiles do publier("SOL_G"..k, 0) end
 end
 
 -- ---------------------------------------------------------------- publication
@@ -417,6 +444,7 @@ function sur_temps(dt)
 	ecouter(alim and lire("AUTOPROTECTION") > 0.5)
 	pointer(alim and lire("OPTRONIQUE_MISSION") > 0.5)
 	photographier(radar and mode_radar() ~= 1)
+	eventail(radar and mode_radar() ~= 1)
 	montrer()
 	journal = journal - PAS
 	if JOURNAL_CAPTEURS and alim and (journal <= 0 or premier and valeur("PST_NB") > 0) then
@@ -430,6 +458,7 @@ dofile(LockOn_Options.script_path.."Systems/commun.lua")
 montrer()
 for _, k in ipairs({"TUR_LAT", "TUR_LON"}) do P[k]:set("---") end
 ecouter(false)
-for _, k in ipairs({"SOL_N", "SOL_X", "SOL_Z", "SOL_L", "SOL_AX", "SOL_AZ", "SOL_ALT", "SOL_DE", "SOL_DN", "SOL_AXE", "SOL_ETAT", "SOL_REP"}) do P[k]:set(0) end
+for _, k in ipairs({"SOL_N", "SOL_X", "SOL_Z", "SOL_L", "SOL_AX", "SOL_AZ", "SOL_ALT", "SOL_DE", "SOL_DN", "SOL_AXE", "SOL_ETAT", "SOL_REP", "SOL_DUREE", "SOL_MARCHE", "SOL_VX", "SOL_VZ", "SOL_VALT", "SOL_VCAP"}) do P[k]:set(0) end
+for k = 1, RADAR_IMAGE.mobiles do P["SOL_G"..k]:set(0) end
 for k = 1, RADAR_IMAGE.echos do P["SOL_E"..k]:set(0) end
 dire("source : "..nom_source..(Terrain and ", relief lu" or ", relief absent"))
