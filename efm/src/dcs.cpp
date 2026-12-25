@@ -41,7 +41,10 @@ SORTIE void ed_fm_set_current_state(double, double, double, double vx, double vy
 SORTIE void ed_fm_set_current_state_body_axis(double, double, double, double, double, double, double, double, double, double, double, double, double wx, double wy, double wz, double, double, double, double, double) { A.e.w = {wx, wy, wz}; }
 SORTIE void ed_fm_set_command(int c, float v) { ordre(c, v); }
 SORTIE bool ed_fm_change_mass(double& d, double& x, double& y, double& z, double& ix, double& iy, double& iz) {
-	if (fabs(A.masse_due) < 0.5) return false; d = A.masse_due; A.masse_due = 0; x = A.e.cg.x; y = A.e.cg.y; z = 0; ix = iy = iz = 0; return true;
+	// Le jeu ne connaît que la masse à vide : le carburant est ajouté ici, puis suivi par petites corrections (réparties dans les ailes).
+	static double attente = 0; static int p = -1; if (p != partie) { p = partie; attente = -1; }
+	if (A.e.t < attente || A.e.masse < 1000) return false; d = MASSE_VIDE + total_carb() - A.e.masse; if (fabs(d) < 2) return false; attente = A.e.t + 0.5;
+	x = A.e.cg.x; y = A.e.cg.y; z = 0; ix = d * 25; iy = d * 27; iz = d * 3; return true;
 }
 SORTIE void ed_fm_set_internal_fuel(double f) { repartir(f); A.masse_due = 0; }
 SORTIE double ed_fm_get_internal_fuel() { return total_carb(); }

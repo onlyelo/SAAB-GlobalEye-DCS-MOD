@@ -204,6 +204,34 @@ for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*e
 	end
 	if objets < 8 then faute(ECRAN, "page vide", objets) end
 end end
+-- Touches : les fichiers Input se chargent avec les vraies listes du jeu.
+do
+	local icmd, k = {}, 0
+	local monde = setmetatable({}, {__index = function(t, c) if type(c) == "string" and c:find("^iCommand") then k = k + 1 icmd[c] = 5000 + k rawset(t, c, icmd[c]) return icmd[c] end return _G[c] end})
+	monde._ = function(s) if type(s) ~= "string" then error("texte attendu") end return s end
+	monde.defaultDeviceAssignmentFor = function(n) return {{key = n}} end
+	monde.join = function(a, b) for _, v in ipairs(b) do a[#a + 1] = v end return a end
+	monde.defaultFFB = function() return {} end
+	monde.dofile = function(f) return dofile(f) end
+	monde.external_profile = function(f) local l = assert(loadfile("G:/DCS World/"..f)) setfenv(l, monde) return l() end
+	for _, g in ipairs({"keyboard", "joystick"}) do
+		monde.folder = "mod/Input/"..g.."/"
+		local l = assert(loadfile("mod/Input/"..g.."/default.lua")) setfenv(l, monde)
+		local ok, r = pcall(l)
+		if not ok then faute("touches", g, r) else
+			local pris = {}
+			for _, a in ipairs(r.keyCommands) do
+				n.touches = (n.touches or 0) + 1
+				if type(a.name) ~= "string" then faute("touche sans nom") end
+				for _, c in ipairs(a.combos or {}) do
+					local avec = {} for _, q in ipairs(c.reformers or {}) do avec[#avec + 1] = q end table.sort(avec)
+					local cle = table.concat(avec, "+").."+"..tostring(c.key)
+					if g == "keyboard" and pris[cle] and not cle:find("Mouse") then faute("touche en double", cle, a.name, "/", pris[cle]) end pris[cle] = a.name
+				end
+			end
+		end
+	end
+end
 local wol = {} setmetatable(_G, {__index = function(_, k) if type(k) == "string" and k:find("^WOLALIGHT_") then wol[k] = wol[k] or #k * 100 + k:byte(-8) return wol[k] end end})
 dofile("mod/lumieres.lua")
 for _, g in pairs(GLOBALEYE_LUMIERES.lights) do for _, l in ipairs(g.lights) do n.feux_declares = (n.feux_declares or 0) + 1 if type(l.argument) ~= "number" then faute("feu declare sans argument") end end end

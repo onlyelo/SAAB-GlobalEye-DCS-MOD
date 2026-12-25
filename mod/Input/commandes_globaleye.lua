@@ -35,7 +35,7 @@ return function(folder, _, clavier, env, res)
 		"iCommandPlaneModeGround", "iCommandPlaneModeNAV", "iCommandPlaneChangeTarget", "iCommandPlaneUFC_STEER_DOWN", "iCommandToggleMirrors", "iCommandViewLeftMirrorOn", "iCommandViewRightMirrorOn", "iCommandBrightnessILS",
 		"iCommandHUDBrightnessUp", "iCommandHUDBrightnessDown", "iCommandFlightClockReset", "iCommandClockElapsedTimeReset"}) do if env[nom] then sans_objet[env[nom]] = true end end
 	local garde = {}
-	for _, a in ipairs(res.keyCommands) do
+	for i, a in ipairs(res.keyCommands) do
 		local c = a.down or a.pressed
 		local o = c and par_numero[c]
 		if o then
@@ -77,7 +77,7 @@ return function(folder, _, clavier, env, res)
 	bouton("PA_YD", "PILOTE_AUTO", "Amortisseur de lacet", nil, nil, 1, 'Autopilot')
 	molette("PA_HDG", "PILOTE_AUTO", "Cap choisi") molette("PA_SPD", "PILOTE_AUTO", "Vitesse choisie") molette("PA_ALT", "PILOTE_AUTO", "Altitude choisie")
 	bouton("SYSTEME_28", "ECRANS", "Navigation : point suivant", "N", {"LAlt"})
-	bouton("SYSTEME_27", "ECRANS", "Navigation : point précédent", "B", {"LAlt"})
+	bouton("SYSTEME_27", "ECRANS", "Navigation : point précédent", "N", {"LAlt", "LShift"})
 	bouton("SYSTEME_16", "ECRANS", "Navigation : changer la portée de la carte", "V", {"LAlt"})
 	-- Vues enregistrées du poste (Views.lua) : Ctrl gauche + chiffre, le temps de l'appui. Le jeu compte à partir de 0 : sa vue 0 est [1] dans Views.lua.
 	for i, titre in ipairs({"planche de bord", "écran de navigation", "pylône central", "console gauche", "panneau du plafond", "écran de vol"}) do
@@ -87,7 +87,7 @@ return function(folder, _, clavier, env, res)
 	ajouter({combos = combo("J", {"LAlt"}), down = env.iCommandViewSnapView1, name = _("Vue : écran de navigation, à garder"), category = _('View Cockpit')})
 	ajouter({combos = combo("H", {"LAlt"}), down = env.iCommandViewSnapViewStop, name = _("Vue : retour à la vue normale"), category = _('View Cockpit')})
 	if not clavier then
-		for _, a in ipairs(res.axisCommands) do a.features = nil end
+		for i, a in ipairs(res.axisCommands) do a.features = nil end
 		for nom, titre in pairs({iCommandWheelBrake = "Freins", iCommandLeftWheelBrake = "Frein gauche", iCommandRightWheelBrake = "Frein droit"}) do
 			if env[nom] then res.axisCommands[#res.axisCommands + 1] = {action = env[nom], name = _(titre)} end
 		end
