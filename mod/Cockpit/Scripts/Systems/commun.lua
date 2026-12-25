@@ -41,7 +41,7 @@ function post_initialize()
 	if apres_depart then apres_depart(depart) end
 end
 -- Molette tournée vite : les crans comptent davantage.
-local RAPIDE = {PA_HDG = 6, PA_CRS1 = 6, PA_CRS2 = 6, PA_ALT = 5, PA_SPD = 4, BARO_G = 4, BARO_D = 4, MINIMA_G = 5, MINIMA_D = 5}
+local RAPIDE = {PA_HDG = 6, PA_CRS1 = 6, PA_CRS2 = 6, PA_ALT = 5, PA_SPD = 4, BARO_G = 4, BARO_D = 4, MINIMA_G = 5, MINIMA_D = 5, RADIO_G_FREQ = 40, RADIO_D_FREQ = 40}
 function SetCommand(id, v)
 	local c = miennes[id]
 	if not c then if sur_ordre then sur_ordre(id, v) end return end

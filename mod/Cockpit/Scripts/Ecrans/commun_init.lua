@@ -6,7 +6,9 @@ if HUD then purposes = {render_purpose.HUD_ONLY_VIEW, render_purpose.GENERAL} en
 local ici = LockOn_Options.script_path.."Ecrans/"..ECRAN.."/"
 BASE = 1; ESSAI = 2
 -- pages définitives ; les autres écrans montrent la page d'essai
-local PAGES = {ECRAN_4 = "Ecrans/navigation.lua"}
+local PAGES = {ECRAN_1 = "Ecrans/pfd.lua", ECRAN_2 = "Ecrans/eicas.lua", ECRAN_3 = "Ecrans/pfd.lua", ECRAN_4 = "Ecrans/navigation.lua", ECRAN_SECOURS = "Ecrans/secours.lua", VERRE_VISEUR = "Ecrans/vth.lua",
+	AFF_PA_1 = "Ecrans/petits.lua", AFF_PA_2 = "Ecrans/petits.lua", AFF_PA_3 = "Ecrans/petits.lua", AFF_PA_4 = "Ecrans/petits.lua", AFF_RADIO_G = "Ecrans/petits.lua", AFF_RADIO_D = "Ecrans/petits.lua", ECRAN_LAT_G = "Ecrans/petits.lua", ECRAN_LAT_D = "Ecrans/petits.lua"}
 page_subsets = {[BASE] = ici.."base.lua", [ESSAI] = PAGES[ECRAN] and LockOn_Options.script_path..PAGES[ECRAN] or ici.."essai.lua"}
 pages = {{BASE, ESSAI}}
+if ECRAN == "ECRAN_4" then page_subsets[3] = LockOn_Options.script_path.."Ecrans/systemes.lua" pages = {{BASE, ESSAI, 3}} end -- pages systèmes par-dessus la carte
 init_pageID = 1

@@ -30,20 +30,20 @@ local function ecran(nom)
 		{{nom.."_CENTER", nom.."_DOWN", nom.."_RIGHT"}, {sx_l = 0, sy_l = 0, sz_l = 0, sh_l = 0, sw_l = 0, rz_l = 0, rx_l = 0, ry_l = 0}}}
 end
 -- Les écrans en attente de leur page gardent l'image fixe du modèle.
--- ecran("ECRAN_1") -- 0.307 x 0.23 m
--- ecran("ECRAN_2") -- 0.307 x 0.23 m
--- ecran("ECRAN_3") -- 0.307 x 0.23 m
+ecran("ECRAN_1") -- 0.307 x 0.23 m
+ecran("ECRAN_2") -- 0.307 x 0.23 m
+ecran("ECRAN_3") -- 0.307 x 0.23 m
 ecran("ECRAN_4") -- 0.307 x 0.23 m
--- ecran("ECRAN_SECOURS") -- 0.058 x 0.058 m
--- ecran("ECRAN_LAT_G") -- 0.09 x 0.055 m
--- ecran("ECRAN_LAT_D") -- 0.09 x 0.055 m
--- ecran("AFF_PA_1") -- 0.046 x 0.013 m
--- ecran("AFF_PA_2") -- 0.046 x 0.013 m
--- ecran("AFF_PA_3") -- 0.046 x 0.013 m
--- ecran("AFF_PA_4") -- 0.046 x 0.013 m
--- ecran("AFF_RADIO_G") -- 0.052 x 0.044 m
--- ecran("AFF_RADIO_D") -- 0.052 x 0.044 m
--- ecran("VERRE_VISEUR") -- 0.208 x 0.1942 m
+ecran("ECRAN_SECOURS") -- 0.058 x 0.058 m
+ecran("ECRAN_LAT_G") -- 0.09 x 0.055 m
+ecran("ECRAN_LAT_D") -- 0.09 x 0.055 m
+ecran("AFF_PA_1") -- 0.046 x 0.013 m
+ecran("AFF_PA_2") -- 0.046 x 0.013 m
+ecran("AFF_PA_3") -- 0.046 x 0.013 m
+ecran("AFF_PA_4") -- 0.046 x 0.013 m
+ecran("AFF_RADIO_G") -- 0.052 x 0.044 m
+ecran("AFF_RADIO_D") -- 0.052 x 0.044 m
+ecran("VERRE_VISEUR") -- 0.208 x 0.1942 m
 -- ecran("ECRAN_TABLETTE_G") -- 0.236 x 0.174 m
 -- ecran("ECRAN_TABLETTE_D") -- 0.236 x 0.174 m
 -- ecran("ECRAN_OP_1") -- 0.64 x 0.42 m

@@ -1,11 +1,23 @@
 -- Système ECRANS : alimente les écrans et reçoit les boutons des pages.
 SYSTEME = "ECRANS"
 dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
-for _, e in ipairs({"ECRAN_1", "ECRAN_2", "ECRAN_3", "ECRAN_4", "ECRAN_SECOURS", "ECRAN_LAT_G", "ECRAN_LAT_D", "AFF_PA_1", "AFF_PA_2", "AFF_PA_3", "AFF_PA_4", "AFF_RADIO_G", "AFF_RADIO_D", "VERRE_VISEUR", "ECRAN_TABLETTE_G", "ECRAN_TABLETTE_D", "ECRAN_OP_1", "ECRAN_OP_2", "ECRAN_OP_3", "ECRAN_OP_4", "ECRAN_OP_5"}) do get_param_handle("ALIM_"..e):set(1) end
+-- barre électrique de chaque écran : secours (batterie), gauche, droite, mission. L'horizon de secours marche sur batterie.
+local BARRE = {ECRAN_1 = "SEC", ECRAN_2 = "SEC", ECRAN_3 = "2", ECRAN_4 = "1", ECRAN_SECOURS = "SEC", ECRAN_LAT_G = "1", ECRAN_LAT_D = "2", AFF_PA_1 = "SEC", AFF_PA_2 = "SEC", AFF_PA_3 = "SEC", AFF_PA_4 = "SEC", AFF_RADIO_G = "SEC", AFF_RADIO_D = "2", VERRE_VISEUR = "1", ECRAN_TABLETTE_G = "1", ECRAN_TABLETTE_D = "2",
+	ECRAN_OP_1 = "M", ECRAN_OP_2 = "M", ECRAN_OP_3 = "M", ECRAN_OP_4 = "M", ECRAN_OP_5 = "M"}
+local alim = {}
+for e, b in pairs(BARRE) do alim[#alim + 1] = {get_param_handle("ALIM_"..e), get_param_handle(b == "M" and "ALIM_MISSION" or "ALIM_BARRE_"..b)} end
+function sur_temps() for _, q in ipairs(alim) do q[1]:set(q[2]:get()) end end
+-- Un texte encore vide compte comme un nombre et fait planter le jeu : on les remplit tous dès le chargement.
+for _, k in ipairs({"S_FMA_AT", "S_FMA_LAT", "S_FMA_VER", "S_FMA_LAT_ARME", "S_FMA_VER_ARME"}) do get_param_handle(k):set(" ") end
+for i = 1, 14 do get_param_handle("CAS_T"..i):set("-") get_param_handle("FPL_NOM"..i):set("-") end
+local page = get_param_handle("PAGE_BAS")
 local portee, voulu = get_param_handle("NAV_PORTEE"), get_param_handle("NAV_ACTIF_VOULU")
 function sur_commande(nom, v)
 	if v < 0.5 then return end
-	if nom == "SYSTEME_16" then -- touche CARTE du pylône : portée suivante
+	local n = tonumber(nom:match("^SYSTEME_(%d+)$") or "")
+	if n and n <= 26 and (n ~= 16 or page:get() ~= 0) then page:set(n == 16 and 0 or page:get() == n and 0 or n) -- même bouton : retour à la carte
+	elseif nom == "SYSTEME_30" then page:set(0)
+	elseif nom == "SYSTEME_16" then -- touche CARTE du pylône : portée suivante
 		local k = 0
 		for i, p in ipairs(PORTEES) do if p == portee:get() then k = i end end
 		portee:set(PORTEES[k % #PORTEES + 1])

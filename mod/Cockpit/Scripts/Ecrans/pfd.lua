@@ -16,7 +16,7 @@ PAGE(function()
 			end)
 		end)
 		-- échelle de tangage, coupée autour du centre
-		FENETRE(BORDS(CX - 200, CY - 208, 400, 416), function()
+		FENETRE(BORDS(CX - 200, CY - 196, 400, 404), function()
 			REPERE(CX, CY, {rot = {"S_ROULIS", 1}}, function()
 				REPERE(0, 0, {dy = {"E_TANG", PXR}}, function()
 					for a = -90, 90, 2.5 do
@@ -36,16 +36,16 @@ PAGE(function()
 			end)
 		end)
 		-- arc de gîte fixe, index mobile et bille
-		ARC("blanc", CX, CY, 262, -60, 60, 4)
+		ARC("blanc", CX, CY, 240, -60, 60, 4)
 		for _, a in ipairs({-60, -45, -30, -20, -10, 10, 20, 30, 45, 60}) do
-			local x1, y1 = POL(CX, CY, 262, a) local x2, y2 = POL(CX, CY, a % 30 == 0 and 284 or 274, a)
+			local x1, y1 = POL(CX, CY, 240, a) local x2, y2 = POL(CX, CY, a % 30 == 0 and 262 or 252, a)
 			TRAIT("blanc", x1, y1, x2, y2, 4)
 		end
-		POLY("blanc", {{CX, CY - 264}, {CX - 14, CY - 288}, {CX + 14, CY - 288}})
+		POLY("blanc", {{CX, CY - 242}, {CX - 13, CY - 264}, {CX + 13, CY - 264}})
 		REPERE(CX, CY, {rot = {"S_ROULIS", 1}}, function()
-			SI("E_GITE_FORTE", -0.5, 0.5, function() POLY("blanc", {{0, -259}, {-15, -234}, {15, -234}}) end)
-			SI("E_GITE_FORTE", 0.5, 1.5, function() POLY("ambre", {{0, -259}, {-15, -234}, {15, -234}}) end)
-			REPERE(0, 0, {dx = {"S_BILLE", 34}}, function() RECT("blanc", -16, -229, 32, 8) end)
+			SI("E_GITE_FORTE", -0.5, 0.5, function() POLY("blanc", {{0, -237}, {-15, -212}, {15, -212}}) end)
+			SI("E_GITE_FORTE", 0.5, 1.5, function() POLY("ambre", {{0, -237}, {-15, -212}, {15, -212}}) end)
+			REPERE(0, 0, {dx = {"S_BILLE", 34}}, function() RECT("blanc", -16, -207, 32, 8) end)
 		end)
 		-- directeur de vol
 		SI("S_FD", 0.5, 1.5, function()
@@ -68,7 +68,7 @@ PAGE(function()
 			end)
 		end)
 		SI("S_AP_ALERTE", 0.5, 1.5, function() BOITE("noir", "rouge", CX - 74, 210, 148, 46, 4) TEXTE("rouge", CX, 233, 34, "m", "AP OFF") end)
-		SI("S_ALPHA_ALERTE", 0.5, 1.5, function() BOITE("rgf", "rouge", CX - 110, 486, 220, 56, 5) TEXTE("blanc", CX, 514, 42, "m", "STALL") end)
+		SI("E_DECRO", 0.5, 1.5, function() BOITE("rgf", "rouge", CX - 110, 486, 220, 56, 5) TEXTE("blanc", CX, 514, 42, "m", "STALL") end)
 	end)
 
 	-- ------------------------------------------------ vitesse
@@ -147,16 +147,16 @@ PAGE(function()
 	SI("E_VS_GRAND", 0.5, 1.5, function() VAL("vert", 1268, C - 246, 30, "m", "%.0f", "E_VS_TXT", {si = {{"E_VS_SENS", 0.5, 1.5}}}) VAL("vert", 1268, C + 248, 30, "m", "%.0f", "E_VS_TXT", {si = {{"E_VS_SENS", -1.5, -0.5}}}) end)
 
 	-- ------------------------------------------------ bandeau des modes : gaz, latéral, état, vertical
-	BOITE("fond", "trait", 250, 8, 860, 92, 2)
-	for i = 1, 3 do RECT("trait", 250 + i * 215, 14, 2, 80) end
-	VAL("vert", 357, 34, 33, "m", "%s", "S_FMA_AT") VAL("vert", 572, 34, 33, "m", "%s", "S_FMA_LAT") VAL("vert", 1002, 34, 33, "m", "%s", "S_FMA_VER")
-	VAL("blanc", 572, 74, 26, "m", "%s", "S_FMA_LAT_ARME") VAL("blanc", 1002, 74, 26, "m", "%s", "S_FMA_VER_ARME")
-	SI("S_AP", 0.5, 1.5, function() TEXTE("vert", 787, 34, 33, "m", "AP") end)
-	SI("S_AP", -0.5, 0.5, function() TEXTE("gris", 787, 34, 28, "m", "MANUAL") end)
-	SI("S_AT", 0.5, 1.5, function() TEXTE("vert", 830, 74, 26, "m", "AT") end)
-	SI("S_YD", 0.5, 1.5, function() TEXTE("vert", 744, 74, 26, "m", "YD") end)
-	SI("S_YD", -0.5, 0.5, function() TEXTE("ambre", 744, 74, 26, "m", "YD") end)
-	SI("S_FMA_VER_VS", 0.5, 1.5, function() VAL("mag", 1002, 74, 26, "m", "%.0f FPM", "S_SEL_VS", {si = {{"E_ARME_VIDE", 0.5, 1.5}}}) end)
+	BOITE("fond", "trait", 200, 8, 820, 92, 2)
+	for i = 1, 3 do RECT("trait", 200 + i * 205, 14, 2, 80) end
+	VAL("vert", 302, 34, 33, "m", "%s", "S_FMA_AT") VAL("vert", 507, 34, 33, "m", "%s", "S_FMA_LAT") VAL("vert", 917, 34, 33, "m", "%s", "S_FMA_VER")
+	VAL("blanc", 507, 74, 26, "m", "%s", "S_FMA_LAT_ARME") VAL("blanc", 975, 74, 25, "m", "%s", "S_FMA_VER_ARME")
+	SI("S_AP", 0.5, 1.5, function() TEXTE("vert", 712, 34, 33, "m", "AP") end)
+	SI("S_AP", -0.5, 0.5, function() TEXTE("gris", 712, 34, 28, "m", "MANUAL") end)
+	SI("S_AT", 0.5, 1.5, function() TEXTE("vert", 752, 74, 26, "m", "AT") end)
+	SI("S_YD", 0.5, 1.5, function() TEXTE("vert", 672, 74, 26, "m", "YD") end)
+	SI("S_YD", -0.5, 0.5, function() TEXTE("ambre", 672, 74, 26, "m", "YD") end)
+	SI("E_VS_MODE", 0.5, 1.5, function() VAL("mag", 870, 74, 25, "m", "%.0f", "S_SEL_VS") end)
 
 	-- ------------------------------------------------ ILS, radiosonde, minima
 	SI("E_ILS", 0.5, 1.5, function()
@@ -188,7 +188,7 @@ PAGE(function()
 			end
 		end)
 		-- cap choisi
-		REPERE(RX, RY, {rot = {"E_BUG_CAP", 1}}, function() POLY("cyan", {{-20, -Q - 14}, {-20, -Q + 2}, {-10, -Q + 2}, {0, -Q - 8}}) POLY("cyan", {{20, -Q - 14}, {20, -Q + 2}, {10, -Q + 2}, {0, -Q - 8}}) end)
+		REPERE(RX, RY, {rot = {"E_BUG_CAP", 1}}, function() for _, k in ipairs({-1, 1}) do POLY("cyan", {{k * 22, -Q - 13}, {k * 22, -Q + 3}, {k * 9, -Q + 3}, {0, -Q - 8}, {0, -Q - 13}}) end end)
 		-- route au sol
 		REPERE(RX, RY, {rot = {"E_ROUTE_SOL", 1}}, function() for y = 60, Q - 80, 30 do RECT("vert", -2, -y - 16, 4, 16) end POLY("vert", {{0, -Q + 2}, {9, -Q + 16}, {0, -Q + 30}, {-9, -Q + 16}}) end)
 		-- aiguille de route et barre d'écart

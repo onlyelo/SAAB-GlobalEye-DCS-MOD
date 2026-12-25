@@ -11,7 +11,7 @@ NOM = 'GlobalEye_FR'
 PREFIXE = 'gefr_'
 OEIL = (11.10, 0.53, 0.61)      # oeil du pilote gauche (repere Blender) = origine du modele du poste ; meme point dans mod/Views.lua et mainpanel_init.lua
 CLARTE_POSTE = 2.5   # ecrans et inscriptions du poste : lisibles en plein jour (juge en jeu)
-ECRANS_ACTIFS = ('ECRAN_4',)   # ecrans dessines par le jeu : dalle noire au lieu de l'image fixe
+ECRANS_ACTIFS = ('ECRAN_1', 'ECRAN_2', 'ECRAN_3', 'ECRAN_4', 'ECRAN_SECOURS', 'ECRAN_LAT_G', 'ECRAN_LAT_D', 'AFF_PA_1', 'AFF_PA_2', 'AFF_PA_3', 'AFF_PA_4', 'AFF_RADIO_G', 'AFF_RADIO_D')   # ecrans dessines par le jeu : dalle noire au lieu de l'image fixe
 BAISSE = {'LUM_ATT': 15, 'LUM_TRAIN': 10, 'LUM_ROULAGE': 5, 'LUM_AILE': 3}  # phares trop forts en jeu : puissance divisee
 T0 = time.time()
 S = bpy.data.scenes['Scene']

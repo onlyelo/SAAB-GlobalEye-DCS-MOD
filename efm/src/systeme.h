@@ -1,6 +1,6 @@
 // Ordre des calculs à chaque pas, dégâts, pannes, départs. Rien ici ne dépend de DCS : le banc d'essai utilise le même code.
 #pragma once
-#include "sorties.h"
+#include "affichage.h"
 #include "dcs_entrees.h"
 
 struct Coeur { double w = -1, x = 0, y = 0, z = 0; };
@@ -87,7 +87,7 @@ inline void systemes(double dt) {
 	if (s) { A.t_sol += dt; A.t_vol = 0; } else { A.t_vol += dt; A.t_sol = 0; }
 	for (double& v : A.vroue) if (!susp_connue) v = s ? e.sol : v * 0.99;
 	entrees(dt); electrique(dt); hydraulique(dt); carburant(dt); air(dt); moteurs(dt); feux(dt); givre(dt); pilote(dt); commandes(dt); train(dt); alertes(dt); voix(dt);
-	static double att = 0; if ((att -= dt) <= 0) { att = 0.018; sorties(); }
+	static double att = 0; if ((att -= dt) <= 0) { att = 0.012; sorties(); affichage(); }
 }
 inline void simuler(double dt) {                  // forces et moments, puis systèmes
 	forces.clear(); moment = {}; preparer(dt); systemes(dt); aero(dt); poussees();

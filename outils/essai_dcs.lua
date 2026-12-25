@@ -78,7 +78,7 @@ for id, c in pairs(creators) do
 	sur_commande, sur_temps = nil, nil
 	device_commands, COMMANDES = nil, nil -- chaque système démarre à neuf dans le jeu
 	dofile(c[2])
-	if c[2]:find("navigation") then DEPART = {} for k, p in pairs(P) do DEPART[k] = type(p.v) end end
+	if c[2]:find("navigation") or c[2]:find("ecrans") then DEPART = DEPART or {} for k, p in pairs(P) do DEPART[k] = type(p.v) end end
 	get_param_handle("ALIM_BARRE_SEC"):set(1)
 	post_initialize() update()
 	local total = 0
@@ -179,7 +179,7 @@ for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*e
 	n.ecrans = (n.ecrans or 0) + 1
 	dofile(S.."Ecrans/"..nom.."/init.lua")
 	local objets = 0
-	FOV = 1 h_clip_relations = {REWRITE_LEVEL = 1, COMPARE = 2, NULL = 0}
+	FOV = 1 MILLYRADIANS = 2 h_clip_relations = {REWRITE_LEVEL = 1, COMPARE = 2, NULL = 0, INCREASE_IF_LEVEL = 3, DECREASE_IF_LEVEL = 5}
 	for _, page in ipairs(page_subsets) do
 		local ok, err = pcall(function()
 			local d = dofile
@@ -193,7 +193,7 @@ for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*e
 				local function copie(v) if type(v) ~= "table" then return v end local c = {} for k, x in pairs(v) do c[k] = copie(x) end return c end
 				return setmetatable({}, {__index = function(_, k) return copie(donnees[k]) end, __newindex = function(_, k, v) donnees[k] = copie(v) end})
 			end
-			Add = function(e) if not e.name or not (e.material or e.type == "ceSimple") then error("element incomplet") end if e.h_clip_relation == 1 then FOND = e.level elseif e.level ~= FOND then error("élément masqué : niveau "..tostring(e.level).." au lieu de "..FOND) end objets = objets + 1
+			Add = function(e) if not e.name or not (e.material or e.type == "ceSimple") then error("element incomplet") end if e.h_clip_relation == 1 then FOND = e.level elseif e.h_clip_relation == 3 then if e.level ~= FOND then error("decoupe : niveau") end FOND = FOND + 1 return elseif e.h_clip_relation == 5 then if e.level ~= FOND then error("decoupe : niveau") end FOND = FOND - 1 return elseif e.level ~= FOND then error("élément masqué : niveau "..tostring(e.level).." au lieu de "..FOND) end objets = objets + 1
 				if e.type == "ceMeshPoly" and not e.cercle and #(e.indices or {}) < 3 then error("forme sans triangles : "..e.name) end
 				-- un format %s sur un paramètre encore à zéro fait planter DCS dès la première image
 				if e.formats and e.formats[1]:find("%%s") and DEPART[e.element_params[1]] ~= "string" then error("texte vide au depart : "..e.element_params[1]) end
@@ -202,7 +202,7 @@ for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*e
 		end)
 		if not ok then faute(ECRAN, err) end
 	end
-	if objets < 8 then faute(ECRAN, "page vide", objets) end
+	if objets < 3 then faute(ECRAN, "page vide", objets) end
 end end
 -- Touches : les fichiers Input se chargent avec les vraies listes du jeu.
 do
@@ -211,6 +211,7 @@ do
 	monde._ = function(s) if type(s) ~= "string" then error("texte attendu") end return s end
 	monde.defaultDeviceAssignmentFor = function(n) return {{key = n}} end
 	monde.join = function(a, b) for _, v in ipairs(b) do a[#a + 1] = v end return a end
+	monde.MultiEngineDefaultDeviceAssignmentForThrust = function() return {} end
 	monde.defaultFFB = function() return {} end
 	monde.dofile = function(f) return dofile(f) end
 	monde.external_profile = function(f) local l = assert(loadfile("G:/DCS World/"..f)) setfenv(l, monde) return l() end

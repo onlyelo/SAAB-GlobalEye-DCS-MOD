@@ -96,5 +96,13 @@ static void essai_pannes() {
 static void essai_vitesses() {
 	titre("Croisieres equilibrees"); for (auto c : {std::pair<double, double>{10668, 0.8}, {12497, 0.85}, {13716, 0.82}, {3048, 0.45}}) for (double m : {38000., 32000.}) { depart(2, c.first, c.second * (c.first > 11000 ? 295.07 : 340.29 * sqrt(1 - 0.0065 * c.first / 288.15)), m - MASSE_VIDE); clic("PA_AP"); vole(.1); clic("PA_ALT_HOLD"); clic("PA_AT"); P.en_mach = true; P.mach = c.second; vole(90); printf("FL%.0f M%.2f %2.0ft : ff %4.0f kg/h, n1 %.0f, lev %.2f, aoa %.1f, ass %.1f, stab %.1f, alpha max %.1f\n", A.e.pos.y * FT / 100, A.e.mach, A.e.masse / 1000, A.conso * 3600, A.m[0].n1, A.levier[0], A.e.alpha * DEG, A.e.assiette, A.stab, A.alpha_max); }
 }
-int main(int n, char** v) { std::string q = n > 1 ? v[1] : "tout"; auto t = [&](const char* s) { return q == "tout" || q == s; };
+// Sort tous les paramètres d'un moment du vol, pour dessiner les écrans hors jeu (outils/ecrans/apercu_jeu.lua)
+static void essai_etat(const char* f, const std::string& quoi) {
+	if (quoi == "approche") { depart(2, 760, 78, 5000, 20); clic("PA_AP"); clic("PA_AT"); cde("LEVIER_VOLETS", 1); cde("LEVIER_TRAIN", 0); vole(.1); P.vit = 125; met("ILS_VU", 1); met("ILS_CAP", 28); met("ILS_LOC", 0.7); met("ILS_GS", -0.2); met("ILS_DIST", 14200); vole(1); clic("PA_APPR"); vole(26); met("ILS_VU", 1); }
+	else if (quoi == "sol") { depart(1, 0, 0, 8000); cde("LEVIER_VOLETS", 0.6667); vole(15); }
+	else if (quoi == "froid") { depart(0, 0, 0, 8000); vole(3); }
+	else { depart(2, 6000, 180, 9000); clic("PA_AP"); vole(.1); clic("PA_ALT_HOLD"); clic("PA_AT"); clic("PA_HDG_SEL"); clic("PA_HDG", 60); if (quoi == "panne") { panne("moteur_d"); panne("hyd_1"); panne("gen_1"); } vole(20); }
+	FILE* o = fopen(f, "w"); for (auto& k : F.t) if (!k.second.s.empty()) fprintf(o, "%s\t%s\n", k.first.c_str(), k.second.s.c_str()); else fprintf(o, "%s\t%.9g\n", k.first.c_str(), k.second.v); fclose(o); ligne(quoi.c_str());
+}
+int main(int n, char** v) { if (n > 3 && std::string(v[1]) == "etat") { essai_etat(v[2], v[3]); return 0; } std::string q = n > 1 ? v[1] : "tout"; auto t = [&](const char* s) { return q == "tout" || q == s; };
 	if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("croisiere")) essai_vitesses(); }

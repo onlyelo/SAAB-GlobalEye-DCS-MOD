@@ -29,6 +29,27 @@ local function majuscules(s) -- la police de l'écran n'a pas d'accents
 	return s:upper():gsub("[^%w %-/]", ""):sub(1, 10)
 end
 
+-- plan de vol : quatorze lignes autour du point visé
+local FPL = setmetatable({}, {__index = function(t, k) local h = get_param_handle("FPL_"..k) rawset(t, k, h) return h end})
+local function plan(actif, x, z, ecart)
+	local n = #route
+	local premier = math.max(1, math.min(actif - 4, n - 13))
+	local total = 0
+	for i = 1, premier + 13 do
+		local v, q = route[i], route[i - 1]
+		local li = i - premier + 1
+		local d, c = 0, 0
+		if v then
+			if i == actif then q = {x = x, z = z} end -- étape en cours : distance depuis l'avion
+			if q then d, c = math.sqrt((v.x - q.x) ^ 2 + (v.z - q.z) ^ 2) / NM, angle(deg(math.atan2(v.z - q.z, v.x - q.x)) + ecart) end
+			if i >= actif then total = total + d end
+		end
+		if li >= 1 then
+			FPL[li]:set(not v and 0 or i == actif and 2 or 1)
+			if v then FPL["NOM"..li]:set(v.nom) FPL["CAP"..li]:set(c) FPL["NM"..li]:set(d) FPL["TOTAL"..li]:set(i >= actif and total or 0) FPL["ALT"..li]:set(math.floor(v.alt * FT / 10 + 0.5) * 10) end
+		end
+	end
+end
 local function charger()
 	route = {}
 	local r = get_mission_route()
@@ -166,6 +187,7 @@ function sur_temps(dt)
 	P.PORTEE_DEMI:set(portee / 2)
 
 	P.POINT:set(w and 1 or 0)
+	if n > 0 then plan(actif, x, z, ecart) end
 	if w then
 		local rel = deg(math.atan2(w.z - z, w.x - x))
 		-- route voulue : du point précédent au point visé, écart de l'avion compté à droite (pilote auto, mode FMS)

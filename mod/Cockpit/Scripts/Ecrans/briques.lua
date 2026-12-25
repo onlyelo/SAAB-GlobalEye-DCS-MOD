@@ -2,9 +2,11 @@
 -- On dessine comme sur les maquettes : en pixels, zéro en haut à gauche, y vers le bas. LARGEUR px = largeur de la dalle (DALLE_L mètres).
 -- Les formes de même couleur qui se suivent sont réunies en une seule pièce : le jeu a beaucoup moins d'objets à dessiner.
 dofile(LockOn_Options.common_script_path.."elements_defs.lua")
-SetCustomScale(1.0) -- mètres
-K = DALLE_L / LARGEUR
+-- viseur (HUD) : un pixel = un milliradian, zéro au centre, dessin vu à l'infini (il reste posé sur le monde quand la tête bouge)
+if HUD then SetScale(MILLYRADIANS) else SetCustomScale(1.0) end -- sinon : mètres
+K = HUD and 1 or DALLE_L / LARGEUR
 local HAUTEUR = DALLE_H / K
+HUD = HUD or false
 local TEINTES = {fond = {5, 9, 13}, pan = {12, 21, 28}, pan2 = {23, 39, 51}, trait = {58, 80, 95}, gris = {154, 169, 180}, blanc = {240, 244, 246}, vert = {65, 227, 116},
 	cyan = {65, 205, 245}, mag = {242, 112, 232}, ambre = {255, 178, 46}, rouge = {255, 74, 61}, ciel = {37, 115, 196}, terre = {116, 72, 31}, noir = {0, 0, 0}, choix = {31, 86, 115},
 	piste = {85, 96, 106}, vtf = {18, 61, 36}, rgf = {74, 20, 16}, ruban = {11, 24, 34}, jaune = {255, 225, 90}, bleu = {92, 200, 255}}
@@ -26,12 +28,12 @@ local function finir(e, o)
 	e.h_clip_relation = o.decoupe or h_clip_relations.COMPARE
 	e.level = NIVEAU
 	e.use_mipfilter = true
-	e.additive_alpha = false
-	e.collimated = false
+	e.additive_alpha = HUD
+	e.collimated = HUD
 	local g = o.dans or GROUPE
 	if g then e.parent_element = g.name end
 	local x, y = o.x or 0, o.y or 0
-	if g then e.init_pos = {x * K, -y * K, 0} else e.init_pos = {x * K - DALLE_L / 2, DALLE_H / 2 - y * K, 0} end
+	if g or HUD then e.init_pos = {x * K, -y * K, 0} else e.init_pos = {x * K - DALLE_L / 2, DALLE_H / 2 - y * K, 0} end
 	if o.rot then e.init_rot = {o.rot, 0, 0} end
 	local p, c = {}, {}
 	for _, v in ipairs(o.p or {}) do p[#p + 1] = v end
@@ -62,7 +64,7 @@ end
 function poser(e, o) vider() return finir(e, o or {}) end
 -- Pour chaque appel : polygone convexe, points {x, y} en pixels
 local function memes(a, b)
-	if (a or {}) == (b or {}) then return true end
+	if a == b then return true end
 	if not a or not b or #a ~= #b then return false end
 	for i = 1, #a do for j = 1, 3 do if a[i][j] ~= b[i][j] then return false end end end
 	return true
@@ -121,7 +123,7 @@ function TEXTE(coul, x, y, h, a, v, o)
 	o = o or {}
 	local e = CreateElement "ceStringPoly"
 	e.material = police(coul)
-	local t = h * 0.78 * K
+	local t = h * 0.78 * (HUD and 0.001 or K)
 	e.stringdefs = {t, t * 0.80, 0, 0}
 	e.alignment = ANCRE[a or "g"].."Center"
 	local q = {x = x, y = y, rot = o.rot, dans = o.dans, si = o.si, p = o.p, c = o.c}
@@ -220,6 +222,6 @@ function TAMBOUR(coul, x, y, w, h, taille, pas, p, textes, a)
 	end)
 end
 -- fond noir de toute la dalle
-RECT("fond", 0, 0, LARGEUR, HAUTEUR)
+if not HUD and not SANS_FOND then RECT("fond", 0, 0, LARGEUR, HAUTEUR) end
 -- écran sans courant : rien n'est dessiné (chaque page est dans un SI("ALIM_<écran>", …))
 function PAGE(dessin) SI("ALIM_"..ECRAN, 0.5, 1.5, dessin) vider() end
