@@ -1,10 +1,13 @@
 -- Écran d'un poste opérateur : 5 pages choisies par les touches AIR, MER, ESM, OPTRO et LIAISON de la console.
 -- À gauche la carte (ou la vue de la tourelle), à droite la piste choisie et un volet qui suit le menu COM / NAV / DATA / MENU, en bas l'audio et l'aide.
 -- Tout est calculé dans Systems/operateurs.lua (EOP*, OPS*) ; ici on ne fait que dessiner. Sans piste reçue, l'écran le dit.
-DALLE_L, DALLE_H, LARGEUR = 0.64, 0.42, 1360
+-- AVANT : la même chose en répétiteur sur l'écran du bas des pilotes (pages 19 et 22 à 26), sous le numéro de poste 6, sans audio ni menus.
+local AVANT = ECRAN == "ECRAN_4"
+if AVANT then DALLE_L, DALLE_H, LARGEUR, SANS_FOND = 0.307, 0.23, 1360, true else DALLE_L, DALLE_H, LARGEUR = 0.64, 0.42, 1360 end
 dofile(LockOn_Options.script_path.."Ecrans/briques.lua")
+SANS_FOND = nil
 dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
-local N = ECRAN:sub(-1)
+local N = AVANT and "6" or ECRAN:sub(-1)
 local E, O, C, PAGE_OP, MENU = "EOP"..N.."_", "OPS"..N.."_", "CDE_OP"..N.."_", "PAGE_OP"..N, "OPS"..N.."_MENU"
 local CX, CY, R = OP.cx, OP.cy, OP.r
 local COULEURS = {"jaune", "bleu", "rouge", "vert"} -- inconnu, ami, hostile, neutre
@@ -103,7 +106,7 @@ local function piste()
 	est(E.."D", 0, function() TEXTE("gris", X + L / 2, 200, 30, "m", "NO TRACK SELECTED") end)
 	SI(E.."D", 0.5, 4.5, function()
 		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, X + 14, 126, 34, "g", "TRK %.0f", E.."DNUM") TEXTE(c, X + L - 14, 126, 30, "d", NOMS[k]) end) end
-		VAL("blanc", X + 196, 126, 28, "g", "%s", E.."DNOM")
+		VAL("blanc", X + 184, 126, 24, "g", "%s", E.."DNOM")
 		local a, b = X + 14, X + 272
 		ligne(a, 168, 226, "BEARING", "%03.0f", E.."DBRG") ligne(b, 168, 230, "RANGE", "%.1f NM", E.."DDIST")
 		ligne(a, 206, 226, "COURSE", "%03.0f", E.."DRTE") ligne(b, 206, 230, "SPEED", "%.0f KT", E.."DVIT")
@@ -114,7 +117,7 @@ end
 local Y, H = 326, 440
 local function liste()
 	BLOC(X, Y, L, H) RECT("pan2", X + 2, Y + 2, L - 4, 36)
-	for _, q in ipairs({{0.5, 1.5, "AIR TRACKS"}, {1.5, 2.5, "SURFACE TRACKS"}, {2.5, 3.5, "EMITTERS"}, {3.5, 4.5, "ALL TRACKS"}, {4.5, 5.5, "LINK 16 TRACKS"}}) do SI(PAGE_OP, q[1], q[2], function() TEXTE("blanc", X + 14, Y + 21, 24, "g", q[3]) end) end
+	for _, q in ipairs({{0.5, 1.5, "AIR TRACKS"}, {1.5, 2.5, "SURFACE TRACKS"}, {2.5, 3.5, "EMITTERS"}, {3.5, 4.5, "ALL TRACKS"}, {4.5, 5.5, "LINK 16 TRACKS"}, {5.5, 6.5, "ALL TRACKS"}}) do SI(PAGE_OP, q[1], q[2], function() TEXTE("blanc", X + 14, Y + 21, 24, "g", q[3]) end) end
 	est(E.."NB", 0, function() TEXTE("gris", X + L / 2, Y + 200, 28, "m", "NOTHING RECEIVED") end)
 	for r = 1, OP.lignes do
 		local y, p = Y + 22 + r * 39, E.."L"..r
@@ -164,6 +167,20 @@ local function bandeau()
 	SI("S_CAB_ALT", 10000, 99999, function() TEXTE("rouge", 1324, 864, 24, "d", "USE MASK") end)
 end
 
+if AVANT then PAGE(function() SI(PAGE_OP, 0.5, 6.5, function()
+	RECT("fond", 0, 0, LARGEUR, 1020) RECT("pan2", 0, 0, LARGEUR, 54) RECT("trait", 0, 54, LARGEUR, 3)
+	TEXTE("gris", 24, 28, 30, "g", "MISSION") VAL("blanc", 1336, 28, 34, "d", "%s", "NAV_HEURE")
+	for n, t in pairs(OP.titres) do est("PAGE_BAS", n, function() TEXTE("blanc", 190, 28, 34, "g", t) end) end
+	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle) est(PAGE_OP, 5, liaison)
+	est(E.."ROSE", 1, rose) est(E.."CARTE", 1, carte)
+	symboles() piste() liste()
+	BLOC(24, 782, 1314, 210, "SENSORS")
+	for k, q in ipairs({{"MAIN RADAR", "CDE_RADAR_MISSION"}, {"ESM RECEIVER", "CDE_AUTOPROTECTION"}, {"EO TURRET", "CDE_OPTRONIQUE_MISSION"}}) do
+		local x = 60 + (k - 1) * 430
+		TEXTE("gris", x, 866, 27, "g", q[1]) ETAT(x + 360, 866, 32, "d", q[2], {{"ON", "vert", 0.5, 1e9}, {"OFF", "ambre", -1e9, 0.5}})
+	end
+	TEXTE("gris", 60, 942, 27, "g", "TRACKS ARE MANAGED AT THE REAR STATIONS")
+end) end) return end
 PAGE(function()
 	RECT("pan2", 0, 0, LARGEUR, 54) RECT("trait", 0, 54, LARGEUR, 3)
 	TEXTE("cyan", 24, 29, 30, "g", "STATION "..N) VAL("blanc", 1336, 29, 32, "d", "%s", "NAV_HEURE")

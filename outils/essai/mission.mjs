@@ -1,9 +1,9 @@
-// Fabrique la mission d'essai GLOBALEYE_ESSAI.miz : node outils/essai/mission.mjs <dossier d'une mission décompressée du Caucase> [nuit|pilote|froid|piste|ils|capteurs]
+// Fabrique la mission d'essai GLOBALEYE_ESSAI.miz : node outils/essai/mission.mjs <dossier d'une mission décompressée du Caucase> [nuit|pilote|froid|piste|ils|capteurs] [nuit : même mission à 22 h]
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import zlib from 'node:zlib'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-const ici = path.dirname(fileURLToPath(import.meta.url)), src = process.argv[2], genre = process.argv[3] ?? '', tmp = path.join(os.tmpdir(), 'mission_globaleye.lua');
-const r = spawnSync('G:/DCS World/bin/luae.exe', [path.join(ici, 'mission.lua'), path.join(src, 'mission'), tmp, genre === 'nuit' ? '79200' : '36000', genre], { encoding: 'utf8' });
+const ici = path.dirname(fileURLToPath(import.meta.url)), src = process.argv[2], genre = process.argv[3] ?? '', soir = process.argv[4] === 'nuit', tmp = path.join(os.tmpdir(), 'mission_globaleye.lua');
+const r = spawnSync('G:/DCS World/bin/luae.exe', [path.join(ici, 'mission.lua'), path.join(src, 'mission'), tmp, genre === 'nuit' || soir ? '79200' : '36000', genre], { encoding: 'utf8' });
 if (r.status !== 0 || r.stderr) throw new Error(r.stdout + r.stderr);
-const dest = path.join(os.homedir(), `Saved Games/DCS/Missions/GLOBALEYE_ESSAI${genre && '_' + genre.toUpperCase()}.miz`);
+const dest = path.join(os.homedir(), `Saved Games/DCS/Missions/GLOBALEYE_ESSAI${genre && '_' + genre.toUpperCase()}${soir ? '_NUIT' : ''}.miz`);
 const F = [['mission', fs.readFileSync(tmp)], ...['options', 'warehouses', 'theatre', 'l10n/DEFAULT/dictionary', 'l10n/DEFAULT/mapResource'].map(n => [n, fs.readFileSync(path.join(src, n))])];
 const T = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 const crc = b => { let c = ~0; for (const x of b) c = T[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };

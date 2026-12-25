@@ -156,6 +156,9 @@ local function croiser(R) -- point le plus proche de toutes les droites (moindre
 	if sqrt(faute / #R) < TRIANGULATION.erreur and distance({x = x, z = z}, moi) < TRIANGULATION.portee then return x, z end -- sinon il bouge : c'est un avion
 end
 local function volant(nom) for k = 1, pistes.MAX do local p = pistes.cases[k] if p and p.cat == 1 and p.nom == nom then return true end end end
+local AU_SOL = {"Kub", "SA%-", "S%-?300", "Buk", "Osa", "Tor", "Tunguska", "Shilka", "Hawk", "Patriot", "Roland", "Rapier", "Gepard", "Dog Ear", "1L13", "55G6", "P%-19", "SNR", "NASAMS", "Strela", "Avenger", "Vulcan"}
+-- près d'une côte la position ne suffit pas : un radar de défense aérienne connu est toujours à terre
+local function terre_ou_mer(nom, x, z) for _, n in ipairs(AU_SOL) do if tostring(nom):find("^"..n) then return 3 end end return sur_mer(x, z) and 2 or 3 end
 local function trianguler(e)
 	local nom, cle = propre(e.nom), tostring(e.cle)..tostring(e.nom)
 	local R = releves[cle] or {}
@@ -168,8 +171,8 @@ local function trianguler(e)
 	local x, z = croiser(R)
 	if not x then return end
 	local p = R.num and pistes.par_numero(R.num)
-	if p and not p.src[1] and not p.src[2] and not p.src[8] then p.x, p.z, p.t, p.src[4] = x, z, t, t return end -- la position s'affine, la piste garde son numéro
-	p = pistes.detecter({cle = "G"..cle, x = x, z = z, alt = math.max(0, sol(x, z)), t = t, cat = sur_mer(x, z) and 2 or 3, cat_sure = true, nom = nom, libre = true}, 4, 0)
+	if p and not p.src[1] and not p.src[2] and not p.src[8] then p.x, p.z, p.t, p.src[4], p.cat = x, z, t, t, terre_ou_mer(nom, x, z) return end -- la position s'affine, la piste garde son numéro
+	p = pistes.detecter({cle = "G"..cle, x = x, z = z, alt = math.max(0, sol(x, z)), t = t, cat = terre_ou_mer(nom, x, z), cat_sure = true, nom = nom, libre = true}, 4, 0)
 	if not p then return end
 	if not p.src[1] and not p.src[2] and not p.src[8] then p.vx, p.vz, p.va = 0, 0, 0 end -- position seulement : pas de vitesse fiable
 	if not R.num then dire(string.format("%s situé par triangulation, %.0f km au %.0f", nom, distance(p, moi) / 1000, (moi.cap + gisement(p)) % 360)) end

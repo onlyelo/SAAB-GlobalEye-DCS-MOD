@@ -66,4 +66,24 @@ ecran("ECRAN_OP_2") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_3") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_4") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_5") -- 0.64 x 0.42 m
+ecran("AFF_OP_HAUT_1") -- 0.098 x 0.043 m
+ecran("AFF_OP_HAUT_2") -- 0.098 x 0.043 m
+ecran("AFF_OP_HAUT_3") -- 0.098 x 0.043 m
+ecran("AFF_OP_HAUT_4") -- 0.098 x 0.043 m
+ecran("AFF_OP_HAUT_5") -- 0.098 x 0.043 m
+ecran("AFF_OP_CHRONO_1") -- 0.118 x 0.0329 m
+ecran("AFF_OP_CHRONO_2") -- 0.118 x 0.0329 m
+ecran("AFF_OP_CHRONO_3") -- 0.118 x 0.0329 m
+ecran("AFF_OP_CHRONO_4") -- 0.118 x 0.0329 m
+ecran("AFF_OP_CHRONO_5") -- 0.118 x 0.0329 m
+ecran("AFF_OP_RADIO_1") -- 0.091 x 0.068 m
+ecran("AFF_OP_RADIO_2") -- 0.091 x 0.068 m
+ecran("AFF_OP_RADIO_3") -- 0.091 x 0.068 m
+ecran("AFF_OP_RADIO_4") -- 0.091 x 0.068 m
+ecran("AFF_OP_RADIO_5") -- 0.091 x 0.068 m
+ecran("AFF_OP_INTER_1") -- 0.0728 x 0.068 m
+ecran("AFF_OP_INTER_2") -- 0.0728 x 0.068 m
+ecran("AFF_OP_INTER_3") -- 0.0728 x 0.068 m
+ecran("AFF_OP_INTER_4") -- 0.0728 x 0.068 m
+ecran("AFF_OP_INTER_5") -- 0.0728 x 0.068 m
 dofile(LockOn_Options.common_script_path.."KNEEBOARD/declare_kneeboard_device.lua")

@@ -43,7 +43,7 @@ PAGE(function()
 		TEXTE("gris", t[2], y, 23, "m", t[1]) VAL("vert", t[2], y + 32, 34, "m", "%.0f", "S_CARB"..i)
 	end
 	TEXTE("gris", 48, 972, 23, "g", "GW") VAL("blanc", 96, 972, 28, "g", "%.0f", "S_MASSE")
-	TEXTE("gris", 412, 972, 23, "g", "ENDURANCE") VAL("blanc", 636, 972, 28, "d", "%.1f H", "S_AUTONOMIE")
+	TEXTE("gris", 412, 972, 23, "g", "ENDUR") VAL("blanc", 636, 972, 28, "d", "%.1f H", "S_AUTONOMIE")
 	RECT("trait", 680, 20, 3, 980)
 
 	-- alertes

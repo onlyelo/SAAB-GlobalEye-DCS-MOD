@@ -1,0 +1,63 @@
+# Se repérer devant : écrans et menus du pilote
+
+Pour quelqu'un qui n'a jamais ouvert cet avion. Les touches du clavier sont dans [TOUCHES.md](TOUCHES.md), les postes arrière dans [GUIDE_OPERATEURS.md](GUIDE_OPERATEURS.md).
+
+**Avant tout :** Alt gauche + C fait passer la souris du regard au clic. Reste une seconde sur un bouton : une bulle en français dit ce qu'il fait.
+
+## Qui affiche quoi
+| Écran | Contenu |
+|---|---|
+| Devant chaque pilote | Vol : horizon, vitesse, altitude, cap |
+| Au milieu | Moteurs, volets, train, carburant, et la liste des alertes |
+| En bas, au milieu | **Le seul qui a un menu** : la carte, ou une page de l'avion |
+| Petits écrans de côté | Heure et résumé ; 4 boutons à côté pour 4 pages |
+| Afficheurs du bandeau, sous le pare-brise | Vitesse, cap, vitesse verticale, altitude choisis pour le pilote auto |
+| Petits afficheurs radio | COM (radios), NAV (balises), ATC (transpondeur) |
+
+## L'écran du bas
+Pour bien voir l'écran : Alt gauche + J (garder), Alt gauche + H pour revenir.
+
+**Au clavier :** Alt gauche + flèche bas ouvre la liste, bas et haut choisissent, flèche droite ouvre la page, flèche gauche revient à la carte.
+
+**À la souris, avec les curseurs du pylône :**
+1. **MENU** ouvre la liste des pages (`PAGE SELECT`).
+2. **ÉCRAN** descend d'une ligne.
+3. **VALIDE** ouvre la page.
+4. **RETOUR** ferme la liste, ou revient à la carte.
+
+**Le plus rapide, avec les boutons de page :** un appui ouvre la page, un deuxième appui sur le même bouton revient à la carte. Le bouton CARTE, quand la carte est déjà là, change la portée.
+
+| Je veux… | Page |
+|---|---|
+| Savoir si l'avion est prêt | `STATUS`, puis `CHECKLIST` : les lignes faites passent en vert toutes seules |
+| Comprendre une panne de courant | `ELECTRICAL AC`, `ELECTRICAL DC` |
+| Voir le carburant par réservoir | `FUEL` |
+| Surveiller les moteurs | `ENGINES` |
+| Savoir pourquoi le train ou les freins ne répondent pas | `HYDRAULICS`, `LANDING GEAR / BRAKES` |
+| Vérifier portes, cabine, oxygène | `DOORS`, `OXYGEN / CABIN` |
+| Voir la route point par point | `FLIGHT PLAN` |
+| Voir ce que voient les opérateurs | `TRAFFIC` (avions), `ERIEYE RADAR` (tout), `ESM` (radars ennemis), `ELECTRO-OPTICAL` (caméra), `LINK 16` |
+| Voir les radios, l'ILS reçu, ma position | `COM / NAV` |
+
+La portée des pages des opérateurs est celle de la carte : la régler avant de les ouvrir (Alt gauche + V).
+
+## Ajouter un point de route (clavier FMS)
+1. Taper le nom sur l'un des deux claviers du pylône, par exemple `KUTAISI`. Le texte apparaît en bas de l'écran.
+2. **EXEC** : l'avion va droit dessus. **LEGS** : le point s'ajoute au bout de la route.
+3. Alt gauche + 2 : le pilote auto suit la route.
+
+Erreur de frappe : **CLR**. Approche automatique : **DEP/ARR**, puis Alt gauche + 3.
+
+## La vitre devant le pilote (VTH) et la caméra
+Alt gauche + , (virgule) allume ou coupe l'image de la caméra avant dans la vitre. La piste dessinée en trait apparaît toute seule quand on approche d'un terrain.
+
+C'est l'image normale du jeu, teintée en vert : elle reste sombre la nuit. Sa netteté suit le réglage « résolution des miroirs » de DCS, et elle marche même si les miroirs sont désactivés. Éteinte, elle ne coûte rien.
+
+## La nuit
+Les inscriptions des boutons s'allument avec les molettes d'éclairage : planche gauche, planche droite, bandeau, plafond, pylône. Chaque poste arrière a la sienne (ÉCLAIR). Sans courant, tout reste noir : c'est normal.
+
+## Je suis perdu
+- **Rien ne s'allume** : batteries et groupe auxiliaire, ou démarrage automatique (Windows gauche + Début).
+- **Je veux revenir à la carte** : curseur RETOUR.
+- **Un clic fait tourner la vue** : Alt gauche + C.
+- **Une alerte sonne** : lire la liste de l'écran du milieu. Rouge = agir maintenant, orange = agir bientôt, bleu = information.

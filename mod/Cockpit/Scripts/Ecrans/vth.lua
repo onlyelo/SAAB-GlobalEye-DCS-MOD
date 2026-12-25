@@ -76,7 +76,7 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	VAL(V, 178, 84, 12, "m", "VS %.0f", "E_VS_SIGNE")
 	SI("S_STD", 0.5, 1.5, function() TEXTE(V, 178, 102, 12, "m", "STD") end) SI("S_STD", -0.5, 0.5, function() VAL(V, 178, 102, 12, "m", "%.0f hPa", "S_QNH") end)
 	SI("S_RA_VU", 0.5, 1.5, function() VAL(V, 0, 143, 15, "m", "%.0f", "E_RA") end)
-	SI("S_MINIMA_VU", 0.5, 1.5, function() TEXTE(V, 32, 143, 12, "g", "MINIMUMS") end)
+	SI("S_MINIMA_VU", 0.5, 1.5, function() TEXTE(V, 0, 109, 12, "m", "MINIMUMS") end)
 	-- modes
 	VAL(V, -70, -151, 10, "m", "%s", "S_FMA_AT") VAL(V, 0, -151, 10, "m", "%s", "S_FMA_LAT") VAL(V, 70, -151, 10, "m", "%s", "S_FMA_VER")
 	SI("S_AP", 0.5, 1.5, function() TEXTE(V, 120, -151, 10, "m", "AP") end)
@@ -90,7 +90,7 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	-- point suivant hors approche
 	SI("E_ILS", -0.5, 0.5, function() SI("NAV_POINT", 0.5, 999, function() VAL(V, -140, 126, 12, "g", "%s", "NAV_NOM") VAL(V, 140, 126, 12, "d", "%.1f NM", "NAV_DIST") end) end)
 	-- décollage
-	SI("S_VVUES", 0.5, 1.5, function() VAL(V, -196, 84, 11, "g", "V1 %.0f", "S_V1") VAL(V, -136, 84, 11, "g", "VR %.0f", "S_VR") VAL(V, -136, 102, 11, "g", "V2 %.0f", "S_V2") end)
+	SI("S_VVUES", 0.5, 1.5, function() VAL(V, -204, 84, 11, "g", "V1 %.0f", "S_V1") VAL(V, -116, 84, 11, "g", "VR %.0f", "S_VR") VAL(V, -116, 102, 11, "g", "V2 %.0f", "S_V2") end)
 	-- alarmes
 	SI("E_DECRO", 0.5, 1.5, function() TEXTE(V, 0, 40, 24, "m", "STALL") end)
 	SI("S_AP_ALERTE", 0.5, 1.5, function() TEXTE(V, 0, -80, 16, "m", "AP OFF") end)

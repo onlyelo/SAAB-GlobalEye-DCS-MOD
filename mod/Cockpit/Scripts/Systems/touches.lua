@@ -137,6 +137,12 @@ end
 local camera, camera_depart
 local function basculer_camera() dispatch_action(nil, 1625) camera = not camera h("S_CAMERA"):set(camera and 1 or 0) end
 APPUIS.T_CAMERA = basculer_camera
+-- Menu des pages de l'écran du bas : la première flèche l'ouvre, les suivantes déplacent le choix (mêmes boutons que la souris).
+local function menu_ouvert() return h("MENU_BAS"):get() > 0.5 end
+APPUIS.T_PAGE_BAS = function() appui(menu_ouvert() and "SYSTEME_28" or "CURSEUR_G_MENU") end
+APPUIS.T_PAGE_HAUT = function() appui(menu_ouvert() and "SYSTEME_27" or "CURSEUR_G_MENU") end
+APPUIS.T_PAGE_OUVRIR = function() appui("CURSEUR_G_VALIDE") end
+APPUIS.T_PAGE_RETOUR = function() appui("CURSEUR_G_RETOUR") end
 local function camera_au_depart() -- option « rétroviseurs » de DCS cochée : ils sont allumés au départ, on les éteint
 	if camera_depart then return end
 	camera_depart = true

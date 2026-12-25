@@ -30,6 +30,7 @@ for (const z of D) {
 	if (/^MANETTE_GAZ/.test(z.nom)) poser(11.452, w[1], -.262, .040); // devant et sous l'inverseur
 	if (/^INVERSEUR/.test(z.nom)) poser(w[0], w[1], w[2], .026);
 	if (z.nom === 'LEVIER_TRAIN') poser(11.892, w[1], w[2], .045); // la boule, au bout du levier
+	if (/^CLAVIER_[GD]_/.test(z.nom)) z.s = z.mini = .0125; // touches de 9 mm espacées de 13 : presque jointives
 	if (/^FAUTEUIL/.test(z.nom)) z.c = T(z.R, [0, .26, .02 - z.t[2] - .33]); // bord avant de l'assise, vers la console
 }
 const place = z => { const m = z.nom.match(/^(?:OP|TABLETTE_|FAUTEUIL_)(\d)/); return m ? ['O' + m[1]] : monde(z, z.c)[1] > .12 ? ['P'] : monde(z, z.c)[1] < -.12 ? ['C'] : ['P', 'C'] };

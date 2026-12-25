@@ -28,6 +28,8 @@ local function borner(v, a, b) return math.max(a, math.min(b, v)) end
 local function tourner(v, n, maxi) return (v - 1 + n) % maxi + 1 end
 local function cap360(a) a = math.floor(a % 360 + 0.5) return a == 0 and 360 or a end
 local ID_NOM = {"UNKNOWN", "FRIEND", "HOSTILE", "NEUTRAL"}
+-- noms du jeu sans leur suffixe : « FA-18C_hornet » devient « FA-18C », « Kub 1S91 #2 » devient « Kub 1S91 »
+local function court(n) n = texte(n):gsub("(%w)_.*$", "%1"):gsub("%s*[#*].*$", "") return texte(n) end
 
 -- ---------------------------------------------------------------- pistes et émetteurs reçus des capteurs
 local pistes, emetteurs, cap_vrai, ecart = {}, {}, 0, 0
@@ -42,7 +44,7 @@ local function recevoir()
 	for k = 1, 32 do
 		local id = lire_param("PST"..k.."_ID")
 		if id >= 1 then
-			local p = {id = borner(math.floor(id), 1, 4), nom = texte(H["PST"..k.."_NOM"]:get())}
+			local p = {id = borner(math.floor(id), 1, 4), nom = court(H["PST"..k.."_NOM"]:get())}
 			for _, c in ipairs(CHAMPS) do p[c] = lire_param("PST"..k.."_"..c) end
 			p.dist = math.sqrt(p.X * p.X + p.Y * p.Y) / 1852
 			p.rel = (math.deg(math.atan2(p.X, p.Y)) - cap_vrai + 180) % 360 - 180
@@ -52,7 +54,7 @@ local function recevoir()
 	table.sort(pistes, function(a, b) if a.dist ~= b.dist then return a.dist < b.dist end return a.NUM < b.NUM end)
 	for k = 1, 12 do
 		local e = lire_param("ESM"..k.."_ETAT")
-		if e >= 1 then emetteurs[#emetteurs + 1] = {k = k, etat = borner(math.floor(e), 1, 3), rel = lire_param("ESM"..k.."_REL"), nom = texte(H["ESM"..k.."_NOM"]:get()), force = borner(lire_param("ESM"..k.."_FORCE"), 0, 1)} end
+		if e >= 1 then emetteurs[#emetteurs + 1] = {k = k, etat = borner(math.floor(e), 1, 3), rel = lire_param("ESM"..k.."_REL"), nom = court(H["ESM"..k.."_NOM"]:get()), force = borner(lire_param("ESM"..k.."_FORCE"), 0, 1)} end
 	end
 end
 -- pistes montrées par une page : 1 air, 2 mer et sol, 4 toutes, 5 celles reçues par la Liaison 16
@@ -243,10 +245,19 @@ local function placer(p, pg, por)
 end
 local function ecran(i)
 	local E, O = "EOP"..i.."_", "OPS"..i.."_"
-	local pg = lire_param("PAGE_OP"..i)
-	if pg == 0 or lire_param("ALIM_OP"..i) < 0.5 then return end
+	local avant = i == 6 -- répétiteur des pilotes : suit la portée de leur carte et montre la piste hostile la plus proche, sinon la plus proche
+	local pg = avant and (OP.avant[lire_param("PAGE_BAS")] or 0) or lire_param("PAGE_OP"..i)
+	if avant then mettre("PAGE_OP6", pg) end
+	if pg == 0 or not avant and lire_param("ALIM_OP"..i) < 0.5 then return end
+	if avant then
+		local p1
+		for _, p in ipairs(de_page(pg)) do if not p1 or p.id == 3 and p1.id ~= 3 then p1 = p end end
+		mettre(O.."SEL", p1 and p1.NUM or 0) mettre(O.."EMET", emetteurs[1] and emetteurs[1].k or 0) mettre(O.."PORTEE", lire_param("NAV_PORTEE"))
+	end
 	local m, por, sel = menu(i), math.max(1, lire_param(O.."PORTEE")), lire_param(O.."SEL")
 	mettre(E.."AIDE", "CHANNEL KNOB: "..aide(m, pg)) mettre(E.."DEMI", por / 2)
+	local c = avant and 0 or lire_param("CHRONO_OP"..i)
+	mettre(E.."CHRONO", string.format("%02d:%02d:%02d", math.floor(c / 3600) % 100, math.floor(c / 60) % 60, c % 60))
 	mettre(E.."DIT", H[O.."MSG"]:get() ~= "---" and 1 or 0)
 	mettre(E.."ROSE", pg ~= 4 and 1 or 0) mettre(E.."CARTE", pg ~= 4 and pg ~= 3 and 1 or 0) -- pièces communes à plusieurs pages, dessinées une seule fois
 	-- symboles : chaque couleur a ses places, les plus proches d'abord
@@ -303,6 +314,7 @@ local function ecran(i)
 		mettre(E.."R"..k, vu)
 		if vu > 0 then mettre(E.."R"..k.."X", x) mettre(E.."R"..k.."Y", y) end
 	end
+	if avant then return end
 	-- audio
 	for k, q in ipairs(OP.volumes) do mettre(E.."VOL"..k, math.floor(lire("OP"..i.."_"..q[1]) * 100 + 0.5)) end
 	mettre(E.."OXY", math.floor(lire("OP"..i.."_OXYGENE") * 10 + 0.5))
@@ -337,14 +349,15 @@ local function communs()
 end
 
 -- valeurs de départ, avant le premier dessin
-for i = 1, 5 do
+for i = 1, 6 do
 	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, EMET = 0, MENU = 3, ACTION = 1, RADIO = 1, EMIS = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
 	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "AVEC"}) do mettre("EOP"..i.."_"..k, "---") end
+	mettre("EOP"..i.."_CHRONO", "00:00:00")
 	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
 end
 for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") end
 mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
-h("ALERTE_OP"):set(0)
+h("ALERTE_OP"):set(0) h("PAGE_OP6"):set(0)
 h("ORD_RADAR_MODE"):set(3)
 for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_PISTE", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
 
@@ -370,6 +383,7 @@ function update()
 	tour = tour % 5 + 1
 	if tour == 1 then recevoir() communs() end
 	ecran(tour)
+	if tour == 3 then ecran(6) end
 	local a = lire_param("ALERTE_OP")
 	if a ~= alerte_vue then
 		alerte_vue = a

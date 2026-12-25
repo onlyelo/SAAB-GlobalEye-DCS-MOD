@@ -12,7 +12,7 @@ NOM = 'GlobalEye_FR'
 PREFIXE = 'gefr_'
 OEIL = (11.10, 0.53, 0.61)      # oeil du pilote gauche (repere Blender) = origine du modele du poste ; meme point dans mod/Views.lua et mainpanel_init.lua
 CLARTE_POSTE = 2.5   # ecrans et inscriptions du poste : lisibles en plein jour (juge en jeu)
-ECRANS_ACTIFS = ('ECRAN_1', 'ECRAN_2', 'ECRAN_3', 'ECRAN_4', 'ECRAN_SECOURS', 'ECRAN_LAT_G', 'ECRAN_LAT_D', 'AFF_PA_1', 'AFF_PA_2', 'AFF_PA_3', 'AFF_PA_4', 'AFF_RADIO_G', 'AFF_RADIO_D', 'ECRAN_OP_1', 'ECRAN_OP_2', 'ECRAN_OP_3', 'ECRAN_OP_4', 'ECRAN_OP_5')   # ecrans dessines par le jeu : dalle noire au lieu de l'image fixe
+ECRANS_ACTIFS = ('ECRAN_1', 'ECRAN_2', 'ECRAN_3', 'ECRAN_4', 'ECRAN_SECOURS', 'ECRAN_LAT_G', 'ECRAN_LAT_D', 'AFF_PA_1', 'AFF_PA_2', 'AFF_PA_3', 'AFF_PA_4', 'AFF_RADIO_G', 'AFF_RADIO_D', 'ECRAN_OP_1', 'ECRAN_OP_2', 'ECRAN_OP_3', 'ECRAN_OP_4', 'ECRAN_OP_5') + tuple('AFF_OP_%s_%d' % (g, i) for g in ('HAUT', 'CHRONO', 'RADIO', 'INTER') for i in range(1, 6))   # ecrans dessines par le jeu : dalle noire au lieu de l'image fixe
 BAISSE = {'LUM_ATT': 15, 'LUM_TRAIN': 10, 'LUM_ROULAGE': 5, 'LUM_AILE': 3}  # phares trop forts en jeu : puissance divisee
 # Rétroéclairage : une valeur par zone (jauges RETRO_* de mainpanel_init.lua, calculées par Systems/eclairage.lua)
 RETRO = {'PLANCHE_G': 8001, 'PLANCHE_D': 8002, 'BANDEAU': 8003, 'PLAFOND': 8004, 'PYLONE': 8005}   # consoles : 8011 à 8015
@@ -106,13 +106,14 @@ def convertir(m, descriptions):
     if not lier('col', 'Base Color'): g.inputs['Base Color'].default_value = coul if sum(coul[:3]) else (0.002, 0.002, 0.002, 1)
     lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal (Non-Color)')
     if m.name == 'GE_PHARE': cemi, force = (1.0, 0.95, 0.88, 1), 1.0
+    if m.name == 'INT_VERT_LAMPE': g.inputs['Base Color'].default_value = (0.012, 0.05, 0.02, 1)   # eteinte : presque noire
     if force > 0:
         if not lier('emi', 'Emissive'): g.inputs['Emissive'].default_value = cemi
         v = FORCE.get(m.name, force)
         if QUOI == 'cockpit' and not m.name.endswith('_LAMPE'): v *= CLARTE_POSTE; print('lumineux', m.name, round(v, 2))
         e = g.inputs['Emissive Value']; e.default_value = v
         if m.name.endswith('_LAMPE'):
-            for f, x in ((100, 0.0), (200, 4.0)):   # éteint, puis allumé ; le rétroéclairage envoie une petite valeur entre les deux
+            for f, x in ((100, 0.0), (200, 1.5 if m.name.startswith('INT_VERT') else 4.0)):   # éteint, puis allumé ; le rétroéclairage envoie une petite valeur entre les deux
                 e.default_value = x; e.keyframe_insert('default_value', frame=f)
         elif QUOI == 'cockpit' and (retro(m.name) or m.name == 'INT_ECRANS_OP'):
             for f, x in ((100, 0.0), (200, v if m.name == 'INT_ECRANS_OP' else v * RETRO_FORCE)):
@@ -132,7 +133,7 @@ def separer(n):
     # le meme pupitre a des boutons a voyant et d'autres sans : matiere a part pour ceux qui s'allument
     for s in n.material_slots:
         m = s.material
-        if not m or m.name.endswith('_LAMPE') or m.name not in ('INT_POUSSOIRS', 'INT_TOUCHES'): continue
+        if not m or m.name.endswith('_LAMPE') or m.name not in ('INT_POUSSOIRS', 'INT_TOUCHES', 'INT_VERT'): continue   # INT_VERT : barre verte au-dessus des touches des operateurs
         s.link = 'OBJECT'; s.material = bpy.data.materials.get(m.name + '_LAMPE') or m.copy()
         if not s.material.name.endswith('_LAMPE'): s.material.name = m.name + '_LAMPE'
 
@@ -227,6 +228,13 @@ elif QUOI == 'cockpit':
     noir = bpy.data.materials.new('ECRAN_ACTIF'); noir.use_nodes = True
     p = next(n for n in noir.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value = (0.002, 0.002, 0.003, 1)
     ZONES = json.load(open(os.path.join(RACINE, 'cockpit', 'zones_clic.json')))
+    # petits afficheurs des consoles : trois reperes (centre, bas, droite) tires des coins de la dalle et de son image
+    for o in [o for o in garde if re.match(r'AFF_OP_\w+_\d$', o.name)]:
+        f, uv = o.data.polygons[0], o.data.uv_layers.active.data
+        q = [(o.matrix_world @ o.data.vertices[o.data.loops[i].vertex_index].co, uv[i].uv.copy()) for i in f.loop_indices]; assert len(q) == 4
+        for nom, l in (('CENTER', q), ('DOWN', sorted(q, key=lambda a: a[1].y)[:2]), ('RIGHT', sorted(q, key=lambda a: -a[1].x)[:2])):
+            e = bpy.data.objects.new(o.name + '_' + nom, None); C['Export'].objects.link(e); e['edm_type'] = 'Connector'
+            e.location = sum((a[0] for a in l), Vector()) / len(l); garde.append(e)
     for o in garde:
         if o.parent is None: o.parent = ancre; o.matrix_parent_inverse = Matrix.Identity(4)
         if o.get('edm_type') == 'Connector':
@@ -237,6 +245,9 @@ elif QUOI == 'cockpit':
         if o.type != 'MESH': continue
         for v in list(o.vertex_groups): o.vertex_groups.remove(v)
         if o.get('lampe'): separer(o)
+        if o.name == 'PYLONE_CENTRAL':   # fenetre au-dessus des claviers : verre noir, pas une barre verte
+            for s in o.material_slots:
+                if s.material and s.material.name == 'INT_VERT': s.link = 'OBJECT'; s.material = noir
         if o.name in ECRANS_ACTIFS:
             for s in o.material_slots: s.link = 'OBJECT'; s.material = noir
     bpy.context.view_layer.update()
@@ -258,15 +269,6 @@ elif QUOI == 'cockpit':
     for o in garde:
         if o.get('retro'): zones[o['retro']] = zones.get(o['retro'], 0) + 1
     print('RETRO', sorted(zones.items()))
-    # petits afficheurs des consoles : éteints avec leur poste (jauges ALIM_OP1 à 5)
-    for o in garde:
-        x = re.match(r'AFF_OP_\w+_(\d)$', o.name)
-        if o.type != 'MESH' or not x: continue
-        for s in o.material_slots:
-            if s.material and s.material.name.startswith('INT_ECRANS'):
-                m = bpy.data.materials.get('INT_ECRANS_OP')
-                if not m: m = s.material.copy(); m.name = 'INT_ECRANS_OP'
-                s.link = 'OBJECT'; s.material = m; o['retro'] = 8020 + int(x.group(1))
     matieres()
     if os.environ.get('ESSAI_CAMERA'):   # vignettes d'essai : l'image des retroviseurs (livree Cockpit_GlobalEye) selon trois matieres
         import materials.material_tools as mt

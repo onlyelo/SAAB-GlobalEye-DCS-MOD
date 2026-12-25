@@ -41,12 +41,17 @@ Cap, vitesse et altitude choisis : molettes du bandeau, à la souris (assignable
 |---|---|
 | Point suivant / précédent | Alt gauche + N / Alt gauche + Maj gauche + N |
 | Portée de la carte | Alt gauche + V |
+| **Menu des pages de l'écran du bas** : ouvrir et choisir | Alt gauche + flèche bas / haut |
+| Ouvrir la page choisie / revenir à la carte | Alt gauche + flèche droite / gauche |
+| Caméra avant dans la VTH | Alt gauche + , (`LAlt + M`) |
 | Vues rapides : planche, navigation, pylône, console gauche, plafond, écran de vol | Ctrl gauche + 1 à 6 (garder appuyé) |
 | Écran de navigation, à garder / retour | Alt gauche + J / H |
 | **Place suivante** | Alt gauche + P |
 | Pilote, copilote, opérateurs 1 à 5 | 1 à 7 |
 
-## Radios (reliées à DCS, à vérifier en jeu)
+Postes arrière : touches dans [GUIDE_OPERATEURS.md](GUIDE_OPERATEURS.md). Écrans et menus du pilote : [GUIDE_PILOTE.md](GUIDE_PILOTE.md).
+
+## Radios
 | Action | Commande |
 |---|---|
 | Menu radio de DCS | `*` (`\`) |

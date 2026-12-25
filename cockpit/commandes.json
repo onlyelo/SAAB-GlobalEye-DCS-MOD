@@ -11629,6 +11629,126 @@
    "largeur": 0.64,
    "hauteur": 0.42,
    "hud": false
+  },
+  {
+   "nom": "AFF_OP_HAUT_1",
+   "largeur": 0.098,
+   "hauteur": 0.043,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_HAUT_2",
+   "largeur": 0.098,
+   "hauteur": 0.043,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_HAUT_3",
+   "largeur": 0.098,
+   "hauteur": 0.043,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_HAUT_4",
+   "largeur": 0.098,
+   "hauteur": 0.043,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_HAUT_5",
+   "largeur": 0.098,
+   "hauteur": 0.043,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_CHRONO_1",
+   "largeur": 0.118,
+   "hauteur": 0.0329,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_CHRONO_2",
+   "largeur": 0.118,
+   "hauteur": 0.0329,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_CHRONO_3",
+   "largeur": 0.118,
+   "hauteur": 0.0329,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_CHRONO_4",
+   "largeur": 0.118,
+   "hauteur": 0.0329,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_CHRONO_5",
+   "largeur": 0.118,
+   "hauteur": 0.0329,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_RADIO_1",
+   "largeur": 0.091,
+   "hauteur": 0.068,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_RADIO_2",
+   "largeur": 0.091,
+   "hauteur": 0.068,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_RADIO_3",
+   "largeur": 0.091,
+   "hauteur": 0.068,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_RADIO_4",
+   "largeur": 0.091,
+   "hauteur": 0.068,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_RADIO_5",
+   "largeur": 0.091,
+   "hauteur": 0.068,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_INTER_1",
+   "largeur": 0.0728,
+   "hauteur": 0.068,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_INTER_2",
+   "largeur": 0.0728,
+   "hauteur": 0.068,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_INTER_3",
+   "largeur": 0.0728,
+   "hauteur": 0.068,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_INTER_4",
+   "largeur": 0.0728,
+   "hauteur": 0.068,
+   "hud": false
+  },
+  {
+   "nom": "AFF_OP_INTER_5",
+   "largeur": 0.0728,
+   "hauteur": 0.068,
+   "hud": false
   }
  ],
  "exterieur": [

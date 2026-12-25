@@ -87,6 +87,10 @@ return function(folder, _, clavier, env, res)
 	bouton("SYSTEME_28", "ECRANS", "Navigation : point suivant", "N", {"LAlt"})
 	bouton("SYSTEME_27", "ECRANS", "Navigation : point précédent", "N", {"LAlt", "LShift"})
 	bouton("SYSTEME_16", "ECRANS", "Navigation : changer la portée de la carte", "V", {"LAlt"})
+	ordre("T_PAGE_BAS", "Écran du bas : menu des pages, ligne suivante", 'Systems', "Down", {"LAlt"})
+	ordre("T_PAGE_HAUT", "Écran du bas : menu des pages, ligne précédente", 'Systems', "Up", {"LAlt"})
+	ordre("T_PAGE_OUVRIR", "Écran du bas : ouvrir la page choisie", 'Systems', "Right", {"LAlt"})
+	ordre("T_PAGE_RETOUR", "Écran du bas : fermer le menu, revenir à la carte", 'Systems', "Left", {"LAlt"})
 	-- Vues enregistrées du poste (Views.lua) : Ctrl gauche + chiffre, le temps de l'appui. Le jeu compte à partir de 0 : sa vue 0 est [1] dans Views.lua.
 	for i, titre in ipairs({"planche de bord", "écran de navigation", "pylône central", "console gauche", "panneau du plafond", "écran de vol"}) do
 		ajouter({combos = combo(tostring(i), {"LCtrl"}), down = env["iCommandViewSnapView"..(i - 1)], up = env.iCommandViewSnapViewStop, name = _("Vue : "..titre), category = _('View Cockpit')})

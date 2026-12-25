@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-678 commandes, 21 écrans, 229 voyants.
+678 commandes, 41 écrans, 229 voyants.
 
 ## AIR
 
@@ -816,6 +816,26 @@ Chaque écran a trois connecteurs : `_CENTER`, `_DOWN` (milieu du bas), `_RIGHT`
 | ECRAN_OP_3 | 0.64 | 0.42 |
 | ECRAN_OP_4 | 0.64 | 0.42 |
 | ECRAN_OP_5 | 0.64 | 0.42 |
+| AFF_OP_HAUT_1 | 0.098 | 0.043 |
+| AFF_OP_HAUT_2 | 0.098 | 0.043 |
+| AFF_OP_HAUT_3 | 0.098 | 0.043 |
+| AFF_OP_HAUT_4 | 0.098 | 0.043 |
+| AFF_OP_HAUT_5 | 0.098 | 0.043 |
+| AFF_OP_CHRONO_1 | 0.118 | 0.0329 |
+| AFF_OP_CHRONO_2 | 0.118 | 0.0329 |
+| AFF_OP_CHRONO_3 | 0.118 | 0.0329 |
+| AFF_OP_CHRONO_4 | 0.118 | 0.0329 |
+| AFF_OP_CHRONO_5 | 0.118 | 0.0329 |
+| AFF_OP_RADIO_1 | 0.091 | 0.068 |
+| AFF_OP_RADIO_2 | 0.091 | 0.068 |
+| AFF_OP_RADIO_3 | 0.091 | 0.068 |
+| AFF_OP_RADIO_4 | 0.091 | 0.068 |
+| AFF_OP_RADIO_5 | 0.091 | 0.068 |
+| AFF_OP_INTER_1 | 0.0728 | 0.068 |
+| AFF_OP_INTER_2 | 0.0728 | 0.068 |
+| AFF_OP_INTER_3 | 0.0728 | 0.068 |
+| AFF_OP_INTER_4 | 0.0728 | 0.068 |
+| AFF_OP_INTER_5 | 0.0728 | 0.068 |
 
 ## Arguments extérieurs
 

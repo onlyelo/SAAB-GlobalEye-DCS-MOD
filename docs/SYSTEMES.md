@@ -251,21 +251,25 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Petits systèmes du poste** (`poste.h`, au banc : `banc.exe boutons` ; pas encore essayés en jeu) : trois centrales à inertie (OFF, NAV, ATT, OFF à chaque appui ; assiette après 20 s, cap après 2 min à l'arrêt), trois sources de données air dont les sondes givrent, réversions, instrument de secours autonome, oxygène et hypoxie, vitres et essuie-glaces, générateur et barre de secours, disjoncteurs, allumage continu, ventilation moteur, signaux cabine, enregistreurs, balises, porte du poste, réglages du radar météo, état de la liaison de données. Noms de panne ajoutés pour l'éditeur : `irs_1` à `irs_3`, `adc_1`, `adc_2`.
 - **Réversions d'écrans** : `Systems/ecrans.lua` choisit la vue (`VUE_ECRAN_1`, `3`, `4`), `Ecrans/commun_page.lua` charge toutes les vues de l'écran. Menu des pages de l'écran du bas : touches MENU, DISPLAY, BACK, ENTER du pylône.
 - **Sons** : 22 annonces en anglais (sol, décrochage, pente, hauteurs de 1000 à 10 ft…), carillons rouge et ambre, coupure du pilote auto, altitude choisie. Fabriqués par `node outils/sons/generer.mjs` (voix de Windows), joués par `Systems/alarmes.lua`. Le jeu confirme leur lecture ; volume et rendu jamais écoutés.
+- **Menu des pages au clavier** : Alt gauche + flèches (`T_PAGE_*` dans `Systems/touches.lua`). VTH : largeur de piste fixe à 45 m, le jeu ne la donne pas.
 - **Équipage** : 7 places (Alt gauche + P). Partage du poste : `Systems/reseau.lua`, coupé par défaut.
 
 - **Éclairage du poste** : `Systems/eclairage.lua` donne `RETRO_<zone>` (arguments 8001 à 8005 devant, 8011 à 8015 pour les consoles, 8021 à 8025 pour leurs petits afficheurs). L'exporteur sépare les gravures en une pièce par zone (`zone()` dans `scripts/edm/exporter.py`, même règle dans `generer_cockpit.mjs`). Un bouton à voyant reçoit le plus fort des deux : allumé 1, rétroéclairé 0,3 x zone (`commun.lua`).
 - **Piste synthétique** : `Systems/pistes.lua` lit les pistes de la carte (`Terrain.getRunwayList`) et choisit celle où l'avion se présente (celle de l'ILS réglé d'abord) ; `efm/src/piste.h` la projette vue de l'œil du pilote, `vth.lua` la trace. Effacée sous 20 m au-dessus du seuil.
 - **Siège** : impulsions des commandes de vue 484 / 485 / 483 (`touches.lua`), avec courant.
-- **Caméra avant** : `camera_avant.lua`, coupée (`CAMERA = 0`) ; `1` affiche une mire des images que le jeu pourrait fournir.
+- **Caméra avant** (`camera_avant.lua`, touche Alt gauche + M américain) : c'est l'image des rétroviseurs du jeu, retournée comme un périscope et posée dans le verre de la VTH. Coupée au départ ; éteinte, elle ne coûte rien. Marche même si l'option rétroviseurs de DCS est décochée ; sa netteté suit le réglage 256, 512 ou 1024. Image normale teintée en vert, pas de l'infrarouge : sombre la nuit.
+- **Capteurs** : le radar du jeu (`avSimpleRadar`) donne les avions, son écoute (`avSimpleRWR`) donne les émetteurs. `Systems/mission.lua` en fait des pistes. Navires et radars au sol : situés par triangulation des gisements pendant que l'avion avance (une minute environ), donc seulement s'ils émettent.
+- **Postes arrière** : 5 pages par poste, petits afficheurs vivants (`Ecrans/operateur_petits.lua` : tension, chrono, radios, interphone). L'écran du bas des pilotes montre les mêmes images (pages 19 et 22 à 26, « poste 6 » dans `operateurs.lua`).
+- **Nuit** (mission `GLOBALEYE_ESSAI_PISTE_NUIT`) : gravures, écrans, VTH, phares et salle arrière vérifiés.
 
 ### Limites connues
-- Boutons encore sans effet : `node outils/essai/boutons_sans_effet.mjs` les liste (il ne reste que les consoles des opérateurs ; caches et mobilier ne comptent pas).
+- Boutons sans effet : aucun (`node outils/essai/boutons_sans_effet.mjs`).
 - Essuie-glaces : calculés, mais aucun balai animé dans les modèles. Porte du poste : animée dans le modèle (argument 1704), reste à la relier par `jauge(1704, "S_PORTE_POSTE", 0, 1)` dans `generer_cockpit.mjs`.
 - Radar météo : mode, site et gain affichés, aucun écho dessiné.
-- Radar, écoute, tourelle et Liaison 16 : consoles alimentées et reliées à leurs boutons, mais **aucune piste ni image réelle** pour l'instant (« NO TRACK »).
-- Radios : COM 1 et COM 2 reliées à DCS (`Radios/`, classe `avDefaultLuaRadio`, réglées par `Systems/radio.lua`), **essayées hors jeu seulement**. Chercher « radio : » dans `dcs.log`. En cas de plantage au chargement : `RADIOS_DU_JEU = false` dans `Radios/reglages_radio.lua`.
+- Radar : ne voit pas les navires qui n'émettent pas. Tourelle : vue symbolique, pas d'image réelle. Audio des opérateurs : affiché, sans son. 28 symboles au plus par écran.
+- Radios : COM 1 et COM 2 reliées à DCS (`Radios/`, classe `avDefaultLuaRadio`, réglées par `Systems/radio.lua`). Le menu de la tour s'ouvre en jeu ; voix entre joueurs jamais essayée. En cas de plantage au chargement : `RADIOS_DU_JEU = false` dans `Radios/reglages_radio.lua`.
 - VHF 3, HF, SATCOM, DME, MKR, ADF, haut-parleur, masque, transpondeur : choix publiés et affichés, sans effet dans DCS.
-- Petits afficheurs des consoles arrière (horloge 02:14:37, alimentation) : images fixes, qui restent allumées sans courant.
+- Tablettes des pilotes : image fixe, toujours allumée. Page TERRAIN : hauteur seulement, pas de carte du relief.
 - Boutons « ALARME / ATTENTION » du bandeau : écrits en français dans la texture 3D.
 
 ### Contrat entre la DLL et les scripts
@@ -296,20 +300,22 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - `%s` sur un paramètre numérique ou vide fait planter le jeu ; un texte tout en chiffres devient un nombre.
 - `device_commands` n'existe qu'après le chargement de `Systems/commun.lua`. Un fichier de touches appelé par `dofile` ne voit ni `folder`, ni `_`, ni les `iCommand…`.
 - Les vues enregistrées comptent à partir de 0 : `iCommandViewSnapView0` montre `SnapViews[1][1]`.
-- Zone de clic d'un bouton = échelle de son connecteur `PTR_` dans l'EDM (sans échelle : cube d'un mètre, tous les boutons se recouvrent). `exporter.py` la règle.
+- Zone de clic d'un bouton = échelle de son connecteur `PTR_` dans l'EDM (sans échelle : cube d'un mètre, tous les boutons se recouvrent). `outils/zones_clic.mjs` calcule les tailles, `exporter.py` les pose.
+- Portée du bras : variable `arm_length` (mètres) dans `clickable_defs.lua`. Sans elle, environ 1 m : les bords des consoles ne répondent pas. Ici 5.
+- `avSimpleRadar` ajoute une case `RADAR_CONTACT_xx` à chaque passage du faisceau, sans dire quel avion c'est ; `TIME` est l'âge de l'écho. Les gisements de `avSimpleRWR` sont inversés (`ECOUTE_JEU.sens = -1`).
+- `Terrain` n'est pas une variable du jeu : `require("terrain")` dans chaque fichier.
 - Maj+R ne recharge pas l'EDM : redémarrer le jeu.
 - `outils/essai_dcs.lua` contrôle ces points, sauf la ligne et les couleurs : le lancer avant chaque essai.
 
 ## Suite conseillée
 1. Avis de Luke sur le vol, les écrans et la VTH.
-2. Vraies radios DCS.
-3. Capteurs : écoute radar, Erieye, optronique, puis Liaison 16.
-4. Partage essayé entre deux PC.
-5. VTH de nuit (verre tout vert, relief en lignes).
+2. Partage essayé entre deux PC.
+3. Tablettes des pilotes, boule optronique animée, balais d'essuie-glaces.
+4. VTH de nuit (verre tout vert, relief en lignes).
 
 ## À vérifier dans le jeu
 - Le nombre d'écrans actifs en même temps et leur coût en images par seconde (page la plus lourde : 226 formes).
-- `avSimpleRadar` accepte-t-il ±180° et 450 km ? Voit-il les contacts en multijoueur ?
+- `avSimpleRadar` voit-il les contacts en multijoueur ?
 - L'effet des ordres 386, 389 et 408 sur un avion sans EFM.
 - `get_mission_route()` en multijoueur, et le coût de `GetHeight` pour la page Terrain.
 - Mod GlobalEye déjà installé : son capteur ne semble pas porter le même nom des deux côtés (`Erieye ER` et `Erieye_ER`). Non modifié.

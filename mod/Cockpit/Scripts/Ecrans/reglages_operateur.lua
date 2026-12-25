@@ -3,6 +3,8 @@ OP = {
 	cx = 410, cy = 432, r = 330,       -- carte : centre et rayon de la portée
 	vue = 280,                         -- page tourelle : demi-côté du champ
 	places = {8, 8, 8, 4},             -- symboles par couleur : inconnu, ami, hostile, neutre
+	avant = {[19] = 1, [22] = 6, [23] = 4, [24] = 3, [25] = 5, [26] = 3}, -- écran du bas des pilotes : page du poste montrée par chaque bouton
+	titres = {[19] = "TRAFFIC", [22] = "ERIEYE RADAR", [23] = "ELECTRO-OPTICAL", [24] = "ESM", [25] = "LINK 16", [26] = "SELF PROTECTION"},
 	lignes = 10, points = 8,           -- lignes de la liste, points de la route
 	portees = {10, 20, 40, 80, 160, 240, 320}, portee_depart = 160,
 	radios = {{"AUD_VHF1", "VHF 1", "RADIO1_ACTIVE"}, {"AUD_VHF2", "VHF 2"}, {"AUD_VHF3", "VHF 3"}, {"AUD_UHF1", "UHF 1", "RADIO2_ACTIVE"}, {"AUD_UHF2", "UHF 2"}, {"AUD_HF", "HF"}, {"AUD_L16", "LINK 16"}, {"AUD_SATCOM", "SATCOM"}},

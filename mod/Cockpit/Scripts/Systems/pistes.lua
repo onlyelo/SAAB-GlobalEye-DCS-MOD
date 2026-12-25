@@ -1,13 +1,13 @@
 -- Vraies pistes de la carte, pour la piste synthétique de la VTH. Appelé par navigation.lua à chaque pas.
 -- Choisit la piste où l'avion se présente et donne son axe (repère du jeu, mètres) : PISTE_X1/Y1/Z1 seuil proche, PISTE_X2/Y2/Z2 bout, PISTE_LARGEUR.
 -- Le modèle de vol (efm/src/piste.h) en fait le dessin vu de l'œil du pilote, à chaque image.
-local NM, LARGEUR = 1852, 45
+local NM, LARGEUR = 1852, 45 -- le jeu ne donne pas la largeur des pistes, et GetSurfaceType y répond « land »
+local ok, Terrain = pcall(require, "terrain")
 local P = setmetatable({}, {__index = function(t, k) local h = get_param_handle("PISTE_"..k) rawset(t, k, h) return h end})
 P.NOM:set("---")
 local pistes, attente = nil, 0
 local function charger()
 	pistes = {}
-	local ok, Terrain = pcall(require, "terrain")
 	if not ok or not Terrain or not Terrain.GetTerrainConfig then return end
 	for _, a in pairs(Terrain.GetTerrainConfig("Airdromes") or {}) do
 		local bon, liste = pcall(Terrain.getRunwayList, a.roadnet)

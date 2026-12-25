@@ -762,3 +762,7 @@ device_commands["T_OP_TOURELLE_D"] = 3960
 device_commands["T_OP_TOURELLE_H"] = 3961
 device_commands["T_OP_TOURELLE_B"] = 3962
 device_commands["T_OP_RADAR"] = 3963
+device_commands["T_PAGE_BAS"] = 3964
+device_commands["T_PAGE_HAUT"] = 3965
+device_commands["T_PAGE_OUVRIR"] = 3966
+device_commands["T_PAGE_RETOUR"] = 3967
