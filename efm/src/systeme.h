@@ -82,7 +82,7 @@ inline void systemes(double dt) {
 		gele += dt; poste_pret = LIRE("POSTE_PRET") > 0.5;
 		if (poste_pret || (gele > 25 && e.t > 25)) { A.fige = false; poste_pret = true; if (A.depart == 1) for (int i : {0, 1}) A.levier[i] = 0; if (A.gaz_axe[0] >= 0) {} repos_consignes(); }
 	}
-	if (equilibre_a_faire && e.tas > 60) { equilibrer(); equilibre_a_faire = false; }
+	if (equilibre_a_faire && e.tas > 60 && (fabs(MASSE_VIDE + total_carb() - e.masse) < 300 || e.t > 1)) { equilibrer(); equilibre_a_faire = false; }
 	bool s = susp_connue ? (A.sol_g || A.sol_d) : e.hsol < 0.25 && A.jambe[1] > 0.5; A.sol = s;
 	if (s) { A.t_sol += dt; A.t_vol = 0; } else { A.t_vol += dt; A.t_sol = 0; }
 	for (double& v : A.vroue) if (!susp_connue) v = s ? e.sol : v * 0.99;

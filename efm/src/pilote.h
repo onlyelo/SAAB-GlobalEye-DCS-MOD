@@ -129,6 +129,7 @@ inline void pilote(double dt) {
 		P.i_prof = borner(P.i_prof + (q_but - qz) * 2.2 * k * dt, -14, 14);
 		A.pa_prof = borner(P.i_prof + (q_but - qz) * 1.9 * k, -16, 16);
 		ECRIRE("PA_TRIM", fabs(P.i_prof) > 0.25 * k + 0.1 ? borner(P.i_prof * 0.8, -1, 1) : 0);
+		static double st = A.stab; double ds = A.stab - st; st = A.stab; if (fabs(ds) < 0.05) P.i_prof -= ds * 2.32; // le stabilisateur prend le relais de la profondeur sans secouer l'avion
 	} else { A.pa_prof = vers(A.pa_prof, 0, 4 * dt); A.pa_gau = vers(A.pa_gau, 0, 8 * dt); P.i_prof = P.i_gau = 0; ECRIRE("PA_TRIM", 0); }
 
 	ECRIRE("PA_ENGAGE", P.ap);

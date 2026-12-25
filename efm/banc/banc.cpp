@@ -65,6 +65,9 @@ static void essai_pa() {
 	titre("Montee FLC vers FL350, puis Mach"); clic("PA_SPD", 60 + 280 - 250); clic("PA_ALT", 350 - (int)lround(P.alt / 100)); clic("PA_FLC"); P.vit = 280; for (int i = 0; i < 30 && A.e.pos.y * FT < 34990; i++) { vole(60, 60, "FLC"); if (!P.en_mach && A.e.mach > 0.78) { P.mach = 0.8; P.en_mach = true; } } vole(300, 60, "croisiere"); printf("CAS: %s\n", cas().c_str()); printf("cabine %.0f ft, dp %.1f\n", A.cab_alt * FT, A.cab_dp);
 	titre("Descente VS -2000 vers 10000 ft"); clic("PA_ALT", -250); clic("PA_VS"); vole(0.1); P.vs = -2000; P.en_mach = false; P.vit = 270; for (int i = 0; i < 30 && A.e.pos.y * FT > 10100; i++) vole(60, 120, "VS"); vole(60, 30, "capture");
 }
+static void essai_pique() {
+	titre("PA engage en pique, vire, 310 kt"); for (int v : {0, 1}) { depart(2, 3000, 175, 9000); cde("LEVIER_VOLETS", v / 3.); A.m_rou = 0.4; vole(4); A.m_rou = 0; A.m_tan = -0.25; vole(5); A.m_tan = 0; ligne("avant"); clic("PA_AP"); if (v) clic("PA_AT"); vole(30, 2, "PIT"); printf("mode %d pente voulue %.1f\n", P.ver, P.pente_cde); }
+}
 static void essai_decollage() {
 	titre("Decollage 34 t, volets 16"); depart(1, 0, 0, 8000); cde("LEVIER_VOLETS", 0.6667); vole(15); cde("FREIN_PARC", 0); printf("V1 %.0f VR %.0f V2 %.0f  CAS: %s\n", val("S_V1"), val("S_VR"), val("S_V2"), cas().c_str()); double x0 = A.e.pos.x, t0 = A.e.t;
 	A.levier[0] = A.levier[1] = 1; while (A.e.cas * KT < val("S_VR") && A.e.t < t0 + 90) pas(0.006); ligne("rotation"); printf("roulement %.0f m en %.0f s\n", A.e.pos.x - x0, A.e.t - t0); double t1 = A.e.t;
@@ -94,4 +97,4 @@ static void essai_vitesses() {
 	titre("Croisieres equilibrees"); for (auto c : {std::pair<double, double>{10668, 0.8}, {12497, 0.85}, {13716, 0.82}, {3048, 0.45}}) for (double m : {38000., 32000.}) { depart(2, c.first, c.second * (c.first > 11000 ? 295.07 : 340.29 * sqrt(1 - 0.0065 * c.first / 288.15)), m - MASSE_VIDE); clic("PA_AP"); vole(.1); clic("PA_ALT_HOLD"); clic("PA_AT"); P.en_mach = true; P.mach = c.second; vole(90); printf("FL%.0f M%.2f %2.0ft : ff %4.0f kg/h, n1 %.0f, lev %.2f, aoa %.1f, ass %.1f, stab %.1f, alpha max %.1f\n", A.e.pos.y * FT / 100, A.e.mach, A.e.masse / 1000, A.conso * 3600, A.m[0].n1, A.levier[0], A.e.alpha * DEG, A.e.assiette, A.stab, A.alpha_max); }
 }
 int main(int n, char** v) { std::string q = n > 1 ? v[1] : "tout"; auto t = [&](const char* s) { return q == "tout" || q == s; };
-	if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("croisiere")) essai_vitesses(); }
+	if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("croisiere")) essai_vitesses(); }
