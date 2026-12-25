@@ -12,7 +12,7 @@ Les cinq postes sont identiques : chacun peut ouvrir n'importe quelle page. Au d
 | 1 | SITUATION AÉRIENNE | AIR PICTURE | Les avions autour de nous |
 | 2 | SITUATION MARITIME | SURFACE PICTURE | Les navires et les radars au sol. Ils sont situés à l'écoute : il faut qu'ils émettent, et environ une minute de vol |
 | 3 | ÉCOUTE RADAR | ELECTRONIC SUPPORT | Les radars qui nous éclairent : on sait d'où ils viennent, pas à quelle distance. Près du centre = signal fort |
-| 4 | OPTRONIQUE | ELECTRO OPTICAL TURRET | Où regarde la caméra sous le nez. Dessin symbolique, pas de vraie image |
+| 4 | OPTRONIQUE | ELECTRO OPTICAL TURRET | Où regarde la boule sous l'avion. Dessin symbolique, pas de vraie image. La boule du modèle 3D tourne vraiment vers la cible |
 | 5 | LIAISONS | LINK 16 | Ce que les avions et navires amis nous envoient par radio |
 
 ## Lire la carte

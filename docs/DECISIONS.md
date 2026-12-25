@@ -24,6 +24,7 @@
 - Rétroéclairage des boutons et inscriptions, réglable par zone avec les molettes du poste, éteint sans courant.
 - Piste synthétique dans la VTH, avec les vraies pistes de la carte.
 - Hauteur du siège du pilote réglable.
+- **Optronique, règle de Luke** : la boule SOUS l'avion sert seulement aux postes arrière et se voit seulement dans leurs écrans ; l'optique du nez sert seulement à la VTH. Pas de miroirs pour la boule. Pas de vue plein écran.
 - Caméra infrarouge avant (capteur noir sous le pare-brise) dans la VTH : voulue, à prouver en jeu.
 
 ## Équipage : ce qui est établi

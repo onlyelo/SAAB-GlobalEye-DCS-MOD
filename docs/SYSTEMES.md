@@ -228,6 +228,10 @@ Simulé : DCS ne fournit pas de carte des pluies. Échos placés d'après la mé
 
 ### Optronique
 - Vraie image possible : le mod A-29B le fait avec `avSimplest.dll`, une DLL fermée, autorisée sur demande aux mods gratuits et ouverts. C'est à Luke d'écrire à son auteur.
+- **Boule 3D** : `Systems/boule.lua` écrit les arguments 1702 (azimut, -1 à 1 = 180 degrés, positif à gauche) et 1703 (0 à 1 = jusqu'à 90 degrés vers le bas, 0 à -1 = 20 degrés vers le haut). Sens vérifiés dans le modèle.
+- **Essais du 25/12/2026** :
+  - `ccGunCamera` (ciné-mitrailleuse standard) : chargée sans erreur avec l'option `gunCamera` à 2 et l'ordre de tir 84, mais les textures `render_target_1`, `render_target_2`, `mfd0` et `mfd1` restent vides. De toute façon fixe : position et champ lus au chargement.
+  - Vue plein écran depuis une 8e place : marche, mais refusée par Luke. À savoir : le jeu n'accepte la 8e place que depuis la 7e ; axes absolus 2010 (360 degrés par unité, positif à gauche), 2011 (225 degrés par unité, positif vers le bas), 2012 (40 + 20 x valeur) ; le champ ne descend jamais sous 20 degrés.
 - Sans accord : image symbolique dans l'écran, ou vue extérieure plein écran (`LoSetCameraPosition`).
 
 ### Navigation et pilote automatique
@@ -310,7 +314,7 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 ## Suite conseillée
 1. Avis de Luke sur le vol, les écrans et la VTH.
 2. Partage essayé entre deux PC.
-3. Tablettes des pilotes, boule optronique animée, balais d'essuie-glaces.
+3. Tablettes des pilotes, balais d'essuie-glaces.
 4. VTH de nuit (verre tout vert, relief en lignes).
 
 ## À vérifier dans le jeu

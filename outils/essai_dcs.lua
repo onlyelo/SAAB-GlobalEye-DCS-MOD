@@ -112,6 +112,20 @@ for nom, objet in pairs(JEU) do if nom ~= "ordres" and creators[devices[nom]] th
 	end
 	n.radios_du_jeu = (n.radios_du_jeu or 0) + 1
 end end
+-- Boule optronique : angles de l'avion et pièces du modèle
+do
+	local base, donner, r, q = get_base_data(), get_base_data, 0, 0
+	base.getRoll, base.getPitch = function() return math.rad(r) end, function() return math.rad(q) end
+	get_base_data = function() return base end
+	dofile(creators[devices.BOULE][2]) post_initialize() creators[devices.BOULE] = nil
+	local h = get_param_handle
+	local function voir(titre, lu, attendu) n.essais_boule = (n.essais_boule or 0) + 1 if math.abs(lu - attendu) > 0.01 then faute("boule :", titre, lu, "au lieu de", attendu) end end
+	local function viser(cap, site) h("TUR_MODE"):set(2) h("TUR_CAP"):set(cap) h("TUR_SITE_FIN"):set(site) for _ = 1, 200 do update() end end
+	viser(30, 0) voir("droit devant", dessin[1702], 0) voir("a l'horizon", dessin[1703], 0)
+	viser(120, -45) voir("a droite", dessin[1702], -0.5) voir("vers le bas", dessin[1703], 0.5)
+	r = 10 viser(120, 0) voir("incline a droite", dessin[1703], -0.5) r, q = 0, 10 viser(30, 0) voir("cabre", dessin[1703], 10 / 90)
+	get_base_data = donner
+end
 for id, c in pairs(creators) do
 	n.systemes = (n.systemes or 0) + 1
 	local ecoute, D = {}, {}

@@ -230,6 +230,7 @@ local function pointer(marche)
 	for k = 1, pistes.MAX do local p = pistes.cases[k] if p then p.suivie = p.num == tourelle.piste end end
 	local vue = tourelle.piste > 0 and pistes.par_numero(tourelle.piste)
 	if vue and vue.vrai_nom and tourelle.dist > 0 and tourelle.dist < TOURELLE.portee_identification then vue.nom = propre(vue.vrai_nom) end -- reconnu à l'image
+	publier("TUR_CAP", (moi.cap + tourelle.az) % 360) publier("TUR_SITE_FIN", tourelle.site) -- pour Systems/boule.lua
 	publier("TUR_AZ", arrondi(tourelle.az * 10) / 10) publier("TUR_SITE", arrondi(tourelle.site * 10) / 10)
 	publier("TUR_CHAMP", TOURELLE.champs[tourelle.rang]) publier("TUR_MODE", tourelle.mode) publier("TUR_PISTE", tourelle.piste)
 	publier("TUR_DIST", arrondi(tourelle.dist / NM * 10) / 10)
