@@ -10,3 +10,18 @@ elseif ECRAN == "ECRAN_4" then
 	vue(0, "Ecrans/navigation.lua", 0) vue(0, "Ecrans/operateur.lua", 3) vue(0, "Ecrans/systemes.lua", 1) -- pages systèmes par-dessus la carte
 	vue(1, "Ecrans/pfd.lua", 2)
 else dofile(LockOn_Options.script_path..(PAGES[ECRAN] or "Ecrans/commun_essai.lua")) end
+-- luminosité de l'écran : un voile noir par-dessus tout, plus ou moins opaque (VOILE_<écran>, 0 = plein éclat ; Systems/eclairage.lua et operateurs.lua)
+if ECRAN:find("^ECRAN_[1-4]$") or ECRAN:find("^ECRAN_LAT_") or ECRAN:find("^ECRAN_OP_") or ECRAN:find("^AFF_OP_RADIO") or ECRAN:find("^AFF_OP_INTER") then
+	local v, l, a = CreateElement "ceMeshPoly", DALLE_L / 2 + 0.002, DALLE_H / 2 + 0.002 -- en mètres : l'échelle choisie vaut pour toute la page, ne pas en changer ici
+	v.name = ECRAN.."_voile"
+	v.primitivetype = "triangles"
+	v.material = MakeMaterial("arcade.tga", {0, 0, 0, 255})
+	v.vertices = {{-l, a}, {l, a}, {l, -a}, {-l, -a}}
+	v.indices = {0, 1, 2, 0, 2, 3}
+	v.h_clip_relation = h_clip_relations.COMPARE
+	v.level = 8
+	v.additive_alpha = false
+	v.element_params = {"VOILE_"..ECRAN}
+	v.controllers = {{"opacity_using_parameter", 0}}
+	Add(v)
+end

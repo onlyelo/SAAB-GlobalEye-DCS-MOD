@@ -51,14 +51,24 @@ Les épingles ambre sont les points marqués par les postes arrière. Pour y all
 2. **EXEC** : l'avion va droit dessus. **LEGS** : le point s'ajoute au bout de la route.
 3. Alt gauche + 2 : le pilote auto suit la route.
 
-Erreur de frappe : **CLR**. Approche automatique : **DEP/ARR**, puis Alt gauche + 3.
+Erreur de frappe : **CLR**. Relire le dernier message : **MSG** (un second appui l'efface). Approche automatique : **DEP/ARR**, puis Alt gauche + 3.
 
 ## La vitre devant le pilote (VTH) et la caméra
 Alt gauche + , (virgule) allume ou coupe l'image de la caméra avant dans la vitre. La piste dessinée en trait apparaît toute seule quand on approche d'un terrain.
 
 C'est l'image normale du jeu, teintée en vert : elle reste sombre la nuit. Sa netteté suit le réglage « résolution des miroirs » de DCS, et elle marche même si les miroirs sont désactivés. Éteinte, elle ne coûte rien.
 
+## La vitesse du pilote auto
+Le bouton **SPD MAN** dit qui choisit la vitesse. Sous le chiffre du haut de l'écran de vol :
+- **MAN** (bleu clair) : c'est toi, avec la molette de vitesse.
+- **FMS** (violet) : l'avion choisit. 250 kt sous 10 000 ft, 300 kt puis Mach 0,80 au-dessus, et la vitesse d'approche quand les volets sortent. Tourner la molette te rend la main.
+
+## Les baies de la mission
+**REFROIDISSEMENT MISSION** doit rester allumé. Éteint, l'alerte MISSION COOL OFF paraît ; après 6 minutes environ les baies sont trop chaudes et les postes arrière se coupent, jusqu'à ce qu'elles refroidissent. Température : page AIR, ligne MISSION RACKS.
+
 ## La nuit
+Deux molettes ÉCRANS (consoles gauche et droite) règlent l'éclat des écrans de chaque pilote.
+
 Les inscriptions des boutons s'allument avec les molettes d'éclairage : planche gauche, planche droite, bandeau, plafond, pylône. Chaque poste arrière a la sienne (ÉCLAIR). Sans courant, tout reste noir : c'est normal.
 
 ## Je suis perdu

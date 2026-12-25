@@ -2,6 +2,8 @@
 -- Sans courant sur la barre de secours, tout s'éteint.
 SYSTEME = "ECLAIRAGE"
 local ZONES = {PLANCHE_G = "LAT_G_ECLAIRAGE_PLANCHE", PLANCHE_D = "LAT_D_ECLAIRAGE_PLANCHE", BANDEAU = "ECLAIRAGE_BANDEAU", PLAFOND = "ECLAIRAGE_PLAFOND", PYLONE = "ECLAIRAGE_PYLONE"}
+-- molettes ÉCRANS : voile sombre posé sur les écrans du côté (Ecrans/commun_page.lua) ; jamais tout à fait noir
+local VOILES = {ECRAN_1 = "G", ECRAN_2 = "G", ECRAN_LAT_G = "G", ECRAN_3 = "D", ECRAN_4 = "D", ECRAN_LAT_D = "D"}
 local niveau, sortie, retro = {}, {}, {}
 local alim = get_param_handle("ALIM_BARRE_SEC")
 for z in pairs(ZONES) do retro[z] = get_param_handle("RETRO_"..z) end
@@ -17,6 +19,7 @@ function sur_temps(dt)
 			sortie[c.nom]:set(n)
 		end
 	end
+	for e, c in pairs(VOILES) do get_param_handle("VOILE_"..e):set((1 - lire("LAT_"..c.."_ECLAIRAGE_ECRANS")) * 0.94) end
 	for z, molette in pairs(ZONES) do retro[z]:set(niveau[molette] or 0) end
 end
 dofile(LockOn_Options.script_path.."Systems/commun.lua")

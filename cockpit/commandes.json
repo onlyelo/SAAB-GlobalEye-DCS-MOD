@@ -7874,6 +7874,22 @@
    "zone": "OP1"
   },
   {
+   "nom": "OP1_CAMERA",
+   "objet": "CB_OP1_CAMERA",
+   "connecteur": "PTR_OP1_CAMERA",
+   "typ": "BOUTON",
+   "systeme": "OPERATEURS",
+   "arg": 5151,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Poste 1 caméra : la prendre, la demander ou la rendre",
+   "lampe": 7151,
+   "zone": "OP1"
+  },
+  {
    "nom": "OP2_RAD_VOL",
    "objet": "CB_OP2_RAD_VOL",
    "connecteur": "PTR_OP2_RAD_VOL",
@@ -8773,6 +8789,22 @@
    "defaut": 0.85,
    "positions": [],
    "titre": "Poste 2 luminosité écrans",
+   "zone": "OP2"
+  },
+  {
+   "nom": "OP2_CAMERA",
+   "objet": "CB_OP2_CAMERA",
+   "connecteur": "PTR_OP2_CAMERA",
+   "typ": "BOUTON",
+   "systeme": "OPERATEURS",
+   "arg": 5251,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Poste 2 caméra : la prendre, la demander ou la rendre",
+   "lampe": 7251,
    "zone": "OP2"
   },
   {
@@ -9678,6 +9710,22 @@
    "zone": "OP3"
   },
   {
+   "nom": "OP3_CAMERA",
+   "objet": "CB_OP3_CAMERA",
+   "connecteur": "PTR_OP3_CAMERA",
+   "typ": "BOUTON",
+   "systeme": "OPERATEURS",
+   "arg": 5351,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Poste 3 caméra : la prendre, la demander ou la rendre",
+   "lampe": 7351,
+   "zone": "OP3"
+  },
+  {
    "nom": "OP4_RAD_VOL",
    "objet": "CB_OP4_RAD_VOL",
    "connecteur": "PTR_OP4_RAD_VOL",
@@ -10577,6 +10625,22 @@
    "defaut": 0.85,
    "positions": [],
    "titre": "Poste 4 luminosité écrans",
+   "zone": "OP4"
+  },
+  {
+   "nom": "OP4_CAMERA",
+   "objet": "CB_OP4_CAMERA",
+   "connecteur": "PTR_OP4_CAMERA",
+   "typ": "BOUTON",
+   "systeme": "OPERATEURS",
+   "arg": 5451,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Poste 4 caméra : la prendre, la demander ou la rendre",
+   "lampe": 7451,
    "zone": "OP4"
   },
   {
@@ -11480,6 +11544,22 @@
    "positions": [],
    "titre": "Poste 5 luminosité écrans",
    "zone": "OP5"
+  },
+  {
+   "nom": "OP5_CAMERA",
+   "objet": "CB_OP5_CAMERA",
+   "connecteur": "PTR_OP5_CAMERA",
+   "typ": "BOUTON",
+   "systeme": "OPERATEURS",
+   "arg": 5551,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Poste 5 caméra : la prendre, la demander ou la rendre",
+   "lampe": 7551,
+   "zone": "OP5"
   }
  ],
  "ecrans": [
@@ -11577,8 +11657,8 @@
   {
    "nom": "VERRE_VISEUR",
    "arg": 1803,
-   "largeur": 0.3401,
-   "hauteur": 0.194,
+   "largeur": 0.2422,
+   "hauteur": 0.162,
    "hud": true
   },
   {

@@ -2,7 +2,7 @@
 -- Site compté depuis l'horizon (tourelle stabilisée), azimut depuis le nez, sans butée. Sans ordre, elle garde le dernier point du sol visé.
 local rad, deg, sin, cos = math.rad, math.deg, math.sin, math.cos
 local T = {az = 0, site = 0, rang = TOURELLE.rang_depart or 1, mode = 1, piste = 0, dist = 0}
-local ordre_vu, sol, calcul = 0, nil, 0
+local ordre_vu, sol, calcul, dernier = 0, nil, 0, nil -- dernier : place de la piste suivie
 local function ecart(a) return (a + 180) % 360 - 180 end
 local function borner(v, a, b) return math.max(a, math.min(b, v)) end
 -- vers un point du monde : azimut, site, distance
@@ -36,14 +36,14 @@ function T.maj(dt, t, moi, o, pistes, hauteur)
 	end
 	if math.abs(o.az) > 0.02 or math.abs(o.site) > 0.02 then T.piste, sol = 0, nil end -- la main reprend
 	local cible = T.piste > 0 and pistes.par_numero(T.piste)
-	if T.piste > 0 and not cible then T.piste = 0 end
+	if T.piste > 0 and not cible then T.piste, sol = 0, dernier end -- véhicule ou navire perdu : elle garde l'endroit
 	T.mode = cible and 3 or 2
 	T.champ = TOURELLE.champs[T.rang]
 	local az, site, d
 	if cible then
 		local x, z, alt = pistes.prevoir(cible, t)
 		az, site, d = viser(moi, x, z, alt)
-		T.point, sol = {x = x, z = z}, nil
+		T.point, sol, dernier = {x = x, z = z}, nil, cible.cat ~= 1 and {x = x, z = z, alt = alt} or nil
 	elseif sol then az, site, d = viser(moi, sol.x, sol.z, sol.alt) end
 	if az then
 		local vite = TOURELLE.vitesse * dt

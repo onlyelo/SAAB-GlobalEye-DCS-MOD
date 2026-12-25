@@ -85,7 +85,7 @@ SORTIE double ed_fm_get_param(unsigned n) {
 		case ED_FM_OXYGEN_SUPPLY: return A.cab_alt > 3050 && !bord.protege && !A.fige ? 0 : 101325; case ED_FM_FLOW_VELOCITY: return 0; case ED_FM_CAN_ACCEPT_FUEL_FROM_TANKER: return 0;
 		case ED_FM_COCKPIT_PRESSURIZATION_OVER_EXTERNAL: return std::max(0.0, A.cab_p - A.e.p);
 		case ED_FM_STICK_FORCE_CENTRAL_PITCH: case ED_FM_STICK_FORCE_CENTRAL_ROLL: return 0; case ED_FM_STICK_FORCE_FACTOR_PITCH: case ED_FM_STICK_FORCE_FACTOR_ROLL: return 1;
-		case ED_FM_STICK_FORCE_SHAKE_AMPLITUDE_PITCH: return A.alpha_max > 0 && !A.sol && A.e.alpha * DEG > A.alpha_max - 0.6 ? 0.3 : 0; case ED_FM_STICK_FORCE_SHAKE_FREQUENCY_PITCH: return 14;
+		case ED_FM_STICK_FORCE_SHAKE_AMPLITUDE_PITCH: return A.alpha_max > 0 && !A.sol && A.e.alpha * DEG > A.alpha_max - 1.8 ? 0.3 : 0; case ED_FM_STICK_FORCE_SHAKE_FREQUENCY_PITCH: return 14;
 	}
 	return 0;
 }

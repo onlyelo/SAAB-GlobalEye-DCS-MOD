@@ -146,12 +146,66 @@ local function interroger(i)
 	h("ORD_IFF_PISTE"):set(p.NUM) monter("ORD_IFF")
 	dire(i, "IFF SENT TO TRK "..p.NUM)
 end
+-- Une caméra pour cinq postes. ORD_CAM : le poste qui l'a (0 : personne) ; OPSi_ATT : rang dans l'attente (0 : ne la demande pas) ; OPSi_VUE : son image à côté du radar, permise à tous.
+-- Touche CAM : libre, je la prends ; à moi, je la rends (au premier qui attend) ; prise, je la demande (voyant orange), puis deux appuis rapprochés la prennent de force.
+-- Un ordre à la caméra la prend aussi si elle est libre, et ne fait rien si elle est à un autre.
+local revenir = {} -- postes quittés avec la caméra
+local armee = {} -- temps restant pour le deuxième appui
+local suivie = {} -- dernière désignation du radar envoyée à la caméra
+local function repere_curseur(i) return lire_param("OPS"..i.."_CX").."/"..lire_param("OPS"..i.."_CY") end
+local function point_garde(i) suivie[i] = {c = lire_param("OPS"..i.."_CUR") > 0.5 and repere_curseur(i) or nil, s = lire_param("OPS"..i.."_SEL")} end -- rien de neuf à envoyer : la caméra garde son point
+local function quitter(i)
+	pan[i] = nil
+	if lire_param("ORD_TUR_SUIVI") == i then h("ORD_TUR_SUIVI"):set(0) end
+	h("ORD_TUR_MAIN"):set(0) h("ORD_CAM"):set(0)
+end
+local function donner(i)
+	if lire_param("ORD_CAM") > 0 then quitter(lire_param("ORD_CAM")) end
+	h("ORD_CAM"):set(i) h("OPS"..i.."_ATT"):set(0) armee[i] = nil
+	point_garde(i)
+	if lire_param("OPS"..i.."_VUE") > 0.5 then h("ORD_TUR_SUIVI"):set(i) end
+	dire(i, "CAMERA IS YOURS")
+end
+local function rendre(i)
+	quitter(i)
+	local k, rang = nil, 1e9
+	for q = 1, 5 do local r = lire_param("OPS"..q.."_ATT") if r > 0 and r < rang then k, rang = q, r end end
+	if k then donner(k) end
+	dire(i, k and "CAMERA GIVEN TO STATION "..k or "CAMERA RELEASED")
+end
+local function demander(i)
+	local n = lire_param("ORD_CAM")
+	revenir = {}
+	if n == i then return rendre(i) end
+	if n == 0 then return donner(i) end
+	if lire_param("OPS"..i.."_ATT") == 0 then
+		local r = 0 for q = 1, 5 do r = math.max(r, lire_param("OPS"..q.."_ATT")) end
+		h("OPS"..i.."_ATT"):set(r + 1) armee[i] = nil
+		dire(n, "STATION "..i.." WANTS THE CAMERA") return dire(i, "STATION "..n.." ASKED")
+	end
+	if not armee[i] then armee[i] = 3 return dire(i, "PRESS AGAIN TO FORCE") end
+	donner(i) dire(n, "CAMERA TAKEN BY STATION "..i)
+end
+-- place quittée : la caméra passe au premier qui attend, sinon elle est libre et garde son point ; revenu, bouger le curseur suffit pour la reprendre
+local function partir(i)
+	h("OPS"..i.."_ATT"):set(0)
+	if lire_param("ORD_CAM") ~= i then return end
+	rendre(i) revenir[i] = true
+end
+local function permis(i)
+	local n = lire_param("ORD_CAM")
+	if n == i then return true end
+	if n == 0 then donner(i) return true end
+	dire(i, "STATION "..n.." HAS THE CAMERA")
+end
+local function reserve(f) return function(i, tenu) if permis(i) then return f(i, tenu) end end end
 local function asservir(i)
+	if not permis(i) then return end
 	local p = piste_choisie(i)
 	neuve[i] = nil
 	if p then h("ORD_TUR_PISTE"):set(p.NUM) dire(i, "TURRET SLAVED TO TRK "..p.NUM) end
 end
-local function lacher(i) h("ORD_TUR_PISTE"):set(0) dire(i, "TURRET MANUAL") end
+local function lacher(i) if not permis(i) then return end h("ORD_TUR_PISTE"):set(0) dire(i, "TURRET MANUAL") end
 local function sur_carte(i) return page[i] ~= 3 and page[i] ~= 4 end
 local function image_sol(i, pg) return (pg or page[i]) == 2 and lire_param("OPS"..i.."_SOL") > 0.5 end
 local function eventail(i, pg) return image_sol(i, pg) and lire_param("SOL_PATCH") < 0.5 end
@@ -273,6 +327,7 @@ local function vers_curseur(i) -- rien sous le curseur : la caméra va sur ce po
 end
 -- F. Carte : la piste sous le curseur, sinon le point, sinon la piste choisie. Page tourelle : la piste que l'on vient de choisir, sinon lâcher, sinon ce qui est sous la croix.
 local function asservir_ou_lacher(i)
+	if not permis(i) then return end
 	recevoir()
 	local suivi = trouver(lire_param("ORD_TUR_PISTE"))
 	if curseur(i) and not a_la_main(i) then
@@ -289,13 +344,17 @@ local function asservir_ou_lacher(i)
 end
 -- P, écran du radar : la caméra va voir ce que l'on y désigne (point du curseur ou piste), et son image paraît à côté. ORD_TUR_SUIVI : le poste qui la mène ; ORD_TUR_LARGE : largeur de sol voulue (mètres), 0 = zoom à la main.
 -- Espace : prendre la caméra en main. ORD_TUR_MAIN = 1 : les touches du curseur la bougent, et c'est le curseur du radar qui va où elle regarde ; Espace encore : le curseur reste là et reprend la main.
-local suivie = {} -- dernière désignation envoyée
 function a_la_main(i) return lire_param("ORD_TUR_SUIVI") == i and lire_param("ORD_TUR_MAIN") > 0.5 and image_sol(i) end
-local function repere_curseur(i) return lire_param("OPS"..i.."_CX").."/"..lire_param("OPS"..i.."_CY") end
 local function camera_radar(i)
 	if page[i] ~= 2 then return dire(i, "SURFACE PAGE ONLY") end
-	if image_sol(i) and lire_param("ORD_TUR_SUIVI") == i then h("ORD_TUR_SUIVI"):set(0) h("ORD_TUR_MAIN"):set(0) return dire(i, "CAMERA PICTURE OFF") end
+	if image_sol(i) and lire_param("OPS"..i.."_VUE") > 0.5 then
+		h("OPS"..i.."_VUE"):set(0)
+		if lire_param("ORD_TUR_SUIVI") == i then h("ORD_TUR_SUIVI"):set(0) h("ORD_TUR_MAIN"):set(0) end
+		return dire(i, "CAMERA PICTURE OFF")
+	end
 	if not image_sol(i) then ouvrir_radar(i) end
+	h("OPS"..i.."_VUE"):set(1)
+	if not permis(i) then return dire(i, "VIEW ONLY - STATION "..lire_param("ORD_CAM").." HAS IT") end
 	suivie[i] = nil
 	h("ORD_TUR_MAIN"):set(0) h("ORD_TUR_SUIVI"):set(i) if lire_param("ORD_TUR_LARGE") == 0 then h("ORD_TUR_LARGE"):set(OP.champs_camera[2]) end
 	dire(i, lire_param("CDE_OPTRONIQUE_MISSION") > 0.5 and "CAMERA FOLLOWS RADAR" or "EO TURRET IS OFF")
@@ -305,11 +364,13 @@ local function prendre_camera(i)
 	if page[i] ~= 2 then return dire(i, "SURFACE PAGE ONLY") end
 	pan[i] = nil
 	if a_la_main(i) then
-		h("ORD_TUR_MAIN"):set(0) suivie[i] = {c = curseur(i) and repere_curseur(i) or nil, s = lire_param("OPS"..i.."_SEL")} -- rien de neuf à envoyer : la caméra garde son point
+		h("ORD_TUR_MAIN"):set(0) point_garde(i)
 		return dire(i, "RADAR CURSOR")
 	end
 	if lire_param("CDE_OPTRONIQUE_MISSION") < 0.5 then return dire(i, "EO TURRET IS OFF") end
-	if lire_param("ORD_TUR_SUIVI") ~= i or not image_sol(i) then camera_radar(i) mener_camera(i) end
+	if not permis(i) then return end
+	if not image_sol(i) or lire_param("OPS"..i.."_VUE") < 0.5 then camera_radar(i) mener_camera(i) end
+	h("ORD_TUR_SUIVI"):set(i)
 	h("ORD_TUR_LARGE"):set(0) h("ORD_TUR_MAIN"):set(1)
 	local m = lire_param("OPS"..i.."_MENU") if m == 1 or m == 4 then moi:performClickableAction(device_commands["OP"..i.."_RAD_DATA"], 1, true) end -- le menu cacherait l'image
 	dire(i, "CAMERA BY HAND")
@@ -327,7 +388,8 @@ local function curseur_camera(i) -- le curseur du radar là où regarde la camé
 	if x then h("OPS"..i.."_CX"):set(x) h("OPS"..i.."_CY"):set(y) curseur_t[i] = 20 end
 end
 local function champ_camera(i)
-	if lire_param("ORD_TUR_SUIVI") ~= i or not image_sol(i) then return dire(i, "CAMERA PICTURE FIRST") end
+	if lire_param("OPS"..i.."_VUE") < 0.5 or not image_sol(i) then return dire(i, "CAMERA PICTURE FIRST") end
+	if not permis(i) then return end
 	local k = 0 for q, l in ipairs(OP.champs_camera) do if l == lire_param("ORD_TUR_LARGE") then k = q end end
 	k = tourner(math.max(k, 1), k > 0 and 1 or 0, #OP.champs_camera)
 	h("ORD_TUR_LARGE"):set(OP.champs_camera[k]) dire(i, "CAMERA WIDTH "..OP.champs_camera[k].." M")
@@ -349,8 +411,8 @@ function mener_camera(i) -- cinq fois par seconde ; n'envoie que ce qui a chang�
 	elseif s ~= v.s and trouver(s) then h("ORD_TUR_PISTE"):set(s) end
 	suivie[i] = {c = c or v.c, s = s}
 end
-local function zoom(n) return function(i) h("ORD_TUR_LARGE"):set(0) monter("ORD_TUR_ZOOM", n) dire(i, n > 0 and "ZOOM IN" or "ZOOM OUT") end end
-local function pointer(az, site) return function(i, tenu) h("ORD_TUR_PISTE"):set(0) pan[i] = {az = az, site = site, t = tenu and 30 or 0.4} end end -- tenu : jusqu'au relâché de la touche
+local function zoom(n) return reserve(function(i) h("ORD_TUR_LARGE"):set(0) monter("ORD_TUR_ZOOM", n) dire(i, n > 0 and "ZOOM IN" or "ZOOM OUT") end) end
+local function pointer(az, site) return reserve(function(i, tenu) h("ORD_TUR_PISTE"):set(0) pan[i] = {az = az, site = site, t = tenu and 30 or 0.4} end) end -- tenu : jusqu'au relâché de la touche
 local function diriger(az, site) -- touches de direction : le curseur sur une carte, sinon la caméra
 	local camera = pointer(az, site)
 	return function(i, tenu)
@@ -474,23 +536,23 @@ end
 local function mettre_voie(i, n) -- petite image : l'autre voie (TV si la grande est en vert)
 	h("TUR_VOIE"):set(n) h("TUR_PETIT"):set(lire_param("TUR_PIP") > 0.5 and (n == 1 and 2 or 1) or 0) dire(i, "SENSOR "..CAMERA_BOULE.voies[n])
 end
-local function voie(i) if page[i] == 2 then return image_ou_carte(i) end mettre_voie(i, tourner(math.max(1, lire_param("TUR_VOIE")), 1, #CAMERA_BOULE.voies)) end
+local function voie(i) if page[i] == 2 then return image_ou_carte(i) end if permis(i) then mettre_voie(i, tourner(math.max(1, lire_param("TUR_VOIE")), 1, #CAMERA_BOULE.voies)) end end
 taille_sol_i = taille_sol
-local function incruster(i) h("TUR_PIP"):set(1 - lire_param("TUR_PIP")) mettre_voie(i, math.max(1, lire_param("TUR_VOIE"))) end
+local function incruster(i) if not permis(i) then return end h("TUR_PIP"):set(1 - lire_param("TUR_PIP")) mettre_voie(i, math.max(1, lire_param("TUR_VOIE"))) end
 local function echanger(i) voie(i) end
-local function contraste(n) return function(i) local c = borner(lire_param("TUR_CONTRASTE") + n, 1, #CAMERA_BOULE.contrastes) h("TUR_CONTRASTE"):set(c) dire(i, "CONTRAST "..c) end end
-local function luminosite(n) return function(i) local avant = lire_param("TUR_LUM") local l = borner(avant + n, -3, 3) h("TUR_LUM"):set(l)
+local function contraste(n) return reserve(function(i) local c = borner(lire_param("TUR_CONTRASTE") + n, 1, #CAMERA_BOULE.contrastes) h("TUR_CONTRASTE"):set(c) dire(i, "CONTRAST "..c) end) end
+local function luminosite(n) return reserve(function(i) local avant = lire_param("TUR_LUM") local l = borner(avant + n, -3, 3) h("TUR_LUM"):set(l)
 	if (l > 0) ~= (avant > 0) then h("TUR_CONTRASTE"):set(l > 0 and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) end -- amplifiée : image brute
-	h("TUR_FORCE"):set(1 + math.min(l, 0) * 0.2) dire(i, "BRIGHTNESS "..l) end end
+	h("TUR_FORCE"):set(1 + math.min(l, 0) * 0.2) dire(i, "BRIGHTNESS "..l) end) end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
-local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera}
+local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander}
 -- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
 local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
 local function portee_ou_zoom(n) local loupe = zoom(-n) return function(i) if a_la_main(i) then loupe(i) else portee(i, n) end end end -- caméra en main : A et E la zooment
 local DIRECTS = {portee_ou_zoom(1), portee_ou_zoom(-1), function(i) piste_suivante(i, 1) end, function(i) piste_suivante(i, -1) end,
 	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), diriger(-1, 0), diriger(1, 0), diriger(0, 1), diriger(0, -1), mode_radar,
-	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), selon(mode_sol, incruster), selon(image_zone, echanger), cote_sol, orienter, marquer, geler_sol, fond, camera_radar, champ_camera, prendre_camera}
+	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), selon(mode_sol, incruster), selon(image_zone, echanger), cote_sol, orienter, marquer, geler_sol, fond, camera_radar, champ_camera, prendre_camera, demander, partir}
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)
@@ -546,6 +608,7 @@ function sur_commande(nom, v)
 		h("ALERTE_OP"):set(0)
 		for k = 1, 5 do if lire("OP"..k.."_AUD_ALERTE") > 0.5 then h("ALERTE_OP"):set(k) end end
 		if v > 0.5 then h("ALERTE_OP"):set(i) end
+	elseif suf == "CAMERA" then if v > 0.5 then demander(i) end
 	elseif suf == "RAD_CANAL" then molette(i, v)
 	elseif suf == "RAD_CANAL_APPUI" then
 		if v > 0.5 then appuyer(i)
@@ -570,6 +633,8 @@ function sur_temps(dt)
 		local alim = lire(p.."ALIM") > 0.5
 		h("PAGE_OP"..i):set(alim and page[i] or 0)
 		h("ALIM_OP"..i):set(alim and courant and 1 or 0)
+		-- éclat des écrans du poste : 0,85 (réglage d'origine) et plus = plein éclat
+		for e, m in pairs({ECRAN_OP_ = "LUM_ECRAN", AFF_OP_RADIO_ = "RAD_LUM", AFF_OP_INTER_ = "INT_LUM"}) do h("VOILE_"..e..i):set(math.max(0, 1 - lire(p..m) / 0.8) * 0.94) end
 		for _, m in ipairs(MOLETTES) do
 			local n = lire(p..m)
 			if m == "HAUT_LUM" then n = lire(p.."AUD_LAMPE") > 0.5 and n or 0 end
@@ -613,6 +678,7 @@ function sur_temps(dt)
 			elseif r > OP.r then x, y = x * OP.r / r, y * OP.r / r end
 			h("OPS"..i.."_CX"):set(x) h("OPS"..i.."_CY"):set(y)
 			curseur_t[i] = 20
+			if revenir[i] and lire_param("ORD_CAM") == 0 and image_sol(i) and lire_param("OPS"..i.."_VUE") > 0.5 then donner(i) end
 			local s = sous_curseur(i)
 			if s and s.NUM ~= lire_param("OPS"..i.."_SEL") then h("OPS"..i.."_SEL"):set(s.NUM) neuve[i] = true end -- toucher une piste la choisit
 			if q.t <= 0 or not sur_carte(i) then pan[i] = nil end
@@ -625,6 +691,15 @@ function sur_temps(dt)
 	suivi_t = suivi_t - dt
 	if suivi_t <= 0 then suivi_t = 0.2 local i = lire_param("ORD_TUR_SUIVI") if i >= 1 and i <= 5 then mener_camera(i) end end
 	for i = 1, 5 do if a_la_main(i) then curseur_camera(i) end end
+	-- touches CAM : vert, je l'ai ; orange, je l'attends (clignote vite entre les deux appuis) ; les deux, on me la demande
+	local n, demandee, battre = lire_param("ORD_CAM"), false, heure * 3600 % 1 < 0.5
+	for i = 1, 5 do if lire_param("OPS"..i.."_ATT") > 0 then demandee = true end end
+	for i = 1, 5 do
+		if armee[i] then armee[i] = armee[i] - dt if armee[i] <= 0 then armee[i] = nil end end
+		voyant("OP"..i.."_CAMERA", n == i or essai[i])
+		local orange = essai[i] or lire_param("CDE_ESSAI_LAMPES") > 0.5 or lire_param("OPS"..i.."_ATT") > 0 and (not armee[i] or heure * 3600 % 0.3 < 0.15) or n == i and demandee and battre
+		h("LAMPE_OP"..i.."_CAMERA_ATT"):set(orange and lire_param("COURANT") > 0.5 and 1 or 0)
+	end
 	mettre("ORD_TUR_AZ", borner(az, -1, 1)) mettre("ORD_TUR_SITE", borner(site, -1, 1))
 	for nom, c in pairs(liste) do
 		if c.lampe and essai[tonumber(nom:sub(3, 3))] then h("LAMPE_"..nom):set(1) end
@@ -809,7 +884,15 @@ local function ecran(i)
 		local e, n = vers_vrai(lire_param("TUR_GX") - x0, lire_param("TUR_GZ") - z0)
 		tx, ty = placer(en_piste(e, n), pg, por, avant, i)
 	end
-	if not avant then mettre(E.."CAM", image and lire_param("ORD_TUR_SUIVI") == i and (lire_param("ORD_TUR_MAIN") > 0.5 and 2 or 1) or 0) end
+	if not avant then
+		mettre(E.."CAM", image and lire_param("OPS"..i.."_VUE") > 0.5 and (a_la_main(i) and 2 or 1) or 0)
+		-- à qui est la caméra : 1 gris, 2 vert, 3 ambre
+		local n, veut, rang = lire_param("ORD_CAM"), 0, 1e9
+		for q = 1, 5 do local r = lire_param("OPS"..q.."_ATT") if r > 0 and r < rang then veut, rang = q, r end end
+		local attend = lire_param("OPS"..i.."_ATT") > 0
+		mettre(E.."CAMS", (n == i and veut > 0 or attend) and 3 or n == i and 2 or 1)
+		mettre(E.."CAMT", n == i and (veut > 0 and "STN "..veut.." ASKS" or "CAM: YOU") or attend and "WAIT STN "..n or n > 0 and "CAM: STN "..n or "CAM: FREE")
+	end
 	mettre(E.."T", tx and 1 or 0)
 	if tx then mettre(E.."TX", tx + ox) mettre(E.."TY", ty + oy) end
 	local pris, base, caches, sx, sy = {}, {0}, 0, nil, nil
@@ -868,7 +951,7 @@ local function ecran(i)
 		local x, L = l[debut + r], E.."L"..r
 		mettre(L, not x and 0 or pg == 3 and ({4, 1, 3})[x.etat] or x.id)
 		if x then
-			mettre(L.."N", x[cle]) mettre(L.."NOM", x.nom)
+			mettre(L.."N", x[cle]) mettre(L.."NOM", pg == 3 and (x.nom:sub(1, 8):gsub("%s+$", "")) or x.nom)   -- emetteurs : le relevement est plus large
 			mettre(L.."POS", pg == 3 and string.format("%03d DEG", cap360(x.rel + cap_vrai + ecart)) or string.format("%03d/%3.0f", cap360(x.rel + cap_vrai + ecart), x.dist))
 			mettre(L.."FIN", pg == 3 and ({"SEARCH", "TRACK", "LAUNCH"})[x.etat] or x.CAT == 1 and altitude(x) or string.format("%.0f KT", x.VIT))
 		end
@@ -921,9 +1004,9 @@ end
 
 -- valeurs de départ, avant le premier dessin
 for i = 1, 6 do
-	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, EMET = 0, MENU = 3, ACTION = 1, SOL = 0, CUR = 0, CX = 0, CY = -60, RADIO = 1, EMIS = 1, DCLT = 0, ORI = 1, FOND = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
+	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, ATT = 0, VUE = 0, EMET = 0, MENU = 3, ACTION = 1, SOL = 0, CUR = 0, CX = 0, CY = -60, RADIO = 1, EMIS = 1, DCLT = 0, ORI = 1, FOND = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
 	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "AVEC", "CURT", "ZT", "ZC"}) do mettre("EOP"..i.."_"..k, "---") end
-	mettre("EOP"..i.."_CHRONO", "00:00:00")
+	mettre("EOP"..i.."_CHRONO", "00:00:00") mettre("EOP"..i.."_CAMT", "CAM: FREE")
 	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
 end
 for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") end
@@ -936,7 +1019,7 @@ local heure = (get_absolute_model_time() / 3600) % 24
 local nuit = heure >= 21 or heure < 5 -- départ de nuit : voie verte amplifiée d'office
 h("TUR_VOIE"):set(nuit and 2 or 1) h("TUR_PIP"):set(0) h("TUR_PETIT"):set(0) h("TUR_FORCE"):set(1)
 h("TUR_CONTRASTE"):set(nuit and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) h("TUR_LUM"):set(nuit and 3 or 0)
-for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_PISTE", "ORD_TUR_POINT", "ORD_TUR_PX", "ORD_TUR_PY", "ORD_TUR_VERROU", "ORD_TUR_SUIVI", "ORD_TUR_MAIN", "ORD_TUR_LARGE", "ORD_SOL", "ORD_SOL_PX", "ORD_SOL_PY", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
+for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_PISTE", "ORD_TUR_POINT", "ORD_TUR_PX", "ORD_TUR_PY", "ORD_TUR_VERROU", "ORD_CAM", "ORD_TUR_SUIVI", "ORD_TUR_MAIN", "ORD_TUR_LARGE", "ORD_SOL", "ORD_SOL_PX", "ORD_SOL_PY", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
 
 function apres_depart() for i = 1, 5 do geste("OP"..i.."_RAD_DATA", 1) end end -- molette sur les pistes dès le départ
 dofile(LockOn_Options.script_path.."Systems/commun.lua")

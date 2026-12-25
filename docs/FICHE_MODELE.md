@@ -52,6 +52,8 @@ Numéros relevés dans des mods existants, à revérifier avec ModelViewer2 au m
 Feux : 190 rouge gauche, 191 vert droite, 192 blanc arrière, 208/209 phares ; liste complète (tableau « Lampes ») dans `docs/COMMANDES_COCKPIT.md`.
 
 ## Pièces mobiles
+Ailes souples dans le jeu seulement : arguments 1721 (gauche) et 1722 (droite), calculés à l'export par `scripts/edm/aile_souple.py` ; stabilisateur mobile : 1723. Boutons CAM des postes : voyant vert 7x51, orange 8x51.
+
 Réglages portés par chaque pièce : `axe`, `cmd` (commande), `deg` (débattement), `glisse` (déplacement en m), `cles` (séquence temps/valeur qui multiplie les deux).
 
 | Commande | Pièces | Débattement |

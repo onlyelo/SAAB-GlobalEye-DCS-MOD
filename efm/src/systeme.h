@@ -9,6 +9,7 @@ extern bool equilibre_a_faire; extern bool susp_connue;
 inline void remise_a_zero(int depart) {
 	bool sl = A.sans_limite, im = A.immortel; double c[4]; std::copy(A.carb, A.carb + 4, c); Etat e = A.e; double axe[2] = {A.gaz_axe[0], A.gaz_axe[1]};
 	A = Avion(); P = Pilote(); bord = Poste(); std::copy(c, c + 4, A.carb); A.sans_limite = sl; A.immortel = im; A.e = e; A.e.t = 0; A.gaz_axe[0] = axe[0]; A.gaz_axe[1] = axe[1];
+	for (Aile& a : ailes) { a = Aile(); a.x = depart == 2 ? 0.5 : 0; }
 	A.depart = depart; A.fige = true; partie++; poste_pret = false;
 	if (depart) for (int i : {0, 1}) { Moteur& m = A.m[i]; m.tourne = true; m.n1 = N1_RAL; m.n2 = N2_RAL; m.itt = 450; m.huile_p = 54; m.huile_t = 90; A.gen[2 * i] = A.gen[2 * i + 1] = true; A.bp[i] = 1; A.air[i] = 36; }
 	for (double& h : A.hyd) h = depart ? 207 : 0;
@@ -96,5 +97,5 @@ inline void systemes(double dt) {
 	static double att = 0; if ((att -= dt) <= 0) { att = 0.012; sorties(); affichage(); }
 }
 inline void simuler(double dt) {                  // forces et moments, puis systèmes
-	forces.clear(); moment = {}; preparer(dt); systemes(dt); aero(dt); poussees();
+	forces.clear(); moment = {}; preparer(dt); systemes(dt); aero(dt); souplesse(dt); poussees();
 }

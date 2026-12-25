@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-678 commandes, 41 écrans, 229 voyants.
+683 commandes, 41 écrans, 234 voyants.
 
 ## AIR
 
@@ -465,6 +465,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5148 | Poste 1 lampe de table (`PTR_OP1_AUD_LAMPE`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7148 | 1 |
 | 5149 | Poste 1 alimentation écrans (`PTR_OP1_ALIM`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 1 |
 | 5150 | Poste 1 luminosité écrans (`PTR_OP1_LUM_ECRAN`) | molette à butées | 0 à 1 |  | 0.85 |
+| 5151 | Poste 1 caméra : la prendre, la demander ou la rendre (`PTR_OP1_CAMERA`) | poussoir à impulsion | 0 à 1 | 7151 | 0 |
 | 5201 | Poste 2 radio volume (`PTR_OP2_RAD_VOL`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5202 | Poste 2 radio silencieux (`PTR_OP2_RAD_SQL`) | molette à butées | 0 à 1 |  | 0.4 |
 | 5203 | Poste 2 radio canal (`PTR_OP2_RAD_CANAL`) | molette sans fin + appui | rotation ; appui (arg 8203) : VALIDER |  | 0 |
@@ -515,6 +516,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5248 | Poste 2 lampe de table (`PTR_OP2_AUD_LAMPE`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7248 | 1 |
 | 5249 | Poste 2 alimentation écrans (`PTR_OP2_ALIM`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 1 |
 | 5250 | Poste 2 luminosité écrans (`PTR_OP2_LUM_ECRAN`) | molette à butées | 0 à 1 |  | 0.85 |
+| 5251 | Poste 2 caméra : la prendre, la demander ou la rendre (`PTR_OP2_CAMERA`) | poussoir à impulsion | 0 à 1 | 7251 | 0 |
 | 5301 | Poste 3 radio volume (`PTR_OP3_RAD_VOL`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5302 | Poste 3 radio silencieux (`PTR_OP3_RAD_SQL`) | molette à butées | 0 à 1 |  | 0.4 |
 | 5303 | Poste 3 radio canal (`PTR_OP3_RAD_CANAL`) | molette sans fin + appui | rotation ; appui (arg 8303) : VALIDER |  | 0 |
@@ -565,6 +567,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5348 | Poste 3 lampe de table (`PTR_OP3_AUD_LAMPE`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7348 | 1 |
 | 5349 | Poste 3 alimentation écrans (`PTR_OP3_ALIM`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 1 |
 | 5350 | Poste 3 luminosité écrans (`PTR_OP3_LUM_ECRAN`) | molette à butées | 0 à 1 |  | 0.85 |
+| 5351 | Poste 3 caméra : la prendre, la demander ou la rendre (`PTR_OP3_CAMERA`) | poussoir à impulsion | 0 à 1 | 7351 | 0 |
 | 5401 | Poste 4 radio volume (`PTR_OP4_RAD_VOL`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5402 | Poste 4 radio silencieux (`PTR_OP4_RAD_SQL`) | molette à butées | 0 à 1 |  | 0.4 |
 | 5403 | Poste 4 radio canal (`PTR_OP4_RAD_CANAL`) | molette sans fin + appui | rotation ; appui (arg 8403) : VALIDER |  | 0 |
@@ -615,6 +618,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5448 | Poste 4 lampe de table (`PTR_OP4_AUD_LAMPE`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7448 | 1 |
 | 5449 | Poste 4 alimentation écrans (`PTR_OP4_ALIM`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 1 |
 | 5450 | Poste 4 luminosité écrans (`PTR_OP4_LUM_ECRAN`) | molette à butées | 0 à 1 |  | 0.85 |
+| 5451 | Poste 4 caméra : la prendre, la demander ou la rendre (`PTR_OP4_CAMERA`) | poussoir à impulsion | 0 à 1 | 7451 | 0 |
 | 5501 | Poste 5 radio volume (`PTR_OP5_RAD_VOL`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5502 | Poste 5 radio silencieux (`PTR_OP5_RAD_SQL`) | molette à butées | 0 à 1 |  | 0.4 |
 | 5503 | Poste 5 radio canal (`PTR_OP5_RAD_CANAL`) | molette sans fin + appui | rotation ; appui (arg 8503) : VALIDER |  | 0 |
@@ -665,6 +669,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5548 | Poste 5 lampe de table (`PTR_OP5_AUD_LAMPE`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7548 | 1 |
 | 5549 | Poste 5 alimentation écrans (`PTR_OP5_ALIM`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 1 |
 | 5550 | Poste 5 luminosité écrans (`PTR_OP5_LUM_ECRAN`) | molette à butées | 0 à 1 |  | 0.85 |
+| 5551 | Poste 5 caméra : la prendre, la demander ou la rendre (`PTR_OP5_CAMERA`) | poussoir à impulsion | 0 à 1 | 7551 | 0 |
 
 ## PILOTE_AUTO
 
@@ -808,7 +813,7 @@ Chaque écran a trois connecteurs : `_CENTER`, `_DOWN` (milieu du bas), `_RIGHT`
 | AFF_PA_4 | 0.046 | 0.013 |
 | AFF_RADIO_G | 0.052 | 0.044 |
 | AFF_RADIO_D | 0.052 | 0.044 |
-| VERRE_VISEUR | 0.3401 | 0.194 |
+| VERRE_VISEUR | 0.2422 | 0.162 |
 | ECRAN_TABLETTE_G | 0.236 | 0.174 |
 | ECRAN_TABLETTE_D | 0.236 | 0.174 |
 | ECRAN_OP_1 | 0.64 | 0.42 |

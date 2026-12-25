@@ -24,18 +24,18 @@ inline void commandes(double dt) {
 	// énergie disponible : circuits 1, 2 et 3 en parallèle
 	double h = std::max({A.hyd[0], A.hyd[1], A.hyd[2]}) / 207; A.autorite = A.fige ? 1 : borner((h - 0.15) / 0.5, 0, 1);
 	double k = adouci(e.q), pas = dt * (4 + 41 * A.autorite), au = A.autorite;
-	double prof = courbe(A.tangage) * 20 * k + A.pa_prof, gau = courbe(A.roulis) * 25 * k + A.pa_gau;
+	double prof = courbe(A.tangage) * 20 * k + A.pa_prof, gau = courbe(A.roulis) * 25 * k * mix(1, 0.85, borner((e.cas * KT - 150) / 90, 0, 1)) + A.pa_gau;   // roulis : environ 20 à 25 degrés par seconde manche à fond
 	// amortisseur de lacet et virage coordonné
 	double yd = 0; if (A.yd > 0.5 && !A.sol) { double r_but = e.tas > 40 ? G0 / e.tas * sin(e.gite * RAD) * cos(e.assiette * RAD) : 0; yd = borner((r_but + e.w.y) * DEG * 0.9 + e.beta * DEG * 0.8, -8, 8) * borner(k * 2, 0, 1); }
-	double dir = courbe(A.lacet) * 28 * borner(k * 1.4, 0, 1) + yd + A.pa_dir;
+	double dir = courbe(A.lacet) * 28 * borner(k * 1.15, 0, 1) + yd + A.pa_dir;
 	// compensateurs : direct sur le stabilisateur ; les deux coupures gardées l'immobilisent
 	double tr = CDE("VOLANT_G_TRIM") + CDE("VOLANT_D_TRIM") - CDE("TRIM_STAB") - CDE("TRIM_STAB_SECOURS") + LIRE("ENT_TRIM_TANGAGE");
 	if (LIRE("PA_ENGAGE") > 0.5) tr = LIRE("PA_TRIM");
 	if (stab_libre() || A.fige) A.stab = borner(A.stab + borner(tr, -1, 1) * (A.volets > 3 || e.cas * KT < 200 ? 0.45 : 0.18) * dt, -2.5, 12);
 	A.trim_g = borner(A.trim_g + borner(CDE("TRIM_AILERON") + LIRE("ENT_TRIM_ROULIS"), -1, 1) * 0.8 * dt, -6, 6);
 	A.trim_d = borner(A.trim_d + borner(CDE("TRIM_DIRECTION") + LIRE("ENT_TRIM_LACET"), -1, 1) * 1.0 * dt, -8, 8);
-	A.pousseur = A.alpha_max > 0 && e.alpha * DEG > A.alpha_max + 1.0 && !A.sol && e.hsol > 60 && (A.dc_sec || A.fige);
-	if (A.pousseur) prof = std::min(prof, -4.0);
+	A.pousseur = A.alpha_max > 0 && e.alpha * DEG > A.alpha_max + 0.2 && !A.sol && e.hsol > 60 && (A.dc_sec || A.fige);
+	if (A.pousseur) prof = std::min(prof, -4 - borner((e.alpha * DEG - A.alpha_max) * 2, 0, 10));   // pousse d'autant plus que l'aile est au-delà
 	A.prof = vers(A.prof, borner(prof, -20, 25) * au, pas); A.gau = vers(A.gau, borner(gau + A.trim_g, -25, 25) * au, pas * 1.3); A.dir = vers(A.dir, borner(dir + A.trim_d, -30, 30) * au, pas);
 	// volets et becs : moteurs électriques et hydrauliques, 30° en 18 s
 	double lev = CDE("LEVIER_VOLETS"); int cran = lev > 0.83 ? 3 : lev > 0.5 ? 2 : lev > 0.17 ? 1 : 0; if (A.fige) cran = A.cran; A.cran = cran;
@@ -74,7 +74,7 @@ inline Coef coefficients(double al, double be, Vec w, double prof, double stab, 
 	c.cl = cl - (0.35 * prf + 0.8 * stb) * 0.35;                                                   // cabrer appuie sur l’arrière
 	c.cy = -0.75 * be + 0.17 * dir * RAD;
 	double lp = -0.46 * w.x * b2, lr = -(0.07 + 0.22 * cl) * w.y * b2;                                       // w.y positif = nez à gauche
-	c.croul = -(0.075 + 0.055 * cl) * be + lp * (perdu > 0 ? 0.35 : 1) + lr + 0.115 * gau * RAD + (A.spo_d - A.spo_g) * 0.045 + 0.012 * dir * RAD * 0.5;
+	c.croul = -(0.075 + 0.055 * cl) * be + lp * (perdu > 0 ? 0.35 : 1) + lr + 0.076 * gau * RAD + (A.spo_d - A.spo_g) * 0.030 + 0.012 * dir * RAD * 0.5;
 	c.croul += (A.aile[0] - A.aile[1]) * 0.05 * cl;
 	if (perdu > 0) c.croul += sin(e.t * 1.7) * 0.02 * std::min(1.0, perdu * 3);
 	double cn = 0.115 * be * mix(0.4, 1, A.derive) + 0.19 * w.y * b2 + 0.085 * dir * RAD * A.derive - 0.05 * cl * w.x * b2 - 0.006 * cl * gau * RAD;

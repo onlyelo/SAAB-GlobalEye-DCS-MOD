@@ -48,10 +48,10 @@ PAGE(function()
 		for k, g in ipairs({
 			{"LIGHTS", {{"SIDE PANEL", "LUM_LAT_"..ECRAN:match("[GD]$").."_ECLAIRAGE_PLANCHE"}, {"DISPLAY", "LUM_LAT_"..ECRAN:match("[GD]$").."_ECLAIRAGE_ECRANS"}, {"FLOOR", "LUM_LAT_"..ECRAN:match("[GD]$").."_ECLAIRAGE_SOL"}, {"PEDESTAL", "LUM_ECLAIRAGE_PYLONE"}}},
 			{"OXYGEN", {{"CREW", "S_OXY", "%.0f PSI"}, {"CREW MASKS", "S_OXY_PROTEGE", {{"ON", "vert", 0.5, 1.5}, {"OFF", "blanc", -0.5, 0.5}}}, {"CABIN MASKS", "S_MASQUES_CABINE", {{"DOWN", "ambre", 0.5, 1.5}, {"STOWED", "vert", -0.5, 0.5}}}, {"CABIN OXY", "S_OXY_CABINE", "%.0f %%"}}},
-			{"RADIOS", {{"COM 1", "RADIO1_ACTIVE", "%.3f"}, {"COM 2", "RADIO2_ACTIVE", "%.3f"}, {"XPDR", "ATC_CODE", "%04.0f"}, {"COURSE", "S_CRS_"..ECRAN:match("[GD]$"), "%03.0f"}}},
+			{"RADIOS", {{"COM 1", "RADIO1_ACTIVE", "%.3f"}, {"COM 2", "RADIO2_ACTIVE", "%.3f"}, {"XPDR", "ATC_CODE", "%04.0f"}, {"SATCOM VOL", "VOLUME_SATCOM"}, {"COURSE", "S_CRS_"..ECRAN:match("[GD]$"), "%03.0f"}}},
 			{"FLIGHT", {{"FLT TIME", "S_VOL_MIN", "%.0f MIN"}, {"NEXT WPT", "NAV_DIST", "%.1f NM"}, {"ENDURANCE", "S_AUTONOMIE", "%.1f H"}, {"MACH", "S_MACH", "%.3f"}}}}) do
 			SI(P, k - 0.5, k + 0.5, function() TEXTE("cyan", 30, 60, 56, "g", g[1])
-				for i, l in ipairs(g[2]) do local y = 58 + i * 98 TEXTE("gris", 30, y, 54, "g", l[1]) if not l[3] then BARRE("cyan", 420, y - 20, 450, 40, l[2], 1) elseif type(l[3]) == "table" then choix(870, y, l[2], l[3]) else VAL("blanc", 870, y, 66, "d", l[3], l[2]) end end
+				for i, l in ipairs(g[2]) do local y = 58 + i * (#g[2] > 4 and 88 or 98) TEXTE("gris", 30, y, 54, "g", l[1]) if not l[3] then BARRE("cyan", 420, y - 20, 450, 40, l[2], 1) elseif type(l[3]) == "table" then choix(870, y, l[2], l[3]) else VAL("blanc", 870, y, 66, "d", l[3], l[2]) end end
 			end)
 		end
 		SI(P, -0.5, 0.5, function() TEXTE("gris", 30, 60, 56, "g", "TIME")

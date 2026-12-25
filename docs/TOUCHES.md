@@ -49,7 +49,7 @@ Cap, vitesse et altitude choisis : molettes du bandeau, à la souris (assignable
 | **Place suivante** | Alt gauche + P |
 | Pilote, copilote, opérateurs 1 à 5 | 1 à 7 |
 
-Postes arrière, caméra comprise (Z Q S D, A, E, R) : touches dans [GUIDE_OPERATEURS.md](GUIDE_OPERATEURS.md). Écrans et menus du pilote : [GUIDE_PILOTE.md](GUIDE_PILOTE.md).
+Postes arrière, caméra comprise (H pour la prendre ou la rendre, Z Q S D, A, E, R) : touches dans [GUIDE_OPERATEURS.md](GUIDE_OPERATEURS.md). Écrans et menus du pilote : [GUIDE_PILOTE.md](GUIDE_PILOTE.md).
 
 ## Radios
 | Action | Commande |

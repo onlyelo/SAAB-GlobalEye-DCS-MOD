@@ -57,7 +57,11 @@ inline void electrique(double dt) {
 	A.volt_bat = filtre(A.volt_bat, charge ? 28.0 : (b1 || b2) ? 21 + 4.4 * pow(q, 0.35) : 0, 0.5, dt);
 	bool delest = OUI("DELESTAGE") || nb < 2;
 	double total = 0; for (int i = 0; i < 4; i++) if (A.ac[i]) total += 9;
-	if (A.ac[1] && !delest && (chaud || OUI("SERVITUDE_MISSION"))) total += 55;
+	// baie électronique de la mission : sans refroidissement elle chauffe (environ six minutes), se coupe à 60 degrés et revient à 45
+	bool mission = A.ac[1] && !delest && (chaud || OUI("SERVITUDE_MISSION")) && !bord.baie_coupee, frais = chaud || OUI("REFROIDISSEMENT_MISSION");
+	if (!f) bord.t_baie = filtre(bord.t_baie, mission ? (frais ? 24 : 85) : frais ? 22 : std::min(45.0, A.temp_cab[1] + 5), mission && !frais ? 420 : 200, dt);
+	bord.baie_coupee = bord.t_baie > (bord.baie_coupee ? 45.5 : 60);
+	if (mission) total += 55;
 	for (int p = 2; p < 6; p++) if (A.pompe[p]) total += 5;
 	for (bool c : bord.chauffe_pb) if (c) total += 3;                         // pare-brise chauffants
 	total += CDE("CHAUFFAGE_SIEGES") + 2 * CDE("CHAUFFAGE_POSTE");
@@ -67,7 +71,7 @@ inline void electrique(double dt) {
 	static double surcharge[4] = {}; bool rearme = APPUI("DISJONCTEURS");
 	for (int i = 0; i < 4; i++) { surcharge[i] = !f && A.charge[i] > 144 ? surcharge[i] + dt : 0; if (surcharge[i] > 60) { A.gen_panne[i] = true; surcharge[i] = 0; } if (rearme && A.m[i / 2].sante > 0.7) A.gen_panne[i] = false; }
 	if (rearme) for (bool& p : A.pompe_panne) p = false;
-	ECRIRE("MISSION_ALIM", A.ac[1] && !delest && (chaud || OUI("SERVITUDE_MISSION")) ? 1 : 0);
+	ECRIRE("MISSION_ALIM", mission ? 1 : 0);
 }
 
 inline void hydraulique(double dt) {

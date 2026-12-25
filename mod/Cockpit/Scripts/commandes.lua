@@ -491,6 +491,7 @@ COMMANDES[device_commands["OP1_AUD_ESSAI"]] = {nom = "OP1_AUD_ESSAI", systeme = 
 COMMANDES[device_commands["OP1_AUD_LAMPE"]] = {nom = "OP1_AUD_LAMPE", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP1"}
 COMMANDES[device_commands["OP1_ALIM"]] = {nom = "OP1_ALIM", systeme = "OPERATEURS", typ = "BASCULE2", defaut = 1}
 COMMANDES[device_commands["OP1_LUM_ECRAN"]] = {nom = "OP1_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
+COMMANDES[device_commands["OP1_CAMERA"]] = {nom = "OP1_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP1"}
 COMMANDES[device_commands["OP2_RAD_VOL"]] = {nom = "OP2_RAD_VOL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP2_RAD_SQL"]] = {nom = "OP2_RAD_SQL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.4}
 COMMANDES[device_commands["OP2_RAD_CANAL"]] = {nom = "OP2_RAD_CANAL", systeme = "OPERATEURS", typ = "MOLETTE_P", defaut = 0}
@@ -542,6 +543,7 @@ COMMANDES[device_commands["OP2_AUD_ESSAI"]] = {nom = "OP2_AUD_ESSAI", systeme = 
 COMMANDES[device_commands["OP2_AUD_LAMPE"]] = {nom = "OP2_AUD_LAMPE", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP2"}
 COMMANDES[device_commands["OP2_ALIM"]] = {nom = "OP2_ALIM", systeme = "OPERATEURS", typ = "BASCULE2", defaut = 1}
 COMMANDES[device_commands["OP2_LUM_ECRAN"]] = {nom = "OP2_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
+COMMANDES[device_commands["OP2_CAMERA"]] = {nom = "OP2_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP2"}
 COMMANDES[device_commands["OP3_RAD_VOL"]] = {nom = "OP3_RAD_VOL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP3_RAD_SQL"]] = {nom = "OP3_RAD_SQL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.4}
 COMMANDES[device_commands["OP3_RAD_CANAL"]] = {nom = "OP3_RAD_CANAL", systeme = "OPERATEURS", typ = "MOLETTE_P", defaut = 0}
@@ -593,6 +595,7 @@ COMMANDES[device_commands["OP3_AUD_ESSAI"]] = {nom = "OP3_AUD_ESSAI", systeme = 
 COMMANDES[device_commands["OP3_AUD_LAMPE"]] = {nom = "OP3_AUD_LAMPE", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP3"}
 COMMANDES[device_commands["OP3_ALIM"]] = {nom = "OP3_ALIM", systeme = "OPERATEURS", typ = "BASCULE2", defaut = 1}
 COMMANDES[device_commands["OP3_LUM_ECRAN"]] = {nom = "OP3_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
+COMMANDES[device_commands["OP3_CAMERA"]] = {nom = "OP3_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP3"}
 COMMANDES[device_commands["OP4_RAD_VOL"]] = {nom = "OP4_RAD_VOL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP4_RAD_SQL"]] = {nom = "OP4_RAD_SQL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.4}
 COMMANDES[device_commands["OP4_RAD_CANAL"]] = {nom = "OP4_RAD_CANAL", systeme = "OPERATEURS", typ = "MOLETTE_P", defaut = 0}
@@ -644,6 +647,7 @@ COMMANDES[device_commands["OP4_AUD_ESSAI"]] = {nom = "OP4_AUD_ESSAI", systeme = 
 COMMANDES[device_commands["OP4_AUD_LAMPE"]] = {nom = "OP4_AUD_LAMPE", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP4"}
 COMMANDES[device_commands["OP4_ALIM"]] = {nom = "OP4_ALIM", systeme = "OPERATEURS", typ = "BASCULE2", defaut = 1}
 COMMANDES[device_commands["OP4_LUM_ECRAN"]] = {nom = "OP4_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
+COMMANDES[device_commands["OP4_CAMERA"]] = {nom = "OP4_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP4"}
 COMMANDES[device_commands["OP5_RAD_VOL"]] = {nom = "OP5_RAD_VOL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP5_RAD_SQL"]] = {nom = "OP5_RAD_SQL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.4}
 COMMANDES[device_commands["OP5_RAD_CANAL"]] = {nom = "OP5_RAD_CANAL", systeme = "OPERATEURS", typ = "MOLETTE_P", defaut = 0}
@@ -695,3 +699,4 @@ COMMANDES[device_commands["OP5_AUD_ESSAI"]] = {nom = "OP5_AUD_ESSAI", systeme = 
 COMMANDES[device_commands["OP5_AUD_LAMPE"]] = {nom = "OP5_AUD_LAMPE", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP5"}
 COMMANDES[device_commands["OP5_ALIM"]] = {nom = "OP5_ALIM", systeme = "OPERATEURS", typ = "BASCULE2", defaut = 1}
 COMMANDES[device_commands["OP5_LUM_ECRAN"]] = {nom = "OP5_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
+COMMANDES[device_commands["OP5_CAMERA"]] = {nom = "OP5_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}

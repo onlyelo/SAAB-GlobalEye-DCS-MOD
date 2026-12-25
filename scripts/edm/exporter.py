@@ -103,10 +103,13 @@ def convertir(m, descriptions):
         g.inputs['Glass Color (Color Filter)'].default_value = (0.90, 0.97, 0.92, 1) if 'VTH' in m.name else (0.96, 0.97, 0.97, 1)
         lier('col', 'Diffuse Color (Dirt)'); lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal/Scratches (Non-Color)')
         return
+    barre = m.name in ('INT_JAUNE_LAMPE', 'INT_JAUNE_ATT_LAMPE', 'INT_VERT_LAMPE')   # barres de voyant : sans leur peinture vive, sinon elles ont l'air allumees tout le temps
+    if m.name.startswith('INT_JAUNE') and barre: cemi, force = (1.0, 0.42, 0.0, 1), 1.2
+    if barre: images['col'], images['roughmet'] = 'INT_NOIR_col', 'INT_NOIR_roughmet'   # une couleur sans image devient beige dans le jeu
     if not lier('col', 'Base Color'): g.inputs['Base Color'].default_value = coul if sum(coul[:3]) else (0.002, 0.002, 0.002, 1)
-    lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal (Non-Color)')
+    lier('roughmet', 'RoughMet (Non-Color)')
+    lier('nrm', 'Normal (Non-Color)')
     if m.name == 'GE_PHARE': cemi, force = (1.0, 0.95, 0.88, 1), 1.0
-    if m.name == 'INT_VERT_LAMPE': g.inputs['Base Color'].default_value = (0.012, 0.05, 0.02, 1)   # eteinte : presque noire
     if force > 0:
         if not lier('emi', 'Emissive'): g.inputs['Emissive'].default_value = cemi
         v = FORCE.get(m.name, force)
@@ -133,9 +136,10 @@ def separer(n):
     # le meme pupitre a des boutons a voyant et d'autres sans : matiere a part pour ceux qui s'allument
     for s in n.material_slots:
         m = s.material
-        if not m or m.name.endswith('_LAMPE') or m.name not in ('INT_POUSSOIRS', 'INT_TOUCHES', 'INT_VERT'): continue   # INT_VERT : barre verte au-dessus des touches des operateurs
-        s.link = 'OBJECT'; s.material = bpy.data.materials.get(m.name + '_LAMPE') or m.copy()
-        if not s.material.name.endswith('_LAMPE'): s.material.name = m.name + '_LAMPE'
+        if not m or m.name.endswith('_LAMPE') or m.name not in ('INT_POUSSOIRS', 'INT_TOUCHES', 'INT_VERT') + (('INT_JAUNE',) if n.name.startswith('CB_OP') else ()): continue   # INT_VERT : barre verte au-dessus des touches des operateurs
+        nom = m.name + ('_ATT_LAMPE' if n.name.endswith('_ATT') else '_LAMPE')
+        s.link = 'OBJECT'; s.material = bpy.data.materials.get(nom) or m.copy()
+        if not s.material.name.endswith('_LAMPE'): s.material.name = nom
 
 def textures(liste):
     with open(os.path.join(RACINE, 'mod', liste), 'w') as f: f.write('\n'.join(sorted(TEXTURES)))
@@ -176,6 +180,7 @@ if QUOI == 'exterieur':
     loin = C.new('LOD_0_60'); C['Export'].children.link(loin)
     for n in ('COCKPIT_0', 'CABINE_0'):
         C['Export'].children.unlink(C[n]); loin.children.link(C[n])
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import aile_souple; aile_souple.monter(C['AILES'])
     C['LOD_0_300'].name = 'EXTERIEUR'
     ancre.animation_data_create()
     a = bpy.data.actions.new('114_INTERIEUR'); ancre.animation_data.action = a

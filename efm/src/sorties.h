@@ -1,6 +1,7 @@
 // Tout ce que les écrans, la VTH et les voyants affichent. Les scripts du poste ne font que dessiner ces valeurs.
 #pragma once
 #include "alertes.h"
+#include "souplesse.h"
 
 inline double v_dec(double cz) { return sqrt(2 * A.e.masse * G0 / (1.225 * SURF * cz)) * KT; }   // vitesse de décrochage pour ce Cz
 inline void ecrans_alimentes() {
@@ -21,7 +22,7 @@ inline void sorties() {
 	ECRIRE("S_V1", round(v1)); ECRIRE("S_VR", round(vr)); ECRIRE("S_V2", round(v2)); ECRIRE("S_VREF", round(vref)); ECRIRE("S_VVUES", A.sol || A.t_vol < 60 ? 1 : A.volets > 2 ? 2 : 0);
 	ECRIRE("S_SOL_VOL", A.sol);
 	// ---- consignes et modes
-	ECRIRE("S_SEL_VIT", consigne_cas()); ECRIRE("S_SEL_IAS", P.vit); ECRIRE("S_SEL_MACH", P.mach); ECRIRE("S_EN_MACH", P.en_mach); ECRIRE("S_SEL_ALT", P.alt); ECRIRE("S_SEL_CAP", P.cap < 0.5 ? 360 : P.cap); ECRIRE("S_SEL_CAP_RAD", P.cap * RAD); ECRIRE("S_SEL_VS", P.vs); ECRIRE("S_CRS1", P.crs1 < 0.5 ? 360 : P.crs1); ECRIRE("S_CRS2", P.crs2 < 0.5 ? 360 : P.crs2);
+	ECRIRE("S_SEL_VIT", consigne_cas()); ECRIRE("S_SEL_IAS", P.vit); ECRIRE("S_SEL_MACH", P.mach); ECRIRE("S_EN_MACH", P.en_mach); ECRIRE("S_VIT_FMS", !P.vit_man); ECRIRE("S_SEL_ALT", P.alt); ECRIRE("S_SEL_CAP", P.cap < 0.5 ? 360 : P.cap); ECRIRE("S_SEL_CAP_RAD", P.cap * RAD); ECRIRE("S_SEL_VS", P.vs); ECRIRE("S_CRS1", P.crs1 < 0.5 ? 360 : P.crs1); ECRIRE("S_CRS2", P.crs2 < 0.5 ? 360 : P.crs2);
 	ECRIRE("S_QNH", P.qnh); ECRIRE("S_STD", P.std); ECRIRE("S_MINIMA", P.minima_baro ? P.mda : P.minima); ECRIRE("S_MINIMA_BARO", P.minima_baro); ECRIRE("S_MINIMA_VU", !A.sol && (P.minima_baro ? P.alt_baro < P.mda : ra < P.minima) && A.t_vol > 40);
 	bool fd = (P.fd1 || P.fd2) && P.ver && P.lat && bord.att(); ECRIRE("S_FD", fd);
 	// directeur de vol de chaque côté ; réversion : ce côté montre celui de l'autre
@@ -74,7 +75,8 @@ inline void arguments(float* d, size_t n) {
 	s(0, A.jambe[0]); s(5, A.jambe[1]); s(3, A.jambe[2]); s(2, borner(A.roue / 65, -1, 1));
 	const size_t AM[3] = {1, 6, 4}; for (int i = 0; i < 3; i++) { if (AM[i] < n) A.arg_susp[i] = d[AM[i]]; s(AM[i], borner(1 - A.susp[i], -0.4, 1)); } // le jeu donne une fraction de course ; sur ce modèle : 1 = détendu, 0 = course pleine
 	double v = A.volets / 30; s(9, v); s(10, v); s(13, A.becs); s(14, A.becs);
-	s(11, borner(A.gau / 25, -1, 1)); s(12, borner(A.gau / 25, -1, 1)); s(15, borner(A.prof / 20, -1, 1)); s(16, borner(A.prof / 20, -1, 1)); s(17, borner(A.dir / 30, -1, 1)); s(120, A.spo_d); s(123, A.spo_g);
+	// sur le modèle, 1 lève l'aileron gauche et baisse le droit, et 1 met la gouverne de direction à gauche : signe inverse du nôtre
+	s(11, borner(-A.gau / 25, -1, 1)); s(12, borner(-A.gau / 25, -1, 1)); s(15, borner(A.prof / 20, -1, 1)); s(16, borner(A.prof / 20, -1, 1)); s(17, borner(-A.dir / 30, -1, 1)); s(1723, borner(A.stab / 12, -1, 1)); for (int i : {0, 1}) s(1721 + i, borner(ailes[i].x / AILE_COURSE, -1, 1)); s(120, A.spo_d); s(123, A.spo_g);
 	static double r[2] = {}, a[3] = {}, av = 0; double dt = borner(t - av, 0, 0.2); av = t;
 	for (int i : {0, 1}) { r[i] = fmod(r[i] + A.m[i].n1 / 100 * 7.3 * dt, 1); s(1700 + i, r[i]); }
 	const double R[3] = {0.27, 0.43, 0.43}; for (int i = 0; i < 3; i++) { a[i] = fmod(a[i] + A.vroue[i] / (2 * PI * R[i]) * dt, 1); if (a[i] < 0) a[i] += 1; }

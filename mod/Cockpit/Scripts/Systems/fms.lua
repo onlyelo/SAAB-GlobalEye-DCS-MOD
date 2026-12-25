@@ -10,8 +10,8 @@ local NM, FT = 1852, 3.28084
 return function(o)
 	local saisie, tour, lu = "", 0, nil
 	local h_n, h_saisie, h_msg, h_vu, page = get_param_handle("FMS_N"), get_param_handle("FMS_SAISIE"), get_param_handle("FMS_MSG"), get_param_handle("FMS_VU"), get_param_handle("PAGE_BAS")
-	local message = false
-	local function dire(m) message = m ~= nil h_msg:set(m or " ") end
+	local message, passe = false, nil
+	local function dire(m) message = m ~= nil passe = m or passe h_msg:set(m or " ") end
 	local function montrer() h_saisie:set("> "..saisie) h_vu:set((saisie ~= "" or message) and 1 or 0) end -- jamais seulement des chiffres : le jeu en ferait un nombre
 	dire() montrer()
 	local function nom_libre(base)
@@ -115,7 +115,8 @@ return function(o)
 			return
 		end
 		local s = saisie:gsub("^ +", ""):gsub(" +$", "")
-		if t == "CLR" then if message then dire() else saisie = saisie:sub(1, -2) end
+		if t == "MSG" then if message then dire() else local p = passe dire(p or "NO MESSAGE") passe = p end -- rappelle le dernier message, un second appui l'efface
+		elseif t == "CLR" then if message then dire() else saisie = saisie:sub(1, -2) end
 		elseif t == "MENU" then page:set(0)
 		elseif t == "FPL" then page:set(page:get() == 17 and 0 or 17)
 		elseif t == "PERF" then page:set(page:get() == 1 and 0 or 1)

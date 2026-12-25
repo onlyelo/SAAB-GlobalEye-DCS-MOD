@@ -18,7 +18,7 @@ struct Poste {
 	// vitres, essuie-glaces, protection contre le givre
 	double glace_pb[2] = {}, buee[2] = {}, essuie[2] = {}; bool chauffe_pb[2] = {}, degivre_ailes = false, degivre_capot[2] = {}, essuie_marche[2] = {}, essuie_vite = false;
 	// air : température des sièges, fuite d'air chaud ; électricité : générateur et barre de secours
-	double t_siege = 20; bool fuite_air[2] = {}, essai_fuite = false, gen_secours = false, onduleur = false;
+	double t_siege = 20, t_baie = 24; bool baie_coupee = false; bool fuite_air[2] = {}, essai_fuite = false, gen_secours = false, onduleur = false;
 	// cabine
 	bool ceinture = false, fumee = false, issues = false; double bat_issues = 1;
 	bool enregistre = false, enreg_manuel = false, cvr_essai = false; double cvr_min = 0, t_essai = 0, t_efface = 0, efface_vu = 0, repere = 0; int reperes = 0;
@@ -147,7 +147,7 @@ inline void sorties_poste() {
 	// oxygène, vitres, air, électricité
 	ECRIRE("S_OXY", round(b.oxy * 185) * 10); ECRIRE("S_OXY_CABINE", b.oxy_cabine * 100); ECRIRE("S_OXY_PROTEGE", b.protege); ECRIRE("S_HYPOXIE", b.hypoxie); ECRIRE("S_MASQUES_CABINE", b.masques_cabine);
 	ECRIRE("S_PB_CHAUD_G", b.chauffe_pb[0]); ECRIRE("S_PB_CHAUD_D", b.chauffe_pb[1]); ECRIRE("S_DEGIVRE_AILES", b.degivre_ailes); ECRIRE("S_DEGIVRE_CAPOT_G", b.degivre_capot[0]); ECRIRE("S_DEGIVRE_CAPOT_D", b.degivre_capot[1]);
-	ECRIRE("S_ESSUIE_G", b.essuie[0]); ECRIRE("S_ESSUIE_D", b.essuie[1]); ECRIRE("S_TEMP_SIEGES", b.t_siege); ECRIRE("S_GEN_SECOURS", b.gen_secours); ECRIRE("S_ONDULEUR", b.onduleur);
+	ECRIRE("S_ESSUIE_G", b.essuie[0]); ECRIRE("S_ESSUIE_D", b.essuie[1]); ECRIRE("S_TEMP_SIEGES", b.t_siege); ECRIRE("S_TEMP_BAIE", b.t_baie); ECRIRE("S_GEN_SECOURS", b.gen_secours); ECRIRE("S_ONDULEUR", b.onduleur);
 	ECRIRE("S_SONDE1", b.glace_sonde[0] * 100); ECRIRE("S_SONDE2", b.glace_sonde[1] * 100); ECRIRE("S_SONDE3", b.glace_sonde[2] * 100);
 	// cabine
 	ECRIRE("S_CEINTURE", b.ceinture); ECRIRE("S_FUMEE", b.fumee); ECRIRE("S_ISSUES", b.issues); ECRIRE("S_ENREGISTRE", b.enregistre); ECRIRE("S_CVR_MIN", floor(b.cvr_min)); ECRIRE("S_REPERES", b.reperes);

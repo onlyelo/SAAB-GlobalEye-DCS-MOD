@@ -299,11 +299,14 @@ local function image_fine()
 	est(E.."CUR", 1, function() BOITE("fond", "trait", x0, haut + 103, l, 36, 2) VAL("mag", m, haut + 122, 23, "m", "%s", E.."CURT") end)
 end
 
+-- à qui est la caméra
+local function a_qui(x, y, t, cote) for k, c in ipairs({"gris", "vert", "ambre"}) do est(E.."CAMS", k, function() VAL(c, x, y, t, cote, "%s", E.."CAMT") end) end end
 -- image de la caméra dans un cadre de largeur l, coin haut gauche x, y ; en main : grande, cadre ambre
 local function cadre_camera(x, y0, l, main)
 	local dl = l / 2 - 2
 	local m, y = x + l / 2, y0 + 38 + dl * 0.75
-	BLOC(x, y0, l, 40 + 1.5 * dl, main and "CAMERA BY HAND" or "EO CAMERA")
+	BLOC(x, y0, l, 40 + 1.5 * dl, "")
+	if main then est(E.."CAMS", 2, function() TEXTE("blanc", x + 14, y0 + 21, 24, "g", "CAMERA BY HAND") end) est(E.."CAMS", 3, function() VAL("ambre", x + 14, y0 + 21, 24, "g", "%s", E.."CAMT") end) else a_qui(x + 14, y0 + 21, 24, "g") end
 	RECT("noir", m - dl, y - dl * 0.75, 2 * dl, 1.5 * dl)
 	est("CDE_OPTRONIQUE_MISSION", 0, function() TEXTE("ambre", m, y, 34, "m", "TURRET OFF") end)
 	SI("MB_IMAGE", 0.5, 1.5, function() vue(m, y, dl, "TUR_VOIE") croix(m, y, main and 80 or 62, 2) end)
@@ -433,7 +436,8 @@ local function bandeau()
 	ETAT(38, 864, 24, "g", E.."MODE", {{"STANDBY", "gris", 0.5, 1.5}, {"LISTEN", "vert", 1.5, 2.5}, {"TRANSMIT", "ambre", 2.5, 3.5}})
 	VAL("blanc", 240, 864, 24, "g", "INTERCOM LINE %.0f", E.."LIGNE")
 	SI(E.."PARLE", 0.5, 5.5, function() VAL("ambre", 540, 864, 24, "g", "STATION %.0f SPEAKING", E.."PARLE") end)
-	TEXTE("gris", 900, 864, 24, "g", "OXYGEN") ETAT(1030, 864, 24, "g", E.."OXY", {{"NORMAL", "vert", -0.5, 0.5}, {"100", "cyan", 0.5, 1.5}, {"EMERGENCY", "ambre", 1.5, 2.5}})
+	SI("S_CAB_ALT", -99999, 10000, function() a_qui(1324, 864, 24, "d") end)
+	TEXTE("gris", 850, 864, 24, "g", "OXYGEN") ETAT(980, 864, 24, "g", E.."OXY", {{"NORMAL", "vert", -0.5, 0.5}, {"100", "cyan", 0.5, 1.5}, {"EMERGENCY", "ambre", 1.5, 2.5}})
 	SI("S_CAB_ALT", 10000, 99999, function() TEXTE("rouge", 1324, 864, 24, "d", "USE MASK") end)
 end
 

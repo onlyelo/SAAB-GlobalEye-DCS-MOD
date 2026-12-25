@@ -272,6 +272,6 @@ function update()
 	if not invite then for i = 1, 2 do publier("RADIO"..i.."_PAROLE", k == i and 1 or 0) end end
 	radios_du_jeu(invite)
 	local n = P.APPEL_COMPTE:get()
-	if entendu and n > entendu and carillon and P.ALIM_BARRE_SEC:get() > 0.5 and P.VOLUME_CABINE:get() > 0.02 then essayer("carillon", function() carillon:play_once() end) end
+	if entendu and n > entendu and carillon and P.ALIM_BARRE_SEC:get() > 0.5 and P.VOLUME_CABINE:get() > 0.02 then essayer("volume du carillon", function() carillon:update(nil, P.VOLUME_CABINE:get(), nil) end) essayer("carillon", function() carillon:play_once() end) end
 	entendu = n
 end

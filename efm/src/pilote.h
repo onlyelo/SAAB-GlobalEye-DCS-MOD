@@ -22,11 +22,20 @@ inline double consigne_cas() {                    // vitesse demandée, en nœud
 	double qc = A.e.p * (pow(1 + 0.2 * P.mach * P.mach, 3.5) - 1);
 	return 340.294 * sqrt(5 * (pow(qc / 101325 + 1, 2 / 7.0) - 1)) * KT;
 }
+// SPD MAN éteint : le calculateur choisit la vitesse. Volets sortis : vitesse d'approche plus une marge ; sous 10 000 ft : 250 kt ; au-dessus : 300 kt puis Mach 0,80.
+inline void vitesse_fms() {
+	if (P.vit_man || A.sol || !bord.air()) return;
+	Etat& e = A.e; const double marge[4] = {40, 35, 15, 5};
+	if (A.cran > 0 || A.volets > 2) { P.en_mach = false; P.vit = round(LIRE("S_VREF") + marge[std::min(std::max(A.cran, 0), 3)]); return; }
+	if (P.alt_baro < 10000 || (P.alt_baro < 11500 && P.vs_f < -300)) { P.en_mach = false; P.vit = 250; return; }
+	double m = 300 / KT / 340.294, qc = 101325 * (pow(1 + 0.2 * m * m, 3.5) - 1), mach = sqrt(5 * (pow(qc / e.p + 1, 2 / 7.0) - 1));   // Mach que feraient 300 kt ici
+	P.en_mach = mach > (P.en_mach ? 0.79 : 0.80); if (P.en_mach) P.mach = 0.80; else P.vit = 300;
+}
 inline void boutons_pilote() {
 	Etat& e = A.e; double cas = e.cas * KT;
 	int c;
-	if ((c = CRANS("PA_SPD"))) { if (P.en_mach) P.mach = borner(P.mach + c * 0.005, 0.4, 0.88); else P.vit = borner(P.vit + c, 100, 340); }
-	if (APPUI("PA_SPD_APPUI")) { P.en_mach = !P.en_mach; if (P.en_mach) P.mach = borner(round(e.mach * 200) / 200, 0.4, 0.88); else P.vit = borner(round(cas), 100, 340); }
+	if ((c = CRANS("PA_SPD"))) { P.vit_man = true; if (P.en_mach) P.mach = borner(P.mach + c * 0.005, 0.4, 0.88); else P.vit = borner(P.vit + c, 100, 340); }
+	if (APPUI("PA_SPD_APPUI")) { P.vit_man = true; P.en_mach = !P.en_mach; if (P.en_mach) P.mach = borner(round(e.mach * 200) / 200, 0.4, 0.88); else P.vit = borner(round(cas), 100, 340); }
 	if ((c = CRANS("PA_HDG"))) P.cap = angle360(P.cap + c);
 	if (APPUI("PA_HDG_APPUI")) P.cap = round(P.cap_mag);
 	if ((c = CRANS("PA_ALT"))) P.alt = borner(P.alt + c * 100, 0, 51000);
@@ -60,6 +69,7 @@ inline void boutons_pilote() {
 	if (APPUI("PA_VNAV")) { allume(); P.ver = P.ver == VER_VNAV ? VER_PIT : VER_VNAV; }
 	if (APPUI("PA_BANK")) P.demi = !P.demi;
 	if (APPUI("PA_SPD_MAN")) P.vit_man = !P.vit_man;
+	vitesse_fms();
 	if (APPUI("ENT_TOGA")) { P.fd1 = P.fd2 = true; P.lat = LAT_HDG; P.cap = round(P.cap_mag); P.ver = A.sol ? VER_TO : VER_GA; P.at_poussee = true; if (!A.sol) couper_ap(); P.arme_loc = P.arme_gs = false; }
 	// SYNC du volant : les consignes tenues deviennent ce que fait l'avion à cet instant, sans couper le pilote auto
 	if ((APPUI("VOLANT_G_SYNC") + APPUI("VOLANT_D_SYNC")) && cds) {

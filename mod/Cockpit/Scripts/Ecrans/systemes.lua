@@ -124,8 +124,8 @@ PAGE(function()
 		organe(110, 460, 240, 100, "L BLEED", "S_AIR_G", {seuil = 5, arret = "ambre", val = {{"S_AIR_G", "%.0f PSI"}}}) organe(1010, 460, 240, 100, "R BLEED", "S_AIR_D", {seuil = 5, arret = "ambre", val = {{"S_AIR_D", "%.0f PSI"}}})
 		flux({{230, 460}, {230, 340}}, "S_PACK_G", 0.1) flux({{1130, 460}, {1130, 340}}, "S_PACK_D", 0.1)
 		organe(110, 230, 240, 110, "L PACK", "S_PACK_G", {seuil = 0.1, arret = "ambre"}) organe(1010, 230, 240, 110, "R PACK", "S_PACK_D", {seuil = 0.1, arret = "ambre"})
-		BLOC(410, 90, 540, 370, "CABIN")
-		for i, l in ipairs({{"ALTITUDE", "S_CAB_ALT", "%.0f FT", {{"vert", -9999, 8500}, {"ambre", 8500, 10000}, {"rouge", 10000, 1e9}}}, {"RATE", "S_CAB_VS", "%.0f FPM"}, {"DIFF", "S_CAB_DP", "%.1f PSI"}, {"FLIGHT DECK", "S_TEMP_POSTE", "%.0f C"}, {"MISSION", "S_TEMP_MISSION", "%.0f C"}, {"AFT", "S_TEMP_ARRIERE", "%.0f C"}, {"CREW REST", "S_TEMP_REPOS", "%.0f C"}}) do ligne(436, 106 + i * 46, 488, l[1], l[2], l[3], l[4]) end
+		BLOC(410, 90, 540, 406, "CABIN")
+		for i, l in ipairs({{"ALTITUDE", "S_CAB_ALT", "%.0f FT", {{"vert", -9999, 8500}, {"ambre", 8500, 10000}, {"rouge", 10000, 1e9}}}, {"RATE", "S_CAB_VS", "%.0f FPM"}, {"DIFF", "S_CAB_DP", "%.1f PSI"}, {"FLIGHT DECK", "S_TEMP_POSTE", "%.0f C"}, {"MISSION", "S_TEMP_MISSION", "%.0f C"}, {"AFT", "S_TEMP_ARRIERE", "%.0f C"}, {"CREW REST", "S_TEMP_REPOS", "%.0f C"}, {"MISSION RACKS", "S_TEMP_BAIE", "%.0f C", {{"vert", -99, 40}, {"ambre", 40, 60}, {"rouge", 60, 999}}}}) do ligne(436, 106 + i * 46, 488, l[1], l[2], l[3], l[4]) end
 	end)
 	page(8, "ANTI-ICE", function()
 		POLY("pan", {{60, 620}, {560, 380}, {800, 380}, {1300, 620}, {1300, 690}, {800, 560}, {560, 560}, {60, 690}})

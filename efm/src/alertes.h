@@ -37,6 +37,7 @@ inline std::vector<Alerte>& alertes_liste() {
 		{"YAW DAMPER OFF", AMBRE, [] { return en_haut() && A.yd < 0.5; }, 3}, {"AP DISCONNECT", AMBRE, [] { return A.e.t - P.coupure_t < 6 && P.coupure_t > 0; }, 0},
 		{"PITOT HEAT OFF", AMBRE, [] { return m_marche() && LIRE("CDE_DEGIVRAGE_SONDES") < 0.5; }, 6}, {"DOOR OPEN", AMBRE, [] { return LIRE("PORTE_OUVERTE") > 0.5 && m_marche(); }, 2},
 		{"WING ICE", AMBRE, [] { return LIRE("GIVRE_AILE") > 0.25; }, 2}, {"RAT DEPLOYED", AMBRE, [] { return A.rat > 0.05; }, 0},
+		{"MISSION OVHT", AMBRE, [] { return bord.baie_coupee || bord.t_baie > 50; }, 1}, {"MISSION COOL OFF", AVIS, [] { return LIRE("MISSION_ALIM") > 0.5 && LIRE("CDE_REFROIDISSEMENT_MISSION") < 0.5; }, 4},
 		{"MISSION PWR SHED", AVIS, [] { return m_marche() && LIRE("CDE_SERVITUDE_MISSION") > 0.5 && LIRE("MISSION_ALIM") < 0.5; }, 4}, {"FUEL JETTISON ON", AVIS, [] { return LIRE("CDE_LARGAGE_CARB") > 0.5; }, 0}, {"FUEL XFER ON", AVIS, [] { double v = LIRE("CDE_TRANSFERT_CARB"); return v < 0.05 || v > 0.15; }, 1},
 		{"HYD PUMPS NOT AUTO", AVIS, [] { return m_marche() && (LIRE("CDE_POMPE_HYD_1B") < 0.05 || LIRE("CDE_POMPE_HYD_2B") < 0.05 || LIRE("CDE_POMPE_HYD_3A") < 0.05 || LIRE("CDE_POMPE_HYD_3B") < 0.05); }, 5},
 		{"NOSE STEER OFF", AVIS, [] { return A.sol && m_marche() && LIRE("CDE_NOSE_STEER") < 0.05; }, 3}, {"GPWS TERR INHIB", AVIS, [] { return LIRE("CDE_GPWS_TERRAIN") > 0.5; }, 0},

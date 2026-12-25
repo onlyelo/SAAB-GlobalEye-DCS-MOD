@@ -18,3 +18,4 @@ node_modules/
 *.dds
 *.obj
 visionneuse/jeu/apercu/
+__pycache__/

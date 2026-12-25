@@ -82,7 +82,7 @@ cran(1, 3) clic("OP1_RAD_CANAL_APPUI") voir("mode radar", v("ORD_RADAR_MODE"), 1
 voir("écoute : émetteurs", v("EOP3_NB"), 2) voir("à droite : x", v("EOP_E1X") > 0 and v("EOP_E1Y") < 0, true) voir("tir : à gauche", v("EOP_E2X") < 0, true) voir("tir en rouge", v("EOP3_L2"), 3)
 cran(3, 1) voir("émetteur choisi", v("OPS3_EMET"), 1) clic("OP3_RAD_CANAL_APPUI") voir("piste sur le gisement", v("OPS3_SEL"), 104)
 voir("tourelle : dans le champ", v("EOP4_S1N"), 101) voir("tourelle : au centre", v("EOP4_S1X"), 492 - 410) voir("tourelle : plus bas que nous", v("EOP4_S1Y") > 413 - 432, true) voir("tourelle : le seul ami dans le champ", v("EOP4_S9N"), 106) voir("tourelle : hors champ", v("EOP4_S10"), 0)
-tenir("OP4_RAD_NAV") cran(4, 1) voir("zoom", v("ORD_TUR_ZOOM"), 1)
+poser("ORD_CAM", 0) tenir("OP4_RAD_NAV") cran(4, 1) voir("zoom", v("ORD_TUR_ZOOM"), 1)
 voir("liaison 16 : pistes reçues", v("EOP5_NB"), 2)
 
 tenir("OP1_RAD_COM") cran(1, 3) clic("OP1_RAD_CANAL_APPUI") voir("émettre sur UHF 1", v("OPS1_EMIS"), 4)
@@ -94,7 +94,7 @@ OPE.SetCommand(cmd.OP2_AUD_ALERTE, 0) passer(0.5) voir("alerte finie", v("ALERTE
 
 place = 2 -- poste 1
 touche("PORTEE_PLUS") voir("touche : portée", v("OPS1_PORTEE"), 240) touche("PORTEE_MOINS") touche("PISTE_SUIVANTE") voir("touche : piste", v("OPS1_SEL"), 102)
-touche("AMI") voir("touche : ami", v("ORD_ID"), 2) touche("IFF") voir("touche : IFF", v("ORD_IFF"), 2) touche("TOURELLE_PISTE") voir("touche : tourelle asservie", v("ORD_TUR_PISTE"), 102) touche("TOURELLE_PISTE") voir("touche : tourelle lâchée", v("ORD_TUR_PISTE"), 0)
+poser("ORD_CAM", 0) touche("AMI") voir("touche : ami", v("ORD_ID"), 2) touche("IFF") voir("touche : IFF", v("ORD_IFF"), 2) touche("TOURELLE_PISTE") voir("touche : tourelle asservie", v("ORD_TUR_PISTE"), 102) touche("TOURELLE_PISTE") voir("touche : tourelle lâchée", v("ORD_TUR_PISTE"), 0)
 -- curseur des cartes : Q S D Z ou Maj droite + flèches
 poser("OPS1_SEL", 0) local pa = v("NB_ENT_AP") or 0
 TOU.SetCommand(cmd.T_EO_DROITE, 1) passer(0.5) voir("curseur montré", v("OPS1_CUR"), 1) voir("curseur vers la droite", v("OPS1_CX") > 20, true) voir("la caméra ne bouge pas", v("ORD_TUR_AZ"), 0) voir("curseur dessiné", v("EOP1_CUR"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 0) passer(0.2) local cx = v("OPS1_CX") passer(1) voir("curseur arrêté", v("OPS1_CX"), cx)
@@ -106,7 +106,7 @@ TOU.SetCommand(cmd.T_VOLETS_PLUS, 1) TOU.SetCommand(cmd.T_VOLETS_PLUS, 0) passer
 passer(21) voir("curseur caché après 20 s", v("OPS1_CUR"), 0)
 place = 5 poser("PST1_IDENT", 1) poser("PST1_NOM", "Su-27") passer(0.5) voir("type supposé : point d'interrogation", v("EOP4_L2NOM"), "Su-27?") poser("PST1_IDENT", 0) poser("PST1_NOM", "UNK")
 -- caméra : touches directes, seulement au poste et sur la page tourelle
-place = 5 local vol = v("NB_ENT_AP") or 0 TOU.SetCommand(cmd.T_FREIN, 1) passer(0.3) voir("caméra : haut", v("ORD_TUR_SITE"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 1) passer(0.3) voir("caméra : en biais", v("ORD_TUR_AZ") + v("ORD_TUR_SITE"), 2)
+poser("ORD_CAM", 0) place = 5 local vol = v("NB_ENT_AP") or 0 TOU.SetCommand(cmd.T_FREIN, 1) passer(0.3) voir("caméra : haut", v("ORD_TUR_SITE"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 1) passer(0.3) voir("caméra : en biais", v("ORD_TUR_AZ") + v("ORD_TUR_SITE"), 2)
 TOU.SetCommand(cmd.T_FREIN, 0) passer(0.3) voir("caméra : à droite seule", v("ORD_TUR_AZ") + 10 * v("ORD_TUR_SITE"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 0) passer(0.3) voir("caméra : arrêtée", v("ORD_TUR_AZ"), 0)
 TOU.SetCommand(cmd.T_PA, 1) passer(0.3) voir("caméra : à gauche", v("ORD_TUR_AZ"), -1) TOU.SetCommand(cmd.T_PA, 0) passer(0.3) voir("le pilote auto n'a pas bougé", v("NB_ENT_AP") or 0, vol)
 local z = v("ORD_TUR_ZOOM") TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 1) TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 0) TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 1) TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 0) voir("deux zooms", v("ORD_TUR_ZOOM"), z + 2)
@@ -154,7 +154,7 @@ do
 	voir("ensemble : des pistes", v("PST_NB") > 0, true) voir("ensemble : des symboles", v("EOP4_NB"), v("PST_NB"))
 	place = 5 poser("OPS4_SEL", 0) touche("PISTE_SUIVANTE") local n = v("OPS4_SEL") voir("ensemble : piste choisie", n > 100, true)
 	touche("HOSTILE") voler(1) voir("ensemble : classée hostile", v("EOP4_D"), 3) touche("AMI") voler(1) voir("ensemble : reclassée amie", v("EOP4_D"), 2)
-	touche("TOURELLE_PISTE") voler(6) voir("ensemble : tourelle en suivi", v("TUR_MODE"), 3) voir("ensemble : sur la bonne piste", v("TUR_PISTE"), n)
+	poser("ORD_CAM", 0) touche("TOURELLE_PISTE") voler(6) voir("ensemble : tourelle en suivi", v("TUR_MODE"), 3) voir("ensemble : sur la bonne piste", v("TUR_PISTE"), n)
 	voir("ensemble : cible suivie, sans repère par-dessus la croix", v("EOP4_SELV"), 0)
 	for k = 1, 32 do if v("PST"..k.."_NUM") == n and v("PST"..k.."_ID") >= 1 then
 		local cap = math.deg(math.atan2(v("PST"..k.."_X"), v("PST"..k.."_Y")))
@@ -167,7 +167,7 @@ do
 	touche("TOURELLE_PISTE") voler(0.4) voir("ensemble : lâchée", v("TUR_PISTE"), 0) TOU.SetCommand(cmd.T_OP_TOURELLE_PISTE, 1) TOU.SetCommand(cmd.T_OP_TOURELLE_PISTE, 0) voler(1) voir("ensemble : verrouillée à la volée", v("TUR_PISTE"), m) voir("ensemble : message", v("OPS4_MSG"), "LOCKED ON TRK "..m) touche("RADAR") voir("ensemble : mode radar", v("ORD_RADAR_MODE"), 2)
 	-- image radar du sol, demandée au poste 2 autour du curseur, puis agrandie, puis retour à la carte
 	do
-		place = 3 poser("ORD_SOL_ORI", 2)
+		poser("ORD_CAM", 0) place = 3 poser("ORD_SOL_ORI", 2)
 		local function t2(n) TOU.SetCommand(cmd[n], 1) TOU.SetCommand(cmd[n], 0) voler(1) end
 		poser("OPS2_CUR", 0) poser("OPS2_SEL", 0) t2("T_EO_ECHANGER") voir("sol : sans curseur ni piste", v("OPS2_MSG"), "PUT CURSOR ON AREA")
 		poser("OPS2_CUR", 1) poser("OPS2_CX", 100) poser("OPS2_CY", 100) voler(1)
@@ -234,6 +234,27 @@ do
 		t2("T_LACET") voler(1) voir("marque : même point, tout autour", math.abs(v("EOP2_M1X") - 165) < 2 and math.abs(v("EOP2_M1Y")) < 2, true)
 		poser("OPS2_CX", 168) poser("OPS2_CY", 0) t2("T_VOLETS_PLUS") voir("marque : F accroche la caméra dessus", v("OPS2_MSG"), "TURRET TO MARK 1") t2("T_AEROFREINS") voir("marque : effacée", v("MRQ1"), 0)
 		t2("T_EO_FOND") voir("fond : clair", v("OPS2_FOND"), 2) t2("T_EO_FOND") voir("fond : éteint", v("EOP2_FOND"), 0)
+		-- une caméra pour cinq postes : la touche CAM la prend, la demande, la force ou la rend
+		local function cam(i) OPE.SetCommand(cmd["OP"..i.."_CAMERA"], 1) OPE.SetCommand(cmd["OP"..i.."_CAMERA"], 0) voler(1) end
+		local function lampes(i) return (v("LAMPE_OP"..i.."_CAMERA") > 0.5 and "V" or "-")..(v("LAMPE_OP"..i.."_CAMERA_ATT") > 0.5 and "O" or "-") end
+		poser("COURANT", 1) for i = 1, 5 do poser("OPS"..i.."_ATT", 0) poser("OPS"..i.."_VUE", 0) poser("OPS"..i.."_CUR", 0) poser("OPS"..i.."_SEL", 0) end
+		poser("ORD_CAM", 0) voler(1) voir("cam : libre", v("EOP2_CAMT"), "CAM: FREE") voir("cam : éteints", lampes(1)..lampes(2), "----")
+		cam(1) voir("cam : prise par le 1", v("ORD_CAM"), 1) voir("cam : vert au 1", lampes(1), "V-") voir("cam : vu du 2", v("EOP2_CAMT"), "CAM: STN 1")
+		cam(2) voir("cam : le 2 attend", v("ORD_CAM") * 10 + v("OPS2_ATT"), 11) voir("cam : orange au 2", lampes(2), "-O") voir("cam : le 1 est prévenu", v("OPS1_MSG"), "STATION 2 WANTS THE CAMERA") voir("cam : le 1 le lit", v("EOP1_CAMT"), "STN 2 ASKS")
+		voler(10) voir("cam : l'attente dure", lampes(2)..v("ORD_CAM"), "-O1") cam(3) voir("cam : le 3 derrière le 2", v("OPS3_ATT"), 2)
+		local az = v("ORD_TUR_ZOOM") local function plus() OPE.SetCommand(cmd.OP2_RAD_CANAL_APPUI, 0.11) OPE.SetCommand(cmd.OP2_RAD_CANAL_APPUI, 0) voler(0.2) end place = 3 plus() voir("cam : le 2 ne la commande pas", v("ORD_TUR_ZOOM"), az) voir("cam : dit pourquoi", v("OPS2_MSG"), "STATION 1 HAS THE CAMERA")
+		cam(1) voir("cam : rendue, le 2 la reçoit", v("ORD_CAM"), 2) voir("cam : vert au 2", v("LAMPE_OP2_CAMERA"), 1) voir("cam : éteint au 1", lampes(1), "--") plus() voir("cam : le 2 la commande", v("ORD_TUR_ZOOM"), az + 1)
+		cam(3) voir("cam : premier appui, rien ne bouge", v("ORD_CAM"), 2) voir("cam : on demande un deuxième appui", v("OPS3_MSG"), "PRESS AGAIN TO FORCE") voler(4) cam(3) voir("cam : trop tard, à refaire", v("ORD_CAM"), 2)
+		cam(3) voir("cam : deux appuis rapprochés la forcent", v("ORD_CAM") * 10 + v("OPS3_ATT"), 30) voir("cam : l'ancien est prévenu", v("OPS2_MSG"), "CAMERA TAKEN BY STATION 3") voir("cam : le 2 perd le vert", lampes(2), "--")
+		cam(3) voir("cam : rendue, libre", v("ORD_CAM"), 0)
+		-- l'image reste permise à tous, et la caméra ne saute pas quand elle change de main
+		poser("PAGE_OP2", 2) poser("OPS2_SOL", 1) poser("OPS2_CUR", 1) poser("OPS2_CX", 60) poser("OPS2_CY", 0) voler(1) cam(1) local pt = v("ORD_TUR_POINT")
+		t2("T_EO_CAMERA") voler(2) voir("cam : le 2 voit l'image", v("EOP2_CAM"), 1) voir("cam : sans la bouger", v("ORD_TUR_POINT"), pt) voir("cam : image seule", v("OPS2_MSG"), "VIEW ONLY - STATION 1 HAS IT")
+		cam(1) t2("T_EO_PRENDRE") voir("cam : touche H", v("ORD_CAM"), 2) voler(2) voir("cam : pas de saut en la prenant", v("ORD_TUR_POINT"), pt) poser("OPS2_CX", 90) voler(2) voir("cam : puis elle suit le curseur du 2", v("ORD_TUR_POINT") > pt, true)
+		cam(1) TOU.update() place = 1 TOU.update() voler(1) voir("cam : place quittée, le suivant la reçoit", v("ORD_CAM"), 1) cam(1) voir("cam : libre", v("ORD_CAM"), 0)
+		place = 3 TOU.update() cam(2) voir("cam : reprise", v("ORD_CAM"), 2) place = 1 TOU.update() voler(1) voir("cam : place quittée, libre", v("ORD_CAM"), 0) voir("cam : l'image reste", v("OPS2_VUE"), 1)
+		place = 3 TOU.update() TOU.SetCommand(cmd.T_EO_DROITE, 1) voler(1) TOU.SetCommand(cmd.T_EO_DROITE, 0) voler(1) voir("cam : revenu, le curseur la reprend", v("ORD_CAM"), 2) cam(2)
+		TOU.SetCommand(cmd.T_EO_DROITE, 1) voler(1) TOU.SetCommand(cmd.T_EO_DROITE, 0) voler(1) voir("cam : rendue exprès, elle reste libre", v("ORD_CAM"), 0)
 	end
 end
 print(essais.." essais, "..fautes.." faute(s)")

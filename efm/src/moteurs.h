@@ -60,7 +60,7 @@ inline void moteurs(double dt) {
 		m.huile_t = filtre(m.huile_t, m.tourne ? 45 + 0.75 * m.n2 : e.temp - 273, 60, dt);
 		m.vib = filtre(m.vib, m.n1 / 100 * 0.4 + (1 - m.sante) * 4 + m.glace * 2, 1, dt);
 		bool givre = e.temp < 278 && e.temp > 248 && LIRE("NUAGE") > 0.5; double mode = CDE("DEGIVRAGE_MODE");   // ARRÊT, AUTO (détecteur de givre), MARCHE
-		bool chauffe = !A.fige && m.tourne && mode > 0.05 && ((i ? OUI("DEGIVRAGE_CAPOT_D") : OUI("DEGIVRAGE_CAPOT_G")) || givre || mode > 0.15); bord.degivre_capot[i] = chauffe;
+		bool chauffe = !A.fige && m.tourne && ((i ? OUI("DEGIVRAGE_CAPOT_D") : OUI("DEGIVRAGE_CAPOT_G")) || (mode > 0.05 && givre) || mode > 0.15); bord.degivre_capot[i] = chauffe;
 		m.glace = borner(m.glace + (givre && !chauffe ? dt / 240 : -dt / 40), 0, 1);
 	}
 	// APU

@@ -141,9 +141,20 @@ Ces touches marchent assis à un poste, page OPTRONIQUE ouverte. Sur les autres 
 - **Zoom** : de 60 à 0,8 degré. Au plus fort, un gros avion remplit la moitié de l'image à 4 NM.
 - **La nuit** : voie LOW LIGHT avec luminosité +3, la lumière est amplifiée 60 fois. C'est réglé d'office si la mission commence entre 21 h et 5 h. De jour, garder la luminosité à 0, sinon l'image devient blanche.
 - **À droite de l'image** : champ (FOV), distance (NM) et position du point visé, direction (AZ, EL).
-- La caméra est commune aux cinq postes, réglages compris : si deux opérateurs la bougent, le dernier l'emporte.
+- La caméra est commune aux cinq postes, réglages compris : un seul poste la commande à la fois (voir juste dessous).
 - En virage, l'horizon penche quand on regarde vers l'avant ou l'arrière, comme l'avion. De côté, il reste droit.
 - Pas d'infrarouge : DCS ne donne pas la chaleur des objets aux mods.
+
+**Qui tient la caméra ? Bouton CAM du pupitre, ou touche H**
+
+| Situation | Geste | Voyant du bouton |
+|---|---|---|
+| Personne ne l'utilise | Un appui : elle est à toi | Vert |
+| Un autre poste la tient | Un appui : tu la demandes, il est prévenu sur son écran | Orange chez toi |
+| Tu la tiens et tu as fini | Un appui : tu la rends, le poste en attente la reçoit | Éteint |
+| Tu attends et c'est urgent | Deux appuis de plus, à moins de 3 secondes : tu la prends de force | Vert |
+
+Changer de place rend la caméra. Les autres postes continuent de voir l'image, sans pouvoir la bouger.
 
 Page écoute radar : la molette choisit un émetteur, l'appui choisit la piste placée dans sa direction.
 
@@ -167,5 +178,7 @@ Toutes s'assignent aussi à une manette (réglages DCS, catégorie « Opérateur
 
 ## Parler et écouter
 Le bas de l'écran montre les radios écoutées (en vert), le mode (STANDBY, LISTEN, TRANSMIT), la ligne d'interphone et l'oxygène. Deux postes sur la même ligne (L1 à L4) sont ensemble. Ces réglages sont affichés, ils ne changent pas le son de DCS.
+
+**Éclat des écrans** : chaque poste a trois molettes, une pour le grand écran, une pour le boîtier radio, une pour le boîtier interphone.
 
 **ALERTE GÉNÉRALE** : bandeau rouge sur les cinq postes, message, carillon, et voyant d'appel chez les pilotes. Rappuyer pour l'arrêter.

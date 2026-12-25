@@ -286,10 +286,14 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
   - Pas de routes (0,4 ms par question, trop lent) ni de forêts (le jeu ne les donne pas).
 - **Passerelle** : fichier `GlobalEyePasserelle.lua` dans `Saved Games\DCS\Scripts\Hooks` (accord de Luke du 25/12/2026). Donne la position des véhicules et navires. Demande un redémarrage de DCS après la pose ; en multijoueur, il faut que le serveur permette l'export des objets (jamais essayé). Détail : `CONTRAT_CAPTEURS.md`.
 - **Postes arrière** : 5 pages par poste, petits afficheurs vivants (`Ecrans/operateur_petits.lua` : tension, chrono, radios, interphone). L'écran du bas des pilotes montre les mêmes images (pages 19 et 22 à 26, « poste 6 » dans `operateurs.lua`).
+- **Caméra partagée** : `ORD_CAM` (poste qui la tient, 0 = libre), `OPSi_ATT` (poste en attente), voyants `LAMPE_OPi_CAMERA` et `LAMPE_OPi_CAMERA_ATT` (arguments 7x51 et 8x51), dans `Systems/operateurs.lua`. Vu en jeu, sur un seul PC.
+- **Ailes souples** : `efm/src/souplesse.h` calcule la flèche de chaque aile (portance, carburant dans l'aile, turbulence), arguments 1721 et 1722 ; `scripts/edm/aile_souple.py` plie le modèle et tout ce qui y tient. 0,6 m au bout en croisière, 1,1 à 1,4 m entre 2 et 2,5 g : estimation. Banc : `ailes`, `gouvernes`, `decrochage`.
+- **Éclat des écrans** : voile noir `VOILE_<ÉCRAN>` posé par `Ecrans/commun_page.lua`, dessiné en mètres. Ne jamais rappeler `SetScale` en fin de page : il vaut pour toute la page.
 - **Nuit** (mission `GLOBALEYE_ESSAI_PISTE_NUIT`) : gravures, écrans, VTH, phares et salle arrière vérifiés.
 
 ### Limites connues
-- Boutons sans effet : aucun (`node outils/essai/boutons_sans_effet.mjs`).
+- Boutons : liste complète et classement dans `docs/BOUTONS.md` (`node outils/essai/audit_boutons.mjs`, 2 à 6 min). Sur 700 commandes : 469 agissent, 209 ne font qu'afficher ou allumer un voyant, 22 sont du mobilier. L'ancien contrôle `boutons_sans_effet.mjs` regarde seulement si le nom est cité : ne pas s'y fier seul.
+- Modèle de vol : coefficients estimés à partir des chiffres publiés du Global 6500, sans données de soufflerie. Vitesses de décrochage calculées, sans source officielle. Vrille et décrochage profond simplifiés.
 - Essuie-glaces : calculés, mais aucun balai animé dans les modèles. Porte du poste : animée dans le modèle (argument 1704), reste à la relier par `jauge(1704, "S_PORTE_POSTE", 0, 1)` dans `generer_cockpit.mjs`.
 - Radar météo : mode, site et gain affichés, aucun écho dessiné.
 - Tourelle : horizon penché en virage vers l'avant, pas d'infrarouge. Audio des opérateurs : affiché, sans son. 28 symboles au plus par écran.
@@ -331,6 +335,7 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - `avSimpleRadar` ajoute une case `RADAR_CONTACT_xx` à chaque passage du faisceau, sans dire quel avion c'est ; `TIME` est l'âge de l'écho. Les gisements de `avSimpleRWR` sont inversés (`ECOUTE_JEU.sens = -1`).
 - `Terrain` n'est pas une variable du jeu : `require("terrain")` dans chaque fichier.
 - Police maison (`fonts`, image TGA) : la hauteur dessinée vaut 0,25 x le premier nombre de `stringdefs`. Prévoir dans l'image une marge qui prolonge chaque dessin, sinon les lettres voisines bavent. L'accolade `{` ne s'affiche pas.
+- Matière de l'EDM sans image de couleur : elle sort beige en jeu. Toujours donner une image (`INT_NOIR_col` pour du noir).
 - Maj+R ne recharge pas l'EDM : redémarrer le jeu.
 - `outils/essai_dcs.lua` contrôle ces points, sauf la ligne et les couleurs : le lancer avant chaque essai.
 
