@@ -207,13 +207,14 @@ PAGE(function()
 	page(17, "FLIGHT PLAN", function()
 		RECT("pan2", 24, 80, 1312, 50) for _, c in ipairs({{"WAYPOINT", 110, "g"}, {"COURSE", 660, "d"}, {"LEG NM", 860, "d"}, {"TOTAL NM", 1080, "d"}, {"ALT FT", 1310, "d"}}) do TEXTE("gris", c[2], 106, 27, c[3], c[1]) end
 		for i = 1, 14 do
-			local y = 164 + (i - 1) * 60
+			local y = 160 + (i - 1) * 56
 			for k, coul in ipairs({"blanc", "mag"}) do SI("FPL_"..i, k - 0.5, k + 0.5, function()
-				if k == 2 then RECT("pan2", 24, y - 28, 1312, 56) POLY("mag", {{44, y - 12}, {66, y}, {44, y + 12}}) end
+				if k == 2 then RECT("pan2", 24, y - 27, 1312, 54) POLY("mag", {{44, y - 12}, {66, y}, {44, y + 12}}) end
 				VAL(coul, 110, y, 36, "g", "%s", "FPL_NOM"..i) VAL(coul, 660, y, 34, "d", "%03.0f", "FPL_CAP"..i) VAL(coul, 860, y, 34, "d", "%.1f", "FPL_NM"..i) VAL(coul, 1080, y, 34, "d", "%.0f", "FPL_TOTAL"..i) VAL(coul, 1310, y, 34, "d", "%.0f", "FPL_ALT"..i)
 			end) end
 		end
 		SI("NAV_POINT", -0.5, 0.5, function() TEXTE("gris", 680, 500, 44, "m", "NO FLIGHT PLAN") end)
+		CADRE("cyan", 24, 930, 1312, 62, 3) VAL("cyan", 48, 962, 38, "g", "%s", "FMS_SAISIE") VAL("ambre", 1312, 962, 34, "d", "%s", "FMS_MSG")
 	end)
 	for i, t in pairs({[18] = "WEATHER RADAR", [19] = "TRAFFIC", [20] = "TERRAIN", [21] = "CAMERA", [22] = "ERIEYE RADAR", [23] = "ELECTRO-OPTICAL", [24] = "ESM", [25] = "LINK 16", [26] = "SELF PROTECTION"}) do
 		page(i, t, function() TEXTE("gris", 680, 480, 60, "m", "NO DATA") TEXTE("gris", 680, 560, 28, "m", "SYSTEM NOT AVAILABLE IN THIS VERSION") end)

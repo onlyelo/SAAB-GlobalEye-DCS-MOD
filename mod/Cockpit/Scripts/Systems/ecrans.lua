@@ -12,8 +12,17 @@ for _, k in ipairs({"NAV_LAT", "NAV_LON", "NAV_HEURE", "NAV_NOM", "S_FMA_AT", "S
 for i = 1, 14 do get_param_handle("CAS_T"..i):set("-") get_param_handle("FPL_NOM"..i):set("-") end
 local page = get_param_handle("PAGE_BAS")
 local portee, voulu = get_param_handle("NAV_PORTEE"), get_param_handle("NAV_ACTIF_VOULU")
+local touches_fms = get_param_handle("FMS_N") -- file lue par Systems/fms.lua
+touches_fms:set(0)
 function sur_commande(nom, v)
 	if v < 0.5 then return end
+	local touche = tonumber(nom:match("^CLAVIER_[GD]_(%d+)$") or "")
+	if touche then
+		local k = touches_fms:get() + 1
+		get_param_handle("FMS_T"..(k % 16)):set(touche)
+		touches_fms:set(k)
+		return
+	end
 	local n = tonumber(nom:match("^SYSTEME_(%d+)$") or "")
 	if n and n <= 26 and (n ~= 16 or page:get() ~= 0) then page:set(n == 16 and 0 or page:get() == n and 0 or n) -- même bouton : retour à la carte
 	elseif nom == "SYSTEME_30" then page:set(0)

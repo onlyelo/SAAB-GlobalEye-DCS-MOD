@@ -90,12 +90,16 @@ inline void voix(double dt) {
 	bool ok = A.dc_sec && !A.fige, sorti = A.jambe[0] > 0.98 && A.jambe[1] > 0.98 && A.jambe[2] > 0.98;
 	auto dire = [&](int v, double p) { if (!dit && repos[v] <= 0) { dit = v; pause = p; } };
 	if (ra > 1200) haut = true; if (A.sol) haut = false;
+	static bool muet_train = false; if (APPUI("ALARME_TRAIN_MUTE")) muet_train = !muet_train; if (sorti || ra > 1200) muet_train = false; // touche MUTE de l'alarme de train, oubliée dès que le train est sorti
+	ECRIRE("VOY_ALARME_TRAIN_MUTE", muet_train);
+	if (ok && OUI("ESSAI_DECROCHAGE")) dire(V_DECROCHAGE, 1.6);
+	if (ok && OUI("ESSAI_GPWS")) dire(V_TERRAIN, 2.2);
 	if (ok && !A.sol && A.t_vol > 4) {
 		if (A.pousseur || e.alpha * DEG > A.alpha_max - 0.6) dire(V_DECROCHAGE, 1.6);
 		if (cas > vmo() + 4) dire(V_SURVITESSE, 2);
 		if (!OUI("GPWS_TERRAIN")) {
 			if (ra < 2450 && vs < -(1500 + ra * 1.9)) dire(V_TERRAIN, 2.2); else if (ra < 2450 && vs < -(1100 + ra * 1.3)) dire(V_TAUX, 2.5);
-			if (haut && ra < 500 && cas < 190 && !sorti) dire(V_TRAIN, 4);
+			if (haut && ra < 500 && cas < 190 && !sorti && !muet_train) dire(V_TRAIN, 4);
 			if (haut && ra < 230 && cas < 170 && A.volets < 14 && sorti && !OUI("GPWS_VOLETS")) dire(V_VOLETS, 4);
 			if (LIRE("ILS_VU") > 0.5 && ra < 1000 && ra > 60 && LIRE("ILS_GS") < -0.45 && sorti && !OUI("GPWS_PENTE")) dire(V_PENTE, 4);
 			if (!haut && A.t_vol < 60 && ra < 700 && vs < -250 && !sorti) dire(V_DESCENTE, 3);

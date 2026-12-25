@@ -24,9 +24,9 @@ local function position(v, pos, neg, n)
 	if m >= 59.995 then d, m = d + 1, 0 end
 	return string.format("%s%0"..n.."d %05.2f", s, d, m)
 end
-local function majuscules(s) -- la police de l'écran n'a pas d'accents
+local function majuscules(s, n) -- la police de l'écran n'a pas d'accents
 	for a, b in pairs({["é"] = "E", ["è"] = "E", ["ê"] = "E", ["à"] = "A", ["ç"] = "C", ["ô"] = "O", ["î"] = "I", ["É"] = "E", ["È"] = "E"}) do s = s:gsub(a, b) end
-	return s:upper():gsub("[^%w %-/]", ""):sub(1, 10)
+	return s:upper():gsub("[^%w %-/]", ""):sub(1, n or 10)
 end
 
 -- plan de vol : quatorze lignes autour du point visé
@@ -69,6 +69,7 @@ end
 local ILS = setmetatable({}, {__index = function(t, k) local h = get_param_handle("ILS_"..k) rawset(t, k, h) return h end})
 for _, k in ipairs({"INDICATIF", "NOM"}) do ILS[k]:set("---") end
 local balises, choisie, recherche = nil, nil, 0
+local points = {} -- balises et terrains de la carte, pour le clavier du FMS
 local function charger_ils()
 	balises = {}
 	local fichier = get_terrain_related_data("beacons") or get_terrain_related_data("beaconsFile")
@@ -78,6 +79,13 @@ local function charger_ils()
 	setfenv(f, monde)
 	if not pcall(f) then return end
 	local plans = {}
+	for _, b in pairs(monde.beacons or {}) do
+		local ty = tostring(b.type)
+		if b.position and not ty:find("GLIDESLOPE") then
+			local long = majuscules(tostring(b.display_name or ""), 24)
+			points[#points + 1] = {id = majuscules(tostring(b.callsign or "")), nom = long, x = b.position[1], z = b.position[3], terrain = long ~= "" and tostring(b.beaconId or ""):find("^airfield") ~= nil}
+		end
+	end
 	for _, b in pairs(monde.beacons or {}) do if tostring(b.type):find("ILS_GLIDESLOPE") then plans[#plans + 1] = b end end
 	for _, b in pairs(monde.beacons or {}) do if tostring(b.type):find("ILS_LOCALIZER") then
 		local c = math.rad(b.direction + 180)
@@ -126,6 +134,15 @@ local function ils(dt, x, alt, z, cap)
 	ILS.GS:set(deg(math.atan2(alt - o.gy, math.max(g, 50))) - 3)
 end
 
+local ecart_mag = 0
+local fms = dofile(LockOn_Options.script_path.."Systems/fms.lua")({
+	route = function() return route end, actif = function() return P.ACTIF:get() end,
+	aller = function(k) P.ACTIF:set(k) P.ACTIF_VOULU:set(0) P.DIRECT:set(k) end,
+	position = function() local x, _, z = capteurs.getSelfCoordinates() return x, z end,
+	ecart = function() return ecart_mag end, angle = angle,
+	balises = function() return balises or {} end, ils = function() return choisie end, points = function() return points end,
+})
+
 -- garde la partie du segment qui tombe dans la carte
 local function couper(x1, y1, x2, y2)
 	local a, b, dx, dy = 0, 1, x2 - x1, y2 - y1
@@ -146,6 +163,9 @@ function sur_temps(dt)
 	local cap = (360 - deg(capteurs.getHeading())) % 360          -- par rapport à la grille du jeu
 	local cap_mag = deg(capteurs.getMagneticHeading()) % 360
 	local ecart = cap_mag - cap                                    -- passe de la grille au nord magnétique
+
+	ecart_mag = (ecart + 180) % 360 - 180
+	fms()
 
 	-- vitesse et route au sol, mesurées sur le déplacement réel toutes les demi-secondes
 	suivi.t = suivi.t + dt
@@ -187,7 +207,7 @@ function sur_temps(dt)
 	P.PORTEE_DEMI:set(portee / 2)
 
 	P.POINT:set(w and 1 or 0)
-	if n > 0 then plan(actif, x, z, ecart) end
+	plan(actif, x, z, ecart)
 	if w then
 		local rel = deg(math.atan2(w.z - z, w.x - x))
 		-- route voulue : du point précédent au point visé, écart de l'avion compté à droite (pilote auto, mode FMS)

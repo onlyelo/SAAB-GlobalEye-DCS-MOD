@@ -7,7 +7,7 @@ COMMANDES[device_commands["BRT_MOINS"]] = {nom = "BRT_MOINS", systeme = "ECRANS"
 COMMANDES[device_commands["SECOURS_REGLAGE"]] = {nom = "SECOURS_REGLAGE", systeme = "NAVIGATION", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["SECOURS_REGLAGE_APPUI"]] = {nom = "SECOURS_REGLAGE_APPUI", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["AUTOBRAKE"]] = {nom = "AUTOBRAKE", systeme = "TRAIN", typ = "SELECTEUR", defaut = 0}
-COMMANDES[device_commands["ALARME_TRAIN_MUTE"]] = {nom = "ALARME_TRAIN_MUTE", systeme = "TRAIN", typ = "BOUTON", defaut = 0, lampe = true}
+COMMANDES[device_commands["ALARME_TRAIN_MUTE"]] = {nom = "ALARME_TRAIN_MUTE", systeme = "TRAIN", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
 COMMANDES[device_commands["TRAIN_SECOURS"]] = {nom = "TRAIN_SECOURS", systeme = "TRAIN", typ = "POUSSOIR", defaut = 0, lampe = true}
 COMMANDES[device_commands["LAT_G_1"]] = {nom = "LAT_G_1", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["LAT_G_2"]] = {nom = "LAT_G_2", systeme = "ECRANS", typ = "BOUTON", defaut = 0}

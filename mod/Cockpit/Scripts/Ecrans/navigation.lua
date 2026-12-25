@@ -149,6 +149,15 @@ texte("gris", 0.0050, "Right", "RANGE", {x = 0.0350, y = 0.1045})
 texte("cyan", 0.0056, "Right", nil, {x = 0.0660, y = 0.1045, f = "%.0f NM", p = {"NAV_PORTEE"}})
 texte("blanc", 0.0062, "Right", nil, {x = 0.1480, y = 0.1045, f = "%s", p = {"NAV_HEURE"}})
 
+-- ligne de saisie du FMS, montrée dès qu'on tape
+do
+	local vu = {{"parameter_in_range", 1, 0.5, 1.5}}
+	rect("noir", CARTE.x1, CARTE.y1, CARTE.x2 - 0.0010, CARTE.y1 + 0.0130, {p = {"FMS_VU"}, c = {{"parameter_in_range", 0, 0.5, 1.5}}})
+	rect("cyan", CARTE.x1, CARTE.y1 + 0.0126, CARTE.x2 - 0.0010, CARTE.y1 + 0.0130, {p = {"FMS_VU"}, c = {{"parameter_in_range", 0, 0.5, 1.5}}})
+	texte("cyan", 0.0058, "Left", nil, {x = CARTE.x1 + 0.0030, y = CARTE.y1 + 0.0062, f = "%s", p = {"FMS_SAISIE", "FMS_VU"}, c = vu})
+	texte("mag", 0.0052, "Right", nil, {x = CARTE.x2 - 0.0040, y = CARTE.y1 + 0.0062, f = "%s", p = {"FMS_MSG", "FMS_VU"}, c = {{"parameter_in_range", 1, 0.5, 1.5}}})
+end
+
 local X1, X2 = 0.0705, 0.1510
 local function bloc(titre, y1, y2)
 	rect("pan", X1, y1, X2, y2) cadre("trait", X1, y1, X2, y2)
