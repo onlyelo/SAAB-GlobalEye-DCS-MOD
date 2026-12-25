@@ -110,7 +110,7 @@ local avion = {
 		["WHEEL_R"]				= {critical_damage = 6},
 		["ENGINE_L"]			= {critical_damage = 5},
 		["ENGINE_R"]			= {critical_damage = 5},
-	}, {["Line_MAIN"] = damage_cells["FUSELAGE_BOTTOM"], ["Line_WING_L"] = 35, ["Line_WING_R"] = 36, ["Line_STABIL_L"] = 47, ["Line_STABIL_R"] = 48, ["Line_ENGINE_L"] = 11, ["Line_ENGINE_R"] = damage_cells["ENGINE_R"]}), -- lignes de contact : cellule touchée
+	}, {["Line_MAIN"] = 82, ["Line_WING_L"] = 35, ["Line_WING_R"] = 36, ["Line_STABIL_L"] = 47, ["Line_STABIL_R"] = 48, ["Line_ENGINE_L"] = 11, ["Line_ENGINE_R"] = 12}), -- lignes de contact : cellule touchée
 
 	SFM_Data = {
 		aerodynamics = {
