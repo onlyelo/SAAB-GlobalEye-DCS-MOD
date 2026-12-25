@@ -11,6 +11,9 @@ _ = function(s) return s end
 local P = {}
 function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
 function make_default_activity() end
+function GetDevice() return {performClickableAction = function(_, i, v) n.gestes = (n.gestes or 0) + 1 if type(i) ~= "number" or type(v) ~= "number" then faute("geste faux", tostring(i), tostring(v)) end end} end
+function print_message_to_user() end
+function get_terrain_related_data(k) return k == "beacons" and "G:/DCS World/Mods/terrains/Caucasus/Beacons.lua" or nil end
 function dispatch_action(_, c, v) if type(v) ~= "number" or v ~= v or math.abs(v) > 1 then faute("ordre de vol hors limites", c, v) end n.ordres_vol = (n.ordres_vol or 0) + 1 end
 function LoRegisterPanelControls() return {} end
 local jauges = {}
@@ -76,6 +79,7 @@ for id, c in pairs(creators) do
 	device_commands, COMMANDES = nil, nil -- chaque système démarre à neuf dans le jeu
 	dofile(c[2])
 	if c[2]:find("navigation") then DEPART = {} for k, p in pairs(P) do DEPART[k] = type(p.v) end end
+	get_param_handle("ALIM_BARRE_SEC"):set(1)
 	post_initialize() update()
 	local total = 0
 	for i in pairs(ecoute) do
@@ -83,6 +87,7 @@ for id, c in pairs(creators) do
 		SetCommand(i, 1) update()
 		local k = COMMANDES[i]
 		if P["CDE_"..k.nom].v ~= 1 and k.typ ~= "MOLETTE_P" then faute(k.nom, "valeur non recue") end
+		if k.voy then get_param_handle("VOY_"..k.nom):set(1) update() end
 		if k.lampe and k.typ == "POUSSOIR" and P["LAMPE_"..k.nom].v ~= 1 then faute(k.nom, "voyant eteint") end
 		if k.ferme then get_param_handle("CDE_"..k.ferme):set(1) SetCommand(i, 0) if P["CDE_"..k.ferme].v ~= 0 then faute(k.nom, "ne ramene pas l'interrupteur") end n.caches = (n.caches or 0) + 1 end
 		SetCommand(i, 0)
@@ -127,16 +132,20 @@ for id, c in pairs(creators) do
 			SetCommand(N[p.."ALIM"], 0) update() if v("PAGE_OP"..i) ~= 0 then faute(p, "ecran reste allume") end
 		end
 	end
-	-- Commandes de vol : manche lâché (avec le jeu des manettes), rien ne bouge ; manche à fond, l'ordre suit sans dépasser.
-	if c[2]:find("commandes_vol") then
-		if D.ordres ~= 4 then faute("commandes de vol : manche non relié") end
-		local recu = {} dispatch_action = function(_, i, v) recu[i] = v if type(v) ~= "number" or v ~= v or math.abs(v) > 0.5 then faute("ordre de vol hors limites", i, v) end end
-		SetCommand(device_commands["VOL_ROULIS"], 0.05) SetCommand(device_commands["VOL_TANGAGE"], -0.055) for i = 1, 40 do update() end
-		if math.abs(recu[2001]) > 0.001 or recu[2002] ~= 0 then faute("commandes de vol : pas de neutre", recu[2001], recu[2002]) end
-		SetCommand(device_commands["VOL_ROULIS"], 1) SetCommand(device_commands["VOL_TANGAGE"], 1) for i = 1, 40 do update() end
-		if recu[2001] <= 0 or recu[2002] <= 0 then faute("commandes de vol : ordre inversé") end
-		n.commandes_vol = 4
+	-- Clavier et manettes : chaque ordre passe sans erreur ; le démarrage automatique va jusqu'au bout avec un modèle de vol simulé.
+	if c[2]:find("touches") then
+		for nom, i in pairs(device_commands) do if nom:find("^T_") then SetCommand(i, 1) update() SetCommand(i, 0) update() n.ordres = (n.ordres or 0) + 1 end end
+		SetCommand(device_commands.T_ARRET_AUTO, 1)
+		for i = 1, 20 * 60 do update() end
+		local fini = false
+		print_message_to_user = function(t) if t:find("terminé") then fini = true end if t:find("pas abouti") then faute(t) end end
+		for _, k in ipairs({"S_N2_G", "S_N2_D"}) do get_param_handle(k):set(0) end get_param_handle("S_APU"):set(0)
+		SetCommand(device_commands.T_DEMARRAGE_AUTO, 1)
+		for i = 1, 20 * 250 do for _, k in ipairs({"S_N2_G", "S_N2_D"}) do get_param_handle(k):set(math.min(62, get_param_handle(k):get() + 0.1)) end get_param_handle("S_APU"):set(math.min(100, get_param_handle("S_APU"):get() + 0.13)) update() end
+		if not fini then faute("demarrage auto : pas fini") end
+		print_message_to_user = function() end
 	end
+	total = c[2]:find("touches") and n.ordres or total
 	-- Navigation : distance, relèvement, passage automatique et choix du point.
 	if c[2]:find("navigation") then
 		local function p(k) return P["NAV_"..k] and P["NAV_"..k].v end

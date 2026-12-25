@@ -20,7 +20,7 @@ struct Avion {
 	bool sol = true, sol_g = true, sol_d = true, sol_av = true; double t_sol = 0, t_vol = 0;
 	// ordres du joueur
 	double m_tan = 0, m_rou = 0, m_lac = 0, c_tan = 0, c_rou = 0, c_lac = 0; // manche et clavier
-	double gaz_axe[2] = {-1, -1}; bool gaz_bouge[2] = {false, false};
+	double p_frein[2] = {0, 0}; double gaz_axe[2] = {-1, -1}; bool gaz_bouge[2] = {false, false};
 	double levier[2] = {0, 0};                     // manettes de gaz, 0 à 1
 	// commandes de vol
 	double tangage = 0, roulis = 0, lacet = 0;     // demandes finales −1 à 1

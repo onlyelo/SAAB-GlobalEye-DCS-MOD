@@ -7,8 +7,8 @@ fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(marque, 'Dossier copié d
 let n = 0, o = 0;
 const copier = (a, b) => { const s = fs.statSync(a); fs.mkdirSync(path.dirname(b), { recursive: true }); if (fs.existsSync(b)) { const t = fs.statSync(b); if (t.size === s.size && t.mtimeMs >= s.mtimeMs) return; } fs.copyFileSync(a, b); n++; o += s.size; };
 const dossier = (r, f = () => true) => { for (const e of fs.readdirSync(path.join(M, r), { withFileTypes: true })) { const p = path.join(r, e.name); if (e.isDirectory()) dossier(p, f); else if (f(e.name)) copier(path.join(M, p), path.join(D, p)); } };
-for (const f of ['entry.lua', 'GlobalEye_FR.lua', 'lumieres.lua', 'Views.lua', 'comm.lua']) copier(path.join(M, f), path.join(D, f));
-dossier('Shapes'); dossier('Liveries'); dossier('Input'); dossier('Cockpit');
+for (const f of ['entry.lua', 'GlobalEye_FR.lua', 'lumieres.lua', 'Views.lua', 'comm.lua', 'Suspension.lua']) copier(path.join(M, f), path.join(D, f));
+dossier('Shapes'); dossier('Liveries'); dossier('Input'); dossier('Cockpit'); dossier('bin', f => f.endsWith('.dll'));
 const util = new Set(['textures_utilisees.txt', 'textures_cockpit.txt'].flatMap(f => fs.readFileSync(path.join(M, f), 'utf8').split(/\r?\n/)).map(x => x + '.dds'));
 dossier('Textures', f => util.has(f));
 console.log(`${n} fichier(s) copié(s), ${(o / 1e6).toFixed(0)} Mo -> ${D}`);

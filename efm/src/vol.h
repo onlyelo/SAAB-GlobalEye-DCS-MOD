@@ -122,7 +122,7 @@ inline void train(double dt) {
 	}
 	// freins : pédales ou touche, frein de parc, freinage automatique après l'atterrissage
 	double man[2]; double k = LIRE("ENT_FREIN"); static double kf = 0; kf = vers(kf, k > 0.5 ? 0.75 : 0, dt * 1.4);
-	for (int i : {0, 1}) man[i] = borner(std::max(kf, i ? LIRE("ENT_FREIN_D") : LIRE("ENT_FREIN_G")), 0, 1);
+	for (int i : {0, 1}) man[i] = borner(std::max(kf, A.p_frein[i] < 0.04 ? 0 : A.p_frein[i]), 0, 1);
 	int cran = (int)lround(CDE("AUTOBRAKE") * 10); static double but = 0;
 	bool ral = A.levier[0] < 0.08 && A.levier[1] < 0.08;
 	if (cran && A.sol && A.t_sol > 1 && ral && e.sol > 25 && !A.autofrein && A.sol_spo > 0.5) A.autofrein = true;

@@ -1,0 +1,157 @@
+-- Système TOUCHES : clavier et manettes. Chaque ordre devient un geste dans le poste ou une demande au modèle de vol (ENT_*).
+-- Démarrage et arrêt automatiques : une suite d'étapes, avec les mêmes boutons que le pilote.
+SYSTEME = "TOUCHES"
+local dt = 0.05
+local function h(nom) return get_param_handle(nom) end
+local suite, etape, attente, relache = nil, 0, 0, {}
+local crans, frein, aerofreins, porte, depart = {G = 0, D = 0}, 0, nil, 0, 0
+
+local function bascule(nom) geste(nom, lire(nom) > 0.5 and 0 or 1) end
+local function appui(nom) geste(nom, 1) relache[#relache + 1] = {nom = nom, t = 0.25} end
+local function tous(v, ...) for _, n in ipairs({...}) do if math.abs(lire(n) - v) > 0.01 then geste(n, v) end end end
+local function compteur(nom) h(nom):set(h(nom):get() + 1) end
+local function volets(k) -- 0, 6, 16, 30 degrés
+	local n = math.floor(lire("LEVIER_VOLETS") * 3 + 0.5) + k
+	geste("LEVIER_VOLETS", math.max(0, math.min(3, n)) / 3)
+end
+local function dire(t) print_message_to_user(t, 6) end
+
+-- Une étape : faire(), puis attendre {pret() ou durée}, limite en secondes.
+local POMPES = {"POMPE_CARB_G", "POMPE_CARB_D", "POMPE_HYD_1B", "POMPE_HYD_2B", "POMPE_HYD_3A", "POMPE_HYD_3B"}
+local function moteur(c)
+	local nom = c == "G" and "gauche" or "droit"
+	return {
+		{faire = function() if h("S_N2_"..c):get() < 50 then dire("Démarrage auto : moteur "..nom) geste("MOTEUR_"..c.."_MARCHE", 0) appui("DEMARRAGE_"..c) end end, pret = function() return h("S_N2_"..c):get() > 18 end, limite = 25},
+		{faire = function() tous(1, "MOTEUR_"..c.."_MARCHE") end, pret = function() return h("S_N2_"..c):get() > 55 end, limite = 70},
+		{duree = 3},
+	}
+end
+local function preparation()
+	return {
+		{faire = function() dire("Démarrage auto : batteries") tous(1, "BATTERIE_AV", "BATTERIE_AR", "FREIN_PARC", "FEU_NAV") tous(0, "MANETTE_GAZ_G", "MANETTE_GAZ_D") end, duree = 3},
+		{faire = function() if h("S_APU"):get() < 90 then dire("Démarrage auto : groupe auxiliaire (APU)") geste("APU_MARCHE", 1) end end, duree = 0.7},
+		{faire = function() geste("APU_MARCHE", 0) end, pret = function() return h("S_APU"):get() > 95 end, limite = 90},
+		{faire = function() tous(1, "GENERATEUR_APU", "FEU_BALISE") for _, p in ipairs(POMPES) do tous(0.1, p) end end, duree = 4},
+	}
+end
+local function joindre(...) local r = {} for _, l in ipairs({...}) do for _, e in ipairs(l) do r[#r + 1] = e end end return r end
+local function demarrage_auto()
+	return joindre(preparation(), moteur("D"), moteur("G"), {
+		{faire = function()
+			tous(1, "GENERATEUR_1", "GENERATEUR_2", "GENERATEUR_3", "GENERATEUR_4", "DEGIVRAGE_SONDES", "SERVITUDE_MISSION", "RADAR_MISSION", "OPTRONIQUE_MISSION", "LIAISON_16", "AUTOPROTECTION", "REFROIDISSEMENT_MISSION", "PHARE_ROULAGE", "FEU_ECLAT")
+			tous(0.1, "NOSE_STEER", "RADAR_METEO_MODE") tous(0.4, "TCAS")
+			if h("S_YD"):get() < 0.5 then appui("PA_YD") end
+		end, duree = 4},
+		{faire = function() tous(0, "GENERATEUR_APU") geste("APU_MARCHE", -1) tous(0.6667, "LEVIER_VOLETS") dire("Démarrage auto terminé. Volets 16, frein de parc serré.") end, duree = 1},
+	})
+end
+local function arret_auto()
+	return {
+		{faire = function() dire("Arrêt auto") tous(1, "FREIN_PARC") tous(0, "MANETTE_GAZ_G", "MANETTE_GAZ_D", "LEVIER_VOLETS", "LEVIER_SPOILERS", "INVERSEUR_G", "INVERSEUR_D", "PHARE_G", "PHARE_D", "PHARE_NEZ", "PHARE_ROULAGE", "FEU_ECLAT") end, duree = 3},
+		{faire = function() tous(0, "RADAR_MISSION", "OPTRONIQUE_MISSION", "LIAISON_16", "AUTOPROTECTION", "SERVITUDE_MISSION", "DEGIVRAGE_SONDES", "MOTEUR_G_MARCHE", "MOTEUR_D_MARCHE") end, duree = 12},
+		{faire = function() for _, p in ipairs(POMPES) do tous(0, p) end tous(0, "NOSE_STEER", "GENERATEUR_1", "GENERATEUR_2", "GENERATEUR_3", "GENERATEUR_4", "GENERATEUR_APU", "FEU_BALISE", "FEU_NAV") geste("APU_MARCHE", -1) end, duree = 3},
+		{faire = function() tous(0, "BATTERIE_AV", "BATTERIE_AR") dire("Arrêt terminé.") end, duree = 1},
+	}
+end
+local function lancer(s) suite, etape, attente = s, 0, 0 end
+local function au_sol() return h("S_SOL_VOL"):get() > 0.5 end
+
+local ORDRES = {
+	T_TANGAGE = function(v) h("ENT_TANGAGE"):set(v) end,
+	T_ROULIS = function(v) h("ENT_ROULIS"):set(v) end,
+	T_LACET = function(v) h("ENT_LACET"):set(v) end,
+	T_GAZ = function(v) h("ENT_GAZ"):set(v) end,
+	T_GAZ_G = function(v) h("ENT_GAZ_G"):set(v) end,
+	T_GAZ_D = function(v) h("ENT_GAZ_D"):set(v) end,
+	T_GAZ_CRAN = function(v) crans.G, crans.D = crans.G + v, crans.D + v end,
+	T_GAZ_CRAN_G = function(v) crans.G = crans.G + v end,
+	T_GAZ_CRAN_D = function(v) crans.D = crans.D + v end,
+	T_TRIM_TANGAGE = function(v) h("ENT_TRIM_TANGAGE"):set(v) end,
+	T_TRIM_ROULIS = function(v) h("ENT_TRIM_ROULIS"):set(v) end,
+	T_TRIM_LACET = function(v) h("ENT_TRIM_LACET"):set(v) end,
+	T_FREIN = function(v) h("ENT_FREIN"):set(v) if v > 0.5 and lire("FREIN_PARC") > 0.5 then geste("FREIN_PARC", 0) end end,
+}
+local APPUIS = {
+	T_TRAIN = function() bascule("LEVIER_TRAIN") end,
+	T_TRAIN_RENTRER = function() geste("LEVIER_TRAIN", 1) end,
+	T_TRAIN_SORTIR = function() geste("LEVIER_TRAIN", 0) end,
+	T_VOLETS_PLUS = function() volets(1) end,
+	T_VOLETS_MOINS = function() volets(-1) end,
+	T_VOLETS_PLEIN = function() volets(3) end,
+	T_AEROFREINS = function() aerofreins = lire("LEVIER_SPOILERS") > 0.05 and 0 or 1 end,
+	T_AEROFREINS_SORTIR = function() aerofreins = 1 end,
+	T_AEROFREINS_RENTRER = function() aerofreins = 0 end,
+	T_FREIN_PARC = function() bascule("FREIN_PARC") end,
+	T_INVERSEURS = function() local v = lire("INVERSEUR_G") > 0.5 and 0 or 1 geste("INVERSEUR_G", v) geste("INVERSEUR_D", v) end,
+	T_PA = function() compteur("NB_ENT_AP") end,
+	T_AUTOMANETTE = function() compteur("NB_ENT_AT") end,
+	T_PA_COUPURE = function() compteur("NB_ENT_PA_COUPURE") end,
+	T_TOGA = function() compteur("NB_ENT_TOGA") end,
+	T_MOTEURS_DEMARRER = function() lancer(demarrage_auto()) end,
+	T_MOTEURS_ARRETER = function() geste("MOTEUR_G_MARCHE", 0) geste("MOTEUR_D_MARCHE", 0) suite = nil end,
+	T_MOTEUR_G_DEMARRER = function() lancer(moteur("G")) end,
+	T_MOTEUR_G_ARRETER = function() geste("MOTEUR_G_MARCHE", 0) suite = nil end,
+	T_MOTEUR_D_DEMARRER = function() lancer(moteur("D")) end,
+	T_MOTEUR_D_ARRETER = function() geste("MOTEUR_D_MARCHE", 0) suite = nil end,
+	T_BATTERIES = function() local v = lire("BATTERIE_AV") > 0.5 and 0 or 1 geste("BATTERIE_AV", v) geste("BATTERIE_AR", v) end,
+	T_FEUX_NAV = function() bascule("FEU_NAV") end,
+	T_PHARES = function() -- éteints, roulage, atterrissage
+		local r, a = lire("PHARE_ROULAGE") > 0.5, lire("PHARE_G") > 0.5
+		local n = a and 0 or r and 2 or 1
+		tous(n > 0 and 1 or 0, "PHARE_ROULAGE") tous(n > 1 and 1 or 0, "PHARE_G", "PHARE_D", "PHARE_NEZ")
+	end,
+	T_ECLAIRAGE = function()
+		local v = lire("ECLAIRAGE_PYLONE") > 0.05 and 0 or 0.6
+		tous(v, "ECLAIRAGE_PYLONE", "ECLAIRAGE_PLAFOND", "ECLAIRAGE_BANDEAU", "LAT_G_ECLAIRAGE_PLANCHE", "LAT_D_ECLAIRAGE_PLANCHE")
+	end,
+	T_ACQUITTER = function() appui("ALARME_ROUGE_G") appui("ALARME_AMBRE_G") end,
+	T_PORTE = function() if au_sol() then h("PORTE_OUVERTE"):set(h("PORTE_OUVERTE"):get() > 0.5 and 0 or 1) end end,
+	T_DEMARRAGE_AUTO = function() if suite then suite = nil dire("Démarrage auto interrompu") else lancer(demarrage_auto()) end end,
+	T_ARRET_AUTO = function() if au_sol() then lancer(arret_auto()) end end,
+}
+local baro, numeros = 0, {}
+ORDRES.T_BARO = function(v) baro = v end
+function sur_ordre(id, v)
+	local nom = numeros[id]
+	if not nom then return end
+	if ORDRES[nom] then ORDRES[nom](v) elseif v > 0.5 then APPUIS[nom]() end
+end
+
+local pret = false
+function sur_temps()
+	if not pret then pret = true h("POSTE_PRET"):set(1) end
+	for i = #relache, 1, -1 do
+		local r = relache[i]
+		r.t = r.t - dt
+		if r.t <= 0 then geste(r.nom, 0) table.remove(relache, i) end
+	end
+	for c, n in pairs(crans) do -- un cran de gaz : 5 % de la course
+		if n ~= 0 then
+			local p = h("GAZ_"..c.."_VU"):get() + n * 0.05
+			geste("MANETTE_GAZ_"..c, math.max(0, math.min(1, p)))
+			crans[c] = 0
+		end
+	end
+	if aerofreins then
+		local v = lire("LEVIER_SPOILERS")
+		if math.abs(v - aerofreins) < 0.09 then geste("LEVIER_SPOILERS", aerofreins) aerofreins = nil
+		else geste("LEVIER_SPOILERS", v + (aerofreins > v and 0.08 or -0.08)) end
+	end
+	if baro ~= 0 then h("NB_BARO_G"):set(h("NB_BARO_G"):get() + (baro > 0 and 1 or -1)) baro = 0 end
+	local but = h("PORTE_OUVERTE"):get()
+	if porte ~= but then porte = but > porte and math.min(but, porte + dt / 5) or math.max(but, porte - dt / 5) set_aircraft_draw_argument_value(38, porte) end
+	if suite then
+		local e = suite[etape]
+		attente = attente + dt
+		if not e or (e.pret and (e.pret() or attente > e.limite)) or (e.duree and attente >= e.duree) then
+			if e and e.pret and not e.pret() then dire("Démarrage auto arrêté : une étape n'a pas abouti") suite = nil return end
+			etape, attente = etape + 1, 0
+			if suite[etape] then if suite[etape].faire then suite[etape].faire() end else suite = nil end
+		end
+	end
+end
+
+dofile(LockOn_Options.script_path.."Systems/commun.lua")
+for _, l in ipairs({ORDRES, APPUIS}) do
+	for nom in pairs(l) do numeros[device_commands[nom]] = nom GetSelf():listen_command(device_commands[nom]) end
+end

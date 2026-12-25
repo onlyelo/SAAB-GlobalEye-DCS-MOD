@@ -8,11 +8,11 @@ declare_plugin(self_ID, {
 	shortName		= "GlobalEye FR",
 	fileMenuName	= _("GlobalEye France"),
 	developerName	= "Lucty",
-	version			= "0.1",
+	version			= "0.2",
 	state			= "installed",
-	info			= _("Avion de guet aérien GlobalEye, version française. Essai : modèle de vol provisoire, un écran de navigation."),
+	info			= _("Avion de guet aérien GlobalEye, version française. Modèle de vol et systèmes de bord, version d'essai."),
 	load_immediately = true,
-	binaries		= {},
+	binaries		= {"GlobalEyeFM"},
 	InputProfiles	= {["GlobalEye_FR"] = current_mod_path .. "/Input"},
 })
 
@@ -26,6 +26,15 @@ dofile(current_mod_path .. "/GlobalEye_FR.lua")
 
 dofile(current_mod_path .. "/Views.lua")
 make_view_settings("GlobalEye_FR", ViewSettings, SnapViews)
-make_flyable("GlobalEye_FR", current_mod_path .. "/Cockpit/Scripts/", nil, current_mod_path .. "/comm.lua") -- nil : modèle de vol simple du jeu
+-- Modèle de vol : bin/GlobalEyeFM.dll (sources dans efm/). Centre de gravité et inerties à 26 t, sans carburant.
+dofile(current_mod_path .. "/Suspension.lua")
+local vol = {
+	[1] = self_ID,
+	[2] = "GlobalEyeFM",
+	center_of_mass		= {-0.18, -0.15, 0.0},
+	moment_of_inertia	= {5.5e5, 1.6e6, 1.15e6, 0},
+	suspension			= suspension,
+}
+make_flyable("GlobalEye_FR", current_mod_path .. "/Cockpit/Scripts/", vol, current_mod_path .. "/comm.lua")
 
 plugin_done()

@@ -37,20 +37,20 @@ COMMANDES[device_commands["PA_CRS2"]] = {nom = "PA_CRS2", systeme = "PILOTE_AUTO
 COMMANDES[device_commands["PA_CRS2_APPUI"]] = {nom = "PA_CRS2_APPUI", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["PA_ALT"]] = {nom = "PA_ALT", systeme = "PILOTE_AUTO", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["PA_ALT_APPUI"]] = {nom = "PA_ALT_APPUI", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["PA_FLC"]] = {nom = "PA_FLC", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_VNAV"]] = {nom = "PA_VNAV", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_FD1"]] = {nom = "PA_FD1", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_AP"]] = {nom = "PA_AP", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_YD"]] = {nom = "PA_YD", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_AT"]] = {nom = "PA_AT", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_HDG_SEL"]] = {nom = "PA_HDG_SEL", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_NAV"]] = {nom = "PA_NAV", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_APPR"]] = {nom = "PA_APPR", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_VS"]] = {nom = "PA_VS", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_ALT_HOLD"]] = {nom = "PA_ALT_HOLD", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_SPD_MAN"]] = {nom = "PA_SPD_MAN", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_BANK"]] = {nom = "PA_BANK", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["PA_FD2"]] = {nom = "PA_FD2", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true}
+COMMANDES[device_commands["PA_FLC"]] = {nom = "PA_FLC", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_VNAV"]] = {nom = "PA_VNAV", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_FD1"]] = {nom = "PA_FD1", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_AP"]] = {nom = "PA_AP", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_YD"]] = {nom = "PA_YD", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_AT"]] = {nom = "PA_AT", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_HDG_SEL"]] = {nom = "PA_HDG_SEL", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_NAV"]] = {nom = "PA_NAV", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_APPR"]] = {nom = "PA_APPR", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_VS"]] = {nom = "PA_VS", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_ALT_HOLD"]] = {nom = "PA_ALT_HOLD", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_SPD_MAN"]] = {nom = "PA_SPD_MAN", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_BANK"]] = {nom = "PA_BANK", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["PA_FD2"]] = {nom = "PA_FD2", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
 COMMANDES[device_commands["RADIO_G_COM"]] = {nom = "RADIO_G_COM", systeme = "RADIO", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["RADIO_G_COM2"]] = {nom = "RADIO_G_COM2", systeme = "RADIO", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["RADIO_G_NAV"]] = {nom = "RADIO_G_NAV", systeme = "RADIO", typ = "BOUTON", defaut = 0}
@@ -60,8 +60,8 @@ COMMANDES[device_commands["RADIO_G_ATC2"]] = {nom = "RADIO_G_ATC2", systeme = "R
 COMMANDES[device_commands["RADIO_G_VOL"]] = {nom = "RADIO_G_VOL", systeme = "RADIO", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["RADIO_G_FREQ"]] = {nom = "RADIO_G_FREQ", systeme = "RADIO", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["RADIO_G_FREQ_APPUI"]] = {nom = "RADIO_G_FREQ_APPUI", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ALARME_ROUGE_G"]] = {nom = "ALARME_ROUGE_G", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["ALARME_AMBRE_G"]] = {nom = "ALARME_AMBRE_G", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true}
+COMMANDES[device_commands["ALARME_ROUGE_G"]] = {nom = "ALARME_ROUGE_G", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["ALARME_AMBRE_G"]] = {nom = "ALARME_AMBRE_G", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
 COMMANDES[device_commands["BARO_G"]] = {nom = "BARO_G", systeme = "NAVIGATION", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["BARO_G_APPUI"]] = {nom = "BARO_G_APPUI", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["MINIMA_G"]] = {nom = "MINIMA_G", systeme = "NAVIGATION", typ = "MOLETTE_P", defaut = 0}
@@ -76,8 +76,8 @@ COMMANDES[device_commands["RADIO_D_ATC2"]] = {nom = "RADIO_D_ATC2", systeme = "R
 COMMANDES[device_commands["RADIO_D_VOL"]] = {nom = "RADIO_D_VOL", systeme = "RADIO", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["RADIO_D_FREQ"]] = {nom = "RADIO_D_FREQ", systeme = "RADIO", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["RADIO_D_FREQ_APPUI"]] = {nom = "RADIO_D_FREQ_APPUI", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ALARME_ROUGE_D"]] = {nom = "ALARME_ROUGE_D", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true}
-COMMANDES[device_commands["ALARME_AMBRE_D"]] = {nom = "ALARME_AMBRE_D", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true}
+COMMANDES[device_commands["ALARME_ROUGE_D"]] = {nom = "ALARME_ROUGE_D", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
+COMMANDES[device_commands["ALARME_AMBRE_D"]] = {nom = "ALARME_AMBRE_D", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, voy = true}
 COMMANDES[device_commands["BARO_D"]] = {nom = "BARO_D", systeme = "NAVIGATION", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["BARO_D_APPUI"]] = {nom = "BARO_D_APPUI", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["MINIMA_D"]] = {nom = "MINIMA_D", systeme = "NAVIGATION", typ = "MOLETTE_P", defaut = 0}

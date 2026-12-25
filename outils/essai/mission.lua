@@ -24,8 +24,19 @@ u4.skill = "Player"
 local function etape(nom, dx, dy, alt) return pt{type = "Turning Point", action = "Turning Point", name = nom, x = AX + dx, y = AY + dy, alt = alt, speed = 150} end
 local g4 = groupe(4, "PILOTE", u4, {pt{type = "Turning Point", action = "Turning Point", x = ux, y = uy, alt = 2500, speed = 150, ETA_locked = true},
 	etape("SENAKI", 3000, -36000, 3000), etape("KOBULETI", -33000, -48000, 4000), etape("BATUMI", -71000, -66000, 4000), etape("VANI", -22000, -14000, 3000), etape("KUTAISI", 0, 0, 1500)})
+-- avion du joueur au sol : "froid" (à l'arrêt sur le parking) ou "piste" (moteurs en marche, prêt à décoller)
+if arg[4] == "froid" or arg[4] == "piste" then
+	local fr = arg[4] == "froid"
+	local x, y = fr and sx or AX, fr and sy or AY
+	u4.x, u4.y, u4.alt, u4.speed, u4.heading, u4.psi = x, y, 45, 0, 1.29, -1.29
+	g4.x, g4.y = x, y
+	g4.route.points[1] = fr and pt{type = "TakeOffGround", action = "From Ground Area", x = x, y = y, alt = 45, speed = 0, ETA_locked = true}
+		or pt{type = "TakeOff", action = "From Runway", airdromeId = 25, x = x, y = y, alt = 45, speed = 70, ETA_locked = true}
+	arg[4] = "pilote"
+	g1, st = nil, nil
+end
 for _, c in pairs(mission.coalition) do c.country = {} end
-mission.coalition.blue.country = {{id = 5, name = "France", plane = {group = arg[4] == "pilote" and {g4, g1} or {g1, g2}}, static = {group = {st}}}}
+mission.coalition.blue.country = {{id = 5, name = "France", plane = {group = arg[4] == "pilote" and {g4, g1} or {g1, g2}}, static = st and {group = {st}} or nil}}
 for _, l in pairs(mission.coalitions) do for i = #l, 1, -1 do if l[i] == 5 then table.remove(l, i) end end end
 table.insert(mission.coalitions.blue, 5)
 mission.start_time = tonumber(arg[3] or 36000); mission.maxDictId = 5

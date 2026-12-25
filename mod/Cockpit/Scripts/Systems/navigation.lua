@@ -34,14 +34,75 @@ local function charger()
 	local r = get_mission_route()
 	for i, w in ipairs(r or {}) do
 		local nom = (w.name and w.name ~= "") and majuscules(tostring(w.name)) or ""
-		if nom == "" then nom = i == 1 and "DEPART" or "PT"..deux(i - 1) end
-		if tonumber(nom) then nom = "PT "..nom end
+		if nom == "" then nom = i == 1 and "START" or "WP"..deux(i - 1) end
+		if tonumber(nom) then nom = "WP "..nom end
 		route[i] = {x = w.x, z = w.y, alt = w.alt or 0, nom = nom}
 	end
 	pret = true
 	P.ACTIF:set(math.min(2, #route))
 	P.ACTIF_VOULU:set(0)
 	if P.PORTEE:get() == 0 then P.PORTEE:set(40) end
+end
+
+-- ILS : balises réelles de la carte. Celui de la piste qui se présente devant l'avion est réglé tout seul.
+local ILS = setmetatable({}, {__index = function(t, k) local h = get_param_handle("ILS_"..k) rawset(t, k, h) return h end})
+for _, k in ipairs({"INDICATIF", "NOM"}) do ILS[k]:set("---") end
+local balises, choisie, recherche = nil, nil, 0
+local function charger_ils()
+	balises = {}
+	local fichier = get_terrain_related_data("beacons") or get_terrain_related_data("beaconsFile")
+	local f = fichier and loadfile(fichier)
+	if not f then return end
+	local monde = setmetatable({_ = function(s) return s end}, {__index = function(_, k) return type(k) == "string" and k:find("^BEACON_TYPE") and k or _G[k] end})
+	setfenv(f, monde)
+	if not pcall(f) then return end
+	local plans = {}
+	for _, b in pairs(monde.beacons or {}) do if tostring(b.type):find("ILS_GLIDESLOPE") then plans[#plans + 1] = b end end
+	for _, b in pairs(monde.beacons or {}) do if tostring(b.type):find("ILS_LOCALIZER") then
+		local c = math.rad(b.direction + 180)
+		local o = {x = b.position[1], z = b.position[3], cx = math.cos(c), cz = math.sin(c), cap = (b.direction + 180) % 360, freq = (b.frequency or 0) / 1e6, id = majuscules(tostring(b.callsign or "ILS")), nom = majuscules(tostring(b.display_name or ""))}
+		if tonumber(o.id) or o.id == "" then o.id = "ILS" end
+		if tonumber(o.nom) or o.nom == "" then o.nom = "ILS" end
+		local mieux = 6000
+		for _, g in ipairs(plans) do
+			local dx, dz = g.position[1] - o.x, g.position[3] - o.z
+			local d = math.sqrt(dx * dx + dz * dz)
+			if d < mieux and math.abs((g.frequency or 0) - (b.frequency or 0)) < 1 and dx * o.cx + dz * o.cz < 200 then mieux, o.gx, o.gy, o.gz = d, g.position[1], g.position[2], g.position[3] end
+		end
+		if not o.gx then o.gx, o.gy, o.gz = o.x - 2700 * o.cx, b.position[2], o.z - 2700 * o.cz end -- piste sans plan de descente : la même pente, calculée
+		balises[#balises + 1] = o
+	end end
+end
+local function ils(dt, x, alt, z, cap)
+	if not balises then charger_ils() end
+	recherche = recherche - dt
+	local function vu(o) -- distance devant la balise, écart à droite
+		local dx, dz = x - o.x, z - o.z
+		return -(dx * o.cx + dz * o.cz), -dx * o.cz + dz * o.cx
+	end
+	if recherche <= 0 then
+		recherche = 2
+		local note
+		choisie = nil
+		for _, o in ipairs(balises) do
+			local devant, droite = vu(o)
+			local d = math.sqrt(devant ^ 2 + droite ^ 2)
+			local tourne = math.abs((o.cap - cap + 180) % 360 - 180)
+			if devant > 0 and d < 25 * NM and math.abs(droite) < devant * 0.7 and tourne < 110 then
+				local n = d + math.abs(droite) * 2 + tourne * 60
+				if not note or n < note then note, choisie = n, o end
+			end
+		end
+		if choisie then ILS.INDICATIF:set(choisie.id) ILS.NOM:set(choisie.nom) ILS.FREQ:set(choisie.freq) ILS.CAP:set(choisie.cap) end
+	end
+	local o = choisie
+	ILS.VU:set(o and 1 or 0)
+	if not o then return end
+	local devant, droite = vu(o)
+	local g = -((x - o.gx) * o.cx + (z - o.gz) * o.cz)
+	ILS.LOC:set(deg(math.atan2(droite, math.max(devant, 50))))
+	ILS.DIST:set(math.max(0, g))
+	ILS.GS:set(deg(math.atan2(alt - o.gy, math.max(g, 50))) - 3)
 end
 
 -- garde la partie du segment qui tombe dans la carte
@@ -78,7 +139,7 @@ function sur_temps(dt)
 	-- point visé : choix du pilote, sinon passage automatique à moins de 1,5 NM
 	local n, actif = #route, P.ACTIF:get()
 	local voulu = P.ACTIF_VOULU:get()
-	if voulu ~= 0 and n > 0 then actif = (actif - 1 + voulu) % n + 1 P.ACTIF_VOULU:set(0) end
+	if voulu ~= 0 and n > 0 then actif = (actif - 1 + voulu) % n + 1 P.ACTIF_VOULU:set(0) P.DIRECT:set(actif) end
 	local w = route[actif]
 	local d = w and math.sqrt((w.x - x) ^ 2 + (w.z - z) ^ 2) or 0
 	if w and d < 1.5 * NM and actif < n and vs > 40 and voulu == 0 then
@@ -97,6 +158,8 @@ function sur_temps(dt)
 	local g = lo_to_geo_coords(x, z)
 	P.LAT:set(position(g.lat, "N", "S", 2))
 	P.LON:set(position(g.lon, "E", "W", 3))
+	P.ECART_MAG:set((ecart + 180) % 360 - 180)
+	ils(dt, x, alt, z, cap)
 	local maintenant = get_absolute_model_time()
 	P.HEURE:set(heure(maintenant))
 	local portee = P.PORTEE:get()
@@ -105,6 +168,17 @@ function sur_temps(dt)
 	P.POINT:set(w and 1 or 0)
 	if w then
 		local rel = deg(math.atan2(w.z - z, w.x - x))
+		-- route voulue : du point précédent au point visé, écart de l'avion compté à droite (pilote auto, mode FMS)
+		local q = route[actif - 1]
+		local dx, dz = q and w.x - q.x or 0, q and w.z - q.z or 0
+		local l = math.sqrt(dx * dx + dz * dz)
+		if P.DIRECT:get() ~= actif and l > 500 then
+			P.AXE:set(deg(math.atan2(dz, dx)) % 360)
+			P.XTK:set((-(x - q.x) * dz + (z - q.z) * dx) / l)
+		else
+			P.AXE:set(rel % 360)
+			P.XTK:set(0)
+		end
 		P.NOM:set(w.nom)
 		P.DIST:set(math.min(9999, d / NM))
 		P.RELEVEMENT:set(angle(rel + ecart))

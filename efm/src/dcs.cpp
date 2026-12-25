@@ -23,7 +23,14 @@ SORTIE void ed_fm_add_local_force(double& x, double& y, double& z, double& px, d
 SORTIE void ed_fm_add_local_moment(double& x, double& y, double& z) {
 	Vec m = moment; for (auto& k : forces) m = m + croix(k.pos - A.e.cg, k.f); x = m.x; y = m.y; z = m.z;
 }
-SORTIE void ed_fm_simulate(double dt) { if (dt > 0 && dt < 0.5) { if (A.e.t - t_susp > 3) susp_connue = false; simuler(dt); } }
+// Relevé d'essai : si %TEMP%\globaleye_trace.on existe, une ligne par demi-seconde dans globaleye_trace.csv.
+static void releve() {
+	static int actif = -1, p = -1; static double suivant = 0; static FILE* f = nullptr; char d[MAX_PATH]; Etat& e = A.e;
+	if (p != partie) { p = partie; suivant = 0; if (f) { fclose(f); f = nullptr; } GetTempPathA(MAX_PATH, d); std::string t = d; actif = GetFileAttributesA((t + "globaleye_trace.on").c_str()) != INVALID_FILE_ATTRIBUTES; if (actif) { f = fopen((t + "globaleye_trace.csv").c_str(), "w"); if (f) fprintf(f, "t,depart,fige,cas,alt,hsol,vs,assiette,gite,cap,aoa,beta,nz,masse,cgx,cgy,Iz,lev_g,lev_d,n1_g,n1_d,prof,gau,dir,stab,volets,jambe0,jambe1,susp0,susp1,susp2,roue,frein,sol,hyd1,hyd3,dcsec,ac1,ap,at,carb,x,z,m_tan,m_rou,m_lac\n"); } }
+	if (!f || e.t < suivant) return; suivant = e.t + 0.5;
+	fprintf(f, "%.1f,%d,%d,%.1f,%.0f,%.2f,%.0f,%.2f,%.2f,%.1f,%.2f,%.2f,%.2f,%.0f,%.2f,%.2f,%.0f,%.2f,%.2f,%.1f,%.1f,%.1f,%.1f,%.1f,%.2f,%.1f,%.2f,%.2f,%.3f,%.3f,%.3f,%.1f,%.2f,%d%d%d,%.0f,%.0f,%d,%d,%d,%d,%.0f,%.0f,%.0f,%.2f,%.2f,%.2f\n", e.t, A.depart, A.fige, e.cas * KT, e.pos.y * FT, e.hsol, e.vz * 196.85, e.assiette, e.gite, e.cap, e.alpha * DEG, e.beta * DEG, e.nz, e.masse, e.cg.x, e.cg.y, e.I.z, A.levier[0], A.levier[1], A.m[0].n1, A.m[1].n1, A.prof, A.gau, A.dir, A.stab, A.volets, A.jambe[0], A.jambe[1], A.susp[0], A.susp[1], A.susp[2], A.roue, A.frein[0], A.sol_av, A.sol_g, A.sol_d, A.hyd[0], A.hyd[2], (int)A.dc_sec, (int)A.ac[0], (int)P.ap, (int)P.at, total_carb(), e.pos.x, e.pos.z, A.m_tan, A.m_rou, A.m_lac); fflush(f);
+}
+SORTIE void ed_fm_simulate(double dt) { if (dt > 0 && dt < 0.5) { if (A.e.t - t_susp > 3) susp_connue = false; simuler(dt); releve(); } }
 SORTIE void ed_fm_set_atmosphere(double h, double t, double a, double ro, double p, double wx, double wy, double wz) { Etat& e = A.e; e.alt = h; e.temp = t; e.son = a; e.rho = ro; e.p = p; e.vent = {wx, wy, wz}; }
 static double y_sol = 0;
 SORTIE void ed_fm_set_surface(double h, double ho, unsigned, double, double, double) { y_sol = std::max(h, ho); A.e.hsol = A.e.pos.y + Y_ROUES - y_sol; }
