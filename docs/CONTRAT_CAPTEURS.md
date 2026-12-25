@@ -27,6 +27,7 @@ Publié : `TUR_AZ`, `TUR_SITE` (degrés, + à droite et vers le haut), `TUR_CHAM
 ## Ordres des consoles vers les capteurs (écrits par OPERATEURS, lus par MISSION)
 `ORD_TUR_AZ`, `ORD_TUR_SITE` (−1 à 1, vitesse de déplacement), `ORD_TUR_ZOOM` (compteur, + ou −), `ORD_TUR_PISTE` (n° de piste à suivre, 0 = lâcher ; écrit aussi par MISSION après un verrouillage),
 `ORD_TUR_VERROU` (compteur : prendre la cible la plus proche de la croix, sinon garder le point du sol), `ORD_TUR_POINT` (compteur : viser le point `ORD_TUR_PX`, `ORD_TUR_PY`, mètres vers l'est et le nord vrais depuis l'avion),
+`ORD_TUR_SUIVI` (poste dont la caméra suit la désignation radar, 0 = aucun), `ORD_TUR_LARGE` (largeur de sol voulue en mètres, 0 = champ réglé à la main), `ORD_TUR_MAIN` (1 = caméra en main : le curseur du radar suit la caméra ; propre à OPERATEURS),
 `ORD_IFF` (compteur : interroger la piste `ORD_IFF_PISTE`), `ORD_ID_PISTE` + `ORD_ID` (compteur `ORD_ID_N` : classer une piste à la main),
 `ORD_RADAR_MODE` (1 air, 2 mer, 3 mixte),
 `ORD_SOL` (compteur : prendre une image radar du sol centrée sur `ORD_SOL_PX`, `ORD_SOL_PY`, mètres vers l'est et le nord vrais depuis l'avion, de largeur n° `ORD_SOL_L` dans `RADAR_IMAGE.largeurs`).
@@ -35,8 +36,9 @@ Publié : `TUR_AZ`, `TUR_SITE` (degrés, + à droite et vers le haut), `TUR_CHAM
 ## Image radar du sol
 Une seule image pour tout l'avion. Publié par MISSION à la prise de vue : `SOL_N` (compteur), `SOL_X`, `SOL_Z` (centre, grille du jeu), `SOL_L` (côté en mètres), `SOL_AX`, `SOL_AZ`, `SOL_ALT` (avion), `SOL_AXE` (relèvement vrai du haut de l'image), `SOL_E1` à `SOL_E40` (échos : ligne x 1000 + colonne, sur 480 ; négatif : navire), `SOL_ZONE` (compteur, change avec la zone), `SOL_COTE` (-1 à gauche, 1 à droite), `SOL_DE`, `SOL_DN` (centre depuis l'avion, mis à jour),
 `SOL_ETAT` (1 prise, -1 radar coupé, -2 trop près de la route, -3 trop loin, -4 trop près). `SOL_DUREE` : secondes de calcul.
-Éventail, publié seulement si un poste le regarde : `SOL_MARCHE` (1 = radar du sol en marche), `SOL_VX`, `SOL_VZ`, `SOL_VALT`, `SOL_VCAP` (avion, deux fois par seconde), `SOL_G1` à `SOL_G30` (véhicules qui roulent : (est + 500) x 1000 + nord + 500, en pas de 120 m depuis l'avion ; 0 = vide).
-Gelé : `SOL_FE`, `SOL_FN` (place d'où l'éventail a été fait, mètres depuis l'avion), `SOL_FCAP` (son cap vrai).
+Éventail, publié seulement si un poste le regarde : `SOL_MARCHE` (1 = radar du sol en marche), `SOL_GX`, `SOL_GZ` (place de l'avion quand les véhicules ont été relevés, grille du jeu), `SOL_G1` à `SOL_G30` (véhicules qui roulent : (est + 500) x 1000 + nord + 500, en pas de 120 m depuis l'avion ; 0 = vide).
+`PST_MX`, `PST_MZ` : place de l'avion quand les pistes ont été écrites ; chaque écran recalcule entre deux relevés.
+Par place, jamais partagés : `EOP_SOLPX`, `EOP_SOLPZ`, `EOP_SOLPCAP` (avion au départ du passage), `EOP_SOLPOSE` (1 quand ils valent), `EOP_SOLK` (rang de l'arc de balayage).
 Chaque place calcule ensuite le terrain chez elle (`EOP_SOL<ligne>` éventail, `EOP_SOI<ligne>` image, jamais partagés).
 
 ## Passerelle : véhicules et navires de la mission

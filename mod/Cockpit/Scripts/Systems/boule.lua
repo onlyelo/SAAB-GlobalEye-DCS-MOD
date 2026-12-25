@@ -2,7 +2,7 @@
 -- La direction vient de Systems/mission.lua, comptée depuis l'horizon et le nord de la grille (TUR_CAP, TUR_SITE_FIN) ; ici elle est lissée,
 -- puis ramenée dans les axes de l'avion à chaque pas : la boule reste pointée sur sa cible quand l'avion bouge.
 -- Oriente aussi le miroir qui fait l'image des postes (camera_boule.lua, MB_*) et allume les miroirs du jeu (commande 1625, sans état lisible : suivi ici) :
--- au poste si sa page EO TURRET est affichée et la tourelle en marche ; devant si la caméra de la VTH est demandée (S_CAMERA). Propre à chaque joueur, jamais partagé.
+-- au poste si sa page EO TURRET est affichée, ou la caméra à côté du radar du sol, et la tourelle en marche ; devant si la caméra de la VTH est demandée (S_CAMERA). Propre à chaque joueur, jamais partagé.
 local dt = 0.02
 make_default_activity(dt)
 dofile(LockOn_Options.script_path.."camera_boule.lua")
@@ -18,7 +18,7 @@ local cap, site, champ, vcap, vsite = nil, 0, 40, 0, 0
 local allumee, assis, attente = {}, nil, 0 -- le jeu garde un état allumé ou éteint par place, et l'image se fige quand c'est éteint
 local function allumer(place)
 	if allumee[place] == nil then allumee[place] = (LockOn_Options.cockpit and LockOn_Options.cockpit.mirrors) and true or false end -- option « rétroviseurs » de DCS
-	local image = place >= 2 and lire("PAGE_OP"..(place - 1)) == 4 and lire("TUR_MODE") > 1.5
+	local image = place >= 2 and (lire("PAGE_OP"..(place - 1)) == 4 or lire("EOP"..(place - 1).."_CAM") > 0.5) and lire("TUR_MODE") > 1.5
 	local voulue = image or place < 2 and lire("S_CAMERA") > 0.5
 	if place ~= assis then assis, attente = place, 0.3 end
 	if attente > 0 then attente = attente - dt image = false -- le temps que le changement de place soit fini

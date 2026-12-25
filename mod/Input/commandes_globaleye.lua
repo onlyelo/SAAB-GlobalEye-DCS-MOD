@@ -115,7 +115,7 @@ return function(folder, _, clavier, env, res)
 	end
 	ordre("T_EO_FOND", "Fond de carte : éteint, doux, clair (carte des pilotes, ou écran du poste)", 'Navigation', "N", nil, 1, 0)
 	-- Au poste : avec W (frein), A (pilote auto), F (volets), X et Z (gouverne : DCLT et sens de l'écran), B (aérofreins : marquer) et G (train : geler le radar), qui changent alors de rôle (Systems/touches.lua)
-	for _, t in ipairs({{"BAS", "vers le bas", "S"}, {"DROITE", "à droite", "D"}, {"ZOOM_PLUS", "zoom avant", "E"}, {"ZOOM_MOINS", "zoom arrière", "Q"}, {"VOIE", "changer de voie, ou écran du radar du sol (page SURFACE)", "R"}, {"INCRUSTER", "petite image de l'autre voie, ou mode du radar du sol", "C"}, {"PISTE", "piste suivante (F : la suivre ou la lâcher)", "T"}, {"ECHANGER", "échanger grande et petite image, ou image fine du sol", "V"}}) do
+	for _, t in ipairs({{"BAS", "vers le bas", "S"}, {"DROITE", "à droite", "D"}, {"ZOOM_PLUS", "zoom avant", "E"}, {"ZOOM_MOINS", "zoom arrière", "Q"}, {"VOIE", "changer de voie, ou écran du radar du sol (page SURFACE)", "R"}, {"INCRUSTER", "petite image de l'autre voie, ou mode du radar du sol", "C"}, {"PISTE", "piste suivante (F : la suivre ou la lâcher)", "T"}, {"ECHANGER", "échanger grande et petite image, ou image fine du sol", "V"}, {"CAMERA", "écran du radar du sol : caméra à côté, qui suit ce que l'on désigne", "P"}, {"CHAMP", "écran du radar du sol : largeur de sol montrée par la caméra", "O"}, {"MAIN", "écran du radar du sol : prendre la caméra en main / rendre la main au curseur", "Space"}}) do
 		ordre("T_EO_"..t[1], "Au poste, curseur ou caméra : "..t[2], 'Opérateurs', t[3], nil, 1, 0)
 	end
 	if not clavier then

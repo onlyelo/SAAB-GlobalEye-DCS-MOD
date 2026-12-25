@@ -154,6 +154,7 @@ for id, c in pairs(creators) do
 	dofile(c[2])
 	if c[2]:find("navigation") or c[2]:find("ecrans") or c[2]:find("operateurs") then DEPART = DEPART or {} for k, p in pairs(P) do DEPART[k] = type(p.v) end end
 	get_param_handle("ALIM_BARRE_SEC"):set(1)
+	if c[2]:find("operateurs") then local pas = update update = function() pas() pas() end end -- 40 pas par seconde
 	post_initialize() update()
 	local total = 0
 	for i in pairs(ecoute) do

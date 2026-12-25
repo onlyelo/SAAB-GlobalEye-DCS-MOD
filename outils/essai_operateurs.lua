@@ -26,6 +26,7 @@ local function charger(nom)
 	function objet:SetCommand(id, v) monde.SetCommand(id, v) end
 	systemes[devices[nom]] = {monde = monde, objet = objet}
 	monde.dofile(S.."Systems/"..nom:lower()..".lua")
+	if nom == "OPERATEURS" then local pas = monde.update monde.update = function() pas() pas() end end -- 40 pas par seconde
 	return monde
 end
 local OPE = charger("OPERATEURS")
@@ -180,7 +181,7 @@ do
 		voir("sol : relèvement", v("EOP_SOLB"), 135) voir("sol : côté sur l'image", v("EOP_SOLC"), "RIGHT 135") voir("sol : distance", math.abs(v("EOP_SOLD") - math.sqrt(20000) / 330 * v("OPS2_PORTEE")) < 1.5, true)
 		voir("sol : l'avion est au bas de l'image", math.abs(v("EOP_SOLX")) < 5 and v("EOP_SOLY") > 300, true) voir("sol : il vole vers le haut à gauche", math.abs(math.deg(v("EOP_SOLN")) - 135) < 1, true)
 		t2("T_EO_ZOOM_PLUS") voir("sol : zone plus petite", v("SOL_L"), 4.7 * 1852) t2("T_EO_ZOOM_MOINS") voir("sol : zone plus grande", v("SOL_L"), 10 * 1852)
-		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", -169) t2("T_VOLETS_PLUS")
+		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", -194) t2("T_VOLETS_PLUS")
 		voir("sol : F vise 2,5 milles plus loin que le centre", math.abs((math.sqrt(v("ORD_TUR_PX") ^ 2 + v("ORD_TUR_PY") ^ 2) - math.sqrt(v("SOL_DE") ^ 2 + v("SOL_DN") ^ 2)) / 1852 - 2.5) < 0.2, true)
 		t2("T_EO_VOIE") voir("sol : retour à la carte", v("EOP2_CARTE"), 1) voir("sol : cadre de la dernière image", v("EOP2_W"), 1)
 		-- écran du radar : éventail, modes, côté, portée, curseur
@@ -188,20 +189,41 @@ do
 		t2("T_EO_VOIE") voir("radar : R rouvre l'image laissée", v("EOP_SOLVUE"), 4) t2("T_EO_ECHANGER") voir("radar : V ramène l'éventail", v("EOP_SOLVUE"), 1) voir("radar : message", v("OPS2_MSG"), "REAL BEAM MAP")
 		t2("T_EO_INCRUSTER") voir("radar : C, véhicules qui roulent", v("OPS2_MSG"), "GROUND MOVING TARGETS") t2("T_EO_INCRUSTER") voir("radar : C, haute résolution", v("EOP_SOLVUE"), 3)
 		t2("T_EO_ZOOM_PLUS") voir("radar : E, portée plus courte", v("ORD_SOL_P"), 3) t2("T_EO_ZOOM_MOINS") voir("radar : A, portée plus longue", v("EOP_SOLPNM"), 40)
-		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 262 - 290) voler(1) voir("radar : curseur droit devant à 20 milles", v("EOP2_CURT"), "AZ 000R  R 20.0") voir("radar : angle mort annoncé", v("EOP2_ZT"), "BLIND ZONE")
-		poser("OPS2_CX", 290 * math.sin(math.rad(30))) poser("OPS2_CY", 262 - 290 * math.cos(math.rad(30))) voler(1)
-		voir("radar : curseur à droite", v("EOP2_CURT"), "AZ 030R  R 20.0") voir("radar : cadre de la zone", v("EOP2_Z"), 1) voir("radar : cadre autour du curseur", math.abs((v("EOP2_Z1X1") + v("EOP2_Z3X1")) / 2 - 145) < 1.5 and math.abs((v("EOP2_Z1Y1") + v("EOP2_Z3Y1")) / 2 + v("OPS2_CY")) < 1.5, true)
+		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 363 - 370) voler(1) voir("radar : curseur droit devant à 20 milles", v("EOP2_CURT"), "AZ 000R  R 20.0") voir("radar : angle mort annoncé", v("EOP2_ZT"), "BLIND ZONE")
+		poser("OPS2_CX", 370 * math.sin(math.rad(30))) poser("OPS2_CY", 363 - 370 * math.cos(math.rad(30))) voler(1)
+		voir("radar : curseur à droite", v("EOP2_CURT"), "AZ 030R  R 20.0") voir("radar : cadre de la zone", v("EOP2_Z"), 1) voir("radar : cadre autour du curseur", math.abs((v("EOP2_Z1X1") + v("EOP2_Z3X1")) / 2 - 185) < 1.5 and math.abs((v("EOP2_Z1Y1") + v("EOP2_Z3Y1")) / 2 + v("OPS2_CY")) < 1.5, true)
 		t2("T_EO_VOIE") voir("radar : carte, curseur sur le même point", math.abs(v("OPS2_CX") / 330 * v("OPS2_PORTEE") - 10) < 0.3 and math.abs(-v("OPS2_CY") / 330 * v("OPS2_PORTEE") - 17.3) < 0.3, true) t2("T_EO_VOIE") voir("radar : retour, même azimut", v("EOP2_CURT"):sub(1, 7), "AZ 030R")
 		t2("T_EO_ECHANGER") voir("radar : V fait l'image fine", v("EOP_SOLVUE"), 4) voir("radar : distance de l'image", math.abs(v("EOP_SOLD") - 20) < 0.5, true) voir("radar : cadre plus petit sur l'image", v("EOP2_ZT"), "MAP 4.7 NM")
 		t2("T_EO_ECHANGER") t2("T_LACET") voir("radar : X regarde à gauche", v("OPS2_MSG"), "LOOK LEFT") voir("radar : curseur hors de vue", v("OPS2_CUR"), 0)
-		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 262 - 60) voler(1) voir("radar : azimut compté du nez", v("EOP2_CURT"):sub(1, 7), "AZ 090L") voir("radar : taille permise à 4 milles", v("EOP2_ZT"), "MAP 1.3 NM")
+		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 363 - 77) voler(1) voir("radar : azimut compté du nez", v("EOP2_CURT"):sub(1, 7), "AZ 090L") voir("radar : taille permise à 4 milles", v("EOP2_ZT"), "MAP 1.3 NM")
 		t2("T_LACET") t2("T_LACET") voir("radar : de nouveau devant", v("ORD_SOL_AXE"), 1) t2("T_EO_INCRUSTER") voir("radar : retour au premier mode", v("ORD_SOL_MODE"), 1)
 		-- gel : le curseur garde son point quand l'avion avance ; W tourne l'écran ; tout réglage dégèle
 		poser("OPS2_CUR", 1) poser("OPS2_CX", 100) poser("OPS2_CY", 0) t2("T_TRAIN") voir("gel : annoncé", v("OPS2_MSG"), "RADAR FROZEN") voir("gel : ordre", v("ORD_SOL_FRZ"), 1)
-		voler(1) avion.x = 5000 voler(1) voir("gel : l'éventail est resté 5 km derrière", math.abs(v("SOL_FN") + 5000) < 150 and math.abs(v("SOL_FE")) < 50, true) voir("gel : le curseur mesure depuis le gel", v("EOP2_CURT"):sub(1, 3), "AZ ") avion.x = 0
+		poser("EOP_SOLPX", 0) poser("EOP_SOLPZ", 0) poser("EOP_SOLPCAP", 0) poser("EOP_SOLPOSE", 1)
+		voler(1) t2("T_VOLETS_PLUS") local avant = v("ORD_TUR_PY") avion.x = 5000 voler(1) t2("T_VOLETS_PLUS") voir("gel : le point du curseur est resté 5 km derrière", math.abs(v("ORD_TUR_PY") - avant + 5000) < 50, true) voir("gel : le curseur mesure depuis le gel", v("EOP2_CURT"):sub(1, 3), "AZ ") avion.x = 0 poser("EOP_SOLPOSE", 0)
 		TOU.SetCommand(cmd.T_LACET, -1) TOU.SetCommand(cmd.T_LACET, 0) voler(1) voir("sens : W, nez en haut", v("ORD_SOL_ORI"), 1)
 		t2("T_LACET") voir("sens : à gauche, éventail couché", math.abs(math.deg(v("EOP_SOLTOUR")) - 90) < 1, true) voir("gel : X dégèle", v("ORD_SOL_FRZ"), 0)
-		t2("T_LACET") t2("T_LACET") t2("T_EO_VOIE")
+		t2("T_LACET") t2("T_LACET")
+		-- caméra à côté du radar : elle va où va le curseur, ou suit la piste choisie, avec une largeur de sol à peu près constante
+		poser("OPS2_SEL", 0) poser("ORD_TUR_PISTE", 0) poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 363 - 370)
+		t2("T_EO_CAMERA") voir("caméra : P l'allume", v("EOP2_CAM"), 1) voir("caméra : message", v("OPS2_MSG"), "CAMERA FOLLOWS RADAR") voir("caméra : éteinte ailleurs", v("EOP1_CAM"), 0) voler(4)
+		voir("caméra : point du curseur, à 20 milles", math.abs(v("ORD_TUR_PY") / 1852 - 20) < 0.2 and v("TUR_MODE") == 4, true) voir("caméra : elle y regarde", v("EOP2_T") == 1 and math.abs(v("EOP2_TX") - 96) < 12 and math.abs(v("EOP2_TY") - 11) < 12, true) voir("caméra : champ serré tout seul", v("TUR_CHAMP"), 0.8)
+		local ordres = v("ORD_TUR_POINT") voler(2) voir("caméra : curseur immobile, rien n'est renvoyé", v("ORD_TUR_POINT"), ordres)
+		poser("OPS2_CY", 363 - 185) voler(4) voir("caméra : elle suit le curseur", math.abs(v("ORD_TUR_PY") / 1852 - 10) < 0.2 and v("ORD_TUR_POINT") > ordres, true)
+		t2("T_EO_CHAMP") voler(1) voir("caméra : O, plus large", v("OPS2_MSG"), "CAMERA WIDTH 800 M") voir("caméra : champ suivi", v("TUR_CHAMP"), 2)
+		for k = 1, 32 do if v("PST"..k.."_ID") >= 1 then poser("OPS2_SEL", v("PST"..k.."_NUM")) break end end voler(2) voir("caméra : piste choisie, suivie", v("ORD_TUR_PISTE"), v("OPS2_SEL"))
+		-- Espace : la caméra en main, le curseur du radar la suit ; Espace encore : le curseur reste sur le point trouvé
+		poser("OPS2_SEL", 0) poser("OPS2_CUR", 1) poser("OPS2_CX", 60) poser("OPS2_CY", 363 - 185) poser("OPS2_MENU", 4) voler(3)
+		t2("T_EO_MAIN") voir("main : prise", v("EOP2_CAM"), 2) voir("main : le menu se ferme", v("OPS2_MENU"), 3) voir("main : message", v("OPS2_MSG"), "CAMERA BY HAND") voler(1)
+		local x0, y0, champ = v("OPS2_CX"), v("OPS2_CY"), v("TUR_CHAMP") voir("main : le curseur n'a pas sauté", math.abs(x0 - 60) < 4 and math.abs(y0 - 178) < 4, true)
+		t2("T_EO_ZOOM_MOINS") voir("main : A élargit la caméra, pas le radar", v("TUR_CHAMP") > champ and v("ORD_SOL_P") == 4, true)
+		TOU.SetCommand(cmd.T_EO_DROITE, 1) voler(3) TOU.SetCommand(cmd.T_EO_DROITE, 0) voler(2)
+		local dx, dy = v("TUR_GX") - avion.x, v("TUR_GZ") - avion.z
+		voir("main : la caméra est partie à droite, le curseur avec elle", v("OPS2_CX") > x0 + 10 and math.abs(v("OPS2_CX") - 370 / 20 / 1852 * dy) < 3 and math.abs(363 - v("OPS2_CY") - 370 / 20 / 1852 * dx) < 3, true)
+		local cx, n = v("OPS2_CX"), v("ORD_TUR_POINT") t2("T_EO_MAIN") voir("main : rendue", v("EOP2_CAM"), 1) voler(2) voir("main : le curseur reste sur le point", math.abs(v("OPS2_CX") - cx) < 1 and v("ORD_TUR_POINT") == n, true)
+		TOU.SetCommand(cmd.T_EO_DROITE, 1) voler(1) TOU.SetCommand(cmd.T_EO_DROITE, 0) voler(1) voir("main : le curseur mène de nouveau la caméra", v("OPS2_CX") > cx + 20 and v("ORD_TUR_POINT") > n, true)
+		t2("T_EO_CAMERA") voir("caméra : P l'éteint", v("EOP2_CAM"), 0) poser("OPS2_SEL", 0) poser("ORD_TUR_PISTE", 0)
+		t2("T_EO_VOIE")
 		-- DCLT sur la carte : un seul côté, avion au bord, l'autre côté compté sans être dessiné
 		voir("dclt : tout autour", v("EOP2_VUE"), 0) t2("T_LACET") voir("dclt : gauche", v("OPS2_DCLT"), 1) voir("dclt : avion au bord droit", v("EOP2_AX"), 330) voir("dclt : vue carrée", v("EOP2_VUE"), 1)
 		t2("T_LACET") voir("dclt : droite", v("OPS2_DCLT"), 2) voir("dclt : avion au bord gauche", v("EOP2_AX"), -330) voir("dclt : même échelle qu'une portée deux fois plus courte", v("EOP2_ECH"), v("OPS2_PORTEE") / 2)

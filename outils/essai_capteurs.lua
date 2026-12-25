@@ -282,7 +282,7 @@ do
 	do
 		local q = piste(colonne[1]) local x, y = E.val("PST"..q.."_X"), E.val("PST"..q.."_Y")
 		E.ordre("ORD_SOL_PX", x) E.ordre("ORD_SOL_PY", y) E.ordre("ORD_SOL_L", 5) E.ordre("ORD_SOL", 1) voler(1)
-		voir("image du sol acceptée", E.val("SOL_ETAT") == 1 and E.val("SOL_N") == 1, E.val("SOL_ETAT")) proche("image : côté", E.val("SOL_L"), 4.7 * 1852, 1) voir("image : durée", E.val("SOL_DUREE") >= 4 and E.val("SOL_DUREE") <= 12, E.val("SOL_DUREE"))
+		voir("image du sol acceptée", E.val("SOL_ETAT") == 1 and E.val("SOL_N") == 1, E.val("SOL_ETAT")) proche("image : côté", E.val("SOL_L"), 4.7 * 1852, 1)
 		proche("image : axe", E.val("SOL_AXE"), math.deg(math.atan2(x, y)), 1.5) proche("image : distance du centre", math.sqrt(E.val("SOL_DE") ^ 2 + E.val("SOL_DN") ^ 2), math.sqrt(x * x + y * y), 250)
 		local nb, milieu = 0, false for e = 1, 40 do local v = E.val("SOL_E"..e) if v > 0 then nb = nb + 1 if math.abs(math.floor(v / 1000) - 240) < 45 and math.abs(v % 1000 - 240) < 45 then milieu = true end end end
 		voir("image : véhicules en échos, près du centre", nb >= 5 and milieu, nb)
@@ -291,8 +291,8 @@ do
 		E.ordre("ORD_SOL_PX", 3000) E.ordre("ORD_SOL_PY", 0) E.ordre("ORD_SOL", 4) voler(1) voir("image refusée : trop près", E.val("SOL_ETAT") == -4, E.val("SOL_ETAT"))
 		-- éventail : rien tant qu'aucun poste ne le regarde, puis position de l'avion et véhicules qui roulent
 		local function mobiles() local nb = 0 for k = 1, 30 do if E.val("SOL_G"..k) > 0 then nb = nb + 1 end end return nb end
-		voir("éventail au repos", E.val("SOL_VALT") == 0 and mobiles() == 0) voir("radar du sol en marche", E.val("SOL_MARCHE") == 1)
-		E.ordre("OPS2_SOL", 1) E.ordre("ORD_SOL_MODE", 2) voler(4) voir("GMT : rien ne roule", mobiles() == 0, mobiles()) proche("éventail : altitude", E.val("SOL_VALT"), E.moi.alt, 2)
+		voir("éventail au repos", mobiles() == 0) voir("radar du sol en marche", E.val("SOL_MARCHE") == 1)
+		E.ordre("OPS2_SOL", 1) E.ordre("ORD_SOL_MODE", 2) voler(4) voir("GMT : rien ne roule", mobiles() == 0, mobiles()) proche("éventail : place de l'avion", E.val("SOL_GX"), E.moi.x, 300)
 		local roule = unites[1020] local rx, rz = roule.Position.x - E.moi.x, roule.Position.z - E.moi.z local rd = math.sqrt(rx * rx + rz * rz)
 		for _ = 1, 12 do roule.Position.x, roule.Position.z = roule.Position.x + rx / rd * 12, roule.Position.z + rz / rd * 12 voler(1) end
 		voir("GMT : le véhicule qui s'éloigne, seul", mobiles() == 1, mobiles())

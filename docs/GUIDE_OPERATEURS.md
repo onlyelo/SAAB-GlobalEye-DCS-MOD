@@ -61,19 +61,33 @@ Il voit le terrain de jour, de nuit et à travers les nuages. Ses modes sont ceu
 | Faire une image fine autour du curseur, ou de la piste choisie | V |
 | Quitter l'image fine | V |
 | Envoyer la caméra sur le curseur | Z / Q / S / D puis F |
+| Caméra à côté du radar : montrer / cacher | P |
+| Largeur de sol montrée par la caméra (120, 300, 800, 2000 m) | O |
+| **Prendre la caméra en main**, puis rendre la main au curseur | Espace |
+
+**Désigner au radar et vérifier à la caméra**
+1. P : l'image de la caméra s'affiche à droite. Elle va toute seule où tu mets le curseur, et suit la piste choisie avec T.
+2. Espace : l'image s'agrandit, cadre ambre (CAMERA BY HAND). Z, Q, S, D bougent la caméra, A et E la zooment, F verrouille ce qui est sous la croix. Le curseur du radar suit le point regardé.
+3. Espace encore : le curseur reste sur le point trouvé et reprend la main. V fait alors l'image fine de cet endroit.
+
+Sous des arbres, la caméra ne voit que la forêt : le radar du jeu détecte quand même les véhicules.
 
 **Les trois modes**, en éventail. La finesse est écrite en bas à droite (RES 617 M : un point de l'écran couvre 617 m) ; elle s'améliore quand la portée diminue :
-- **RBM** : la carte large. Elle se redessine toutes les 2 secondes, voit aussi droit devant, mais reste grossière.
+- **RBM** : la carte large. Elle se redessine en 1 seconde environ, voit aussi droit devant, mais reste grossière.
 - **GMT** : les croix jaunes sont les véhicules qui roulent, jusqu'à 32 NM. Un véhicule qui passe de travers, sans s'approcher ni s'éloigner, reste invisible. Jusqu'à 40 NM de portée, ces croix paraissent aussi sur la carte RBM.
-- **HRM** : la même vue en haute résolution, refaite toutes les 8 secondes. Une bande noire de 8° de chaque côté de la route : le radar n'y arrive pas à faire d'image fine.
+- **HRM** : la même vue, qui montre en plus les petits détails (maisons isolées, véhicules). Une bande noire de 8° de chaque côté de la route : le radar n'y arrive pas à faire d'image fine.
+
+**Le balayage** : l'antenne est électronique, toutes les directions partent ensemble. Un arc vert s'éloigne de l'avion et refait l'image derrière lui.
+
+**Le sens de l'avion** : la grande flèche verte part de l'avion et montre où il va, sur la carte, l'éventail et l'image fine. HDG donne son cap.
 
 En haut à gauche, la direction du curseur depuis le nez et sa distance : AZ 026R  R 34.0 = 26° à droite, 34 NM. Dans la molette ACTION, RADAR SCAN WIDTH resserre le balayage autour du curseur (FULL, HALF, QTR) : il repasse plus souvent.
 
 **L'image fine (V)** : une zone carrée, prise comme une photo.
 1. Pose le curseur. Le cadre rose montre ce qui sera pris ; ambre, c'est impossible, avec la raison.
-2. Appuie sur V. L'écran devient noir et compte les secondes (environ 15 : plus la zone est petite et proche de la route, plus c'est long).
-3. L'image paraît. Pour resserrer, pose le curseur dessus : un cadre plus petit s'affiche, E le prend. A élargit.
-4. Tant que l'écran reste ouvert, l'image est refaite toute seule, environ toutes les 25 secondes. AGE dit son âge, UPDATING qu'une nouvelle se prépare. **G** la gèle (FRZ).
+2. Appuie sur V. Une première image grossière paraît en moins d'une seconde.
+3. L'image fine la remplace en 3 à 6 secondes, en partant de l'avion. Pour resserrer, pose le curseur dessus : un cadre plus petit s'affiche, E le prend. A élargit.
+4. Tant que l'écran reste ouvert, l'image est refaite toute seule, environ toutes les 7 secondes. AGE dit son âge. **G** la gèle (FRZ).
 
 Finesse : 480 points de côté, comme le F-15E. La plus petite zone (0,67 NM) donne 2,6 m par point : on distingue chaque maison, et un camion seul fait un point brillant, vu en jeu à 20 km. Zone de 4,7 NM : 18 m ; de 10 NM : 39 m ; de 80 NM : 309 m.
 

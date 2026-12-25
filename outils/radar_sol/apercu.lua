@@ -8,13 +8,14 @@ function T.GetHeight(x, z) return math.max(0, 200 + mont(x, z, 28000, 3000, 1500
 function T.GetSurfaceType(x, z) return math.abs(z + 4500 - 900 * math.sin(x / 2500)) < 180 and "river" or x > 38000 and "sea" or "land" end
 function T.getObjectsAtMapPoint(x, z) if (x - 32000) ^ 2 + (z - 1500) ^ 2 < 1500 ^ 2 and math.floor(x / 25) % 3 == 0 and math.floor(z / 18) % 3 == 0 then return {{rotation = 0.2}} end return {} end
 package.loaded.terrain = T
+function get_base_data() return {getSelfCoordinates = function() return 0, 7000, 0 end, getHeading = function() return 0 end} end
 local faire = dofile("mod/Cockpit/Scripts/Systems/radar_sol.lua")
 local mode = ({RBM = 1, GMT = 2, HRM = 3})[arg[1]]
 dofile("mod/Cockpit/Scripts/Ecrans/reglages_operateur.lua")
-for k, v in pairs({OPS2_SOL = 1, SOL_MARCHE = 1, SOL_PATCH = mode and 0 or 1, SOL_DUREE = 3, ORD_SOL_MODE = mode or 1, ORD_SOL_P = tonumber(arg[2]) or 3, ORD_SOL_AXE = tonumber(arg[3]) or 1, ORD_SOL_W = 1, ORD_SOL_ORI = tonumber(arg[5]) or 2, SOL_ZONE = 1, SOL_COTE = 1, SOL_VALT = 7000, SOL_X = 32000, SOL_Z = 0, SOL_L = (tonumber(arg[1]) or 10) * 1852, SOL_AX = 0, SOL_AZ = 0, SOL_ALT = 7000, SOL_N = 1, SOL_E1 = 240240, SOL_E2 = 300200}) do get_param_handle(k).v = v end
-local pire, debut = 0, os.clock() for _ = 1, (tonumber(arg[4]) or 20) * 20 do local a = os.clock() faire(0.05) pire = math.max(pire, os.clock() - a) end
-io.stderr:write(string.format("%.2f ms par pas, pire %.1f ms, reste %s s, antenne %s\n", (os.clock() - debut) / (tonumber(arg[4]) or 20) / 20 * 1000, pire * 1000, P.EOP_SOLT.v, P.EOP_SOLK.v))
-local N, rang, o = mode and RADAR_IMAGE.grille or RADAR_IMAGE.points, {}, {}
+for k, v in pairs({OPS2_SOL = 1, SOL_MARCHE = 1, SOL_PATCH = mode and 0 or 1, ORD_SOL_MODE = mode or 1, ORD_SOL_P = tonumber(arg[2]) or 3, ORD_SOL_AXE = tonumber(arg[3]) or 1, ORD_SOL_W = 1, ORD_SOL_ORI = tonumber(arg[5]) or 2, SOL_ZONE = 1, SOL_COTE = 1, SOL_X = 32000, SOL_Z = 0, SOL_L = (tonumber(arg[1]) or 10) * 1852, SOL_AX = 0, SOL_AZ = 0, SOL_ALT = 7000, SOL_N = 1, SOL_E1 = 240240, SOL_E2 = 300200}) do get_param_handle(k).v = v end
+local pire, debut = 0, os.clock() for _ = 1, (tonumber(arg[4]) or 20) / RADAR_IMAGE.pas do local a = os.clock() faire(RADAR_IMAGE.pas, true) pire = math.max(pire, os.clock() - a) end
+io.stderr:write(string.format("%.2f ms par pas, pire %.1f ms, reste %s s, antenne %s\n", (os.clock() - debut) / (tonumber(arg[4]) or 20) * RADAR_IMAGE.pas * 1000, pire * 1000, P.EOP_SOLT.v, P.EOP_SOLK.v))
+local N, L, rang, o = mode and RADAR_IMAGE.lignes or RADAR_IMAGE.points, mode and RADAR_IMAGE.colonnes or RADAR_IMAGE.points, {}, {}
 for k, c in ipairs(RADAR_IMAGE.lettres) do rang[c] = k - 1 end
-for j = N, 1, -1 do local t = P[(mode and "EOP_SOL" or "EOP_SOI")..j].v for k = 1, N / 2 do local r = rang[t:byte(k)] o[#o + 1] = math.floor(r / 8) * 36 o[#o + 1] = r % 8 * 36 end end
-io.write("P2\n", N, " ", N, "\n255\n", table.concat(o, " "), "\n")
+for j = N, 1, -1 do local t = P[(mode and "EOP_SOL" or "EOP_SOI")..j].v for k = 1, L / 2 do local r = rang[t:byte(k)] o[#o + 1] = math.floor(r / 8) * 36 o[#o + 1] = r % 8 * 36 end end
+io.write("P2\n", L, " ", N, "\n255\n", table.concat(o, " "), "\n")

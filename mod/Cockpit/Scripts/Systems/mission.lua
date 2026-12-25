@@ -301,6 +301,12 @@ local function pointer(marche)
 			local x, z = moi.x + est * s + nord * c, moi.z + est * c - nord * s
 			tourelle.fixer(x, z, math.max(0, sol(x, z)))
 		elseif verrou then verrouiller() end
+		-- caméra menée par l'écran du radar : le champ se règle tout seul sur la largeur de sol voulue
+		local poste, large = valeur("ORD_TUR_SUIVI"), valeur("ORD_TUR_LARGE")
+		if poste > 0 and large > 0 and valeur("EOP"..poste.."_CAM") > 0.5 and tourelle.dist > 1 then
+			local voulu, mieux = deg(2 * math.atan(large / 2 / tourelle.dist)), 1e9
+			for k, c in ipairs(TOURELLE.champs) do local e = math.abs(math.log(c / voulu)) if e < mieux then tourelle.rang, mieux = k, e end end
+		end
 		if zoom then for _ = 1, math.min(9, appuis) do tourelle.zoom(zoom) end end
 		tourelle.maj(PAS, t, moi, {az = valeur("ORD_TUR_AZ"), site = valeur("ORD_TUR_SITE"), piste = valeur("ORD_TUR_PISTE")}, pistes, sol)
 	end
@@ -334,7 +340,7 @@ local function former_image(x, z, rang, d, g)
 	end
 	for k = nb + 1, RADAR_IMAGE.echos do publier("SOL_E"..k, 0) end
 	publier("SOL_X", arrondi(x)) publier("SOL_Z", arrondi(z)) publier("SOL_L", l) publier("SOL_AX", moi.x) publier("SOL_AZ", moi.z) publier("SOL_ALT", moi.alt)
-	publier("SOL_DUREE", RADAR_IMAGE.duree(rang, g)) publier("SOL_N", valeur("SOL_N") + 1)
+	publier("SOL_N", valeur("SOL_N") + 1)
 	q.n = valeur("SOL_N")
 	return q
 end
@@ -370,25 +376,14 @@ local function photographier(marche)
 	end
 end
 
--- éventail (RBM, GMT, HRM) : où est l'avion, deux fois par seconde, et ce qui roule. Le terrain est calculé à chaque place.
--- Gelé : l'éventail reste celui d'une place et d'un cap passés. SOL_FE, SOL_FN : cette place vue de l'avion (mètres, est et nord vrais) ; SOL_FCAP : ce cap (vrai).
-local reste_eventail, reste_mobile, gelee = 0, 0, nil
+-- éventail (RBM, GMT, HRM) : ce qui roule. SOL_GX, SOL_GZ : place de l'avion à ce moment (grille). Le terrain est calculé à chaque place, d'où elle voit l'avion.
+local reste_mobile = 0
 local function eventail(marche)
 	publier("SOL_MARCHE", marche and 1 or 0)
-	if valeur("ORD_SOL_FRZ") > 0.5 then
-		gelee = gelee or {x = moi.x, z = moi.z, cap = moi.cap + moi.convergence}
-		local dn, de, c, s = gelee.x - moi.x, gelee.z - moi.z, math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence))
-		publier("SOL_FE", arrondi(de * c + dn * s)) publier("SOL_FN", arrondi(dn * c - de * s)) publier("SOL_FCAP", arrondi(gelee.cap * 100) / 100)
-		return
-	end
-	gelee = nil
+	if valeur("ORD_SOL_FRZ") > 0.5 then return end
 	local vu = false for i = 1, 5 do vu = vu or valeur("OPS"..i.."_SOL") > 0.5 end
-	if not vu or not marche then reste_eventail, reste_mobile = 0, 0 return end
-	reste_eventail, reste_mobile = reste_eventail - PAS, reste_mobile - PAS
-	if reste_eventail <= 0 then
-		reste_eventail = 0.5
-		publier("SOL_VX", arrondi(moi.x)) publier("SOL_VZ", arrondi(moi.z)) publier("SOL_VALT", arrondi(moi.alt)) publier("SOL_VCAP", arrondi(moi.cap * 100) / 100)
-	end
+	if not vu or not marche then reste_mobile = 0 return end
+	reste_mobile = reste_mobile - PAS
 	local mode = valeur("ORD_SOL_MODE")
 	if not (mode == 2 or mode == 1 and valeur("ORD_SOL_P") <= 4) or reste_mobile > 0 then return end -- aussi par-dessus la carte RBM jusqu'à 40 NM
 	reste_mobile = RADAR_IMAGE.tour_mobile
@@ -402,6 +397,7 @@ local function eventail(marche)
 		end
 	end
 	for k = nb + 1, RADAR_IMAGE.mobiles do publier("SOL_G"..k, 0) end
+	publier("SOL_GX", moi.x) publier("SOL_GZ", moi.z)
 end
 
 -- ---------------------------------------------------------------- publication
@@ -436,6 +432,7 @@ local function montrer()
 			publier(q.."_AGE", math.max(0, math.floor(t - p.t))) publier(q.."_SRC", pistes.sources(p, t))
 		end
 	end
+	publier("PST_MX", moi.x) publier("PST_MZ", moi.z) -- place de l'avion à cet instant : les écrans des postes en déduisent ce qu'il a parcouru depuis
 	publier("PST_NB", nb) publier("PST_CAP", arrondi((moi.cap + moi.convergence) * 100) / 100 % 360) publier("PST_CONV", arrondi(moi.convergence * 100) / 100)
 end
 
@@ -487,7 +484,7 @@ dofile(LockOn_Options.script_path.."Systems/commun.lua")
 montrer()
 for _, k in ipairs({"TUR_LAT", "TUR_LON"}) do P[k]:set("---") end
 ecouter(false)
-for _, k in ipairs({"SOL_N", "SOL_X", "SOL_Z", "SOL_L", "SOL_AX", "SOL_AZ", "SOL_ALT", "SOL_DE", "SOL_DN", "SOL_AXE", "SOL_ETAT", "SOL_REP", "SOL_DUREE", "SOL_MARCHE", "SOL_VX", "SOL_VZ", "SOL_VALT", "SOL_VCAP", "SOL_ZONE", "SOL_COTE", "SOL_FE", "SOL_FN", "SOL_FCAP", "PST_CONV", "TUR_VU", "TUR_GX", "TUR_GZ", "ORD_SOL_FRZ"}) do P[k]:set(0) end
+for _, k in ipairs({"SOL_N", "SOL_X", "SOL_Z", "SOL_L", "SOL_AX", "SOL_AZ", "SOL_ALT", "SOL_DE", "SOL_DN", "SOL_AXE", "SOL_ETAT", "SOL_REP", "SOL_MARCHE", "SOL_ZONE", "SOL_COTE", "SOL_GX", "SOL_GZ", "PST_MX", "PST_MZ", "PST_CONV", "TUR_VU", "TUR_GX", "TUR_GZ", "ORD_SOL_FRZ"}) do P[k]:set(0) end
 for k = 1, RADAR_IMAGE.mobiles do P["SOL_G"..k]:set(0) end
 for k = 1, RADAR_IMAGE.echos do P["SOL_E"..k]:set(0) end
 dire("source : "..nom_source..(Terrain and ", relief lu" or ", relief absent"))
