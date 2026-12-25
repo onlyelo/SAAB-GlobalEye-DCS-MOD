@@ -8,7 +8,7 @@
 - VTH : d’abord une base qui fonctionne (symboles de vol sur verre transparent). Le verre tout vert avec relief en lignes (`docs/references/vth_cible.webp`) est un mode de vol de nuit, à ajouter plus tard. Verre large tenu par le haut et la droite.
 - Boutons : au minimum tout ce qui permet de voler (train, volets, freins, moteurs), puis chaque bouton relié à sa fonction.
 
-## Nuit du 25 au 26/12/2026 (accords donnés par Luke avant de dormir)
+## Nuit du 24 au 25/12/2026 (accords donnés par Luke avant de dormir)
 - DCS peut être lancé et fermé librement (missions GLOBALEYE_ESSAI seulement) ; manettes débranchées.
 - Partage réseau entre joueurs : à écrire dans le mod, **coupé par défaut**, essayé seulement à l'intérieur du PC.
 - Modèle 3D du poste : ajout des consoles arrière et verre de VTH élargi autorisés, **avec sauvegarde du .blend avant**.

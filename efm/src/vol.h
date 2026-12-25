@@ -1,0 +1,143 @@
+// Commandes de vol, aérodynamique et train. Coefficients choisis pour coller aux chiffres publiés du Global 6500 :
+// approche vers 110-120 nœuds, croisière Mach 0,80-0,85 entre 35 000 et 45 000 pieds, environ 1,5 t de carburant à l'heure.
+#pragma once
+#include "moteurs.h"
+#include "energie.h"
+
+struct Force { Vec f, pos; };
+extern std::vector<Force> forces; extern Vec moment;
+const double CRANS_VOLETS[4] = {0, 6, 16, 30};
+
+// ---------------------------------------------------------------- commandes
+inline double courbe(double v) { return 0.55 * v + 0.45 * v * v * v; }
+inline double adouci(double q) { return borner(3000 / std::max(q, 1.0), 0.16, 1); }   // les gouvernes braquent moins quand la vitesse monte
+inline void commandes(double dt) {
+	Etat& e = A.e;
+	// flèches du clavier : le manche va doucement jusqu'à mi-course et revient
+	static double kt = 0, kr = 0, kl = 0;
+	kt = vers(kt, A.c_tan * 0.45, dt * (A.c_tan ? 0.7 : 1.8)); kr = vers(kr, A.c_rou * 0.6, dt * (A.c_rou ? 1.3 : 2.5)); kl = vers(kl, A.c_lac * 0.7, dt * (A.c_lac ? 1.2 : 2.5));
+	A.tangage = borner(A.m_tan + kt, -1, 1); A.roulis = borner(A.m_rou + kr, -1, 1); A.lacet = borner(A.m_lac + kl, -1, 1);
+	// énergie disponible : circuits 1, 2 et 3 en parallèle
+	double h = std::max({A.hyd[0], A.hyd[1], A.hyd[2]}) / 207; A.autorite = A.fige ? 1 : borner((h - 0.15) / 0.5, 0, 1);
+	double k = adouci(e.q), pas = dt * (4 + 41 * A.autorite), au = A.autorite;
+	double prof = courbe(A.tangage) * 20 * k + A.pa_prof, gau = courbe(A.roulis) * 25 * k + A.pa_gau;
+	// amortisseur de lacet et virage coordonné
+	double yd = 0; if (A.yd > 0.5 && !A.sol) { double r_but = e.tas > 40 ? G0 / e.tas * sin(e.gite * RAD) * cos(e.assiette * RAD) : 0; yd = borner((r_but + e.w.y) * DEG * 0.9 + e.beta * DEG * 0.8, -8, 8) * borner(k * 2, 0, 1); }
+	double dir = courbe(A.lacet) * 28 * borner(k * 1.4, 0, 1) + yd + A.pa_dir;
+	// compensateurs : direct sur le stabilisateur ; les deux coupures gardées l'immobilisent
+	double tr = CDE("VOLANT_G_TRIM") + CDE("VOLANT_D_TRIM") - CDE("TRIM_STAB") - CDE("TRIM_STAB_SECOURS") + LIRE("ENT_TRIM_TANGAGE");
+	if (LIRE("PA_ENGAGE") > 0.5) tr = LIRE("PA_TRIM");
+	bool bloque = OUI("STAB_COUPURE_G") && OUI("STAB_COUPURE_D");
+	if (!bloque && (A.ac_sec || A.dc_sec || A.fige)) A.stab = borner(A.stab + borner(tr, -1, 1) * (A.volets > 3 || e.cas * KT < 200 ? 0.45 : 0.18) * dt, -2.5, 12);
+	A.trim_g = borner(A.trim_g + borner(CDE("TRIM_AILERON") + LIRE("ENT_TRIM_ROULIS"), -1, 1) * 0.8 * dt, -6, 6);
+	A.trim_d = borner(A.trim_d + borner(CDE("TRIM_DIRECTION") + LIRE("ENT_TRIM_LACET"), -1, 1) * 1.0 * dt, -8, 8);
+	A.pousseur = A.alpha_max > 0 && e.alpha * DEG > A.alpha_max + 1.0 && !A.sol && e.hsol > 60 && (A.dc_sec || A.fige);
+	if (A.pousseur) prof = std::min(prof, -4.0);
+	A.prof = vers(A.prof, borner(prof, -20, 25) * au, pas); A.gau = vers(A.gau, borner(gau + A.trim_g, -25, 25) * au, pas * 1.3); A.dir = vers(A.dir, borner(dir + A.trim_d, -30, 30) * au, pas);
+	// volets et becs : moteurs électriques et hydrauliques, 30° en 18 s
+	double lev = CDE("LEVIER_VOLETS"); int cran = lev > 0.83 ? 3 : lev > 0.5 ? 2 : lev > 0.17 ? 1 : 0; if (A.fige) cran = A.cran; A.cran = cran;
+	double fv = A.volets_panne ? 0 : borner(std::max(A.hyd[1], A.hyd[2]) / 120, 0, 1) * (A.dc_sec ? 1 : 0); if (A.fige) fv = 1;
+	A.volets = vers(A.volets, CRANS_VOLETS[cran], 1.7 * fv * dt); A.becs = vers(A.becs, cran ? 1 : 0, 0.12 * fv * dt);
+	// spoilers : aide au roulis, aérofrein, et sortie complète au sol manettes réduites
+	bool ral = A.levier[0] < 0.05 && A.levier[1] < 0.05;
+	static bool arme = false; if (!A.sol && A.jambe[1] > 0.95) arme = true; if (A.sol && e.cas * KT > 70 && !ral) arme = true; if (e.sol < 15 && A.sol) arme = false;
+	double but_sol = A.sol && ral && arme && A.t_sol > 0.3 && !A.fige ? 1 : 0; A.sol_spo = vers(A.sol_spo, but_sol, dt * 2.2 * au);
+	double lv = A.fige ? 0 : borner(CDE("LEVIER_SPOILERS"), 0, 1), aide = borner(fabs(A.gau) - 3, 0, 22) / 22;
+	double g = std::max({A.sol_spo, lv * 0.7 + (A.gau < 0 ? aide * 0.6 : -aide * 0.3 * lv), 0.0}), d = std::max({A.sol_spo, lv * 0.7 + (A.gau > 0 ? aide * 0.6 : -aide * 0.3 * lv), 0.0});
+	A.spo_g = vers(A.spo_g, std::min(g, 1.0) * au, dt * 2.2); A.spo_d = vers(A.spo_d, std::min(d, 1.0) * au, dt * 2.2);
+}
+
+// ---------------------------------------------------------------- aérodynamique
+struct Coef { double cl, cd, cm, cy, croul, clac; };
+inline double cz_max() { return mix(mix(1.35, 1.62, A.becs), 2.45, borner(A.volets / 30, 0, 1) * A.becs) * borner(1 - pow(std::max(0.0, A.e.mach - 0.35), 1.5) * 1.0, 0.55, 1); }
+inline Coef coefficients(double al, double be, Vec w, double prof, double stab, double gau, double dir) {
+	Etat& e = A.e; double V = std::max(e.tas, 15.0), M = std::min(e.mach, 0.95), pg = 1 / sqrt(1 - pow(std::min(M, 0.82) * 0.86, 2));
+	double sol = borner(1 - e.hsol / (ENV * 0.5), 0, 1), a = 5.0 * pg * (1 + 0.08 * sol);                  // pente de portance, effet de sol
+	double hv = A.volets / 30, sp = (A.spo_g + A.spo_d) / 2, lin = 0.10 + 0.95 * pow(hv, 0.8) + a * al - sp * 0.42;
+	double cmax = cz_max() * (1 - sp * 0.25), cmin = -0.9;
+	// décrochage progressif : la portance plafonne puis chute
+	double cl = lin; double genou = cmax * 0.88;
+	if (lin > genou) { double x = (lin - genou) / (cmax * 0.12); cl = genou + cmax * 0.12 * (x < 2 ? x - x * x / 4 : 1 - std::min(0.35 * cmax / (cmax * 0.12), (x - 2) * 0.45)); }
+	if (cl < cmin) cl = cmin;
+	double perdu = std::max(0.0, lin - cmax) ; A.decrochage = lin > cmax * 1.02;
+	double q2 = CORDE / (2 * V), b2 = ENV / (2 * V);
+	Coef c;
+	double ma = std::max(0.0, M - 0.80 - 0.02 * (0.5 - cl)), induit = 0.047 * (1 - 0.45 * sol);
+	c.cd = 0.0212 + induit * cl * cl + 60 * ma * ma * ma + 0.022 * hv + 0.040 * hv * hv + 0.006 * A.becs + 0.021 * (A.jambe[0] + A.jambe[1] + A.jambe[2]) / 3 + 0.075 * sp + 0.9 * be * be + perdu * 0.35 + 0.006 * A.rat * 0.4;
+	c.cd += 0.02 * ((1 - A.aile[0]) + (1 - A.aile[1])) + 0.0008 * fabs(dir) / 5;
+	double prf = prof * RAD, stb = stab * RAD;
+	// centrage : marge statique 20 % ; le stabilisateur et la gouverne de profondeur cabrent quand ils sont positifs
+	c.cm = 0.02 - 0.20 * a * al - 0.05 * hv - 24 * w.z * q2 * pg + (2.9 * stb + 1.25 * prf) * A.empennage * (1 - 0.35 * std::max(0.0, M - 0.5)) + 0.05 * sp - 0.25 * perdu - 0.6 * ma;
+	c.cl = cl - (0.35 * prf + 0.8 * stb) * 0.35;                                                   // cabrer appuie sur l’arrière
+	c.cy = -0.75 * be + 0.17 * dir * RAD;
+	double lp = -0.46 * w.x * b2, lr = -(0.07 + 0.22 * cl) * w.y * b2;                                       // w.y positif = nez à gauche
+	c.croul = -(0.075 + 0.055 * cl) * be + lp * (perdu > 0 ? 0.35 : 1) + lr + 0.115 * gau * RAD + (A.spo_d - A.spo_g) * 0.045 + 0.012 * dir * RAD * 0.5;
+	c.croul += (A.aile[0] - A.aile[1]) * 0.05 * cl;
+	if (perdu > 0) c.croul += sin(e.t * 1.7) * 0.02 * std::min(1.0, perdu * 3);
+	double cn = 0.115 * be * mix(0.4, 1, A.derive) + 0.19 * w.y * b2 + 0.085 * dir * RAD * A.derive - 0.05 * cl * w.x * b2 - 0.006 * cl * gau * RAD;
+	c.clac = -cn;                                                                                          // repère du jeu : positif = nez à gauche
+	return c;
+}
+inline void aero(double) {
+	Etat& e = A.e; if (e.tas < 3) return;
+	double al = borner(e.alpha, -0.7, 1.2), be = borner(e.beta, -0.6, 0.6), qs = e.q * SURF;
+	Coef c = coefficients(al, be, e.w, A.prof, A.stab, A.gau, A.dir);
+	double L = c.cl * qs, D = c.cd * qs, Y = c.cy * qs;
+	Vec f{L * sin(e.alpha) - D * cos(e.alpha) * cos(be), L * cos(e.alpha) + D * sin(e.alpha), Y - D * sin(be)};
+	double el = 1 - (1 - A.aile[0]) * 0.25 - (1 - A.aile[1]) * 0.25; f.y *= el;
+	forces.push_back({f, e.cg});
+	moment = moment + Vec{c.croul * qs * ENV, c.clac * qs * ENV, c.cm * qs * CORDE};
+	// vibrations : approche du décrochage, volets ou train sortis trop vite, aérofreins
+	double m = cz_max(), pres = borner((c.cl / m - 0.9) * 4, 0, 1);
+	A.secousse = filtre(A.secousse, pres * 0.35 + (A.spo_g + A.spo_d) * 0.03 * borner(e.q / 8000, 0, 1) + (e.mach > 0.9 ? 0.15 : 0) + (A.sol ? e.sol / 80 * 0.04 : 0), 0.2, e.dt);
+	// angle de décrochage, pour les alarmes et les échelles de vitesse
+	double M = std::min(e.mach, 0.82), a = 5.0 / sqrt(1 - pow(M * 0.86, 2)), hv = A.volets / 30;
+	A.alpha_max = (m * 0.98 - 0.10 - 0.95 * pow(hv, 0.8) + (A.spo_g + A.spo_d) / 2 * 0.42) / a * DEG;
+}
+inline void poussees() { for (int i : {0, 1}) { forces.push_back({{A.m[i].poussee * cos(2 * RAD), A.m[i].poussee * sin(2 * RAD), 0}, POS_MOT[i]}); } }
+
+// Équilibre en vol horizontal : trouve assiette, stabilisateur et manettes (départ en vol).
+inline void equilibrer() {
+	Etat& e = A.e; double qs = e.q * SURF, cz = e.masse * G0 / qs, al = 0.03, st = 1, d = 0; Vec w0;
+	for (int i = 0; i < 40; i++) {
+		Coef c = coefficients(al, 0, w0, 0, st, 0, 0); d = c.cd * qs;
+		double cm = c.cm * qs * CORDE - d * 0 - (d * (POS_MOT[0].y - e.cg.y));                               // la poussée, au-dessus du centre, pique un peu
+		al += (cz - c.cl) / 5.5 * 0.7; st = borner(st - cm / (qs * CORDE) / 2.6 * DEG * 0.7, -2.5, 12);
+	}
+	A.stab = st;
+	double part = borner((d + 2 * poussee_max() * 0.06 * e.mach * 0.4) / (2 * poussee_max()), 0.05, 1), n1 = N1_RAL + (100 - N1_RAL) * pow(std::max(0.0, (part - 0.04) / 0.96), 1 / 1.9);
+	double ral = N1_RAL + borner(e.alt / 12000 * 22, 0, 26), maxi = borner(98 + (288 - e.temp) * 0.06, 90, 101);
+	double L = pow(borner((n1 - ral) / (maxi - ral), 0, 1), 1.25);
+	for (int i : {0, 1}) { Moteur& m = A.m[i]; m.n1 = n1; m.n2 = N2_RAL + (n1 - N1_RAL) * 0.46; m.itt = 560; m.huile_t = 95; m.huile_p = 60; m.tourne = true; A.levier[i] = L; }
+}
+
+// ---------------------------------------------------------------- train, freins, roue avant
+inline void train(double dt) {
+	Etat& e = A.e;
+	bool rentre = OUI("LEVIER_TRAIN"), sec = OUI("TRAIN_SECOURS"); if (A.fige) { rentre = A.depart == 2; sec = false; }
+	double p3 = A.fige ? 1 : borner((A.hyd[2] - 40) / 120, 0, 1); if (!A.dc_sec && !A.fige) p3 = 0;
+	for (int i = 0; i < 3; i++) if (!A.jambe_panne[i]) {
+		if (sec) A.jambe[i] = std::min(1.0, A.jambe[i] + dt / (11 + i * 1.3));                                 // chute libre
+		else if (!(rentre && A.sol)) A.jambe[i] = vers(A.jambe[i], rentre ? 0 : 1, dt / (7.5 + i * 0.6) * p3 * (A.fige ? 50 : 1));
+	}
+	// freins : pédales ou touche, frein de parc, freinage automatique après l'atterrissage
+	double man[2]; double k = LIRE("ENT_FREIN"); static double kf = 0; kf = vers(kf, k > 0.5 ? 0.75 : 0, dt * 1.4);
+	for (int i : {0, 1}) man[i] = borner(std::max(kf, i ? LIRE("ENT_FREIN_D") : LIRE("ENT_FREIN_G")), 0, 1);
+	int cran = (int)lround(CDE("AUTOBRAKE") * 10); static double but = 0;
+	bool ral = A.levier[0] < 0.08 && A.levier[1] < 0.08;
+	if (cran && A.sol && A.t_sol > 1 && ral && e.sol > 25 && !A.autofrein && A.sol_spo > 0.5) A.autofrein = true;
+	if (!cran || man[0] > 0.3 || man[1] > 0.3 || e.sol < 2 || !A.sol || !ral) { if (A.autofrein && man[0] < 0.3 && e.sol < 2) but = 0; A.autofrein = false; }
+	const double DEC[4] = {0, 1.6, 2.6, 4.0}; if (A.autofrein) but = borner(but + (DEC[std::min(cran, 3)] + e.a.x) * 0.25 * dt, 0, 1); else but = vers(but, 0, dt * 2);
+	bool parc = OUI("FREIN_PARC") && !A.fige; if (A.fige && A.depart != 2) parc = true;
+	bool pr = A.hyd[1] > 60 || A.hyd[2] > 60 || A.fige; if (pr) A.accu = std::min(1.0, A.accu + dt / 10); else A.accu = std::max(0.0, A.accu - (man[0] + man[1]) * dt / 40);
+	for (int i : {0, 1}) {
+		double f = std::max({man[i], but, parc ? 1.0 : 0.0}) * (pr ? 1 : borner(A.accu * 4, 0, 1));
+		A.frein[i] = vers(A.frein[i], f, dt * 4);
+		if (A.sol) A.frein_t[i] += A.frein[i] * e.sol * dt * 0.5 * e.masse / 36000;
+		A.frein_t[i] = filtre(A.frein_t[i], e.temp - 273, (A.jambe[1] > 0.5 ? 420 : 900) / (1 + e.tas / 80), dt);
+	}
+	// roue avant : palonnier, débattement qui diminue avec la vitesse
+	bool dirige = (CDE("NOSE_STEER") > 0.05 || (A.fige && A.depart)) && A.sol && A.hyd[2] > 40;
+	double v = e.sol * KT, maxi = v < 12 ? 65 : v < 40 ? mix(65, 16, (v - 12) / 28) : v < 90 ? mix(16, 5, (v - 40) / 50) : 5;
+	A.roue = vers(A.roue, dirige ? borner(A.lacet, -1, 1) * fabs(A.lacet) * maxi : 0, dt * 35);
+}

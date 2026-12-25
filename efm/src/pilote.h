@@ -1,0 +1,152 @@
+// Pilote automatique, directeur de vol et manettes automatiques.
+#pragma once
+#include "vol.h"
+
+enum { LAT_RIEN, LAT_ROLL, LAT_HDG, LAT_NAV, LAT_LOC };
+enum { VER_RIEN, VER_PIT, VER_ALT, VER_VS, VER_FLC, VER_ALTS, VER_VNAV, VER_GS, VER_TO, VER_GA };
+struct Pilote {
+	bool ap = false, at = false, fd1 = false, fd2 = false; int lat = 0, ver = 0; bool arme_nav = false, arme_loc = false, arme_gs = false, demi = false;
+	double cap = 0, vit = 250, mach = 0.8, alt = 5000, vs = 0, crs1 = 0, crs2 = 0; bool en_mach = false, vit_man = true;
+	double assiette = 0, gite = 0, i_prof = 0, i_gau = 0, tang_cde = 0, gite_cde = 0, pente_cde = 0, fd_t = 0, fd_r = 0;
+	double pot = 0, vdot = 0, v_av = -1, alt_tenue = 0; bool at_poussee = false; double qnh = 1013.25, qnh_mer = 1013.25; bool std = false; double minima = 200;
+	double cap_mag = 0, alt_baro = 0, vs_f = 0; double coupure_t = -9;
+	bool to() const { return ver == VER_TO || ver == VER_GA; }
+};
+extern Pilote P;
+inline const char* NOM_LAT[] = {"", "ROLL", "HDG", "FMS", "LOC"};
+inline const char* NOM_VER[] = {"", "PITCH", "ALT", "VS", "FLC", "ALTS", "VNAV", "GS", "TO", "GA"};
+
+inline void couper_ap() { if (P.ap) { P.ap = false; P.coupure_t = A.e.t; } }
+inline double consigne_cas() {                    // vitesse demandée, en nœuds de vitesse indiquée
+	if (!P.en_mach) return P.vit;
+	double qc = A.e.p * (pow(1 + 0.2 * P.mach * P.mach, 3.5) - 1);
+	return 340.294 * sqrt(5 * (pow(qc / 101325 + 1, 2 / 7.0) - 1)) * KT;
+}
+inline void boutons_pilote() {
+	Etat& e = A.e; double cas = e.cas * KT;
+	int c;
+	if ((c = CRANS("PA_SPD"))) { if (P.en_mach) P.mach = borner(P.mach + c * 0.005, 0.4, 0.88); else P.vit = borner(P.vit + c, 100, 340); }
+	if (APPUI("PA_SPD_APPUI")) { P.en_mach = !P.en_mach; if (P.en_mach) P.mach = borner(round(e.mach * 200) / 200, 0.4, 0.88); else P.vit = borner(round(cas), 100, 340); }
+	if ((c = CRANS("PA_HDG"))) P.cap = angle360(P.cap + c);
+	if (APPUI("PA_HDG_APPUI")) P.cap = round(P.cap_mag);
+	if ((c = CRANS("PA_ALT"))) P.alt = borner(P.alt + c * 100, 0, 51000);
+	if (APPUI("PA_ALT_APPUI")) P.alt = round(P.alt / 1000) * 1000;
+	if ((c = CRANS("PA_CRS1"))) P.crs1 = angle360(P.crs1 + c);
+	if ((c = CRANS("PA_CRS2"))) P.crs2 = angle360(P.crs2 + c);
+	if ((c = CRANS("BARO_G") + CRANS("BARO_D"))) { P.std = false; P.qnh = borner(P.qnh + c, 940, 1060); }
+	if (APPUI("BARO_G_APPUI") || APPUI("BARO_D_APPUI")) { P.std = !P.std; if (P.std) P.qnh = 1013.25; else P.qnh = round(P.qnh_mer); }
+	if ((c = CRANS("MINIMA_G") + CRANS("MINIMA_D"))) P.minima = borner(P.minima + c * 10, 0, 2000);
+	bool alim = A.dc_sec || A.fige;
+	auto base = [&] { if (!P.lat) { P.lat = LAT_ROLL; P.gite = fabs(e.gite) < 6 ? 0 : borner(e.gite, -30, 30); P.assiette = 0; } if (!P.ver) { P.ver = VER_PIT; P.pente_cde = e.pente; } };
+	if (APPUI("PA_FD1")) { P.fd1 = !P.fd1; if (P.fd1) base(); }
+	if (APPUI("PA_FD2")) { P.fd2 = !P.fd2; if (P.fd2) base(); }
+	if (APPUI("PA_AP") || APPUI("ENT_AP")) { if (P.ap) couper_ap(); else if (alim && !A.sol && fabs(e.gite) < 45 && A.autorite > 0.4) { P.ap = true; A.yd = 1; P.i_prof = A.prof; P.i_gau = A.gau; if (P.to()) { P.ver = VER_FLC; P.vit = std::max(P.vit, round(cas)); } base(); P.fd1 = P.fd2 = true; } }
+	if (APPUI("PA_YD")) A.yd = A.yd > 0.5 ? 0 : 1;
+	if (APPUI("PA_AT") || APPUI("ENT_AT")) P.at = !P.at && alim;
+	if (APPUI("VOLANT_G_PA_COUPURE") || APPUI("VOLANT_D_PA_COUPURE") || APPUI("ENT_PA_COUPURE")) { couper_ap(); P.coupure_t = e.t - (P.coupure_t > e.t - 60 ? 99 : 0); }
+	bool cds = P.ap || P.fd1 || P.fd2;
+	auto allume = [&] { P.fd1 = P.fd2 = true; base(); };
+	if (APPUI("PA_HDG_SEL")) { allume(); if (P.lat == LAT_HDG) { P.lat = LAT_ROLL; P.gite = 0; } else P.lat = LAT_HDG; P.arme_nav = P.arme_loc = P.arme_gs = false; }
+	if (APPUI("PA_NAV")) { allume(); if (LIRE("NAV_POINT") > 0.5) P.lat = LAT_NAV; }
+	if (APPUI("PA_APPR")) { allume(); if (P.arme_loc || P.lat == LAT_LOC) { P.arme_loc = P.arme_gs = false; if (P.lat == LAT_LOC) P.lat = LAT_HDG; if (P.ver == VER_GS) { P.ver = VER_VS; P.vs = round(e.vz * FT * 60 / 100) * 100; } } else P.arme_loc = P.arme_gs = true; }
+	if (APPUI("PA_ALT_HOLD")) { allume(); P.ver = VER_ALT; P.alt_tenue = P.alt_baro + P.vs_f * 60 * 0.06; }
+	if (APPUI("PA_VS")) { allume(); P.ver = VER_VS; P.vs = round(P.vs_f * 60 / 100) * 100; }
+	if (APPUI("PA_FLC")) { allume(); P.ver = P.ver == VER_FLC ? VER_PIT : VER_FLC; if (!P.en_mach) P.vit = round(cas); else P.mach = round(e.mach * 200) / 200; if (P.ver == VER_PIT) P.pente_cde = e.pente; }
+	if (APPUI("PA_VNAV")) { allume(); P.ver = P.ver == VER_VNAV ? VER_PIT : VER_VNAV; }
+	if (APPUI("PA_BANK")) P.demi = !P.demi;
+	if (APPUI("PA_SPD_MAN")) P.vit_man = !P.vit_man;
+	if (APPUI("ENT_TOGA")) { P.fd1 = P.fd2 = true; P.lat = LAT_HDG; P.cap = round(P.cap_mag); P.ver = A.sol ? VER_TO : VER_GA; P.at_poussee = true; if (!A.sol) couper_ap(); P.arme_loc = P.arme_gs = false; }
+	// la commande de compensateur du volant change la consigne verticale quand le pilote auto tient l'avion
+	double tr = CDE("VOLANT_G_TRIM") + CDE("VOLANT_D_TRIM") - CDE("TRIM_STAB") + LIRE("ENT_TRIM_TANGAGE"); static double att = 0;
+	if (P.ap && fabs(tr) > 0.5 && (att -= e.dt) <= 0) { att = 0.18; if (P.ver == VER_VS) P.vs = borner(P.vs + (tr > 0 ? 100 : -100), -8000, 6000); else if (P.ver == VER_PIT) P.pente_cde = borner(P.pente_cde + (tr > 0 ? 0.25 : -0.25), -12, 15); else if (P.ver == VER_ALT || P.ver == VER_ALTS) { P.ver = VER_VS; P.vs = tr > 0 ? 100 : -100; } }
+	if (fabs(tr) < 0.1) att = 0;
+	if (!cds) { P.arme_loc = P.arme_gs = false; }
+	if (!P.ap && !P.fd1 && !P.fd2) { P.lat = P.ver = 0; }
+}
+
+inline void pilote(double dt) {
+	Etat& e = A.e;
+	P.alt_baro = 44330.77 * (1 - pow(e.p / (P.qnh * 100), 0.190263)) * FT; P.qnh_mer = e.p / 100 / pow(1 - e.alt / 44330.77, 5.25588);
+	P.vs_f = filtre(P.vs_f, e.vz * FT, 0.4, dt); // pieds par seconde
+	double ecart_mag = LIRE("NAV_ECART_MAG"); P.cap_mag = angle360(e.cap + ecart_mag);
+	if (A.fige) return;
+	boutons_pilote();
+	double cas = e.cas * KT, V = std::max(e.tas, 40.0);
+	if (P.v_av < 0) P.v_av = e.tas; P.vdot = filtre(P.vdot, borner((e.tas - P.v_av) / dt, -8, 8), 0.7, dt); P.v_av = e.tas;
+	double nz_dispo = 1.0;
+	// coupures automatiques
+	bool force = fabs(A.m_tan) > 0.35 || fabs(A.m_rou) > 0.45 || fabs(A.c_tan) > 0.5 || fabs(A.c_rou) > 0.5;
+	if (P.ap && (force || A.pousseur || A.autorite < 0.3 || !(A.dc_sec) || fabs(e.gite) > 50 || (A.sol && A.t_sol > 1))) couper_ap();
+
+	// ---- latéral : gîte voulue
+	double gm = P.demi ? 15 : 27, but = 0;
+	bool ils = LIRE("ILS_VU") > 0.5; double loc = LIRE("ILS_LOC"), gs = LIRE("ILS_GS"), dist = LIRE("ILS_DIST"); // degrés, mètres
+	if (P.arme_loc && ils && fabs(loc) < 2.2 && fabs(angle180(e.route - LIRE("ILS_CAP"))) < 95) { P.lat = LAT_LOC; P.arme_loc = false; }
+	auto suivre = [&](double axe, double xtk) {      // axe : route vraie voulue ; xtk : écart en mètres, positif à droite de l'axe
+		double coupe = borner(xtk * 0.028 * 130 / V, -45, 45), err = angle180(axe - coupe - e.route); return borner(err * 1.1 * V / 130, -gm, gm); };
+	switch (P.lat) {
+		case LAT_ROLL: but = P.gite; break;
+		case LAT_HDG: but = borner(angle180(P.cap - P.cap_mag) * 1.2, -gm, gm); break;
+		case LAT_NAV: if (LIRE("NAV_POINT") < 0.5) { P.lat = LAT_ROLL; P.gite = 0; } else but = suivre(LIRE("NAV_AXE"), LIRE("NAV_XTK")); break;
+		case LAT_LOC: if (!ils) { P.lat = LAT_ROLL; P.gite = 0; } else { double x = dist * sin(loc * RAD); but = suivre(LIRE("ILS_CAP"), x); } break;
+	}
+	P.gite_cde = vers(P.gite_cde, but, 5 * dt);
+
+	// ---- vertical : pente voulue
+	double err_alt = P.alt - P.alt_baro, vsf = P.vs_f, g = P.pente_cde, montee = 0;
+	double pot = borner(e.pente + P.vdot / G0 * DEG, -20, 25); P.pot = filtre(P.pot, pot, 1.2, dt);
+	if (P.arme_gs && P.lat == LAT_LOC && ils && gs < 0.15 && gs > -0.7) { P.ver = VER_GS; P.arme_gs = false; }
+	auto flc = [&](double vc) { double a = borner((vc - cas) / KT * 0.09, -0.9, 0.9); return borner(P.pot - a / G0 * DEG, -9, 18); };
+	double vs_pente = DEG / (V * FT);                // pieds/s vers degrés
+	bool capture = (P.ver == VER_FLC || P.ver == VER_VS || P.ver == VER_PIT || P.ver == VER_VNAV || P.to());
+	if (capture && !A.sol && e.hsol > 120 && vsf * err_alt > 0 && fabs(err_alt) < std::max(80.0, fabs(vsf) * 11)) { P.ver = VER_ALTS; P.alt_tenue = P.alt; }
+	if (P.ver == VER_ALTS && fabs(P.alt_tenue - P.alt) > 50) P.ver = VER_ALT;
+	switch (P.ver) {
+		case VER_PIT: g = P.pente_cde; break;
+		case VER_ALT: case VER_ALTS: g = borner((P.alt_tenue - P.alt_baro) * 0.07, -28, 28) * vs_pente; break;
+		case VER_VS: g = P.vs / 60 * vs_pente; break;
+		case VER_VNAV: {                              // descend ou monte vers l'altitude choisie, à 3° en descente
+			montee = err_alt > 0; g = montee ? flc(consigne_cas()) : -3; break; }
+		case VER_FLC: g = flc(consigne_cas()); if (err_alt > 0) g = std::max(g, 0.3); else g = std::min(g, -0.3); break;
+		case VER_GS: if (!ils) { P.ver = VER_PIT; P.pente_cde = -3; } else g = borner(-3 - gs * 3.2 * borner(dist / 3000, 0.15, 1), -6, 0.5); break; // gs positif : avion au-dessus
+		case VER_TO: case VER_GA: g = A.sol ? 8 : flc(std::max(P.vit, 140.0)); g = borner(g, 1.5, 12); break;
+	}
+	P.pente_cde = P.ver == VER_PIT ? g : g;
+
+	// ---- barres du directeur de vol : écarts à annuler
+	bool fd = P.fd1 || P.fd2 || P.ap; P.fd_r = filtre(P.fd_r, fd ? borner(P.gite_cde - e.gite, -30, 30) : 0, 0.2, dt);
+	P.fd_t = filtre(P.fd_t, fd ? (A.sol && P.to() ? (cas > 110 ? 12 : 0) - e.assiette : borner(g - e.pente, -10, 10)) : 0, 0.3, dt);
+
+	// ---- gouvernes
+	double k = adouci(e.q) * borner(2600 / std::max(e.q, 800.0), 0.6, 2.2);
+	if (P.ap) {
+		double p_but = borner((P.gite_cde - e.gite) * 0.7, -6, 6), p = e.w.x * DEG;
+		P.i_gau = borner(P.i_gau + (p_but - p) * 0.35 * k * dt, -8, 8);
+		A.pa_gau = borner(P.i_gau + (p_but - p) * 0.9 * k + p_but * 0.35 * k, -20, 20);
+		double gd = borner((g - e.pente) * 0.7, -2.2, 2.2);                             // °/s de pente voulus
+		double lim = nz_dispo * 0.22 * G0 / V * DEG; gd = borner(gd, -lim, lim);
+		double ph = e.gite * RAD, q_but = gd * cos(ph) + G0 / V * DEG * (sin(ph) * sin(ph) / std::max(0.5, cos(ph))), qz = e.w.z * DEG;
+		P.i_prof = borner(P.i_prof + (q_but - qz) * 2.2 * k * dt, -14, 14);
+		A.pa_prof = borner(P.i_prof + (q_but - qz) * 1.9 * k, -16, 16);
+		ECRIRE("PA_TRIM", fabs(P.i_prof) > 0.25 * k + 0.1 ? borner(P.i_prof * 0.8, -1, 1) : 0);
+	} else { A.pa_prof = vers(A.pa_prof, 0, 4 * dt); A.pa_gau = vers(A.pa_gau, 0, 8 * dt); P.i_prof = P.i_gau = 0; ECRIRE("PA_TRIM", 0); }
+
+	ECRIRE("PA_ENGAGE", P.ap);
+	if (A.sol && A.t_sol > 2 && !P.to()) { P.lat = P.ver = 0; P.arme_loc = P.arme_gs = false; if (A.e.sol > 5) P.fd1 = P.fd2 = false; }
+	// ---- manettes automatiques
+	if (P.at && (!A.dc_sec || (A.gaz_bouge[0] && A.gaz_bouge[1] && !P.to()))) P.at = false;
+	A.gaz_bouge[0] = A.gaz_bouge[1] = false;
+	if (P.at) {
+		static double lent = 0; double L = (A.levier[0] + A.levier[1]) / 2, but_l = L; bool plein = P.to() || ((P.ver == VER_FLC || (P.ver == VER_VNAV)) && err_alt > 200), mini = (P.ver == VER_FLC || P.ver == VER_VNAV) && err_alt < -200;
+		if (P.ver == VER_ALTS || P.ver == VER_ALT || P.ver == VER_GS || P.ver == VER_VS || P.ver == VER_PIT) P.at_poussee = false;
+		if (P.to()) but_l = 1; else if (plein) but_l = 0.92; else if (mini) but_l = cas < consigne_cas() - 8 ? 0.3 : 0.0;
+		else {                                       // poussée qu'il faut pour rejoindre la vitesse en douceur, puis manette qui la donne
+			double a = borner((consigne_cas() - cas) / KT * 0.10, -0.7, 0.7); lent = filtre(lent, a - P.vdot, 0.5, dt);
+			double T = A.m[0].brute + A.m[1].brute + e.masse * lent * 0.8, nm = (A.m[0].tourne ? 1 : 0) + (A.m[1].tourne ? 1 : 0), part = borner(T / std::max(1.0, nm * poussee_max()), 0.0, 1);
+			double n1 = N1_RAL + (100 - N1_RAL) * pow(std::max(0.0, (part - 0.04) / 0.96), 1 / 1.9), ral = N1_RAL + borner(e.alt / 12000 * 22, 0, 26), maxi = borner(98 + (288 - e.temp) * 0.06, 90, 101);
+			but_l = borner(pow(borner((n1 - ral) / (maxi - ral), 0, 1), 1.25), 0, 0.97); }
+		if (e.hsol < 15 && !P.to() && !A.sol && A.jambe[1] > 0.9) but_l = 0;                 // réduction à l'arrondi
+		if (A.sol && !P.to()) { but_l = 0; if (A.t_sol > 3) P.at = false; }
+		for (int i : {0, 1}) A.levier[i] = vers(A.levier[i], borner(but_l + (plein || mini || P.to() ? 0 : A.levier[i] - L), 0, 1), dt * (P.to() ? 0.35 : 0.14));
+	}
+}

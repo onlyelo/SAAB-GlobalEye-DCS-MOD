@@ -1,0 +1,94 @@
+// Ordre des calculs à chaque pas, dégâts, pannes, départs. Rien ici ne dépend de DCS : le banc d'essai utilise le même code.
+#pragma once
+#include "sorties.h"
+#include "dcs_entrees.h"
+
+struct Coeur { double w = -1, x = 0, y = 0, z = 0; };
+extern bool equilibre_a_faire; extern bool susp_connue;
+
+inline void remise_a_zero(int depart) {
+	bool sl = A.sans_limite, im = A.immortel; double c[4]; std::copy(A.carb, A.carb + 4, c); Etat e = A.e; double axe[2] = {A.gaz_axe[0], A.gaz_axe[1]};
+	A = Avion(); P = Pilote(); std::copy(c, c + 4, A.carb); A.sans_limite = sl; A.immortel = im; A.e = e; A.e.t = 0; A.gaz_axe[0] = axe[0]; A.gaz_axe[1] = axe[1];
+	A.depart = depart; A.fige = true; partie++; poste_pret = false;
+	if (depart) for (int i : {0, 1}) { Moteur& m = A.m[i]; m.tourne = true; m.n1 = N1_RAL; m.n2 = N2_RAL; m.itt = 450; m.huile_p = 54; m.huile_t = 90; A.gen[2 * i] = A.gen[2 * i + 1] = true; A.bp[i] = 1; A.air[i] = 36; }
+	for (double& h : A.hyd) h = depart ? 207 : 0;
+	if (depart == 2) { for (double& j : A.jambe) j = 0; A.sol = A.sol_g = A.sol_d = A.sol_av = false; A.yd = 1; A.t_vol = 100; equilibre_a_faire = true; }
+	else { A.volets = 0; A.stab = 4; if (depart) { A.cran = 0; A.yd = 1; } }
+	ECRIRE("DEPART", depart); ECRIRE("BOUTEILLES", 2);
+}
+inline void repos_consignes() {                   // consignes du pilote auto prises sur l'état présent
+	P.cap = round(P.cap_mag); P.alt = A.depart == 2 ? round(P.alt_baro / 100) * 100 : 5000; P.vit = A.depart == 2 ? round(A.e.cas * KT) : 160; P.qnh = round(P.qnh_mer); P.crs1 = P.crs2 = P.cap;
+	if (A.depart == 2 && A.e.alt > 5500) { P.std = true; P.qnh = 1013.25; }
+}
+
+// ---- incendies et extincteurs
+inline void feux(double dt) {
+	static double avant = 0; double b = LIRE("BOUTEILLES"); bool tir = OUI("EXTINCTEUR_BOUTEILLE"), front = tir && avant < 0.5; avant = tir;
+	if (front && b > 0) { bool g = A.m[0].coupe, d = A.m[1].coupe, ap = OUI("EXTINCTEUR_APU"); if (g || d || ap) { ECRIRE("BOUTEILLES", b - 1); if (g) A.m[0].feu = false; if (d) A.m[1].feu = false; if (ap) A.apu_feu = false; } }
+	for (int i : {0, 1}) if (A.m[i].feu && !A.immortel) { A.m[i].sante = std::max(0.0, A.m[i].sante - dt / 90); if (A.m[i].coupe) { static double r[2] = {}; r[i] += dt; if (r[i] > 25) { r[i] = 0; A.m[i].feu = false; } } }
+}
+// ---- givre sur les ailes, dans les nuages par temps froid
+inline void givre(double dt) {
+	static double g = 0; static int p = -1; if (p != partie) { p = partie; g = 0; }
+	bool n = LIRE("NUAGE") > 0.5 && A.e.temp < 275 && A.e.temp > 250, ch = OUI("DEGIVRAGE_AILES") && (A.air[0] > 20 || A.air[1] > 20);
+	g = borner(g + (n && !ch ? dt / 420 : -dt / (ch ? 25 : 300)), 0, 1); ECRIRE("GIVRE_AILE", g);
+}
+
+inline void degat(int el, double k) {             // k : 1 intact, 0 détruit
+	if (A.immortel) return; double p = 1 - k;
+	auto fuite = [&](int r) { if (k < 0.7) A.fuite_c[r] = std::max(A.fuite_c[r], p * 3.5); };
+	switch (el) {
+		case 35: case 29: A.aile[0] = std::min(A.aile[0], mix(0.35, 1, k)); fuite(0); if (k < 0.5) A.fuite_h[0] = 0.01; break;
+		case 36: case 30: A.aile[1] = std::min(A.aile[1], mix(0.35, 1, k)); fuite(1); if (k < 0.5) A.fuite_h[1] = 0.01; break;
+		case 23: case 25: A.aile[0] = std::min(A.aile[0], mix(0.75, 1, k)); break;
+		case 24: case 26: A.aile[1] = std::min(A.aile[1], mix(0.75, 1, k)); break;
+		case 37: case 38: case 31: case 32: if (k < 0.4) A.volets_panne = true; break;
+		case 41: case 39: case 53: A.derive = std::min(A.derive, mix(0.1, 1, k)); break;
+		case 45: case 46: case 47: case 48: case 51: case 52: A.empennage = std::min(A.empennage, mix(0.35, 1, k)); if (k < 0.5) A.fuite_h[2] = 0.012; break;
+		case 11: case 12: { Moteur& m = A.m[el - 11]; m.sante = std::min(m.sante, k); if (k < 0.55) m.feu = true; if (k < 0.7) { A.gen_panne[2 * (el - 11)] = true; } break; }
+		case 82: fuite(2); if (k < 0.5) A.fuite_h[2] = 0.015; break;
+		case 8: if (k < 0.4) A.jambe_panne[0] = true; break;
+		case 15: if (k < 0.4) A.jambe_panne[1] = true; break;
+		case 16: if (k < 0.4) A.jambe_panne[2] = true; break;
+		case 56: case 57: case 58: case 55: case 100: if (k < 0.5) A.apu_panne = true; break;
+	}
+}
+inline void panne(const std::string& n) {         // pannes choisies dans l'éditeur de mission
+	if (n == "moteur_g") A.m[0].sante = 0.1; else if (n == "moteur_d") A.m[1].sante = 0.1; else if (n == "feu_g") A.m[0].feu = true; else if (n == "feu_d") A.m[1].feu = true;
+	else if (n == "gen_1") A.gen_panne[0] = true; else if (n == "gen_2") A.gen_panne[1] = true; else if (n == "gen_3") A.gen_panne[2] = true; else if (n == "gen_4") A.gen_panne[3] = true;
+	else if (n == "hyd_1") A.fuite_h[0] = 0.02; else if (n == "hyd_2") A.fuite_h[1] = 0.02; else if (n == "hyd_3") A.fuite_h[2] = 0.02; else if (n == "volets") A.volets_panne = true; else if (n == "train") A.jambe_panne[1] = true; else if (n == "carburant") A.fuite_c[0] = 2; else if (n == "apu") A.apu_panne = true;
+}
+inline void reparer() { double c[4]; std::copy(A.carb, A.carb + 4, c); for (auto& m : A.m) { m.sante = 1; m.feu = false; } for (int i = 0; i < 4; i++) { A.gen_panne[i] = false; A.fuite_c[i] = 0; } for (int i = 0; i < 3; i++) { A.fuite_h[i] = 0; A.hyd_q[i] = 1; A.jambe_panne[i] = false; } A.volets_panne = A.apu_panne = A.apu_feu = false; A.aile[0] = A.aile[1] = A.empennage = A.derive = 1; ECRIRE("BOUTEILLES", 2); }
+
+// ---- état de l'avion : axes, vent, angles
+inline void etat_quaternion(double x, double y, double z, double w) {
+	Etat& e = A.e;
+	e.av = {1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)}; e.ht = {2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)}; e.dr = {2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)};
+	e.assiette = asin(borner(e.av.y, -1, 1)) * DEG; e.cap = angle360(atan2(e.av.z, e.av.x) * DEG); e.gite = atan2(-e.dr.y, e.ht.y) * DEG;
+}
+inline double point(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline void preparer(double dt) {
+	Etat& e = A.e; e.dt = dt; e.t += dt; Vec r = e.vs - e.vent; e.vb = {point(r, e.av), point(r, e.ht), point(r, e.dr)};
+	e.tas = sqrt(point(r, r)); e.mach = e.tas / std::max(200.0, e.son); e.q = 0.5 * e.rho * e.tas * e.tas;
+	e.alpha = e.tas > 1 ? atan2(-e.vb.y, e.vb.x) : 0; e.beta = e.tas > 1 ? asin(borner(e.vb.z / e.tas, -1, 1)) : 0;
+	double qc = e.p * (pow(1 + 0.2 * e.mach * e.mach, 3.5) - 1); e.cas = 340.294 * sqrt(5 * (pow(qc / 101325 + 1, 2 / 7.0) - 1)); if (fabs(e.alpha) > 1.2 && e.tas < 30) e.cas = 0;
+	e.sol = sqrt(e.vs.x * e.vs.x + e.vs.z * e.vs.z); e.vz = e.vs.y; e.pente = atan2(e.vz, std::max(e.sol, 5.0)) * DEG; if (e.sol > 1) e.route = angle360(atan2(e.vs.z, e.vs.x) * DEG); else e.route = e.cap;
+	static Vec va; static int p = -1; if (p != partie) { p = partie; va = e.vs; } Vec ac = (e.vs - va) * (1 / dt); va = e.vs; ac.y += G0; e.nz = filtre(e.nz, borner(point(ac, e.ht) / G0, -3, 6), 0.08, dt);
+	ac.y -= G0; e.a.x = filtre(e.a.x, borner(point(ac, e.av), -20, 20), 0.15, dt);
+}
+inline void systemes(double dt) {
+	Etat& e = A.e; static double gele = 0; static int p = -1; if (p != partie) { p = partie; gele = 0; poste_pret = false; }
+	if (A.fige) {
+		gele += dt; poste_pret = LIRE("POSTE_PRET") > 0.5;
+		if (poste_pret || (gele > 25 && e.t > 25)) { A.fige = false; poste_pret = true; if (A.depart == 1) for (int i : {0, 1}) A.levier[i] = 0; if (A.gaz_axe[0] >= 0) {} repos_consignes(); }
+	}
+	if (equilibre_a_faire && e.tas > 60) { equilibrer(); equilibre_a_faire = false; }
+	bool s = susp_connue ? (A.sol_g || A.sol_d) : e.hsol < 0.25 && A.jambe[1] > 0.5; A.sol = s;
+	if (s) { A.t_sol += dt; A.t_vol = 0; } else { A.t_vol += dt; A.t_sol = 0; }
+	for (double& v : A.vroue) if (!susp_connue) v = s ? e.sol : v * 0.99;
+	entrees(dt); electrique(dt); hydraulique(dt); carburant(dt); air(dt); moteurs(dt); feux(dt); givre(dt); pilote(dt); commandes(dt); train(dt); alertes(dt); voix(dt);
+	static double att = 0; if ((att -= dt) <= 0) { att = 0.018; sorties(); }
+}
+inline void simuler(double dt) {                  // forces et moments, puis systèmes
+	forces.clear(); moment = {}; preparer(dt); systemes(dt); aero(dt); poussees();
+}

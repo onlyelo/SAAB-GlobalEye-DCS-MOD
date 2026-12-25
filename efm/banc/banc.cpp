@@ -1,0 +1,97 @@
+// Banc d'essai hors jeu : fait voler l'avion avec le même code que dans DCS et imprime les chiffres à comparer aux valeurs attendues.
+#include "../src/systeme.h"
+#include <map>
+Avion A; Pilote P; std::vector<Force> forces; Vec moment; int partie = 0; bool poste_pret = false, equilibre_a_faire = false, susp_connue = false; Tableau* tableau = nullptr;
+struct Faux : Tableau {
+	struct Val { double v = 0; std::string s; }; std::map<std::string, Val> t;
+	void* prendre(const char* n) override { return &t[n]; }
+	double lire(void* h) override { return ((Val*)h)->v; }
+	void ecrire(void* h, double v) override { ((Val*)h)->v = v; }
+	void ecrire(void* h, const char* v) override { ((Val*)h)->s = v; }
+} F;
+static void met(const std::string& n, double v) { F.t[n].v = v; }
+static void cde(const std::string& n, double v) { met("CDE_" + n, v); }
+static void clic(const std::string& n, int k = 1) { F.t["NB_" + n].v += k; }
+static double val(const std::string& n) { return F.t[n].v; }
+static std::string cas() { std::string s; for (int i = 1; i <= LIGNES_CAS; i++) { auto n = std::to_string(i); if (F.t["CAS_N" + n].v > 0) s += "[" + std::to_string((int)F.t["CAS_N" + n].v) + "]" + F.t["CAS_T" + n].s + " "; } return s; }
+
+// ---- monde simplifié
+static double q[4] = {1, 0, 0, 0}, sol_y = 0, disa = 0; static Vec wv; static double rebond = 0;
+static void atmosphere(double h) { Etat& e = A.e; double T = h < 11000 ? 288.15 - 0.0065 * h : 216.65, p = h < 11000 ? 101325 * pow(1 - 0.0065 * h / 288.15, 5.25588) : 22632 * exp(-(h - 11000) / 6341.6); T += disa; e.temp = T; e.p = p; e.rho = p / 287.05 / T; e.son = sqrt(1.4 * 287.05 * T); e.alt = h; }
+static Vec monde(Vec b) { Etat& e = A.e; return e.av * b.x + e.ht * b.y + e.dr * b.z; }
+static void pas(double dt) {
+	Etat& e = A.e; atmosphere(e.pos.y); e.masse = MASSE_VIDE + total_carb(); e.cg = {-0.18, -0.15, 0}; e.I = {5.5e5, 1.6e6, 1.15e6};
+	etat_quaternion(q[1], q[2], q[3], q[0]); e.hsol = e.pos.y + Y_ROUES * e.ht.y - sol_y; e.w = wv;
+	simuler(dt);
+	Vec f, m = moment; for (auto& k : forces) { f = f + k.f; m = m + croix(k.pos - e.cg, k.f); }
+	Vec w = monde(f); w.y -= e.masse * G0;
+	// trois roues
+	const Vec R[3] = {{12.02, -2.88, 0}, {-1.223, -2.891, -1.846}, {-1.223, -2.891, 1.846}}; const double K[3] = {4.5e5, 1.15e6, 1.15e6};
+	bool c[3]; for (int i = 0; i < 3; i++) {
+		Vec p = monde(R[i]); double y = e.pos.y + p.y, enf = sol_y - y; c[i] = enf > 0 && A.jambe[i] > 0.9; A.susp[i] = c[i] ? enf : 0; if (!c[i]) { A.vroue[i] *= 0.999; continue; }
+		Vec v = e.vs + monde(croix(e.w, R[i] - e.cg)); double n = std::max(0.0, K[i] * enf - K[i] * 0.16 * v.y);
+		double a = i ? 0 : A.roue * RAD; Vec av = monde({cos(a), 0, sin(a)}), la = monde({-sin(a), 0, cos(a)}); double vx = point(v, av), vz = point(v, la); A.vroue[i] = vx;
+		double fx = -n * (0.018 + (i ? 0.45 * A.frein[i - 1] : 0)) * borner(vx * 3, -1, 1), fz = -n * 0.7 * borner(vz * 1.2, -1, 1);
+		Vec ff = av * fx + la * fz; ff.y = n; w = w + ff; Vec fb{point(ff, e.av), point(ff, e.ht), point(ff, e.dr)}; m = m + croix(R[i] - e.cg, fb);
+	}
+	susp_connue = true; A.sol_av = c[0]; A.sol_g = c[1]; A.sol_d = c[2];
+	e.vs = e.vs + w * (dt / e.masse); e.pos = e.pos + e.vs * dt;
+	Vec Iw{e.I.x * wv.x, e.I.y * wv.y, e.I.z * wv.z}, g = croix(wv, Iw); wv = wv + Vec{(m.x - g.x) / e.I.x, (m.y - g.y) / e.I.y, (m.z - g.z) / e.I.z} * dt;
+	double* a = q; double d[4] = {-a[1] * wv.x - a[2] * wv.y - a[3] * wv.z, a[0] * wv.x + a[2] * wv.z - a[3] * wv.y, a[0] * wv.y - a[1] * wv.z + a[3] * wv.x, a[0] * wv.z + a[1] * wv.y - a[2] * wv.x};
+	double s = 0; for (int i = 0; i < 4; i++) { a[i] += d[i] * dt / 2; s += a[i] * a[i]; } s = sqrt(s); for (int i = 0; i < 4; i++) a[i] /= s;
+}
+static void ligne(const char* t = "") {
+	Etat& e = A.e; printf("%7.1fs %-10s alt %6.0fft vs %6.0f cas %4.0f M%.2f | ass %5.1f gite %6.1f cap %5.1f aoa %4.1f nz %.2f | prof %5.1f stab %4.1f gau %5.1f dir %5.1f | n1 %5.1f/%5.1f lev %.2f ff %5.0f | v%2.0f t%.1f %s/%s/%s\n", e.t, t, e.pos.y * FT, e.vz * FT * 60, e.cas * KT, e.mach, e.assiette, e.gite, e.cap, e.alpha * DEG, e.nz, A.prof, A.stab, A.gau, A.dir, A.m[0].n1, A.m[1].n1, A.levier[0], A.conso * 3600, A.volets, A.jambe[1], F.t["S_FMA_LAT"].s.c_str(), F.t["S_FMA_VER"].s.c_str(), F.t["S_FMA_AT"].s.c_str());
+}
+static void vole(double duree, double chaque = 0, const char* t = "") { double fin = A.e.t + duree, pro = A.e.t + chaque; while (A.e.t < fin) { pas(0.006); if (chaque && A.e.t >= pro) { pro += chaque; ligne(t); } } }
+static void positions_chaud() {
+	for (auto n : {"BATTERIE_AV", "BATTERIE_AR", "GENERATEUR_1", "GENERATEUR_2", "GENERATEUR_3", "GENERATEUR_4", "MOTEUR_G_MARCHE", "MOTEUR_D_MARCHE", "SERVITUDE_MISSION", "DEGIVRAGE_SONDES"}) cde(n, 1);
+	for (auto n : {"POMPE_CARB_G", "POMPE_CARB_D", "POMPE_HYD_1B", "POMPE_HYD_2B", "POMPE_HYD_3A", "POMPE_HYD_3B", "NOSE_STEER", "TRANSFERT_CARB", "AIR_MOTEUR_G", "AIR_MOTEUR_D", "AIR_APU", "INTERCOMMUNICATION", "CONDITIONNEMENT_G", "CONDITIONNEMENT_D"}) cde(n, 0.1);
+	cde("APU_MARCHE", -1); cde("TEMP_POSTE", 0.4); cde("TEMP_MISSION", 0.4); cde("TEMP_ARRIERE", 0.4);
+}
+static void depart(int d, double alt, double v, double carb, double cap = 0) {
+	F.t.clear(); tableau = &F; A = Avion(); repartir(carb); remise_a_zero(d); Etat& e = A.e; wv = {}; double c = -cap * RAD / 2; q[0] = cos(c); q[1] = 0; q[2] = sin(c); q[3] = 0;
+	e.pos = {0, d == 2 ? alt : sol_y + 2.76, 0}; e.vs = {v * cos(cap * RAD), 0, v * sin(cap * RAD)}; e.route = cap; positions_chaud(); if (d == 0) for (auto& k : F.t) if (k.first.rfind("CDE_", 0) == 0 && k.second.v == 1) k.second.v = 0; if (d == 0) for (auto n : {"POMPE_CARB_G", "POMPE_CARB_D", "POMPE_HYD_1B", "POMPE_HYD_2B", "POMPE_HYD_3A", "POMPE_HYD_3B"}) cde(n, 0);
+	if (d == 2) cde("LEVIER_TRAIN", 1); vole(1.5); met("POSTE_PRET", 1); vole(0.5);
+}
+static void titre(const char* t) { printf("\n=== %s\n", t); }
+
+static void essai_palier() {
+	titre("Palier mains libres, 8200 ft, 150 m/s"); depart(2, 2500, 150, 9000); ligne("debut"); vole(60, 20, "libre"); A.m_rou = 0.3; vole(3, 1, "manche R"); A.m_rou = 0; vole(6, 3, "relache"); A.m_tan = 0.3; vole(3, 1, "cabrer"); A.m_tan = 0; vole(20, 5, "relache"); printf("CAS: %s\n", cas().c_str());
+	titre("Dissymetrie : palonnier puis relache"); depart(2, 2500, 150, 9000); A.yd = 0; A.m_lac = 0.5; vole(3, 1, "palonnier"); A.m_lac = 0; vole(15, 3, "sans YD");
+}
+static void essai_pa() {
+	titre("PA : altitude, cap, vitesse"); depart(2, 2500, 150, 9000); clic("PA_AP"); vole(1); clic("PA_ALT_HOLD"); clic("PA_AT"); clic("PA_HDG_SEL"); vole(20, 10, "ALT"); clic("PA_HDG", 90); vole(60, 10, "virage 90"); clic("PA_SPD", -50); vole(70, 15, "-50 kt");
+	titre("Montee FLC vers FL350, puis Mach"); clic("PA_SPD", 60 + 280 - 250); clic("PA_ALT", 350 - (int)lround(P.alt / 100)); clic("PA_FLC"); P.vit = 280; for (int i = 0; i < 30 && A.e.pos.y * FT < 34990; i++) { vole(60, 60, "FLC"); if (!P.en_mach && A.e.mach > 0.78) { P.mach = 0.8; P.en_mach = true; } } vole(300, 60, "croisiere"); printf("CAS: %s\n", cas().c_str()); printf("cabine %.0f ft, dp %.1f\n", A.cab_alt * FT, A.cab_dp);
+	titre("Descente VS -2000 vers 10000 ft"); clic("PA_ALT", -250); clic("PA_VS"); vole(0.1); P.vs = -2000; P.en_mach = false; P.vit = 270; for (int i = 0; i < 30 && A.e.pos.y * FT > 10100; i++) vole(60, 120, "VS"); vole(60, 30, "capture");
+}
+static void essai_decollage() {
+	titre("Decollage 34 t, volets 16"); depart(1, 0, 0, 8000); cde("LEVIER_VOLETS", 0.6667); vole(15); cde("FREIN_PARC", 0); printf("V1 %.0f VR %.0f V2 %.0f  CAS: %s\n", val("S_V1"), val("S_VR"), val("S_V2"), cas().c_str()); double x0 = A.e.pos.x, t0 = A.e.t;
+	A.levier[0] = A.levier[1] = 1; while (A.e.cas * KT < val("S_VR") && A.e.t < t0 + 90) pas(0.006); ligne("rotation"); printf("roulement %.0f m en %.0f s\n", A.e.pos.x - x0, A.e.t - t0); double t1 = A.e.t;
+	while (A.e.t < t1 + 12) { A.m_tan = borner((10 - A.e.assiette) * 0.06 - A.e.w.z * DEG * 0.05, -0.6, 0.6); pas(0.006); } ligne("+12s"); printf("envol a %.0f m\n", A.e.pos.x - x0);
+	cde("LEVIER_TRAIN", 1); for (double f = A.e.t + 20; A.e.t < f;) { A.m_tan = borner((9 - A.e.assiette) * 0.06 - A.e.w.z * DEG * 0.05, -0.6, 0.6); pas(0.006); } A.m_tan = 0; ligne("train"); clic("PA_AP"); vole(0.1); P.vit = 200; P.alt = 5000; clic("PA_FLC"); clic("PA_AT"); vole(30, 10, "PA"); cde("LEVIER_VOLETS", 0); vole(60, 20, "rentre"); printf("CAS: %s\n", cas().c_str());
+}
+static void essai_ils() {
+	titre("Approche ILS puis arrondi manuel, 31 t"); depart(2, 760, 85, 5000, 20); double xs = 0, dist = 0; auto balise = [&] { Etat& e = A.e; xs = 20000; double dx = xs - e.pos.x, dz = 0 - e.pos.z, d = sqrt(dx * dx + dz * dz); dist = d; met("ILS_VU", 1); met("ILS_CAP", 0); met("ILS_LOC", atan2(e.pos.z - 0, dx + 3000) * DEG); met("ILS_DIST", d); met("ILS_GS", atan2(e.pos.y - 15 + 15, d) * DEG - 3); };
+	A.e.pos.z = -1500; clic("PA_AP"); vole(0.1); clic("PA_ALT_HOLD"); clic("PA_AT"); P.vit = 160; clic("PA_HDG_SEL"); vole(0.1); P.cap = 20; balise(); vole(0.1); clic("PA_APPR"); cde("LEVIER_VOLETS", 0.6667); double pr = 0; bool f1 = false;
+	while (A.e.t < 400 && !A.sol) { balise(); if (dist < 13000 && !f1) { f1 = true; cde("LEVIER_TRAIN", 0); cde("LEVIER_VOLETS", 1); P.vit = round(val("S_VREF") + 5); }
+		if (P.ap && A.e.hsol < 60) { clic("PA_AP"); ligne("PA coupe"); printf("ecart axe %.1f m\n", A.e.pos.z); }
+		if (!P.ap && A.e.hsol < 60) { double b = A.e.hsol > 9 ? -3 : -0.5 - A.e.hsol * 0.15; A.m_tan = borner((b - A.e.pente) * 0.09 - A.e.w.z * DEG * 0.09, -0.6, 0.7); A.m_rou = borner(-A.e.gite * 0.05, -0.3, 0.3); if (A.e.hsol < 6) { P.at = false; A.levier[0] = A.levier[1] = 0; } }
+		pas(0.006); if (A.e.t > pr) { pr = A.e.t + 15; ligne("ILS"); } }
+	ligne("touche"); double xt = A.e.pos.x; printf("vz %.1f m/s\n", A.e.vz); A.m_rou = 0; A.m_tan = 0; cde("AUTOBRAKE", 0.2); cde("INVERSEUR_G", 1); cde("INVERSEUR_D", 1); A.levier[0] = A.levier[1] = 0; double t = A.e.t; vole(3); ligne("roule"); printf("spoilers %.1f\n", A.sol_spo); while (A.e.sol > 1 && A.e.t < t + 90) { if (A.e.t > t + 2 && A.e.sol > 30) A.levier[0] = A.levier[1] = 0; pas(0.006); } ligne("arret"); printf("distance %.0f m en %.0f s, freins %.0f C, spoilers %.1f\nCAS: %s\n", A.e.pos.x - xt, A.e.t - t, A.frein_t[0], A.sol_spo, cas().c_str());
+}
+static void essai_froid() {
+	titre("Demarrage a froid"); depart(0, 0, 0, 8000); auto dit = [&](const char* t) { printf("%5.0fs %-14s apu %3.0f bat %.1fV ac%d%d%d%d dc%d%d s%d hyd %3.0f %3.0f %3.0f air %2.0f %2.0f  n2 %4.1f %4.1f itt %3.0f %3.0f | %s\n", A.e.t, t, A.apu, A.volt_bat, A.ac[0], A.ac[1], A.ac[2], A.ac[3], A.dc[0], A.dc[1], A.dc_sec, A.hyd[0], A.hyd[1], A.hyd[2], A.air[0], A.air[1], A.m[0].n2, A.m[1].n2, A.m[0].itt, A.m[1].itt, cas().c_str()); };
+	dit("froid"); cde("BATTERIE_AV", 1); cde("BATTERIE_AR", 1); vole(3); dit("batteries"); cde("APU_MARCHE", 1); vole(0.5); cde("APU_MARCHE", 0); vole(40); dit("apu"); cde("GENERATEUR_APU", 1); vole(2); dit("gen apu"); for (auto n : {"POMPE_CARB_G", "POMPE_CARB_D", "POMPE_HYD_1B", "POMPE_HYD_2B", "POMPE_HYD_3A", "POMPE_HYD_3B"}) cde(n, 0.1); vole(3);
+	for (auto s : {"D", "G"}) { std::string c = s; clic("DEMARRAGE_" + c); vole(9); cde("MOTEUR_" + c + "_MARCHE", 1); vole(11); dit("pendant"); vole(25); dit("moteur"); } for (int i = 1; i < 5; i++) cde("GENERATEUR_" + std::to_string(i), 1); cde("NOSE_STEER", 0.1); vole(5); cde("APU_MARCHE", -1); cde("GENERATEUR_APU", 0); vole(20); dit("pret");
+}
+static void essai_pannes() {
+	titre("Panne moteur droit en croisiere, PA et automanette"); depart(2, 6000, 180, 9000); clic("PA_AP"); vole(.1); clic("PA_ALT_HOLD"); clic("PA_AT"); vole(20); panne("moteur_d"); vole(60, 10, "1 moteur"); printf("CAS: %s\n", cas().c_str());
+	titre("Deux moteurs eteints"); A.m[0].sante = 0; vole(40, 10, "plane"); printf("rat %.1f hyd %.0f %.0f %.0f bat %.2f CAS: %s\n", A.rat, A.hyd[0], A.hyd[1], A.hyd[2], A.bat[0], cas().c_str());
+	titre("Decrochage lisse, moteurs reduits"); depart(2, 4000, 110, 9000); A.levier[0] = A.levier[1] = 0; double h = 4000; double pr = 0; for (double f = A.e.t + 60; A.e.t < f;) { A.m_tan = borner((h - A.e.pos.y) * 0.01 - A.e.vz * 0.03 + 0.05, -0.5, 1); pas(0.006); if (A.e.t > pr) { pr = A.e.t + 5; ligne(A.pousseur ? "POUSSE" : "ralentit"); } } printf("vsw %.0f alpha max %.1f\n", val("S_VSW"), A.alpha_max);
+}
+static void essai_vitesses() {
+	titre("Croisieres equilibrees"); for (auto c : {std::pair<double, double>{10668, 0.8}, {12497, 0.85}, {13716, 0.82}, {3048, 0.45}}) for (double m : {38000., 32000.}) { depart(2, c.first, c.second * (c.first > 11000 ? 295.07 : 340.29 * sqrt(1 - 0.0065 * c.first / 288.15)), m - MASSE_VIDE); clic("PA_AP"); vole(.1); clic("PA_ALT_HOLD"); clic("PA_AT"); P.en_mach = true; P.mach = c.second; vole(90); printf("FL%.0f M%.2f %2.0ft : ff %4.0f kg/h, n1 %.0f, lev %.2f, aoa %.1f, ass %.1f, stab %.1f, alpha max %.1f\n", A.e.pos.y * FT / 100, A.e.mach, A.e.masse / 1000, A.conso * 3600, A.m[0].n1, A.levier[0], A.e.alpha * DEG, A.e.assiette, A.stab, A.alpha_max); }
+}
+int main(int n, char** v) { std::string q = n > 1 ? v[1] : "tout"; auto t = [&](const char* s) { return q == "tout" || q == s; };
+	if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("croisiere")) essai_vitesses(); }
