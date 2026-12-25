@@ -1,6 +1,7 @@
 -- Mise en page des consoles opérateur, partagée par le calcul (Systems/operateurs.lua) et le dessin (Ecrans/operateur.lua). Pixels.
 OP = {
 	cx = 410, cy = 432, r = 330,       -- carte : centre et rayon de la portée
+	touche = 26,                       -- curseur : une piste à moins de tant de pixels est choisie
 	vue = 280,                         -- page tourelle des pilotes (dessin) : demi-côté du champ
 	petite = {x = 776, y = 628, l = 160}, -- petite image
 	image = {x = 492, y = 413, l = 468, h = 351}, -- page tourelle des postes : centre, demi-largeur et demi-hauteur de l'image 4:3

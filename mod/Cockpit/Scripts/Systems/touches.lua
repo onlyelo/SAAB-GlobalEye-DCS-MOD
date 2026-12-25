@@ -190,6 +190,8 @@ for k, n in ipairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PREC
 	local id = device_commands["T_OP_"..n]
 	if id then OPERATEUR[id] = k GetSelf():listen_command(id) end
 end
+-- Cartes (pages 1, 2 et 5) : Z Q S D déplacent le curseur, A E changent la portée, T piste suivante, F y envoie la caméra. Écoute (page 3) : T et F seulement.
+local SUR_CARTE = {[3] = 3, [10] = 10, [11] = 2, [12] = 1}
 -- Page tourelle affichée : les touches de vol servent à la caméra (Z Q S D bouger, A E zoomer, R changer de voie, C petite image, V échanger, T piste suivante, F suivre la piste). Ailleurs, elles gardent leur rôle.
 local EO, tenues, poste_eo = {T_FREIN = {0, 1}, T_EO_BAS = {0, -1}, T_PA = {-1, 0}, T_EO_DROITE = {1, 0}, T_EO_ZOOM_PLUS = 11, T_EO_ZOOM_MOINS = 12, T_EO_VOIE = 22, T_EO_INCRUSTER = 27, T_EO_ECHANGER = 28, T_EO_PISTE = 3, T_VOLETS_PLUS = 10}, {}, nil
 local SENS = {["-1,0"] = 13, ["1,0"] = 14, ["0,1"] = 15, ["0,-1"] = 16, ["-1,1"] = 18, ["1,1"] = 19, ["-1,-1"] = 20, ["1,-1"] = 21}
@@ -197,7 +199,9 @@ local EO_ID = {}
 for nom, x in pairs(EO) do EO_ID[device_commands[nom]] = {nom, x} if nom:find("^T_EO") then GetSelf():listen_command(device_commands[nom]) end end
 local function camera(e, v) -- vrai si la touche a servi à la caméra
 	local nom, x, poste = e[1], e[2], get_player_crew_index() - 1
-	local ici = poste >= 1 and poste <= 5 and h("PAGE_OP"..poste):get() == 4
+	local pg = poste >= 1 and poste <= 5 and tonumber(h("PAGE_OP"..poste):get()) or 0
+	local ici = pg > 0 and (pg ~= 3 or x == 3 or x == 10)
+	if ici and pg ~= 4 and type(x) == "number" then x = SUR_CARTE[x] or 0 end
 	if v > 0.5 and not ici or v <= 0.5 and not tenues[nom] then return nom:find("^T_EO") or v <= 0.5 and nom == "T_PA" end
 	if v > 0.5 then poste_eo = "OP"..poste.."_RAD_CANAL_APPUI" end
 	if type(x) == "number" then

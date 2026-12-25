@@ -9,7 +9,7 @@ CAMERA_BOULE = {
 	gains	= {{1.5, 4, 12}, {3, 12, 60}},	-- luminosité +1 à +3, par voie : lumière multipliée
 	contraste_nuit = 2,	-- image brute : un fort contraste écrase les tons sombres
 	voies	= {"DAY TV", "LOW LIGHT"},	-- couleurs ; vert monochrome (pas d'infrarouge : le jeu n'ouvre pas sa chaleur aux mods, et Luke ne veut pas d'unités dessinées)
-	oeil	= {gauche = 0.05, haut = 0.08},	-- œil par rapport à la place (EyePoint de mod/Views.lua, siège tourné vers la gauche), corrigé dans Systems/boule.lua
+	oeil	= {gauche = 0, haut = 0},	-- œil par rapport à la place (EyePoint de mod/Views.lua, siège tourné vers la gauche), corrigé dans Systems/boule.lua
 	proche	= 400,	-- distance depuis l'œil reflété : l'avion lui-même reste hors de l'image
 }
 function CAMERA_BOULE.longueur(champ) return math.min(1, CAMERA_BOULE.largeur / (2 * math.tan(math.rad(champ) / 2)) / CAMERA_BOULE.bras) end

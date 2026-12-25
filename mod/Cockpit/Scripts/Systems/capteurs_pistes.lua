@@ -10,7 +10,19 @@ local function loin(p) return math.sqrt((p.x - ici.x) ^ 2 + (p.z - ici.z) ^ 2) e
 function F.prevoir(p, t) local d = t - p.t return p.x + p.vx * d, p.z + p.vz * d, p.alt + p.va * d end
 function F.par_numero(n) for k = 1, MAX do if cases[k] and cases[k].num == n then return cases[k] end end end
 
+-- point regardé par la tourelle : les véhicules autour passent avant les autres
+local function interet(p) local r = F.regard return r and math.min(loin(p), 8 * math.sqrt((p.x - r.x) ^ 2 + (p.z - r.z) ^ 2)) or loin(p) end
 local function place_libre(d)
+	if d.unite and d.cat == 3 then -- véhicules : quelques places seulement, les moins utiles laissent la leur
+		local n, k, l = 0, nil, interet(d) * 1.2
+		for i = 1, MAX do local p = cases[i] if p and p.cat == 3 then
+			n = n + 1
+			if not p.manuel and not p.suivie and p.id ~= 3 and interet(p) > l then k, l = i, interet(p) end
+		end end
+		if n >= RADAR_SOL.pistes then return k end
+		for i = 1, MAX do if not cases[i] then return i end end
+		return k
+	end
 	for k = 1, MAX do if not cases[k] then return k end end
 	-- tout est plein : la piste la plus lointaine laisse sa place, sauf si elle est suivie, hostile ou classée à la main
 	local k, l = nil, math.sqrt((d.x - ici.x) ^ 2 + (d.z - ici.z) ^ 2) * 1.1
@@ -18,14 +30,25 @@ local function place_libre(d)
 	return k
 end
 
+function F.voisine(d, porte) -- avion connu le plus proche de cet écho
+	local choix
+	for k = 1, MAX do local p = cases[k] if p and p.cat == 1 then
+		local x, z = F.prevoir(p, d.t)
+		local e = math.sqrt((x - d.x) ^ 2 + (z - d.z) ^ 2)
+		if e < porte then choix, porte = p, e end
+	end end
+	return choix
+end
 -- d.libre : écho daté du radar du jeu, qui repasse plusieurs fois par balayage ; 0,5 s au moins entre deux échos du même avion.
 -- tour : numéro du balayage. Une piste ne reçoit qu'une détection par balayage d'un même capteur : deux avions proches gardent deux pistes.
 function F.detecter(d, capteur, tour)
 	local choix, note
-	for k = 1, MAX do
+	if d.unite then for k = 1, MAX do local p = cases[k] if p and p.unite == d.unite then if p.tour[capteur] == tour then return p end choix = p end end end -- unité connue : sa piste, sans hésiter
+	local connue = choix
+	for k = 1, connue and 0 or MAX do
 		local p = cases[k]
 		local neuf = p and (d.libre and (not p.src[capteur] or d.t - p.src[capteur] > 0.5) or not d.libre and p.tour[capteur] ~= tour)
-		if neuf and (not d.cat or not p.cat_sure or d.cat == p.cat) then
+		if neuf and not (d.unite and p.unite) and (not d.cat or not p.cat_sure or d.cat == p.cat) then
 			local dt = math.max(0, d.t - p.t)
 			local x, z = F.prevoir(p, d.t)
 			local e = math.sqrt((x - d.x) ^ 2 + (z - d.z) ^ 2)
@@ -41,11 +64,13 @@ function F.detecter(d, capteur, tour)
 	if not p then
 		local k = place_libre(d)
 		if not k then return end
-		p = {num = nouveau_numero(), x = d.x, z = d.z, alt = d.alt, t = d.t, vx = 0, vz = 0, va = 0, cat = d.cat or 1, cat_sure = d.cat_sure, id = 1, src = {}, tour = {}, ne = d.t}
+		p = {num = nouveau_numero(), x = d.x, z = d.z, alt = d.alt, t = d.t, vx = d.vx or 0, vz = d.vz or 0, va = 0, cat = d.cat or 1, cat_sure = d.cat_sure, id = 1, src = {}, tour = {}, ne = d.t}
 		cases[k] = p
 	else
 		local dt = d.t - p.t
-		if dt > 0.9 then
+		if d.unite then -- la passerelle donne position et vitesse exactes
+			if dt > 0 then p.x, p.z, p.alt, p.vx, p.vz, p.va, p.t, p.vitesse_connue = d.x, d.z, d.alt, d.vx, d.vz, 0, d.t, true end
+		elseif dt > 0.9 then
 			local x, z, alt = F.prevoir(p, d.t)
 			local a, b = p.vitesse_connue and 0.8 or 1, p.vitesse_connue and 0.5 or 1
 			p.x, p.z, p.alt = x + a * (d.x - x), z + a * (d.z - z), alt + 0.5 * (d.alt - alt)
@@ -60,7 +85,9 @@ function F.detecter(d, capteur, tour)
 		end
 	end
 	p.tour[capteur], p.src[capteur], p.cle = tour, d.t, d.cle
-	if d.nom then p.nom = d.nom end
+	if d.unite then p.unite, p.noms, p.groupe = d.unite, d.noms, d.nombre end
+	if d.nom then p.nom = d.nom end -- type certain ; nom_esm : type supposé d'après son radar
+	p.nom_esm = p.nom_esm or d.nom_esm
 	if d.ami ~= nil then p.reponse = d.ami end -- réponse IFF possible : lue seulement quand on interroge
 	p.vrai_nom = d.vrai_nom or p.vrai_nom
 	return p

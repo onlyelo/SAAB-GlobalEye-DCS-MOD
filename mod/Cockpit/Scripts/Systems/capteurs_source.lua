@@ -57,7 +57,7 @@ local function source_du_jeu()
 				if not e then
 					local x, z, alt = S.placer(a, nombre(c.e), r, autrefois(t - age, moi))
 					e = {cle = cle, x = x, z = z, alt = alt, t = t - age, libre = true}
-					for _, o in pairs(echos) do if math.abs(o.t - e.t) < 0.3 and math.abs(o.x - x) + math.abs(o.z - z) < 400 then e.double = true end end -- touché deux fois au même passage
+					for _, o in pairs(echos) do if math.abs(o.t - e.t) < 0.3 and math.abs(o.x - x) + math.abs(o.z - z) < 400 + 0.015 * r then e.double = true end end -- touché deux fois au même passage
 					echos[cle] = e
 				end
 				e.nom = texte(c.nom)

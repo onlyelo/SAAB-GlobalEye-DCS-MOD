@@ -94,7 +94,16 @@ OPE.SetCommand(cmd.OP2_AUD_ALERTE, 0) passer(0.5) voir("alerte finie", v("ALERTE
 place = 2 -- poste 1
 touche("PORTEE_PLUS") voir("touche : portée", v("OPS1_PORTEE"), 240) touche("PORTEE_MOINS") touche("PISTE_SUIVANTE") voir("touche : piste", v("OPS1_SEL"), 102)
 touche("AMI") voir("touche : ami", v("ORD_ID"), 2) touche("IFF") voir("touche : IFF", v("ORD_IFF"), 2) touche("TOURELLE_PISTE") voir("touche : tourelle asservie", v("ORD_TUR_PISTE"), 102) touche("TOURELLE_PISTE") voir("touche : tourelle lâchée", v("ORD_TUR_PISTE"), 0)
-TOU.SetCommand(cmd.T_OP_TOURELLE_G, 1) passer(2) voir("touche tenue", v("ORD_TUR_AZ"), -1) TOU.SetCommand(cmd.T_OP_TOURELLE_G, 0) passer(0.2) voir("touche relâchée", v("ORD_TUR_AZ"), 0)
+-- curseur des cartes : Q S D Z ou Maj droite + flèches
+poser("OPS1_SEL", 0) local pa = v("NB_ENT_AP") or 0
+TOU.SetCommand(cmd.T_EO_DROITE, 1) passer(0.5) voir("curseur montré", v("OPS1_CUR"), 1) voir("curseur vers la droite", v("OPS1_CX") > 20, true) voir("la caméra ne bouge pas", v("ORD_TUR_AZ"), 0) voir("curseur dessiné", v("EOP1_CUR"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 0) passer(0.2) local cx = v("OPS1_CX") passer(1) voir("curseur arrêté", v("OPS1_CX"), cx)
+TOU.SetCommand(cmd.T_PA, 1) passer(0.2) TOU.SetCommand(cmd.T_PA, 0) passer(0.2) voir("curseur à gauche, sans pilote auto", (v("NB_ENT_AP") or 0) == pa and v("OPS1_CX") < cx, true)
+poser("OPS1_CX", 200) poser("OPS1_CY", 100) passer(0.5) TOU.SetCommand(cmd.T_VOLETS_PLUS, 1) TOU.SetCommand(cmd.T_VOLETS_PLUS, 0) passer(0.3) voir("point du sol envoyé à la caméra", v("ORD_TUR_POINT"), 1)
+voir("point : au sud-est de l'avion", v("ORD_TUR_PY") < 0 and v("ORD_TUR_PX") < 0, true) voir("point : distance", math.sqrt(v("ORD_TUR_PX") ^ 2 + v("ORD_TUR_PY") ^ 2) / 1852, math.sqrt(50000) / 330 * 160)
+poser("OPS1_CX", 165) poser("OPS1_CY", 14) TOU.SetCommand(cmd.T_OP_TOURELLE_H, 1) passer(0.1) TOU.SetCommand(cmd.T_OP_TOURELLE_H, 0) passer(0.2) voir("toucher une piste la choisit", v("OPS1_SEL"), 102)
+TOU.SetCommand(cmd.T_VOLETS_PLUS, 1) TOU.SetCommand(cmd.T_VOLETS_PLUS, 0) passer(0.2) voir("F : caméra sur la piste du curseur", v("ORD_TUR_PISTE"), 102) TOU.SetCommand(cmd.T_VOLETS_PLUS, 1) TOU.SetCommand(cmd.T_VOLETS_PLUS, 0) passer(0.2) voir("F encore : lâchée", v("ORD_TUR_PISTE"), 0)
+passer(21) voir("curseur caché après 20 s", v("OPS1_CUR"), 0)
+place = 5 poser("PST1_IDENT", 1) poser("PST1_NOM", "Su-27") passer(0.5) voir("type supposé : point d'interrogation", v("EOP4_L2NOM"), "Su-27?") poser("PST1_IDENT", 0) poser("PST1_NOM", "UNK")
 -- caméra : touches directes, seulement au poste et sur la page tourelle
 place = 5 local vol = v("NB_ENT_AP") or 0 TOU.SetCommand(cmd.T_FREIN, 1) passer(0.3) voir("caméra : haut", v("ORD_TUR_SITE"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 1) passer(0.3) voir("caméra : en biais", v("ORD_TUR_AZ") + v("ORD_TUR_SITE"), 2)
 TOU.SetCommand(cmd.T_FREIN, 0) passer(0.3) voir("caméra : à droite seule", v("ORD_TUR_AZ") + 10 * v("ORD_TUR_SITE"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 0) passer(0.3) voir("caméra : arrêtée", v("ORD_TUR_AZ"), 0)
@@ -150,7 +159,10 @@ do
 		local cap = math.deg(math.atan2(v("PST"..k.."_X"), v("PST"..k.."_Y")))
 		voir("ensemble : la visée est sur la piste", math.abs((cap - v("NAV_CAP") - v("TUR_AZ_FIN") + 180) % 360 - 180) < 1, true)
 	end end
-	touche("ZOOM_PLUS") voler(1) voir("ensemble : zoom", v("TUR_CHAMP"), 20) TOU.SetCommand(cmd.T_OP_TOURELLE_D, 1) voler(1) TOU.SetCommand(cmd.T_OP_TOURELLE_D, 0) voler(1) voir("ensemble : la main reprend", v("TUR_MODE"), 2)
-	touche("TOURELLE_PISTE") voler(3) voir("ensemble : suivi repris", v("TUR_MODE"), 3) touche("RADAR") voir("ensemble : mode radar", v("ORD_RADAR_MODE"), 2)
+	touche("ZOOM_PLUS") voler(1) voir("ensemble : zoom", v("TUR_CHAMP"), 20) TOU.SetCommand(cmd.T_OP_TOURELLE_D, 1) voler(1) TOU.SetCommand(cmd.T_OP_TOURELLE_D, 0) voler(1) voir("ensemble : la main reprend, puis le point du sol est tenu", v("TUR_MODE"), 4)
+	touche("TOURELLE_PISTE") voler(1) voir("ensemble : rien sous la croix", v("OPS4_MSG"), "GROUND POINT HELD")
+	touche("PISTE_SUIVANTE") touche("PISTE_PRECEDENTE") touche("TOURELLE_PISTE") voler(4) voir("ensemble : suivi repris", v("TUR_MODE"), 3)
+	touche("PISTE_SUIVANTE") local m = v("OPS4_SEL") touche("TOURELLE_PISTE") voler(4) voir("ensemble : une autre piste, sans lâcher d'abord", v("TUR_PISTE"), m)
+	touche("TOURELLE_PISTE") voler(0.4) voir("ensemble : lâchée", v("TUR_PISTE"), 0) TOU.SetCommand(cmd.T_OP_TOURELLE_PISTE, 1) TOU.SetCommand(cmd.T_OP_TOURELLE_PISTE, 0) voler(1) voir("ensemble : verrouillée à la volée", v("TUR_PISTE"), m) voir("ensemble : message", v("OPS4_MSG"), "LOCKED ON TRK "..m) touche("RADAR") voir("ensemble : mode radar", v("ORD_RADAR_MODE"), 2)
 end
 print(essais.." essais, "..fautes.." faute(s)")

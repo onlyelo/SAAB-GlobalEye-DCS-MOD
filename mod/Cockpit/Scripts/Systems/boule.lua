@@ -8,6 +8,7 @@ make_default_activity(dt)
 dofile(LockOn_Options.script_path.."camera_boule.lua")
 local rad, deg, sin, cos = math.rad, math.deg, math.sin, math.cos
 local LISSAGE = 0.15 -- secondes
+local AVANCE = 0.1 -- secondes : la direction voulue n'arrive que cinq fois par seconde, elle a donc 0,1 s de retard en moyenne
 local capteurs = get_base_data()
 local P = setmetatable({}, {__index = function(t, k) local p = get_param_handle(k) rawset(t, k, p) return p end})
 local function lire(k) return tonumber(P[k]:get()) or 0 end
@@ -39,7 +40,7 @@ function update()
 		vcap, vsite = vcap + 25 * e * dt, vsite + 25 * f * dt
 		cap, site = cap + (vcap + 10 * e) * dt, site + (vsite + 10 * f) * dt
 	else vcap, vsite, cap, site = 0, 0, cap + ecart(c - cap) * k, site + (s - site) * k end
-	local g, e = rad(cap) + capteurs.getHeading(), rad(site)
+	local g, e = rad(cap + vcap * AVANCE) + capteurs.getHeading(), rad(site + vsite * AVANCE)
 	local q, r = capteurs.getPitch(), capteurs.getRoll()
 	local a, d, h = en_avion(cos(e) * cos(g), cos(e) * sin(g), sin(e), q, r)
 	local az, el = deg(math.atan2(d, a)), deg(math.asin(math.max(-1, math.min(1, h))))

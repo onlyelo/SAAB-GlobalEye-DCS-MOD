@@ -107,15 +107,15 @@ return function(folder, _, clavier, env, res)
 	for _, t in ipairs({{"PORTEE_PLUS", "agrandir la portée de la carte", "Up", "RAlt"}, {"PORTEE_MOINS", "réduire la portée de la carte", "Down", "RAlt"},
 		{"PISTE_SUIVANTE", "piste suivante", "N", "RAlt"}, {"PISTE_PRECEDENTE", "piste précédente", "B", "RAlt"}, {"IFF", "interroger la piste (IFF)", "I", "RAlt"},
 		{"AMI", "classer la piste amie", "1", "RAlt"}, {"HOSTILE", "classer la piste hostile", "2", "RAlt"}, {"NEUTRE", "classer la piste neutre", "3", "RAlt"}, {"INCONNU", "classer la piste inconnue", "4", "RAlt"},
-		{"TOURELLE_PISTE", "tourelle : suivre la piste / lâcher", "T", "RAlt"}, {"ZOOM_PLUS", "tourelle : zoom avant", "Right", "RAlt"}, {"ZOOM_MOINS", "tourelle : zoom arrière", "Left", "RAlt"},
-		{"TOURELLE_G", "tourelle : à gauche", "Left", "RShift"}, {"TOURELLE_D", "tourelle : à droite", "Right", "RShift"}, {"TOURELLE_H", "tourelle : vers le haut", "Up", "RShift"}, {"TOURELLE_B", "tourelle : vers le bas", "Down", "RShift"},
+		{"TOURELLE_PISTE", "caméra : suivre, verrouiller sous la croix / lâcher", "T", "RAlt"}, {"ZOOM_PLUS", "tourelle : zoom avant", "Right", "RAlt"}, {"ZOOM_MOINS", "tourelle : zoom arrière", "Left", "RAlt"},
+		{"TOURELLE_G", "curseur ou caméra : à gauche", "Left", "RShift"}, {"TOURELLE_D", "curseur ou caméra : à droite", "Right", "RShift"}, {"TOURELLE_H", "curseur ou caméra : vers le haut", "Up", "RShift"}, {"TOURELLE_B", "curseur ou caméra : vers le bas", "Down", "RShift"},
 		{"RADAR", "mode du radar : air / mer / mixte", "R", "RAlt"},
 		{"CONTRASTE_PLUS", "image : plus de contraste", "C", "RAlt"}, {"CONTRASTE_MOINS", "image : moins de contraste", "X", "RAlt"}, {"LUM_PLUS", "image : plus claire", "V", "RAlt"}, {"LUM_MOINS", "image : plus sombre", "K", "RAlt"}}) do
 		ordre("T_OP_"..t[1], "Opérateur : "..t[2], 'Opérateurs', t[3], {t[4]}, 1, 0)
 	end
 	-- Au poste, page tourelle affichée : avec W (frein), A (pilote auto) et F (volets), qui changent alors de rôle (Systems/touches.lua)
 	for _, t in ipairs({{"BAS", "vers le bas", "S"}, {"DROITE", "à droite", "D"}, {"ZOOM_PLUS", "zoom avant", "E"}, {"ZOOM_MOINS", "zoom arrière", "Q"}, {"VOIE", "changer de voie (TV / basse lumière)", "R"}, {"INCRUSTER", "petite image de l'autre voie", "C"}, {"PISTE", "piste suivante (F : la suivre ou la lâcher)", "T"}, {"ECHANGER", "échanger grande et petite image", "V"}}) do
-		ordre("T_EO_"..t[1], "Caméra (page tourelle) : "..t[2], 'Opérateurs', t[3], nil, 1, 0)
+		ordre("T_EO_"..t[1], "Au poste, curseur ou caméra : "..t[2], 'Opérateurs', t[3], nil, 1, 0)
 	end
 	if not clavier then
 		for i, a in ipairs(res.axisCommands) do a.features = nil end

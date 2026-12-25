@@ -11,7 +11,7 @@ local function monde(o) -- o : objets, montage ("direct", "jeu", "essai"), monta
 	E.P, E.objets, E.temps, E.journal = P, o.objets or {}, 0, {}
 	E.LockOn_Options = {script_path = S, common_script_path = ""}
 	E.get_param_handle = function(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[n] end
-	E.dofile = function(f) local c = assert(loadfile(f)) setfenv(c, E) local a, b = c() if f:find("reglages_capteurs") then for k, v in pairs(o.reglages or {}) do E[k] = v end end return a, b end
+	E.dofile = function(f) local c = assert(loadfile(f)) setfenv(c, E) local a, b = c() if f:find("reglages_capteurs") then E.PASSERELLE.port, E.PASSERELLE.marche = 10319, o.passerelle or false for k, v in pairs(o.reglages or {}) do E[k] = v end end return a, b end
 	E.make_default_activity = function() end
 	E.GetSelf = function() return D end
 	E.log = {INFO = 1, write = function(_, _, l) E.journal[#E.journal + 1] = l end}
@@ -28,6 +28,7 @@ local function monde(o) -- o : objets, montage ("direct", "jeu", "essai"), monta
 		return y1 + (y2 - y1) * (o.montagne - x1) / (x2 - x1) > 4000
 	end
 	E.require = function(n) return n == "terrain" and relief or require(n) end
+	E.package = {cpath = "G:\\DCS World\\bin\\lua-?.dll", loadlib = package.loadlib}
 	if o.montage == "direct" then
 		E.SOURCE_CAPTEURS = {maj = function() end, emetteurs = function()
 			local l = {}
@@ -95,7 +96,7 @@ local function objet(gis, km, alt, reste) local b = {x = km * 1000 * math.cos(ma
 print("--- radars : angles morts, horizon, relief")
 do
 	local devant, arriere, droite, gauche = objet(5, 100, 9000), objet(178, 100, 9000), objet(20, 100, 9000), objet(-160, 100, 9000)
-	local bas, haut, tres_loin = objet(90, 500, 100), objet(80, 500, 9000), objet(100, 600, 12000)
+	local bas, haut, tres_loin = objet(90, 500, 100), objet(80, 500, 9000, {nom = "KC-135"}), objet(100, 600, 12000, {nom = "KC-135"})
 	local navire_devant, navire_loin = objet(0, 80, 20, {cat = 2}), objet(90, 420, 20, {cat = 2})
 	local E = monde({montage = "direct", objets = {devant, arriere, droite, gauche, bas, haut, tres_loin, navire_devant, navire_loin}})
 	E.voler(12)
@@ -109,6 +110,20 @@ do
 	local cache, visible = objet(30, 80, 500), objet(35, 120, 9000)
 	E = monde({montage = "direct", montagne = 60000, objets = {cache, visible}}) E.voler(12)
 	voir("derrière la montagne : caché", not E.piste(cache)) voir("au-dessus de la montagne : vu", E.piste(visible))
+end
+
+print("--- radar : taille des cibles, pertes")
+do
+	local function vus(nom, km, reste) -- part des passages où la piste existe, sur dix minutes
+		local o = objet(90, km, 9500, {nom = nom, v = 0}) for k, v in pairs(reste or {}) do o[k] = v end
+		local E, n, tout = monde({montage = "direct", objets = {o}}), 0, 0
+		E.voler(300, function() tout = tout + 1 if E.piste(o) then n = n + 1 end end)
+		return n / tout
+	end
+	local a, b, c = vus("Su-27", 300), vus("F-22A", 300), vus("KC-135", 480) voir("chasseur à 300 km : suivi", a > 0.95, a) voir("furtif à 300 km : invisible", b < 0.02, b) voir("ravitailleur à 480 km : suivi", c > 0.95, c)
+	local d = vus("F-22A", 70) voir("furtif à 70 km : vu", d > 0.95, d) local e = vus("F-16C_50", 400) voir("petit chasseur à 400 km : par moments", e > 0.02 and e < 0.98, e)
+	local face = vus("MiG-29S", 200, {alt = 500, route = 270, v = 150}) local flanc = vus("MiG-29S", 150, {alt = 500, route = 0, v = 200, vire = -math.deg(200 / 150000)})
+	voir("bas et de face : suivi", face > 0.95, face) voir("bas et de flanc : perdu souvent", flanc < 0.97, flanc)
 end
 
 print("--- pistes : numéros, vitesse, oubli")
@@ -154,7 +169,15 @@ do
 	E.ordre("ORD_TUR_PISTE", E.val("PST"..E.piste(cible).."_NUM")) E.voler(6)
 	local dx, dz = cible.x - E.moi.x, cible.z - E.moi.z local plat = math.sqrt(dx * dx + dz * dz)
 	voir("suivi", E.val("TUR_MODE") == 3) proche("azimut", E.val("TUR_AZ"), math.deg(math.atan2(dz, dx)), 0.6) proche("site", E.val("TUR_SITE"), math.deg(math.atan2(-6000, plat)), 0.6) proche("distance", E.val("TUR_DIST"), math.sqrt(plat ^ 2 + 6000 ^ 2) / NM, 0.2)
-	voir("reconnu à l'image", E.val("PST"..E.piste(cible).."_NOM") == "An-26B")
+	voir("pas assez de zoom : type inconnu", E.val("PST"..E.piste(cible).."_NOM") == "UNK" and E.val("TUR_IDENT") == -1, E.val("TUR_IDENT"))
+	E.ordre("ORD_TUR_ZOOM", 4) E.voler(1.2) voir("identification en cours", E.val("TUR_IDENT") > 1 and E.val("TUR_IDENT") < 99, E.val("TUR_IDENT")) E.voler(3)
+	voir("reconnu à l'image", E.val("PST"..E.piste(cible).."_NOM") == "An-26B" and E.val("PST"..E.piste(cible).."_IDENT") == 2 and E.val("TUR_IDENT") == 100)
+	E.ordre("ORD_TUR_ZOOM", 0) E.voler(0.4)
+	-- verrouillage à la volée : lâcher, puis reprendre ce qui est sous la croix
+	local num = E.val("TUR_PISTE") E.ordre("ORD_TUR_PISTE", 0) E.voler(0.4) E.ordre("ORD_TUR_VERROU", 1) E.voler(1) voir("verrouillée sous la croix", E.val("TUR_MODE") == 3 and E.val("TUR_PISTE") == num, E.val("TUR_PISTE"))
+	E.ordre("ORD_TUR_PX", 12000) E.ordre("ORD_TUR_PY", 30000) E.ordre("ORD_TUR_PISTE", 0) E.ordre("ORD_TUR_POINT", 1) E.voler(4)
+	voir("point désigné sur la carte : tenu", E.val("TUR_MODE") == 4, E.val("TUR_MODE")) proche("point désigné : azimut", E.val("TUR_AZ"), math.deg(math.atan2(12000, 30000 - 180 * 4)), 1.5)
+	E.ordre("ORD_TUR_VERROU", 2) E.voler(1) voir("rien sous la croix : le point reste", E.val("TUR_MODE") == 4 and E.val("TUR_PISTE") == 0)
 	E.ordre("ORD_TUR_PISTE", E.val("PST"..E.piste(dessus).."_NUM")) E.voler(4) proche("butée haute", E.val("TUR_SITE"), 20, 0) voir("hors butée : pas de distance", E.val("TUR_DIST") == 0)
 	E.ordre("ORD_TUR_PISTE", 0) E.voler(0.4) voir("lâché", E.val("TUR_MODE") == 2 and E.val("TUR_PISTE") == 0)
 	E.ordre("ORD_TUR_SITE", -1) E.voler(1.5) E.ordre("ORD_TUR_SITE", 0) E.voler(1) local site = E.val("TUR_SITE") voir("descend à la main", site < -5, site)
@@ -210,6 +233,56 @@ do
 	local r = math.sqrt(av2 ^ 2 + dr3 ^ 2 + ha3 ^ 2)
 	local x, z, alt = src.placer(math.atan2(dr3, av2), math.asin(ha3 / r), r, m)
 	proche("axes de l'avion : altitude", alt, 5000, 1) proche("axes de l'avion : distance", math.sqrt(x * x + z * z), 100000, 1)
+end
+
+print("--- passerelle : véhicules et navires de la mission, envoyés par le vrai fichier du dossier Hooks")
+do
+	local E = monde({montage = "direct", terre = true, liaison = true, passerelle = true, objets = {}})
+	-- faux DCS autour du fichier : mêmes noms de fonctions que le jeu
+	local G = setmetatable({}, {__index = _G})
+	local socket = package.loadlib("G:\\DCS World\\bin\\lua-socket.dll", "luaopen_socket_core")()
+	local moi, permis, temps, unites, rappels, dits = "GlobalEye_FR", true, 0, {}, nil, {}
+	G.require = function(n) return n == "socket" and socket or require(n) end
+	G.log = {INFO = 1, write = function(_, _, l) dits[#dits + 1] = l end}
+	G.DCS = {getRealTime = function() return temps end, setUserCallbacks = function(r) rappels = r end}
+	G.Export = {LoIsObjectExportAllowed = function() return permis end,
+		LoGetSelfData = function() return {Name = moi, CoalitionID = 2, Position = {x = E.moi.x, y = E.moi.alt, z = E.moi.z}} end,
+		LoGetWorldObjects = function() return unites end}
+	local f = io.open("outils/passerelle/GlobalEyePasserelle.lua") local texte, n = f:read("*a"):gsub("10318", "10319") f:close() assert(n == 1) -- autre port : l'essai marche aussi pendant que DCS tourne
+	local c = assert(loadstring(texte)) setfenv(c, G) c()
+	rappels.onSimulationStart()
+	local function unite(id, nom, gis, km, reste) local b = objet(gis, km, 20) local u = {Name = nom, Type = {level1 = 2}, CoalitionID = 1, Position = {x = b.x, y = 20, z = b.z}} for k, v in pairs(reste or {}) do u[k] = v end unites[id] = u return u end
+	local function voler(s) for _ = 1, s do temps = temps + 1 for _, u in pairs(unites) do if u.v then u.Position.x = u.Position.x + u.v end end rappels.onSimulationFrame() E.voler(1) end end
+	local function piste(u) return E.piste({x = u.Position.x, z = u.Position.z}) end
+	local colonne = {} for i = 1, 6 do colonne[i] = unite(100 + i, "Ural-375", 60, 20 + i * 0.05) end
+	local amie, navire = unite(200, "M1A2 Abrams", -60, 60, {CoalitionID = 2}), unite(300, "Dry-cargo ship-1", 90, 100, {Type = {level1 = 3}})
+	local loin_arret, loin_roule = unite(400, "T-72B", 100, 200), unite(401, "T-72B", 110, 200, {v = 12})
+	local devant = unite(402, "BMP-2", 2, 40)
+	unite(500, "Su-27", 80, 100, {Type = {level1 = 1}}) unite(501, "Ural, |;x", 120, 70)
+	voler(40)
+	local k = piste(colonne[1])
+	voir("colonne de six camions : une seule piste au sol", k and E.val("PST"..k.."_CAT") == 3 and E.val("PST"..k.."_SRC") % 4 >= 2) voir("colonne : nombre de véhicules", k and E.val("PST"..k.."_NOM") == "6 VEHICLES", k and E.val("PST"..k.."_NOM"))
+	voir("colonne : inconnue", k and E.val("PST"..k.."_ID") == 1) local n = k and E.val("PST"..k.."_NUM")
+	k = piste(amie) voir("char ami : reconnu par la liaison", k and E.val("PST"..k.."_ID") == 2, k and E.val("PST"..k.."_ID"))
+	k = piste(navire) voir("navire muet : vu par le radar", k and E.val("PST"..k.."_CAT") == 2)
+	voir("char arrêté à 200 km : non vu", not piste(loin_arret)) k = piste(loin_roule) voir("char qui roule à 200 km : vu", k) proche("sa vitesse", k and E.val("PST"..k.."_VIT"), 23, 4)
+	voir("véhicule droit devant : vu par le radar ventral", piste(devant)) voir("avion ignoré par la passerelle", not E.piste(objet(80, 100, 20)))
+	voir("nom piégé nettoyé", E.piste(objet(120, 70, 20)))
+	voir("char ami : véhicule, type inconnu", E.val("PST"..piste(amie).."_NOM") == "VEHICLE") voir("navire : type inconnu", E.val("PST"..piste(navire).."_NOM") == "SHIP")
+	E.ordre("ORD_TUR_PISTE", n) voler(8) voir("colonne au large champ : zoomer", E.val("TUR_IDENT") == -1) E.ordre("ORD_TUR_ZOOM", 5) voler(5) k = piste(colonne[1]) voir("caméra sur la colonne : type reconnu", k and E.val("PST"..k.."_NOM") == "6x Ural-375", k and E.val("PST"..k.."_NOM")) voir("même piste", k and E.val("PST"..k.."_NUM") == n)
+	proche("distance visée (NM)", E.val("TUR_DIST"), 11.8, 0.5)
+	E.ordre("ORD_TUR_PISTE", E.val("PST"..piste(loin_roule).."_NUM")) voler(4) voir("trop loin pour reconnaître", E.val("TUR_IDENT") == -2, E.val("TUR_IDENT")) E.ordre("ORD_TUR_PISTE", n) voler(2)
+	-- un véhicule que le radar n'a pas encore montré, pris sous la croix
+	E.ordre("ORD_TUR_PISTE", 0) unite(600, "ZU-23 Emplacement", 60, 20.6, {Position = {x = 20600 * 0.5, y = 20, z = 20600 * 0.8660254}}) temps = temps + 1 rappels.onSimulationFrame()
+	E.ordre("ORD_TUR_PX", 20600 * 0.8660254) E.ordre("ORD_TUR_PY", 20600 * 0.5) E.ordre("ORD_TUR_POINT", 1) voler(1) E.ordre("ORD_TUR_VERROU", 1) voler(5) k = nil for q = 1, 32 do if E.val("PST"..q.."_ID") > 0 and E.val("PST"..q.."_NUM") == E.val("TUR_PISTE") then k = q end end
+	voir("verrouillé à la volée, puis reconnu", k and tostring(E.val("PST"..k.."_NOM")):find("ZU%-23"), k and E.val("PST"..k.."_NOM")) unites[600] = nil E.ordre("ORD_TUR_PISTE", n) voler(2)
+	for i = 1, 60 do unite(1000 + i, "BTR-80", i * 6 % 340 + 10, 30 + i) end voler(20)
+	local sols, k2 = 0, nil for i = 1, 32 do if E.val("PST"..i.."_ID") > 0 and E.val("PST"..i.."_CAT") == 3 then sols = sols + 1 end end
+	proche("soixante groupes de plus : quatorze pistes au sol", sols, 14, 0) k = piste(colonne[1]) voir("la piste suivie reste", k and E.val("PST"..k.."_NUM") == n) voir("le navire reste", piste(navire))
+	E.ordre("ORD_TUR_PISTE", 0) E.ordre("ORD_RADAR_MODE", 1) voler(130) voir("mode air : plus de véhicules", not piste(colonne[1])) E.ordre("ORD_RADAR_MODE", 3) voler(10) voir("mode mixte : ils reviennent", piste(colonne[1]))
+	permis = false voler(130) proche("serveur qui refuse : plus rien, sans erreur", E.val("PST_NB"), 0, 0) voir("refus noté", table.concat(dits):find("refusée"))
+	permis = true moi = "F-16C_50" voler(10) proche("autre avion : rien n'est envoyé", E.val("PST_NB"), 0, 0)
+	rappels.onSimulationStop()
 end
 
 print("--- objets d'essai (SOURCE_D_ESSAI) et coût")

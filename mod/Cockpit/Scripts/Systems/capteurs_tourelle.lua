@@ -24,6 +24,8 @@ local function toucher(moi, hauteur)
 	local x, z = moi.x + b * p * cos(c), moi.z + b * p * sin(c)
 	return {x = x, z = z, alt = hauteur(x, z)}, b
 end
+T.viser = viser
+function T.fixer(x, z, alt) T.piste, sol = 0, {x = x, z = z, alt = alt} T.point = sol end -- garder ce point du sol
 function T.zoom(n) T.rang = borner(T.rang + (n > 0 and 1 or -1), 1, #TOURELLE.champs) end
 function T.arreter() T.mode, T.az, T.site, T.dist, T.piste, T.point, sol = 1, 0, 0, 0, 0, nil, nil end
 -- ordres : az, site (-1 à 1), piste (numéro voulu, 0 = lâcher) ; hauteur(x, z) = altitude du sol
@@ -61,5 +63,6 @@ function T.maj(dt, t, moi, o, pistes, hauteur)
 		end
 	end
 	if not cible and not sol and T.dist == 0 then T.point = nil end
+	if not cible and sol then T.mode = 4 end
 end
 return T

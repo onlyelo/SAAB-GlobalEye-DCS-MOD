@@ -26,7 +26,7 @@ local function rose()
 	BOITE("fond", "vert", CX - 42, 62, 84, 36, 3) VAL("vert", CX, 81, 30, "m", "%03.0f", "NAV_CAP_TXT")
 	ligne(24, 84, 190, "GS", "%.0f KT", "S_SOL", "vert") ligne(24, 114, 190, "ALT", "%.0f FT", "S_ALT", "vert")
 	VAL("vert", 24, 722, 22, "g", "%s", "NAV_LAT") VAL("vert", 24, 750, 22, "g", "%s", "NAV_LON")
-	SI("TUR_MODE", 1.5, 3.5, function() REPERE(CX, CY, {rot = {"EOP_TURR", 1}}, function() for y = -R, -60, 30 do RECT("cyan", -1, y, 2, 14) end end) end) -- axe de la tourelle
+	SI("TUR_MODE", 1.5, 4.5, function() REPERE(CX, CY, {rot = {"EOP_TURR", 1}}, function() for y = -R, -60, 30 do RECT("cyan", -1, y, 2, 14) end end) end) -- axe de la tourelle
 	avion()
 end
 local function carte()
@@ -41,6 +41,7 @@ local function carte()
 	VAL("cyan", CX + R / 2 + 6, CY + 16, 22, "g", "%.0f", E.."DEMI") VAL("cyan", CX + R - 6, CY + 16, 22, "d", "%.0f NM", O.."PORTEE")
 	TEXTE("gris", 800, 84, 22, "d", "RADAR") ETAT(800, 112, 24, "d", "CDE_RADAR_MISSION", {{"OFF", "ambre", -1, 0.5}})
 	est("CDE_RADAR_MISSION", 1, function() ETAT(800, 112, 24, "d", "ORD_RADAR_MODE", {{"AIR", "cyan", 0.5, 1.5}, {"SEA", "cyan", 1.5, 2.5}, {"MIXED", "cyan", 2.5, 3.5}}) end)
+	est(E.."CUR", 1, function() VAL("mag", 800, 142, 24, "d", "%s", E.."CURT") end)
 	VAL("blanc", 800, 750, 24, "d", "%.0f TRACKS", E.."NB") SI(E.."CACHES", 0.5, 99, function() VAL("ambre", 800, 720, 22, "d", "%.0f NOT DRAWN", E.."CACHES") end)
 end
 local FORMES = {{{0, -12}, {10, 8}, {-10, 8}}, {{-13, -3}, {13, -3}, {7, 8}, {-7, 8}}, {{-9, -9}, {9, -9}, {9, 9}, {-9, 9}}} -- avion, navire, sol
@@ -56,6 +57,9 @@ local function symboles() -- mêmes pièces pour la carte et pour la vue de la t
 			TRAIT_MOBILE(c, S.."V", 2.5, K)
 		end)
 	end end
+	if not AVANT then est(E.."CUR", 1, function() REPERE(CX, CY, {dx = {O.."CX", 1}, dy = {O.."CY", 1}}, function()
+		for _, a in ipairs({-1, 1}) do RECT("mag", a < 0 and -30 or 12, -1.5, 18, 3) RECT("mag", -1.5, a < 0 and -30 or 12, 3, 18) end
+	end) end) end
 	est(E.."SELV", 1, function() REPERE(CX, CY, {dx = {E.."SELX", 1}, dy = {E.."SELY", 1}}, function()
 		for _, a in ipairs({-1, 1}) do for _, b in ipairs({-1, 1}) do LIGNES("blanc", {{20 * a, 10 * b}, {20 * a, 20 * b}, {10 * a, 20 * b}}, 3) end end
 	end) end)
@@ -86,7 +90,7 @@ local function tourelle_avant() -- répétiteur des pilotes : dessin seul, l'ima
 	est("CDE_OPTRONIQUE_MISSION", 1, function()
 		TEXTE("gris", 40, 90, 23, "g", "AZ") VAL("vert", 200, 90, 28, "d", "%+.1f", "TUR_AZ") TEXTE("gris", 40, 122, 23, "g", "EL") VAL("vert", 200, 122, 28, "d", "%+.1f", "TUR_SITE")
 		TEXTE("gris", 620, 90, 23, "g", "FOV") VAL("vert", 790, 90, 28, "d", "%.1f", "TUR_CHAMP")
-		ETAT(CX, 90, 28, "m", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}})
+		ETAT(CX, 90, 28, "m", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}, {"GROUND POINT", "vert", 3.5, 4.5}})
 		SI("TUR_PISTE", 0.5, 1e6, function() VAL("vert", CX, 122, 26, "m", "TRK %.0f", "TUR_PISTE") end)
 		SI("TUR_DIST", 0.01, 1e6, function() VAL("vert", 790, 122, 28, "d", "%.1f NM", "TUR_DIST") end)
 		VAL("vert", 40, 746, 24, "g", "%s", "EOP_TURLAT") VAL("vert", 230, 746, 24, "g", "%s", "EOP_TURLON")
@@ -130,6 +134,11 @@ local function tourelle()
 			for v = 1, 2 do est("TUR_PETIT", v, function() TEXTE("ambre", OP.petite.x - l + 10, OP.petite.y - l * 0.75 + 16, 21, "g", CAMERA_BOULE.voies[v]) end) end
 		end)
 		croix(I.x, I.y, 100, 3)
+		-- verrouillée : quatre coins autour de la croix ; point du sol tenu : petit losange au centre
+		est("TUR_MODE", 3, function() for _, a in ipairs({-1, 1}) do for _, b in ipairs({-1, 1}) do LIGNES("vert", {{I.x + 44 * a, I.y + 24 * b}, {I.x + 44 * a, I.y + 44 * b}, {I.x + 24 * a, I.y + 44 * b}}, 4) end end end)
+		est("TUR_MODE", 4, function() LIGNES("vert", {{I.x, I.y - 11}, {I.x + 11, I.y}, {I.x, I.y + 11}, {I.x - 11, I.y}}, 3, true) end)
+		SI("TUR_IDENT", 0.5, 99.5, function() VAL("vert", I.x, 90, 28, "m", "IDENTIFYING %.0f", "TUR_IDENT") end)
+		ETAT(I.x, 90, 28, "m", "TUR_IDENT", {{"ZOOM IN TO IDENTIFY", "ambre", -1.5, -0.5}, {"TOO FAR TO IDENTIFY", "ambre", -2.5, -1.5}})
 	end)
 	CADRE("trait", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h, 3)
 	est("CDE_OPTRONIQUE_MISSION", 1, function()
@@ -139,7 +148,7 @@ local function tourelle()
 	end)
 	BLOC(x, 62, l, 262, "TURRET")
 	local g, d, m, y = x + 14, x + l - 14, x + 178, 122
-	ETAT(g, y, 25, "g", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}})
+	ETAT(g, y, 25, "g", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}, {"GROUND POINT", "vert", 3.5, 4.5}})
 	SI("TUR_PISTE", 0.5, 1e6, function() VAL("vert", d, y, 25, "d", "TRK %.0f", "TUR_PISTE") end)
 	TEXTE("gris", g, y + 33, 22, "g", "SENSOR") for v, n in ipairs(CAMERA_BOULE.voies) do est("TUR_VOIE", v, function() TEXTE("cyan", d, y + 33, 25, "d", n) end) end
 	local function paire(k, t1, f1, p1, t2, f2, p2) local q = y + 33 * k TEXTE("gris", g, q, 22, "g", t1) VAL("vert", m, q, 25, "d", f1, p1) TEXTE("gris", m + 18, q, 22, "g", t2) VAL("vert", d, q, 25, "d", f2, p2) end

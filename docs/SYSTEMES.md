@@ -229,7 +229,7 @@ Simulé : DCS ne fournit pas de carte des pluies. Échos placés d'après la mé
 ### Optronique
 - **Vraie image** (`camera_boule.lua`, `Systems/boule.lua`, `Ecrans/operateur.lua`) : un miroir du jeu au bout d'un bras animé (arguments 8110 azimut, 8111 site, 8112 longueur), un par poste. La longueur du bras fait le zoom. Image dans la texture `mirrors`.
   - `mirrors_data_N` : N compte les places à partir de 0, donc 2 à 6 pour les postes 1 à 5. Un cran d'écart donne une image prise depuis l'œil du voisin : décalée de plusieurs degrés au zoom.
-  - Le bras part du centre du siège, l'œil est à 5 cm devant et 8 cm au-dessus (`EyePoint`) : corrigé dans `boule.lua`.
+  - Le bras part du centre du siège et l'image est bien prise de là : aucune correction d'œil (`oeil` à 0, essayé en jeu). Les ordres partent 5 fois par seconde : on vise 0,1 s en avance (`AVANCE`).
   - Commande 1625 : allume ou éteint les miroirs, **avec un état par place**. Éteinte, l'image se fige au lieu de disparaître.
   - Le jeu ignore le roulis du connecteur (8113, essayé) : l'horizon penche en virage. Les repères sont inclinés d'autant.
   - Contraste : contrôleur `{"set_contrast_raw", valeur}` ; plus sombre : opacité devant un fond noir ; **amplification de lumière** : contrôleur `change_color_when_parameter_equal_to_number` avec une couleur au-delà de 1 (jusqu'à 60, essayé de nuit) ; vert : couleur du matériau `mirrors`.
@@ -268,7 +268,10 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Piste synthétique** : `Systems/pistes.lua` lit les pistes de la carte (`Terrain.getRunwayList`) et choisit celle où l'avion se présente (celle de l'ILS réglé d'abord) ; `efm/src/piste.h` la projette vue de l'œil du pilote, `vth.lua` la trace. Effacée sous 20 m au-dessus du seuil.
 - **Siège** : impulsions des commandes de vue 484 / 485 / 483 (`touches.lua`), avec courant.
 - **Caméra avant** (`camera_avant.lua`, touche Alt gauche + M américain) : c'est l'image des rétroviseurs du jeu, retournée comme un périscope et posée dans le verre de la VTH. Coupée au départ ; éteinte, elle ne coûte rien. Marche même si l'option rétroviseurs de DCS est décochée ; sa netteté suit le réglage 256, 512 ou 1024. Image normale teintée en vert, pas de l'infrarouge : sombre la nuit.
-- **Capteurs** : le radar du jeu (`avSimpleRadar`) donne les avions, son écoute (`avSimpleRWR`) donne les émetteurs. `Systems/mission.lua` en fait des pistes. Navires et radars au sol : situés par triangulation des gisements pendant que l'avion avance (une minute environ), donc seulement s'ils émettent.
+- **Capteurs** : le radar du jeu (`avSimpleRadar`) donne les avions, son écoute (`avSimpleRWR`) donne les émetteurs. `Systems/mission.lua` en fait des pistes. Navires et véhicules : par la passerelle (ci-dessous) ; sans elle, ceux qui émettent sont situés par triangulation en une minute environ.
+  - **Portée** : dépend de la taille de la cible (`SURFACES`, racine quatrième), de l'horizon et du relief ; tirage au hasard à chaque passage, donc une piste au loin clignote puis se perd. Avion bas vu de flanc : confondu avec le sol (`DOPPLER`).
+  - **Type** : caché tant que la caméra, l'écoute ou la Liaison 16 ne l'a pas donné (`nommer` dans `mission.lua`).
+- **Passerelle** : fichier `GlobalEyePasserelle.lua` dans `Saved Games\DCS\Scripts\Hooks` (accord de Luke du 25/12/2026). Donne la position des véhicules et navires. Demande un redémarrage de DCS après la pose ; en multijoueur, il faut que le serveur permette l'export des objets (jamais essayé). Détail : `CONTRAT_CAPTEURS.md`.
 - **Postes arrière** : 5 pages par poste, petits afficheurs vivants (`Ecrans/operateur_petits.lua` : tension, chrono, radios, interphone). L'écran du bas des pilotes montre les mêmes images (pages 19 et 22 à 26, « poste 6 » dans `operateurs.lua`).
 - **Nuit** (mission `GLOBALEYE_ESSAI_PISTE_NUIT`) : gravures, écrans, VTH, phares et salle arrière vérifiés.
 
@@ -276,7 +279,7 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - Boutons sans effet : aucun (`node outils/essai/boutons_sans_effet.mjs`).
 - Essuie-glaces : calculés, mais aucun balai animé dans les modèles. Porte du poste : animée dans le modèle (argument 1704), reste à la relier par `jauge(1704, "S_PORTE_POSTE", 0, 1)` dans `generer_cockpit.mjs`.
 - Radar météo : mode, site et gain affichés, aucun écho dessiné.
-- Radar : ne voit pas les navires qui n'émettent pas. Tourelle : horizon penché en virage vers l'avant, pas d'infrarouge. Audio des opérateurs : affiché, sans son. 28 symboles au plus par écran.
+- Tourelle : horizon penché en virage vers l'avant, pas d'infrarouge. Audio des opérateurs : affiché, sans son. 28 symboles au plus par écran.
 - Radios : COM 1 et COM 2 reliées à DCS (`Radios/`, classe `avDefaultLuaRadio`, réglées par `Systems/radio.lua`). Le menu de la tour s'ouvre en jeu ; voix entre joueurs jamais essayée. En cas de plantage au chargement : `RADIOS_DU_JEU = false` dans `Radios/reglages_radio.lua`.
 - VHF 3, HF, SATCOM, DME, MKR, ADF, haut-parleur, masque, transpondeur : choix publiés et affichés, sans effet dans DCS.
 - Tablettes des pilotes : image fixe, toujours allumée. Page TERRAIN : hauteur seulement, pas de carte du relief.

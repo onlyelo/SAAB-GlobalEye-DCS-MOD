@@ -11,19 +11,27 @@ Valeurs publiées par `Systems/mission.lua` avec `get_param_handle`, 5 fois par 
 | `PST<k>_X`, `PST<k>_Y` | mètres vers l'est vrai et vers le nord vrai, depuis l'avion |
 | `PST<k>_ALT`, `PST<k>_VIT`, `PST<k>_RTE` | pieds, nœuds, route vraie en degrés |
 | `PST<k>_AGE` | secondes depuis la dernière détection |
-| `PST<k>_SRC` | 1 radar principal, 2 radar ventral, 4 écoute, 8 liaison 16 (somme) |
-| `PST<k>_NOM` | texte court : type si identifié, sinon « UNK » (jamais un texte tout en chiffres) |
+| `PST<k>_SRC` | 1 radar principal, 2 radar ventral, 4 écoute, 8 liaison 16, 16 caméra (somme) |
+| `PST<k>_NOM` | texte court : type si identifié, sinon la classe : « UNK » (avion), « SHIP », « VEHICLE », « 6 VEHICLES » (jamais un texte tout en chiffres) |
+| `PST<k>_IDENT` | 0 classe seulement, 1 type supposé d'après son radar (l'écran ajoute « ? »), 2 type certain (caméra ou Liaison 16) |
 
 ## Écoute radar, k = 1 à 12
 `ESM_NB`, `ESM<k>_ETAT` (0 vide, 1 recherche, 2 poursuite, 3 tir), `ESM<k>_REL` (gisement, degrés, + à droite), `ESM<k>_NOM` (texte), `ESM<k>_FORCE` (0 à 1).
 
 ## Tourelle optronique
-Publié : `TUR_AZ`, `TUR_SITE` (degrés, + à droite et vers le haut), `TUR_CHAMP` (degrés), `TUR_MODE` (1 repos, 2 manuel, 3 suivi), `TUR_PISTE` (n° de piste ou 0), `TUR_DIST` (NM, 0 si inconnue), `TUR_LAT`, `TUR_LON` (textes).
+Publié : `TUR_AZ`, `TUR_SITE` (degrés, + à droite et vers le haut), `TUR_CHAMP` (degrés), `TUR_MODE` (1 repos, 2 manuel, 3 suivi, 4 point du sol tenu), `TUR_IDENT` (0 rien, 1 à 99 identification en cours, 100 faite, -1 zoomer, -2 trop loin), `TUR_PISTE` (n° de piste ou 0), `TUR_DIST` (NM, 0 si inconnue), `TUR_LAT`, `TUR_LON` (textes).
 
 ## Liaison 16
 `L16_NB` (participants, soi compris), `L16_ETAT` (0 arrêt, 1 entrée dans le réseau, 2 en réseau).
 
 ## Ordres des consoles vers les capteurs (écrits par OPERATEURS, lus par MISSION)
-`ORD_TUR_AZ`, `ORD_TUR_SITE` (−1 à 1, vitesse de déplacement), `ORD_TUR_ZOOM` (compteur, + ou −), `ORD_TUR_PISTE` (n° de piste à suivre, 0 = lâcher),
+`ORD_TUR_AZ`, `ORD_TUR_SITE` (−1 à 1, vitesse de déplacement), `ORD_TUR_ZOOM` (compteur, + ou −), `ORD_TUR_PISTE` (n° de piste à suivre, 0 = lâcher ; écrit aussi par MISSION après un verrouillage),
+`ORD_TUR_VERROU` (compteur : prendre la cible la plus proche de la croix, sinon garder le point du sol), `ORD_TUR_POINT` (compteur : viser le point `ORD_TUR_PX`, `ORD_TUR_PY`, mètres vers l'est et le nord vrais depuis l'avion),
 `ORD_IFF` (compteur : interroger la piste `ORD_IFF_PISTE`), `ORD_ID_PISTE` + `ORD_ID` (compteur `ORD_ID_N` : classer une piste à la main),
 `ORD_RADAR_MODE` (1 air, 2 mer, 3 mixte).
+
+## Passerelle : véhicules et navires de la mission
+Le poste n'a pas accès aux objets du jeu. `outils/passerelle/GlobalEyePasserelle.lua`, posé dans `Saved Games\DCS\Scripts\Hooks` par `node outils/installer_passerelle.mjs` (l'enlever : `... retirer`), les envoie une fois par seconde à ce PC seulement (UDP 127.0.0.1:10318).
+- Elle n'agit que dans un GlobalEye_FR, et seulement si le serveur permet d'exporter les objets. Sans elle, tout marche comme avant.
+- `Systems/capteurs_passerelle.lua` reçoit, vérifie et regroupe : véhicules à moins de 400 m = une piste. Rien n'est exécuté, rien n'est dessiné dans l'image de la caméra.
+- Le radar ne montre que ce qu'il pourrait voir : portée, horizon, relief, hasard (`radar_voit` dans `Systems/mission.lua`).

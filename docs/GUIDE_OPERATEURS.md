@@ -10,7 +10,7 @@ Les cinq postes sont identiques : chacun peut ouvrir n'importe quelle page. Au d
 | Poste | Touche | Page | À quoi elle sert |
 |---|---|---|---|
 | 1 | SITUATION AÉRIENNE | AIR PICTURE | Les avions autour de nous |
-| 2 | SITUATION MARITIME | SURFACE PICTURE | Les navires et les radars au sol. Ils sont situés à l'écoute : il faut qu'ils émettent, et environ une minute de vol |
+| 2 | SITUATION MARITIME | SURFACE PICTURE | Les navires et les véhicules. Il faut le petit fichier « passerelle » (posé sur ce PC) ; sans lui, on ne situe que ceux qui émettent, après une minute de vol |
 | 3 | ÉCOUTE RADAR | ELECTRONIC SUPPORT | Les radars qui nous éclairent : on sait d'où ils viennent, pas à quelle distance. Près du centre = signal fort |
 | 4 | OPTRONIQUE | ELECTRO OPTICAL TURRET | La vraie image de la caméra sous l'avion : elle tourne partout, zoome et suit une piste |
 | 5 | LIAISONS | LINK 16 | Ce que les avions et navires amis nous envoient par radio |
@@ -20,6 +20,28 @@ L'avion est au centre, l'avant est en haut. Le grand cercle est la portée chois
 - **Forme** : triangle = avion, bateau = navire, carré = sol. Le trait montre où l'objet sera dans deux minutes.
 - **Couleur** : bleu = ami, rouge = hostile, vert = neutre, jaune = inconnu.
 - **Écoute radar** : vert = il cherche, ambre = il nous suit, rouge = il tire.
+
+## Le curseur des cartes (pages AIR, SURFACE et LINK 16)
+| Action | Touche |
+|---|---|
+| Déplacer le curseur | Z / Q / S / D |
+| Choisir un contact | poser le curseur dessus, ou T pour le suivant |
+| Envoyer la caméra sur ce contact, ou sur ce point du sol s'il n'y a rien dessous | F |
+| Portée plus petite / plus grande | E / A |
+
+Le relèvement et la distance du curseur s'affichent en haut à droite (CUR). Il disparaît après 20 secondes.
+
+## Ce que voit le radar
+- **Plus la cible est grosse, plus on la voit loin** : gros porteur au-delà de 480 km, chasseur vers 300 à 400, avion furtif à moins de 100. Navire jusqu'à l'horizon. Véhicule arrêté à 120 km, en mouvement à 300, un peu plus en groupe.
+- **On peut perdre une piste** : relief, horizon, zones aveugles devant et derrière, cible trop loin, ou avion bas qui vole de flanc (son écho se noie dans celui du sol). Elle continue alors sur sa lancée, son âge (AGE) monte, puis elle s'efface après 40 secondes, 2 minutes pour un navire ou un véhicule.
+
+## Identifier
+Le radar ne donne pas le type. Un contact s'affiche **UNK**, **SHIP**, **VEHICLE** ou **6 VEHICLES** tant que personne ne l'a identifié.
+- **Caméra** : la suivre et zoomer. « ZOOM IN TO IDENTIFY » puis « IDENTIFYING » s'affichent en haut de l'image ; après 3 secondes, le type apparaît : **6x T-72B**, ou **T-72B +5** si le groupe est mélangé.
+- **Écoute** : son radar trahit un type probable, suivi d'un point d'interrogation : **MOSCOW?**
+- **Liaison 16** : les amis équipés donnent leur type.
+
+Le type ne dit pas le camp : c'est à l'opérateur de classer ami, hostile ou neutre.
 
 ## Choisir et classer une piste
 Tout passe par la **molette CANAL** du petit panneau radio. Les quatre touches à côté changent son rôle ; la ligne bleue en bas de l'écran le rappelle.
@@ -42,11 +64,13 @@ Ces touches marchent assis à un poste, page OPTRONIQUE ouverte. Sur les autres 
 | Petite image de l'autre voie : montrer / cacher | C |
 | Échanger la grande et la petite image | V |
 | Piste suivante | T |
-| Suivre la piste / lâcher | F |
+| Suivre la piste choisie avec T, verrouiller ce qui est sous la croix, ou lâcher | F |
 | Contraste + / − | Alt droite + C / X |
 | Luminosité + / − | Alt droite + V / K |
 
-- **Suivre** : F suit la piste choisie, ou la plus proche de la croix si aucune n'est choisie. Peu importe qui l'a trouvée : radar, écoute ou Liaison 16. Q, S, D ou Z reprend la main.
+- **Suivre une piste** : T pour la choisir, F pour y aller. Quatre coins verts entourent la croix pendant le suivi (TRACKING).
+- **Verrouiller à la volée** : amener la croix sur la cible, F. La plus proche de la croix est prise, même si le radar ne l'avait pas trouvée.
+- **Fixer le sol** : lâcher les touches suffit, la caméra garde le point visé (GROUND POINT, losange vert). F avec rien sous la croix le confirme. Z, Q, S ou D reprend la main.
 - **Zoom** : de 60 à 0,8 degré. Au plus fort, un gros avion remplit la moitié de l'image à 4 NM.
 - **La nuit** : voie LOW LIGHT avec luminosité +3, la lumière est amplifiée 60 fois. C'est réglé d'office si la mission commence entre 21 h et 5 h. De jour, garder la luminosité à 0, sinon l'image devient blanche.
 - **À droite de l'image** : champ (FOV), distance (NM) et position du point visé, direction (AZ, EL).
@@ -69,7 +93,7 @@ Page écoute radar : la molette choisit un émetteur, l'appui choisit la piste p
 | Portée + / − | Alt droite + flèche haut / bas |
 | Tourelle : suivre la piste / lâcher | Alt droite + T |
 | Tourelle : zoom avant / arrière | Alt droite + flèche droite / gauche |
-| Tourelle : bouger (garder appuyé) | Maj droite + flèches |
+| Curseur de la carte, ou caméra sur sa page (garder appuyé) | Maj droite + flèches |
 | Radar : air / mer / mixte | Alt droite + R |
 
 Toutes s'assignent aussi à une manette (réglages DCS, catégorie « Opérateurs »).

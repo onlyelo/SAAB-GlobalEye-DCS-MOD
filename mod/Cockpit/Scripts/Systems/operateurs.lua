@@ -3,6 +3,7 @@
 -- Paramètres, pour chaque poste i :
 --   PAGE_OPi (1 à 5, 0 = éteint), CHRONO_OPi (secondes), APPEL_OPi, LUM_OPi_<molette> (0 à 1).
 --   OPSi_* : choix de l'opérateur, partagés entre joueurs (PORTEE en NM, SEL n° de piste, EMET n° d'émetteur, MENU, ACTION, RADIO, EMIS, MSG).
+--   OPSi_CUR (1 : curseur montré), OPSi_CX, OPSi_CY : curseur de la carte, en pixels depuis le centre (x à droite, y vers le bas).
 --   EOPi_* : tout ce que dessine l'écran, en pixels ; calculé à chaque place, jamais partagé.
 --   ALERTE_OP : poste qui a lancé l'alerte générale (0 = aucun).
 SYSTEME = "OPERATEURS"
@@ -21,7 +22,7 @@ local mis = {}
 local function mettre(nom, v) if mis[nom] ~= v then mis[nom] = v H[nom]:set(v) end end
 -- Un texte vide ou fait de chiffres deviendrait un nombre et ferait planter le jeu (%s).
 local function texte(v, n)
-	local s = type(v) == "string" and v:gsub("[;|%c]", " "):sub(1, n or 10) or "UNK"
+	local s = type(v) == "string" and v:gsub("[;|%c]", " "):sub(1, n or 11) or "UNK"
 	if not s:find("%S") then s = "UNK" elseif tonumber(s) then s = "T-"..s end
 	return s
 end
@@ -34,7 +35,7 @@ local function court(n) n = texte(n):gsub("(%w)_.*$", "%1"):gsub("%s*[#*].*$", "
 
 -- ---------------------------------------------------------------- pistes et émetteurs reçus des capteurs
 local pistes, emetteurs, cap_vrai, ecart = {}, {}, 0, 0
-local CHAMPS = {"NUM", "CAT", "X", "Y", "ALT", "VIT", "RTE", "AGE", "SRC"}
+local CHAMPS = {"NUM", "IDENT", "CAT", "X", "Y", "ALT", "VIT", "RTE", "AGE", "SRC"}
 local function recevoir()
 	ecart = lire_param("NAV_ECART_MAG")
 	cap_vrai = math.deg(lire_param("NAV_CAP")) - ecart
@@ -47,6 +48,7 @@ local function recevoir()
 		if id >= 1 then
 			local p = {id = borner(math.floor(id), 1, 4), nom = court(H["PST"..k.."_NOM"]:get())}
 			for _, c in ipairs(CHAMPS) do p[c] = lire_param("PST"..k.."_"..c) end
+			if p.IDENT == 1 then p.nom = p.nom:sub(1, 10):gsub("%s+%w?$", "").."?" end -- supposé d'après son radar, pas encore vu
 			p.dist = math.sqrt(p.X * p.X + p.Y * p.Y) / 1852
 			p.rel = (math.deg(math.atan2(p.X, p.Y)) - cap_vrai + 180) % 360 - 180
 			pistes[#pistes + 1] = p
@@ -68,6 +70,8 @@ local function trouver(num) for _, p in ipairs(pistes) do if p.NUM == num then r
 
 -- ---------------------------------------------------------------- choix des opérateurs (place 1 seulement)
 local msg_t, pan = {}, {}
+local placer -- place d'une piste à l'écran, plus bas
+local neuve, curseur_t, verrou_t = {}, {}, {} -- piste choisie depuis le dernier suivi ; temps restant du curseur ; réponse attendue de la tourelle
 local function dire(i, t) h("OPS"..i.."_MSG"):set(t) msg_t[i] = 6 end
 local function monter(nom, n) h(nom):set(lire_param(nom) + (n or 1)) end
 local function piste_choisie(i)
@@ -88,6 +92,7 @@ local function piste_suivante(i, n)
 	local rang
 	for q, p in ipairs(l) do if p[cle] == lire_param(champ) then rang = q end end
 	h(champ):set(l[rang and tourner(rang, n, #l) or 1][cle])
+	if not esm then neuve[i] = true end
 end
 local function classer(id) return function(i)
 	local p = piste_choisie(i)
@@ -102,19 +107,62 @@ local function interroger(i)
 	dire(i, "IFF SENT TO TRK "..p.NUM)
 end
 local function asservir(i)
-	if page[i] == 4 and not trouver(lire_param("OPS"..i.."_SEL")) then -- aucune piste choisie : la plus proche de la visée
-		recevoir()
-		local choix, mieux
-		for _, p in ipairs(de_page(4)) do local a = math.abs((p.rel - lire_param("TUR_AZ_FIN") + 180) % 360 - 180) if not mieux or a < mieux then choix, mieux = p, a end end
-		if choix then h("OPS"..i.."_SEL"):set(choix.NUM) end
-	end
 	local p = piste_choisie(i)
+	neuve[i] = nil
 	if p then h("ORD_TUR_PISTE"):set(p.NUM) dire(i, "TURRET SLAVED TO TRK "..p.NUM) end
 end
 local function lacher(i) h("ORD_TUR_PISTE"):set(0) dire(i, "TURRET MANUAL") end
-local function asservir_ou_lacher(i) if trouver(lire_param("ORD_TUR_PISTE")) then lacher(i) else asservir(i) end end
+local function sur_carte(i) return page[i] ~= 3 and page[i] ~= 4 end
+local function curseur(i) return sur_carte(i) and lire_param("OPS"..i.."_CUR") > 0.5 end
+local function sous_curseur(i) -- piste touchée par le curseur
+	local x, y, por = lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY"), math.max(1, lire_param("OPS"..i.."_PORTEE"))
+	local choix, mieux = nil, OP.touche
+	for _, p in ipairs(de_page(page[i])) do
+		local a, b = placer(p, page[i], por)
+		local d = a and math.sqrt((a - x) ^ 2 + (b - y) ^ 2)
+		if d and d < mieux then choix, mieux = p, d end
+	end
+	return choix
+end
+local function vers_curseur(i) -- rien sous le curseur : la caméra va sur ce point du sol
+	local x, y, por = lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY"), math.max(1, lire_param("OPS"..i.."_PORTEE"))
+	local d, a = math.sqrt(x * x + y * y) / OP.r * por * 1852, math.atan2(x, -y) + math.rad(cap_vrai)
+	h("ORD_TUR_PX"):set(d * math.sin(a)) h("ORD_TUR_PY"):set(d * math.cos(a))
+	h("ORD_TUR_PISTE"):set(0) monter("ORD_TUR_POINT") dire(i, "TURRET TO CURSOR")
+end
+-- F. Carte : la piste sous le curseur, sinon le point, sinon la piste choisie. Page tourelle : la piste que l'on vient de choisir, sinon lâcher, sinon ce qui est sous la croix.
+local function asservir_ou_lacher(i)
+	recevoir()
+	local suivi = trouver(lire_param("ORD_TUR_PISTE"))
+	if curseur(i) then
+		local p = sous_curseur(i)
+		if not p then return vers_curseur(i) end
+		h("OPS"..i.."_SEL"):set(p.NUM)
+	end
+	local p = trouver(lire_param("OPS"..i.."_SEL"))
+	if page[i] == 4 and not (p and neuve[i]) then
+		if suivi then return lacher(i) end
+		monter("ORD_TUR_VERROU") verrou_t[i] = 0.6
+	elseif p and suivi and p.NUM == suivi.NUM then neuve[i] = nil lacher(i)
+	else asservir(i) end
+end
 local function zoom(n) return function(i) monter("ORD_TUR_ZOOM", n) dire(i, n > 0 and "ZOOM IN" or "ZOOM OUT") end end
 local function pointer(az, site) return function(i, tenu) h("ORD_TUR_PISTE"):set(0) pan[i] = {az = az, site = site, t = tenu and 30 or 0.4} end end -- tenu : jusqu'au relâché de la touche
+local function diriger(az, site) -- touches de direction : le curseur sur une carte, sinon la caméra
+	local camera = pointer(az, site)
+	return function(i, tenu)
+		if not sur_carte(i) then return camera(i, tenu) end
+		if lire_param("OPS"..i.."_CUR") < 0.5 then -- il paraît sur la piste choisie, sinon là où il était
+			recevoir()
+			local p = trouver(lire_param("OPS"..i.."_SEL"))
+			local x, y
+			if p and montree(p, page[i]) then x, y = placer(p, page[i], math.max(1, lire_param("OPS"..i.."_PORTEE"))) end
+			if x then h("OPS"..i.."_CX"):set(x) h("OPS"..i.."_CY"):set(y) end
+			h("OPS"..i.."_CUR"):set(1)
+		end
+		pan[i] = {curseur = true, az = az, site = site, t = tenu and 30 or 0.4, depuis = pan[i] and pan[i].depuis or 0}
+	end
+end
 local function mode_radar(i)
 	local m = tourner(borner(lire_param("ORD_RADAR_MODE"), 1, 3), 1, 3)
 	h("ORD_RADAR_MODE"):set(m)
@@ -135,8 +183,8 @@ local function luminosite(n) return function(i) local avant = lire_param("TUR_LU
 local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger}
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
 local DIRECTS = {function(i) portee(i, 1) end, function(i) portee(i, -1) end, function(i) piste_suivante(i, 1) end, function(i) piste_suivante(i, -1) end,
-	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar,
-	pointer(-1, 1), pointer(1, 1), pointer(-1, -1), pointer(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger}
+	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), diriger(-1, 0), diriger(1, 0), diriger(0, 1), diriger(0, -1), mode_radar,
+	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger}
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)
@@ -196,7 +244,7 @@ function sur_commande(nom, v)
 	elseif suf == "RAD_CANAL_APPUI" then
 		if v > 0.5 then appuyer(i)
 		elseif v > 0.005 then local f = DIRECTS[math.floor(v / 0.01 + 0.5)] if f then f(i, true) end
-		elseif pan[i] and pan[i].t > 0.4 then pan[i] = nil end
+		elseif pan[i] and pan[i].t > 0.4 then pan[i].t = math.max(0.001, pan[i].t - 29.9) end -- un appui bref bouge quand même un peu
 	elseif suf == "CHRONO" and v > 0.5 then marche[i] = not marche[i]
 	elseif suf == "CHRONO_RAZ" and v > 0.5 then chrono[i] = 0
 	elseif suf == "AUD_ESSAI" then essai[i] = v > 0.5 end
@@ -223,7 +271,29 @@ function sur_temps(dt)
 			h("LUM_"..p..m):set(n)
 		end
 		if msg_t[i] then msg_t[i] = msg_t[i] - dt if msg_t[i] <= 0 then msg_t[i] = nil h("OPS"..i.."_MSG"):set("---") mettre("EOP"..i.."_DIT", 0) end end
-		if pan[i] then
+		if curseur_t[i] then curseur_t[i] = curseur_t[i] - dt if curseur_t[i] <= 0 then curseur_t[i] = nil h("OPS"..i.."_CUR"):set(0) end end
+		if verrou_t[i] then
+			verrou_t[i] = verrou_t[i] - dt
+			if verrou_t[i] <= 0 then
+				verrou_t[i] = nil
+				local n = lire_param("TUR_PISTE")
+				if n > 0 then h("OPS"..i.."_SEL"):set(n) end
+				dire(i, n > 0 and "LOCKED ON TRK "..n or lire_param("TUR_MODE") == 4 and "GROUND POINT HELD" or "NOTHING UNDER CROSS")
+			end
+		end
+		if pan[i] and pan[i].curseur then
+			local q = pan[i]
+			q.depuis, q.t = q.depuis + dt, q.t - dt
+			local pas = math.min(420, 90 + 260 * q.depuis) * dt -- part doucement, puis accélère
+			local x, y = lire_param("OPS"..i.."_CX") + q.az * pas, lire_param("OPS"..i.."_CY") - q.site * pas
+			local r = math.sqrt(x * x + y * y)
+			if r > OP.r then x, y = x * OP.r / r, y * OP.r / r end
+			h("OPS"..i.."_CX"):set(x) h("OPS"..i.."_CY"):set(y)
+			curseur_t[i] = 20
+			local s = sous_curseur(i)
+			if s and s.NUM ~= lire_param("OPS"..i.."_SEL") then h("OPS"..i.."_SEL"):set(s.NUM) neuve[i] = true end -- toucher une piste la choisit
+			if q.t <= 0 or not sur_carte(i) then pan[i] = nil end
+		elseif pan[i] then
 			az, site = az + pan[i].az, site + pan[i].site
 			pan[i].t = pan[i].t - dt
 			if pan[i].t <= 0 then pan[i] = nil end
@@ -236,7 +306,7 @@ function sur_temps(dt)
 end
 
 -- ---------------------------------------------------------------- écrans : calculés à chaque place, un poste à la fois (4 fois par seconde chacun)
-local SOURCES = {{1, "MAIN"}, {2, "BELLY"}, {4, "ESM"}, {8, "L16"}}
+local SOURCES = {{1, "MAIN"}, {2, "BELLY"}, {4, "ESM"}, {8, "L16"}, {16, "EO"}}
 local function source(s)
 	local t = {}
 	for _, q in ipairs(SOURCES) do if math.floor(s / q[1]) % 2 == 1 then t[#t + 1] = q[2] end end
@@ -250,7 +320,7 @@ local function aide(m, pg)
 	return AIDES[m] or AIDES[3]
 end
 -- place d'une piste à l'écran, en pixels depuis le centre (x à droite, y vers le bas) ; rien si elle est hors champ
-local function placer(p, pg, por, avant)
+function placer(p, pg, por, avant)
 	if pg == 4 then
 		local champ = math.max(0.5, lire_param("TUR_CHAMP")) / 2
 		local d = math.max(p.dist * 1852, 1)
@@ -315,6 +385,12 @@ local function ecran(i)
 	if pg == 3 then for _, e in ipairs(emetteurs) do if e.k == lire_param(O.."EMET") then sx, sy = lire_param("EOP_E"..e.k.."X"), lire_param("EOP_E"..e.k.."Y") end end end
 	mettre(E.."SELV", sx and 1 or 0)
 	if sx then mettre(E.."SELX", sx) mettre(E.."SELY", sy) end
+	local cur = not avant and pg ~= 4 and pg ~= 3 and lire_param(O.."CUR") > 0.5
+	mettre(E.."CUR", cur and 1 or 0)
+	if cur then
+		local x, y = lire_param(O.."CX"), lire_param(O.."CY")
+		mettre(E.."CURT", string.format("CUR %03d/%3.0f", cap360(math.deg(math.atan2(x, -y)) + cap_vrai + ecart), math.sqrt(x * x + y * y) / OP.r * por))
+	end
 	mettre(E.."NB", pg == 3 and #emetteurs or #montrees) mettre(E.."CACHES", caches)
 	-- piste choisie
 	local p = trouver(sel)
@@ -383,8 +459,8 @@ end
 
 -- valeurs de départ, avant le premier dessin
 for i = 1, 6 do
-	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, EMET = 0, MENU = 3, ACTION = 1, RADIO = 1, EMIS = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
-	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "AVEC"}) do mettre("EOP"..i.."_"..k, "---") end
+	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, EMET = 0, MENU = 3, ACTION = 1, CUR = 0, CX = 0, CY = -60, RADIO = 1, EMIS = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
+	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "AVEC", "CURT"}) do mettre("EOP"..i.."_"..k, "---") end
 	mettre("EOP"..i.."_CHRONO", "00:00:00")
 	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
 end
@@ -396,7 +472,7 @@ local heure = (get_absolute_model_time() / 3600) % 24
 local nuit = heure >= 21 or heure < 5 -- départ de nuit : voie verte amplifiée d'office
 h("TUR_VOIE"):set(nuit and 2 or 1) h("TUR_PIP"):set(0) h("TUR_PETIT"):set(0) h("TUR_FORCE"):set(1)
 h("TUR_CONTRASTE"):set(nuit and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) h("TUR_LUM"):set(nuit and 3 or 0)
-for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_PISTE", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
+for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_PISTE", "ORD_TUR_POINT", "ORD_TUR_PX", "ORD_TUR_PY", "ORD_TUR_VERROU", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
 
 function apres_depart() for i = 1, 5 do geste("OP"..i.."_RAD_DATA", 1) end end -- molette sur les pistes dès le départ
 dofile(LockOn_Options.script_path.."Systems/commun.lua")

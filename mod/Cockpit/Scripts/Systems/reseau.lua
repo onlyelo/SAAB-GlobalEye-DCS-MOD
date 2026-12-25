@@ -21,11 +21,8 @@ for i, nom in ipairs(LISTE_RESEAU) do poignee[i] = get_param_handle(nom) local c
 
 local function dire(t) if log and log.write then log.write("GLOBALEYE", log.INFO, "partage : "..t) end end
 local function ouvrir()
-	local dossier = package.cpath:match("([^;]*bin%-mt)\\lua%-%?%.dll") or package.cpath:match("([^;]*bin)\\lua%-%?%.dll")
-	local ok, f = pcall(package.loadlib, tostring(dossier).."\\lua-socket.dll", "luaopen_socket_core")
-	if not ok or type(f) ~= "function" then return nil, "brique réseau introuvable" end
-	local bon, s = pcall(f)
-	if not bon or type(s) ~= "table" then return nil, "brique réseau refusée" end
+	local s, raison = dofile(LockOn_Options.script_path.."Systems/brique_reseau.lua")
+	if not s then return nil, raison end
 	local u = s.udp()
 	u:settimeout(0)
 	if role == "pilote" then
