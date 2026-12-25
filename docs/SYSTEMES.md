@@ -245,12 +245,14 @@ Radio `avDefaultLuaRadio`, interphone `avIntercom`, écoute radar `avSimpleRWR`,
 Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCHES.md`.
 - **Vol** : modèle de vol complet dans `efm/src/` (DLL `GlobalEyeFM.dll`). Démarrage auto à froid, roulage, freinage, décollage, montée, approche ILS, toucher et arrêt sur la piste, arrêt auto.
 - **Pilote automatique** (`pilote.h`) : ROLL, PITCH, HDG, FMS (route, avec passage au point suivant), LOC, GS, ALT, ALTS, VS, FLC, VNAV, automanette. TOGA avec pilote auto : au banc seulement. Pas d'arrondi automatique : le pilote reprend la main vers 200 ft.
+- **Clavier du FMS** (`Systems/fms.lua`) : points par nom, coordonnées ou relèvement/distance, ajout, suppression, altitude, approche ILS. Contrôle : `luae outils/essai_fms.lua`.
 - **Énergie** (`energie.h`, `moteurs.h`) : moteurs, APU, 4 générateurs, batteries, 3 circuits hydrauliques, carburant, air et pressurisation, antigivrage, incendie. Pannes de l'éditeur de mission : essayées au banc, pas dans DCS.
 - **Écrans** : vol (×2), moteurs et alertes, navigation, 14 pages systèmes sur l'écran du bas (10 vues en jeu), secours, bandeau, VTH, 5 consoles opérateurs.
 - **Sons** : 22 annonces en anglais (sol, décrochage, pente, hauteurs de 1000 à 10 ft…), carillons rouge et ambre, coupure du pilote auto, altitude choisie. Fabriqués par `node outils/sons/generer.mjs` (voix de Windows), joués par `Systems/alarmes.lua`. Le jeu confirme leur lecture ; volume et rendu jamais écoutés.
 - **Équipage** : 7 places (Alt gauche + P). Partage du poste : `Systems/reseau.lua`, coupé par défaut.
 
 ### Limites connues
+- Boutons encore sans effet : `node outils/essai/boutons_sans_effet.mjs` les liste (surtout panneaux audio, radios et interphones des consoles, réversions, oxygène, essuie-glaces, sièges).
 - Radar, écoute, tourelle et Liaison 16 : consoles alimentées et reliées à leurs boutons, mais **aucune piste ni image réelle** pour l'instant (« NO TRACK »).
 - Radios : fréquences affichées, pas reliées aux radios de DCS.
 - Petits afficheurs des consoles arrière (horloge 02:14:37, alimentation) : images fixes, qui restent allumées sans courant.

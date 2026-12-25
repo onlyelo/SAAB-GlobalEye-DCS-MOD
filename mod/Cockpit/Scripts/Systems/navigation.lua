@@ -252,6 +252,7 @@ function sur_temps(dt)
 				vu = k == actif and 2 or 1
 				P["PT_X"..i]:set(ex) P["PT_Y"..i]:set(ey) P["PT_NOM"..i]:set(v.nom)
 			end
+			if k == actif and P.DIRECT:get() == k then avant_x, avant_y = CARTE.x, CARTE.y end -- « direct » : le trait part de l'avion
 			if avant_x then
 				local x1, y1, x2, y2 = couper(avant_x, avant_y, ex, ey)
 				if x1 then

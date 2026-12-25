@@ -45,6 +45,28 @@ Cap, vitesse et altitude choisis : molettes du bandeau, à la souris (assignable
 | **Place suivante** | Alt gauche + P |
 | Pilote, copilote, opérateurs 1 à 5 | 1 à 7 |
 
+## Ajouter un point de route : clavier du pylône
+Taper le nom avec les touches du clavier du poste (souris), puis presser une touche de fonction. La saisie s'affiche en bas de la carte.
+| Saisie | Exemple |
+|---|---|
+| Terrain, balise ou point de la route (début du nom suffit) | `KUTAISI`, `KTS` |
+| Coordonnées, degrés et minutes | `N4210.5E04224.3` |
+| Depuis un point : cap magnétique / distance en NM | `KTS/090/25` |
+| Depuis l'avion | `/090/25` |
+
+| Touche | Effet |
+|---|---|
+| EXEC | Aller droit au point (ajouté à la route s'il est nouveau) |
+| LEGS | L'ajouter à la fin de la route |
+| VNAV | Altitude du point actif, en pieds (taper `8000` avant) |
+| DEP/ARR | Approche ILS du terrain saisi, ou de la piste la plus proche si rien n'est saisi |
+| NAVDATA | Terrain le plus proche ; rappuyer = le suivant |
+| `DEL` puis EXEC | Supprimer le point actif |
+| CLR | Effacer |
+| FPL / MENU | Plan de vol / retour à la carte |
+
+Le pilote auto en mode Route (Alt gauche + 2) suit aussitôt la nouvelle route.
+
 ## Un premier vol en cinq minutes
 1. Mission `GLOBALEYE_ESSAI_FROID` : Windows gauche + Début, puis attendre « Démarrage auto terminé ».
 2. Ou `GLOBALEYE_ESSAI_PISTE` : moteurs déjà en marche. Gaz à fond, tirer doucement vers 130 nœuds, train rentré (G), volets rentrés (Ctrl gauche + F).
