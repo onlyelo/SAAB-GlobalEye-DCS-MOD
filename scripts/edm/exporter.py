@@ -306,7 +306,7 @@ elif QUOI == 'cockpit':
         o.data.cutoff_distance = 4.5 if k == 14 else 2.0
     # Camera de la boule : un miroir invisible par poste arriere, au bout d'un bras anime parti de l'oeil de l'operateur (camera_boule.lua).
     # Arguments : 8110 azimut (-1 a 1 = -180 a 180 degres, positif a gauche), 8111 site (-1 a 1 = -90 a 90, positif vers le bas), 8112 distance (0 a 1 = 0 a 190 m derriere l'oeil),
-    # 8113 roulis autour de l'axe de visee (-1 a 1 = -180 a 180, positif a droite) : l'horizon reste droit.
+    # 8113 roulis autour de l'axe de visee (-1 a 1 = -180 a 180, positif a droite), sans effet : le jeu ignore le roulis du miroir.
     for p in range(1, 6):
         parent = ancre; ou = (4.20 - 1.05 * (p - 1), -0.02, 0.42)   # comme PLACES dans mod/Views.lua (y change de signe)
         for i, (nom, arg) in enumerate((('AZ', 8110), ('SITE', 8111), ('DIST', 8112), ('ROULIS', 8113))):

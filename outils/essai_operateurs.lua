@@ -145,7 +145,11 @@ do
 	place = 5 poser("OPS4_SEL", 0) touche("PISTE_SUIVANTE") local n = v("OPS4_SEL") voir("ensemble : piste choisie", n > 100, true)
 	touche("HOSTILE") voler(1) voir("ensemble : classée hostile", v("EOP4_D"), 3) touche("AMI") voler(1) voir("ensemble : reclassée amie", v("EOP4_D"), 2)
 	touche("TOURELLE_PISTE") voler(6) voir("ensemble : tourelle en suivi", v("TUR_MODE"), 3) voir("ensemble : sur la bonne piste", v("TUR_PISTE"), n)
-	voir("ensemble : la piste est au centre de la vue", v("EOP4_SELV") == 1 and math.abs(v("EOP4_SELX") - 82) < 40 and math.abs(v("EOP4_SELY") + 19) < 40, true)
+	voir("ensemble : cible suivie, sans repère par-dessus la croix", v("EOP4_SELV"), 0)
+	for k = 1, 32 do if v("PST"..k.."_NUM") == n and v("PST"..k.."_ID") >= 1 then
+		local cap = math.deg(math.atan2(v("PST"..k.."_X"), v("PST"..k.."_Y")))
+		voir("ensemble : la visée est sur la piste", math.abs((cap - v("NAV_CAP") - v("TUR_AZ_FIN") + 180) % 360 - 180) < 1, true)
+	end end
 	touche("ZOOM_PLUS") voler(1) voir("ensemble : zoom", v("TUR_CHAMP"), 20) TOU.SetCommand(cmd.T_OP_TOURELLE_D, 1) voler(1) TOU.SetCommand(cmd.T_OP_TOURELLE_D, 0) voler(1) voir("ensemble : la main reprend", v("TUR_MODE"), 2)
 	touche("TOURELLE_PISTE") voler(3) voir("ensemble : suivi repris", v("TUR_MODE"), 3) touche("RADAR") voir("ensemble : mode radar", v("ORD_RADAR_MODE"), 2)
 end

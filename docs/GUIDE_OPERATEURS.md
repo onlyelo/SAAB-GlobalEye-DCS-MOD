@@ -12,7 +12,7 @@ Les cinq postes sont identiques : chacun peut ouvrir n'importe quelle page. Au d
 | 1 | SITUATION AÉRIENNE | AIR PICTURE | Les avions autour de nous |
 | 2 | SITUATION MARITIME | SURFACE PICTURE | Les navires et les radars au sol. Ils sont situés à l'écoute : il faut qu'ils émettent, et environ une minute de vol |
 | 3 | ÉCOUTE RADAR | ELECTRONIC SUPPORT | Les radars qui nous éclairent : on sait d'où ils viennent, pas à quelle distance. Près du centre = signal fort |
-| 4 | OPTRONIQUE | ELECTRO OPTICAL TURRET | Où regarde la boule sous l'avion. Dessin symbolique, pas de vraie image. La boule du modèle 3D tourne vraiment vers la cible |
+| 4 | OPTRONIQUE | ELECTRO OPTICAL TURRET | La vraie image de la caméra sous l'avion : elle tourne partout, zoome et suit une piste |
 | 5 | LIAISONS | LINK 16 | Ce que les avions et navires amis nous envoient par radio |
 
 ## Lire la carte
@@ -30,6 +30,29 @@ Tout passe par la **molette CANAL** du petit panneau radio. Les quatre touches �
 | **NAV** | Portée, 10 à 320 NM. Page tourelle : zoom | Revenir à 160 NM. Page tourelle : suivre la piste ou lâcher | Liste des pistes |
 | **MENU** | Choisir une action | Faire l'action | Actions |
 | **COM** | Choisir une radio | Émettre sur cette radio | Radios et volumes |
+
+## La caméra (page OPTRONIQUE)
+Ces touches marchent assis à un poste, page OPTRONIQUE ouverte. Sur les autres pages, elles reprennent leur rôle habituel.
+
+| Action | Touche |
+|---|---|
+| Tourner la caméra (garder appuyé) | Z / Q / S / D |
+| Zoom avant / arrière | E / A |
+| Changer de voie : couleurs (DAY TV) ou vert (LOW LIGHT) | R |
+| Petite image de l'autre voie : montrer / cacher | C |
+| Échanger la grande et la petite image | V |
+| Piste suivante | T |
+| Suivre la piste / lâcher | F |
+| Contraste + / − | Alt droite + C / X |
+| Luminosité + / − | Alt droite + V / K |
+
+- **Suivre** : F suit la piste choisie, ou la plus proche de la croix si aucune n'est choisie. Peu importe qui l'a trouvée : radar, écoute ou Liaison 16. Q, S, D ou Z reprend la main.
+- **Zoom** : de 60 à 0,8 degré. Au plus fort, un gros avion remplit la moitié de l'image à 4 NM.
+- **La nuit** : voie LOW LIGHT avec luminosité +3, la lumière est amplifiée 60 fois. C'est réglé d'office si la mission commence entre 21 h et 5 h. De jour, garder la luminosité à 0, sinon l'image devient blanche.
+- **À droite de l'image** : champ (FOV), distance (NM) et position du point visé, direction (AZ, EL).
+- La caméra est commune aux cinq postes, réglages compris : si deux opérateurs la bougent, le dernier l'emporte.
+- En virage, l'horizon penche quand on regarde vers l'avant ou l'arrière, comme l'avion. De côté, il reste droit.
+- Pas d'infrarouge : DCS ne donne pas la chaleur des objets aux mods.
 
 Page écoute radar : la molette choisit un émetteur, l'appui choisit la piste placée dans sa direction.
 

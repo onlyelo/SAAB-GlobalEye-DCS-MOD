@@ -105,12 +105,15 @@ end end end
 local function vue(x, y, l, p)
 	local haut = l * 0.75
 	for v = 1, #CAMERA_BOULE.voies do est(p, v, function()
-		for c, contraste in ipairs(CAMERA_BOULE.contrastes) do est("TUR_CONTRASTE", c, function()
+		for n, contraste in ipairs(CAMERA_BOULE.contrastes) do est("TUR_CONTRASTE", n, function()
 			local e = CreateElement "ceTexPoly"
-			e.material = MakeMaterial("mirrors", v == 2 and {25, 255, 55, 255} or {255, 255, 255, 255})
+			e.material = MakeMaterial("mirrors", v == 2 and {20, 255, 20, 255} or {255, 255, 255, 255})
 			e.vertices = {{-l * K, haut * K}, {l * K, haut * K}, {l * K, -haut * K}, {-l * K, -haut * K}}
 			e.indices, e.tex_coords = {0, 1, 2, 0, 2, 3}, {{0, 0}, {1, 0}, {1, 1}, {0, 1}}
-			poser(e, {x = x, y = y, p = {"TUR_FORCE"}, c = {{"opacity_using_parameter", 0}, {"set_contrast_raw", contraste * (v == 2 and 1.3 or 1)}}})
+			local c = {{"opacity_using_parameter", 0}, {"set_contrast_raw", contraste}}
+			-- luminosité au-dessus de zéro : couleur multipliée au-delà de 1, comme un amplificateur de lumière (le jeu l'accepte)
+			for lum = -3, 3 do local g = lum > 0 and CAMERA_BOULE.gains[v][lum] or 1 c[#c + 1] = {"change_color_when_parameter_equal_to_number", 1, lum, (v == 2 and 0.08 or 1) * g, g, (v == 2 and 0.08 or 1) * g} end
+			poser(e, {x = x, y = y, p = {"TUR_FORCE", "TUR_LUM"}, c = c})
 		end) end
 	end) end
 end
@@ -119,7 +122,6 @@ local function tourelle()
 	RECT("noir", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h)
 	est("CDE_OPTRONIQUE_MISSION", 0, function() TEXTE("ambre", I.x, I.y, 44, "m", "TURRET OFF") end)
 	SI("MB_IMAGE", 0.5, 1.5, function()
-		SI("TUR_LUM", 0.5, 3.5, function() RECT("blanc", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h) end) -- fond clair : image plus claire
 		vue(I.x, I.y, I.l, "TUR_VOIE")
 		SI("TUR_PETIT", 0.5, 3.5, function() -- petite image, en bas à droite
 			local l = OP.petite.l

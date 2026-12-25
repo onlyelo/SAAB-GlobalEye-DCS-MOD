@@ -32,15 +32,30 @@ local function source_du_jeu()
 	end
 	-- Le jeu ajoute une case à chaque fois que le faisceau touche un avion, la garde 10 s, puis tasse les cases : le même avion en occupe donc plusieurs.
 	-- TIME est l'âge de l'écho (-1 : case périmée). Un écho se reconnaît à sa distance et son angle exacts ; sa position est calculée une seule fois, à son arrivée.
-	local echos = {}
+	local echos, passe = {}, {}
+	-- où nous étions quand le faisceau a touché l'avion : l'écho est lu jusqu'à 0,2 s après, soit 40 m de vol
+	local function autrefois(quand, moi)
+		for i = #passe, 1, -1 do
+			local a, b = passe[i], passe[i + 1]
+			if a.t <= quand then
+				if not b then return a end
+				local k = (quand - a.t) / (b.t - a.t)
+				local tourne = (b.cap - a.cap + 180) % 360 - 180
+				return {x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k, alt = a.alt + (b.alt - a.alt) * k, cap = a.cap + tourne * k, tangage = a.tangage + (b.tangage - a.tangage) * k, roulis = a.roulis + (b.roulis - a.roulis) * k}
+			end
+		end
+		return passe[1] or moi
+	end
 	function S.maj(t, moi)
+		if not passe[1] or t > passe[#passe].t then passe[#passe + 1] = {t = t, x = moi.x, z = moi.z, alt = moi.alt, cap = moi.cap, tangage = moi.tangage, roulis = moi.roulis} end
+		if #passe > 60 then table.remove(passe, 1) end
 		for _, c in ipairs(cases) do
 			local r, a, age = nombre(c.r), nombre(c.a), nombre(c.t)
 			if r > 1000 and age >= 0 and age < 9 then
 				local cle, f = r.."/"..a, nombre(c.ami) -- 1 ami, 0 pas de réponse, -1 pas interrogé
 				local e = echos[cle]
 				if not e then
-					local x, z, alt = S.placer(a, nombre(c.e), r, moi)
+					local x, z, alt = S.placer(a, nombre(c.e), r, autrefois(t - age, moi))
 					e = {cle = cle, x = x, z = z, alt = alt, t = t - age, libre = true}
 					for _, o in pairs(echos) do if math.abs(o.t - e.t) < 0.3 and math.abs(o.x - x) + math.abs(o.z - z) < 400 then e.double = true end end -- touché deux fois au même passage
 					echos[cle] = e

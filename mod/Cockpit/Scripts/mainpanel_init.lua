@@ -331,8 +331,8 @@ if CAMERA then
 	mirrors_draw.output = {1, 0}
 	mirrors_draw.controller = controllers.mirrors_draw
 end
--- Caméra de la boule : un miroir par poste arrière (places 3 à 7), orienté par Systems/boule.lua
+-- Caméra de la boule : un miroir par poste arrière (le jeu compte les places à partir de 0 : postes 1 à 5 = 2 à 6), orienté par Systems/boule.lua
 dofile(LockOn_Options.script_path.."camera_boule.lua")
-for p = 1, 5 do _G["mirrors_data_"..(p + 2)] = CAMERA_BOULE.miroir(p) end
+for p = 1, 5 do _G["mirrors_data_"..(p + 1)] = CAMERA_BOULE.miroir(p) end
 for i, n in ipairs({"MB_AZ", "MB_SITE", "MB_LONG", "MB_ROULIS"}) do _G[n] = jauge(8109 + i, n, -1, 1) end
 need_to_be_closed = true

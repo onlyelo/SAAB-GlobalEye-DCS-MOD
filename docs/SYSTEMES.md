@@ -69,7 +69,7 @@ Le calcul (radar, navigation, calculateurs) est dans la DLL de chaque avion, com
 | Radar ventral | à ajouter | Navires tout autour, image du sol | Même source, fond tiré du relief | 4. Capteurs |
 | Interrogateur IFF | à ajouter | Ami ou inconnu | Lua, sur les pistes du radar | 4. Capteurs |
 | Écoute radar et autoprotection | à ajouter | Radars qui nous éclairent, alertes, leurres | avSimpleRWR pour l’écoute, type des leurres à choisir | 4. Capteurs |
-| Optronique | à ajouter | Caméra jour et infrarouge, suivi, photos | Vraie image par une DLL dont l’auteur doit donner son accord | 4. Capteurs |
+| Optronique | en jeu | Vraie image aux postes arrière, zoom, suivi, deux voies | Miroir orientable du jeu ; ni infrarouge ni photos | 4. Capteurs |
 | Fusion des pistes | à ajouter | Une seule piste par avion ou navire, toutes sources réunies | Lua, plus une petite DLL si besoin | 4. Capteurs |
 | Radios et interphone | `RADIO` | VHF, UHF, HF, satellite, équipage | avDefaultLuaRadio et avIntercom | 5. Liaisons |
 | Liaisons 16 et 22, messages | à ajouter | Partage des pistes avec la chasse et les navires | Simulées en Lua, vraie Liaison 16 en C++ plus tard | 5. Liaisons |
@@ -227,12 +227,18 @@ Racine A-4E-C : `D:\DCS BAZAR\DCS MODS\Community_A-4E-C_v2.3\Mods\aircraft\A-4E-
 Simulé : DCS ne fournit pas de carte des pluies. Échos placés d'après la météo de la mission, corrigés par la densité mesurée autour de l'avion (`ed_fm_set_clouds_density`, `API/include/FM/wHumanCustomPhysicsAPI.h`).
 
 ### Optronique
-- Vraie image possible : le mod A-29B le fait avec `avSimplest.dll`, une DLL fermée, autorisée sur demande aux mods gratuits et ouverts. C'est à Luke d'écrire à son auteur.
+- **Vraie image** (`camera_boule.lua`, `Systems/boule.lua`, `Ecrans/operateur.lua`) : un miroir du jeu au bout d'un bras animé (arguments 8110 azimut, 8111 site, 8112 longueur), un par poste. La longueur du bras fait le zoom. Image dans la texture `mirrors`.
+  - `mirrors_data_N` : N compte les places à partir de 0, donc 2 à 6 pour les postes 1 à 5. Un cran d'écart donne une image prise depuis l'œil du voisin : décalée de plusieurs degrés au zoom.
+  - Le bras part du centre du siège, l'œil est à 5 cm devant et 8 cm au-dessus (`EyePoint`) : corrigé dans `boule.lua`.
+  - Commande 1625 : allume ou éteint les miroirs, **avec un état par place**. Éteinte, l'image se fige au lieu de disparaître.
+  - Le jeu ignore le roulis du connecteur (8113, essayé) : l'horizon penche en virage. Les repères sont inclinés d'autant.
+  - Contraste : contrôleur `{"set_contrast_raw", valeur}` ; plus sombre : opacité devant un fond noir ; **amplification de lumière** : contrôleur `change_color_when_parameter_equal_to_number` avec une couleur au-delà de 1 (jusqu'à 60, essayé de nuit) ; vert : couleur du matériau `mirrors`.
+  - Suivi : les échos du radar sont placés depuis notre position au moment de la mesure (`autrefois` dans `capteurs_source.lua`), sinon 40 m d'erreur.
+- **Infrarouge : fermé aux mods.** Le rendu thermique de DCS n'est appelé que par les DLL des modules payants. Luke ne veut pas d'unités dessinées par-dessus l'image : ne rien appeler « IR ».
 - **Boule 3D** : `Systems/boule.lua` écrit les arguments 1702 (azimut, -1 à 1 = 180 degrés, positif à gauche) et 1703 (0 à 1 = jusqu'à 90 degrés vers le bas, 0 à -1 = 20 degrés vers le haut). Sens vérifiés dans le modèle.
 - **Essais du 25/12/2026** :
   - `ccGunCamera` (ciné-mitrailleuse standard) : chargée sans erreur avec l'option `gunCamera` à 2 et l'ordre de tir 84, mais les textures `render_target_1`, `render_target_2`, `mfd0` et `mfd1` restent vides. De toute façon fixe : position et champ lus au chargement.
   - Vue plein écran depuis une 8e place : marche, mais refusée par Luke. À savoir : le jeu n'accepte la 8e place que depuis la 7e ; axes absolus 2010 (360 degrés par unité, positif à gauche), 2011 (225 degrés par unité, positif vers le bas), 2012 (40 + 20 x valeur) ; le champ ne descend jamais sous 20 degrés.
-- Sans accord : image symbolique dans l'écran, ou vue extérieure plein écran (`LoSetCameraPosition`).
 
 ### Navigation et pilote automatique
 - Tout le calcul de navigation peut se faire en Lua, sans EFM : route de la mission (`get_mission_route()`), position (`get_base_data()`), conversion en latitude/longitude, pistes et balises de la carte.
@@ -270,7 +276,7 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - Boutons sans effet : aucun (`node outils/essai/boutons_sans_effet.mjs`).
 - Essuie-glaces : calculés, mais aucun balai animé dans les modèles. Porte du poste : animée dans le modèle (argument 1704), reste à la relier par `jauge(1704, "S_PORTE_POSTE", 0, 1)` dans `generer_cockpit.mjs`.
 - Radar météo : mode, site et gain affichés, aucun écho dessiné.
-- Radar : ne voit pas les navires qui n'émettent pas. Tourelle : vue symbolique, pas d'image réelle. Audio des opérateurs : affiché, sans son. 28 symboles au plus par écran.
+- Radar : ne voit pas les navires qui n'émettent pas. Tourelle : horizon penché en virage vers l'avant, pas d'infrarouge. Audio des opérateurs : affiché, sans son. 28 symboles au plus par écran.
 - Radios : COM 1 et COM 2 reliées à DCS (`Radios/`, classe `avDefaultLuaRadio`, réglées par `Systems/radio.lua`). Le menu de la tour s'ouvre en jeu ; voix entre joueurs jamais essayée. En cas de plantage au chargement : `RADIOS_DU_JEU = false` dans `Radios/reglages_radio.lua`.
 - VHF 3, HF, SATCOM, DME, MKR, ADF, haut-parleur, masque, transpondeur : choix publiés et affichés, sans effet dans DCS.
 - Tablettes des pilotes : image fixe, toujours allumée. Page TERRAIN : hauteur seulement, pas de carte du relief.

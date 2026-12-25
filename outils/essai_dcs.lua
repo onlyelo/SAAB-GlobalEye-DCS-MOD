@@ -127,13 +127,19 @@ do
 	-- image des postes : bras du miroir (azimut + à gauche, site + vers le bas, roulis + à droite), allumée seulement au poste, page tourelle
 	r, q = 0, 0 viser(120, -45) voir("bras azimut", h("MB_AZ"):get(), -0.5) voir("bras site", h("MB_SITE"):get(), 0.5) voir("bras droit", h("MB_ROULIS"):get(), 0)
 	voir("bras long", h("MB_LONG"):get(), CAMERA_BOULE.largeur / 2 / math.tan(math.rad(1)) / CAMERA_BOULE.bras)
-	r = 20 viser(30, 0) voir("horizon droit", h("MB_ROULIS"):get(), -20 / 180) viser(120, 0) voir("incline, de cote", h("MB_ROULIS"):get(), 0) r = 0
-	local siege, place, avant = 0, get_player_crew_index, #JEU.ordres
+	r = 20 viser(30, 0) voir("horizon penche devant", h("MB_ROULIS"):get(), -20 / 180) viser(120, 0) voir("incline, de cote", h("MB_ROULIS"):get(), 0) r = 0
+	-- le jeu garde un état allumé ou éteint par place : l'ordre 1625 ne change que celui de la place occupée
+	local siege, place, ordre, miroir = 0, get_player_crew_index, dispatch_action, {}
 	get_player_crew_index = function() return siege end
-	h("S_CAMERA"):set(0) h("PAGE_OP4"):set(4) update() voir("place du pilote", h("MB_IMAGE"):get(), 0)
-	siege = 5 update() voir("poste 4", h("MB_IMAGE"):get(), 1) siege = 4 update() voir("poste 3, autre page", h("MB_IMAGE"):get(), 0)
-	siege = 5 update() h("TUR_MODE"):set(1) update() voir("tourelle arretee", h("MB_IMAGE"):get(), 0)
-	voir("allumages", #JEU.ordres - avant, 4) h("S_CAMERA"):set(1) update() voir("camera de la VTH pas au poste", #JEU.ordres - avant, 4) siege = 0 update() voir("VTH", #JEU.ordres - avant, 5) h("S_CAMERA"):set(0) update()
+	dispatch_action = function(_, c) if c == 1625 then miroir[siege] = not miroir[siege] end end
+	local function etat(titre, s, attendu)
+		siege = s for _ = 1, 30 do update() end
+		voir(titre..", miroirs", miroir[s] and 1 or 0, attendu) voir(titre..", image", h("MB_IMAGE"):get(), s >= 2 and attendu or 0)
+	end
+	h("S_CAMERA"):set(0) h("PAGE_OP4"):set(4) etat("place du pilote", 0, 0) etat("poste 4", 5, 1) etat("retour devant", 0, 0) etat("deuxieme visite", 5, 1)
+	etat("poste 3, autre page", 4, 0) h("TUR_MODE"):set(1) etat("tourelle arretee", 5, 0) h("S_CAMERA"):set(1) etat("camera de la VTH pas au poste", 5, 0)
+	etat("VTH", 0, 1) h("S_CAMERA"):set(0) etat("VTH coupee", 0, 0)
+	dispatch_action = ordre
 	get_player_crew_index = place h("PAGE_OP4"):set(0)
 	get_base_data = donner
 end

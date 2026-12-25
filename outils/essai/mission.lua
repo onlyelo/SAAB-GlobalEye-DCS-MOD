@@ -72,7 +72,12 @@ end
 for _, c in pairs(mission.coalition) do c.country = {} end
 mission.coalition.blue.country = {{id = 5, name = "France", plane = {group = arg[4] == "pilote" and {g4, g1} or {g1, g2}}, static = st and {group = {st}} or nil}}
 if capteurs then
-	mission.coalition.blue.country[2] = {id = 2, name = "USA", plane = {group = {autre("F-16C_50", AX + 60000, AY - 20000, 7500, 220, 1.5), autre("FA-18C_hornet", AX - 50000, AY - 60000, 6000, 220, 0)}}, ship = {group = {pose("PERRY", AX - 15000, AY - 105000, 0, 8)}}}
+	-- un ravitailleur qui vole droit devant à droite, pour voir le suivi à la caméra
+	local c, s = math.cos(u4.heading), math.sin(u4.heading)
+	local proche = autre("KC-135", u4.x + 5500 * c - 2500 * s, u4.y + 5500 * s + 2500 * c, 6500, 205, u4.heading, "Transport")
+	proche.route.points[1].task = {id = "ComboTask", params = {tasks = {}}}
+	proche.route.points[2].x, proche.route.points[2].y = u4.x + 300000 * c, u4.y + 300000 * s
+	mission.coalition.blue.country[2] = {id = 2, name = "USA", plane = {group = {autre("F-16C_50", AX + 60000, AY - 20000, 7500, 220, 1.5), proche, autre("FA-18C_hornet", AX - 50000, AY - 60000, 6000, 220, 0)}}, ship = {group = {pose("PERRY", AX - 15000, AY - 105000, 0, 8)}}}
 	mission.coalition.red.country[1] = {id = 0, name = "Russia", plane = {group = {autre("Su-27", AX + 110000, AY + 20000, 8000, 230, 1.5), autre("MiG-29S", AX + 95000, AY - 70000, 5000, 220, 1.5)}}, ship = {group = {pose("MOSCOW", AX + 60000, AY - 140000, 3, 8)}},
 		vehicle = {group = {pose("Kub 1S91 str", AX + 45000, AY - 45000, 0)}}}
 end

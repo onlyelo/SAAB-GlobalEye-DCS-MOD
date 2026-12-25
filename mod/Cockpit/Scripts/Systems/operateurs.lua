@@ -128,7 +128,9 @@ local function voie(i) mettre_voie(i, tourner(math.max(1, lire_param("TUR_VOIE")
 local function incruster(i) h("TUR_PIP"):set(1 - lire_param("TUR_PIP")) mettre_voie(i, math.max(1, lire_param("TUR_VOIE"))) end
 local function echanger(i) voie(i) end
 local function contraste(n) return function(i) local c = borner(lire_param("TUR_CONTRASTE") + n, 1, #CAMERA_BOULE.contrastes) h("TUR_CONTRASTE"):set(c) dire(i, "CONTRAST "..c) end end
-local function luminosite(n) return function(i) local l = borner(lire_param("TUR_LUM") + n, -3, 3) h("TUR_LUM"):set(l) h("TUR_FORCE"):set(1 - math.abs(l) * 0.2) dire(i, "BRIGHTNESS "..l) end end
+local function luminosite(n) return function(i) local avant = lire_param("TUR_LUM") local l = borner(avant + n, -3, 3) h("TUR_LUM"):set(l)
+	if (l > 0) ~= (avant > 0) then h("TUR_CONTRASTE"):set(l > 0 and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) end -- amplifiée : image brute
+	h("TUR_FORCE"):set(1 + math.min(l, 0) * 0.2) dire(i, "BRIGHTNESS "..l) end end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
 local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger}
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
@@ -220,7 +222,7 @@ function sur_temps(dt)
 			if m == "LUM_ECRAN" and not alim then n = 0 end
 			h("LUM_"..p..m):set(n)
 		end
-		if msg_t[i] then msg_t[i] = msg_t[i] - dt if msg_t[i] <= 0 then msg_t[i] = nil h("OPS"..i.."_MSG"):set("---") end end
+		if msg_t[i] then msg_t[i] = msg_t[i] - dt if msg_t[i] <= 0 then msg_t[i] = nil h("OPS"..i.."_MSG"):set("---") mettre("EOP"..i.."_DIT", 0) end end
 		if pan[i] then
 			az, site = az + pan[i].az, site + pan[i].site
 			pan[i].t = pan[i].t - dt
@@ -263,6 +265,8 @@ local function placer(p, pg, por, avant)
 		local x, y = math.cos(s) * math.sin(g) * k, -(math.sin(s) * math.cos(v) - math.cos(s) * math.cos(g) * math.sin(v)) * k
 		if math.abs(x) >= l or math.abs(y) >= haut then return end
 		if avant then return x, y end
+		local r = math.pi * lire_param("MB_ROULIS") -- l'image penche avec l'avion (boule.lua)
+		x, y = x * math.cos(r) - y * math.sin(r), x * math.sin(r) + y * math.cos(r)
 		return x + I.x - OP.cx, y + I.y - OP.cy -- comptés depuis le centre de la carte, comme les autres pages
 	elseif p.dist <= por then
 		local r, a = p.dist / por * OP.r, math.rad(p.rel)
@@ -293,6 +297,8 @@ local function ecran(i)
 	for id = 1, 4 do pris[id] = 0 base[id + 1] = base[id] + OP.places[id] end
 	for _, p in ipairs(montrees) do
 		local x, y = placer(p, pg, por, avant)
+		-- cible suivie et déjà sous la croix : pas de repère par-dessus l'image
+		if x and pg == 4 and not avant and p.NUM == lire_param("ORD_TUR_PISTE") and math.abs(p.rel - lire_param("TUR_AZ_FIN")) < 1 then x = nil end
 		if x then
 			if p.NUM == sel then sx, sy = x, y end
 			if pris[p.id] < OP.places[p.id] then
@@ -386,7 +392,10 @@ for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") end
 mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
 h("ALERTE_OP"):set(0) h("PAGE_OP6"):set(0)
 h("ORD_RADAR_MODE"):set(3)
-h("TUR_VOIE"):set(1) h("TUR_PIP"):set(0) h("TUR_PETIT"):set(0) h("TUR_CONTRASTE"):set(CAMERA_BOULE.contraste_depart) h("TUR_LUM"):set(0) h("TUR_FORCE"):set(1)
+local heure = (get_absolute_model_time() / 3600) % 24
+local nuit = heure >= 21 or heure < 5 -- départ de nuit : voie verte amplifiée d'office
+h("TUR_VOIE"):set(nuit and 2 or 1) h("TUR_PIP"):set(0) h("TUR_PETIT"):set(0) h("TUR_FORCE"):set(1)
+h("TUR_CONTRASTE"):set(nuit and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) h("TUR_LUM"):set(nuit and 3 or 0)
 for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_PISTE", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
 
 function apres_depart() for i = 1, 5 do geste("OP"..i.."_RAD_DATA", 1) end end -- molette sur les pistes dès le départ
