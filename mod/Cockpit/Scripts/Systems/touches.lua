@@ -133,26 +133,19 @@ local function bouger_siege()
 	elseif pas > 0 then dispatch_action(nil, 483) pas = 0 end
 end
 
--- Caméra avant : image des rétroviseurs du jeu, éteinte au départ (elle coûte des images par seconde). Le jeu ne donne pas son état : on le suit ici.
-local camera, camera_depart
-local function basculer_camera() dispatch_action(nil, 1625) camera = not camera h("S_CAMERA"):set(camera and 1 or 0) end
-APPUIS.T_CAMERA = basculer_camera
+-- Caméra avant de la VTH, éteinte au départ (elle coûte des images par seconde). S_CAMERA = demandée ; Systems/boule.lua allume et éteint l'image.
+h("S_CAMERA"):set(0)
+APPUIS.T_CAMERA = function() h("S_CAMERA"):set(1 - h("S_CAMERA"):get()) end
 -- Menu des pages de l'écran du bas : la première flèche l'ouvre, les suivantes déplacent le choix (mêmes boutons que la souris).
 local function menu_ouvert() return h("MENU_BAS"):get() > 0.5 end
 APPUIS.T_PAGE_BAS = function() appui(menu_ouvert() and "SYSTEME_28" or "CURSEUR_G_MENU") end
 APPUIS.T_PAGE_HAUT = function() appui(menu_ouvert() and "SYSTEME_27" or "CURSEUR_G_MENU") end
 APPUIS.T_PAGE_OUVRIR = function() appui("CURSEUR_G_VALIDE") end
 APPUIS.T_PAGE_RETOUR = function() appui("CURSEUR_G_RETOUR") end
-local function camera_au_depart() -- option « rétroviseurs » de DCS cochée : ils sont allumés au départ, on les éteint
-	if camera_depart then return end
-	camera_depart = true
-	camera = (LockOn_Options.cockpit and LockOn_Options.cockpit.mirrors) and true or false
-	if camera then basculer_camera() else h("S_CAMERA"):set(0) end
-end
 
 local pret = false
 function sur_temps()
-	bouger_siege() camera_au_depart()
+	bouger_siege()
 	if not pret then pret = true h("POSTE_PRET"):set(1) end
 	for i = #relache, 1, -1 do
 		local r = relache[i]
@@ -190,21 +183,43 @@ for _, l in ipairs({ORDRES, APPUIS}) do
 	for nom in pairs(l) do numeros[device_commands[nom]] = nom GetSelf():listen_command(device_commands[nom]) end
 end
 
--- Postes opérateurs : la touche agit sur le poste occupé (places 3 à 7), par l'appui de sa molette CANAL avec un numéro d'ordre x 0,02 (liste DIRECTS de Systems/operateurs.lua).
+-- Postes opérateurs : la touche agit sur le poste occupé (places 3 à 7), par l'appui de sa molette CANAL avec un numéro d'ordre x 0,01 (liste DIRECTS de Systems/operateurs.lua).
 -- Passer par un bouton du poste suffit pour que l'ordre voyage aussi depuis une place invitée.
 local OPERATEUR, poste_tenu = {}, nil
-for k, n in ipairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PRECEDENTE", "IFF", "AMI", "HOSTILE", "NEUTRE", "INCONNU", "TOURELLE_PISTE", "ZOOM_PLUS", "ZOOM_MOINS", "TOURELLE_G", "TOURELLE_D", "TOURELLE_H", "TOURELLE_B", "RADAR"}) do
+for k, n in ipairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PRECEDENTE", "IFF", "AMI", "HOSTILE", "NEUTRE", "INCONNU", "TOURELLE_PISTE", "ZOOM_PLUS", "ZOOM_MOINS", "TOURELLE_G", "TOURELLE_D", "TOURELLE_H", "TOURELLE_B", "RADAR", "", "", "", "", "", "CONTRASTE_PLUS", "CONTRASTE_MOINS", "LUM_PLUS", "LUM_MOINS"}) do
 	local id = device_commands["T_OP_"..n]
-	OPERATEUR[id] = k GetSelf():listen_command(id)
+	if id then OPERATEUR[id] = k GetSelf():listen_command(id) end
+end
+-- Page tourelle affichée : les touches de vol servent à la caméra (Z Q S D bouger, A E zoomer, R changer de voie, C petite image, V échanger, T piste suivante, F suivre la piste). Ailleurs, elles gardent leur rôle.
+local EO, tenues, poste_eo = {T_FREIN = {0, 1}, T_EO_BAS = {0, -1}, T_PA = {-1, 0}, T_EO_DROITE = {1, 0}, T_EO_ZOOM_PLUS = 11, T_EO_ZOOM_MOINS = 12, T_EO_VOIE = 22, T_EO_INCRUSTER = 27, T_EO_ECHANGER = 28, T_EO_PISTE = 3, T_VOLETS_PLUS = 10}, {}, nil
+local SENS = {["-1,0"] = 13, ["1,0"] = 14, ["0,1"] = 15, ["0,-1"] = 16, ["-1,1"] = 18, ["1,1"] = 19, ["-1,-1"] = 20, ["1,-1"] = 21}
+local EO_ID = {}
+for nom, x in pairs(EO) do EO_ID[device_commands[nom]] = {nom, x} if nom:find("^T_EO") then GetSelf():listen_command(device_commands[nom]) end end
+local function camera(e, v) -- vrai si la touche a servi à la caméra
+	local nom, x, poste = e[1], e[2], get_player_crew_index() - 1
+	local ici = poste >= 1 and poste <= 5 and h("PAGE_OP"..poste):get() == 4
+	if v > 0.5 and not ici or v <= 0.5 and not tenues[nom] then return nom:find("^T_EO") or v <= 0.5 and nom == "T_PA" end
+	if v > 0.5 then poste_eo = "OP"..poste.."_RAD_CANAL_APPUI" end
+	if type(x) == "number" then
+		tenues[nom] = v > 0.5 or nil
+		if v > 0.5 then geste(poste_eo, x * 0.01) end
+		return true
+	end
+	tenues[nom] = v > 0.5 and x or nil
+	local a, b = 0, 0
+	for _, d in pairs(tenues) do if type(d) == "table" then a, b = a + d[1], b + d[2] end end
+	geste(poste_eo, (SENS[a..","..b] or 0) * 0.01)
+	return true
 end
 local ordre_commun = SetCommand
 function SetCommand(id, v)
+	if EO_ID[id] and camera(EO_ID[id], v) then return end
 	local k = OPERATEUR[id]
 	if not k then return ordre_commun(id, v) end
 	if v > 0.5 then
 		local poste = get_player_crew_index() - 1
 		if poste < 1 or poste > 5 then dire("Touche réservée aux postes opérateurs (places 3 à 7)") return end
 		poste_tenu = "OP"..poste.."_RAD_CANAL_APPUI"
-		geste(poste_tenu, k * 0.02)
+		geste(poste_tenu, k * 0.01)
 	elseif poste_tenu then geste(poste_tenu, 0) poste_tenu = nil end
 end

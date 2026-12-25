@@ -8,6 +8,7 @@
 SYSTEME = "OPERATEURS"
 dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
 dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
+dofile(LockOn_Options.script_path.."camera_boule.lua")
 local moi = GetSelf()
 local chrono, marche, appel, essai = {0, 0, 0, 0, 0}, {}, {}, {}
 local page, liste, groupes = {1, 2, 3, 4, 5}, {}, {}
@@ -101,6 +102,12 @@ local function interroger(i)
 	dire(i, "IFF SENT TO TRK "..p.NUM)
 end
 local function asservir(i)
+	if page[i] == 4 and not trouver(lire_param("OPS"..i.."_SEL")) then -- aucune piste choisie : la plus proche de la visée
+		recevoir()
+		local choix, mieux
+		for _, p in ipairs(de_page(4)) do local a = math.abs((p.rel - lire_param("TUR_AZ_FIN") + 180) % 360 - 180) if not mieux or a < mieux then choix, mieux = p, a end end
+		if choix then h("OPS"..i.."_SEL"):set(choix.NUM) end
+	end
 	local p = piste_choisie(i)
 	if p then h("ORD_TUR_PISTE"):set(p.NUM) dire(i, "TURRET SLAVED TO TRK "..p.NUM) end
 end
@@ -113,11 +120,21 @@ local function mode_radar(i)
 	h("ORD_RADAR_MODE"):set(m)
 	dire(i, "RADAR MODE "..({"AIR", "SEA", "MIXED"})[m])
 end
+-- image de la boule : voie, contraste, luminosité (-3 à 3). TUR_FORCE : part de l'image devant un fond noir (plus sombre) ou blanc (plus claire).
+local function mettre_voie(i, n) -- petite image : l'autre voie (TV si la grande est en vert)
+	h("TUR_VOIE"):set(n) h("TUR_PETIT"):set(lire_param("TUR_PIP") > 0.5 and (n == 1 and 2 or 1) or 0) dire(i, "SENSOR "..CAMERA_BOULE.voies[n])
+end
+local function voie(i) mettre_voie(i, tourner(math.max(1, lire_param("TUR_VOIE")), 1, #CAMERA_BOULE.voies)) end
+local function incruster(i) h("TUR_PIP"):set(1 - lire_param("TUR_PIP")) mettre_voie(i, math.max(1, lire_param("TUR_VOIE"))) end
+local function echanger(i) voie(i) end
+local function contraste(n) return function(i) local c = borner(lire_param("TUR_CONTRASTE") + n, 1, #CAMERA_BOULE.contrastes) h("TUR_CONTRASTE"):set(c) dire(i, "CONTRAST "..c) end end
+local function luminosite(n) return function(i) local l = borner(lire_param("TUR_LUM") + n, -3, 3) h("TUR_LUM"):set(l) h("TUR_FORCE"):set(1 - math.abs(l) * 0.2) dire(i, "BRIGHTNESS "..l) end end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
-local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar}
--- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,02 sur l'appui de la molette CANAL
+local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger}
+-- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
 local DIRECTS = {function(i) portee(i, 1) end, function(i) portee(i, -1) end, function(i) piste_suivante(i, 1) end, function(i) piste_suivante(i, -1) end,
-	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar}
+	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar,
+	pointer(-1, 1), pointer(1, 1), pointer(-1, -1), pointer(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger}
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)
@@ -176,7 +193,7 @@ function sur_commande(nom, v)
 	elseif suf == "RAD_CANAL" then molette(i, v)
 	elseif suf == "RAD_CANAL_APPUI" then
 		if v > 0.5 then appuyer(i)
-		elseif v > 0.01 then local f = DIRECTS[math.floor(v / 0.02 + 0.5)] if f then f(i, true) end
+		elseif v > 0.005 then local f = DIRECTS[math.floor(v / 0.01 + 0.5)] if f then f(i, true) end
 		elseif pan[i] and pan[i].t > 0.4 then pan[i] = nil end
 	elseif suf == "CHRONO" and v > 0.5 then marche[i] = not marche[i]
 	elseif suf == "CHRONO_RAZ" and v > 0.5 then chrono[i] = 0
@@ -231,13 +248,22 @@ local function aide(m, pg)
 	return AIDES[m] or AIDES[3]
 end
 -- place d'une piste à l'écran, en pixels depuis le centre (x à droite, y vers le bas) ; rien si elle est hors champ
-local function placer(p, pg, por)
+local function placer(p, pg, por, avant)
 	if pg == 4 then
 		local champ = math.max(0.5, lire_param("TUR_CHAMP")) / 2
 		local d = math.max(p.dist * 1852, 1)
-		local site = math.deg(math.atan2((p.ALT - lire_param("NAV_ALT")) / 3.28084 - d * d / 12742000, d)) -- la Terre est ronde
-		local x, y = ((p.rel - lire_param("TUR_AZ") + 180) % 360 - 180) / champ * OP.vue, -(site - lire_param("TUR_SITE")) / champ * OP.vue
-		if math.abs(x) < OP.vue and math.abs(y) < OP.vue then return x, y end
+		local site = math.deg(math.atan2((p.ALT - lire_param("NAV_ALT")) / 3.28084, d)) -- le monde du jeu est plat, comme pour la visée (capteurs_tourelle.lua)
+		-- même perspective que l'image : tangentes autour de l'axe de visée (valeurs fines, pas celles affichées)
+		local g, s, v = math.rad(p.rel - lire_param("TUR_AZ_FIN")), math.rad(site), math.rad(lire_param("TUR_SITE_FIN"))
+		local devant = math.cos(s) * math.cos(g) * math.cos(v) + math.sin(s) * math.sin(v)
+		if devant <= 0 then return end
+		local I = OP.image
+		local l, haut = avant and OP.vue or I.l, avant and OP.vue or I.h
+		local k = l / math.tan(math.rad(champ)) / devant
+		local x, y = math.cos(s) * math.sin(g) * k, -(math.sin(s) * math.cos(v) - math.cos(s) * math.cos(g) * math.sin(v)) * k
+		if math.abs(x) >= l or math.abs(y) >= haut then return end
+		if avant then return x, y end
+		return x + I.x - OP.cx, y + I.y - OP.cy -- comptés depuis le centre de la carte, comme les autres pages
 	elseif p.dist <= por then
 		local r, a = p.dist / por * OP.r, math.rad(p.rel)
 		return r * math.sin(a), -r * math.cos(a)
@@ -259,13 +285,14 @@ local function ecran(i)
 	local c = avant and 0 or lire_param("CHRONO_OP"..i)
 	mettre(E.."CHRONO", string.format("%02d:%02d:%02d", math.floor(c / 3600) % 100, math.floor(c / 60) % 60, c % 60))
 	mettre(E.."DIT", H[O.."MSG"]:get() ~= "---" and 1 or 0)
+	mettre(E.."LARGE", pg == 4 and not avant and 1 or 0) -- page tourelle des postes : grande image, colonne étroite
 	mettre(E.."ROSE", pg ~= 4 and 1 or 0) mettre(E.."CARTE", pg ~= 4 and pg ~= 3 and 1 or 0) -- pièces communes à plusieurs pages, dessinées une seule fois
 	-- symboles : chaque couleur a ses places, les plus proches d'abord
 	local montrees = pg == 3 and {} or de_page(pg)
 	local pris, base, caches, sx, sy = {}, {0}, 0, nil, nil
 	for id = 1, 4 do pris[id] = 0 base[id + 1] = base[id] + OP.places[id] end
 	for _, p in ipairs(montrees) do
-		local x, y = placer(p, pg, por)
+		local x, y = placer(p, pg, por, avant)
 		if x then
 			if p.NUM == sel then sx, sy = x, y end
 			if pris[p.id] < OP.places[p.id] then
@@ -359,6 +386,7 @@ for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") end
 mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
 h("ALERTE_OP"):set(0) h("PAGE_OP6"):set(0)
 h("ORD_RADAR_MODE"):set(3)
+h("TUR_VOIE"):set(1) h("TUR_PIP"):set(0) h("TUR_PETIT"):set(0) h("TUR_CONTRASTE"):set(CAMERA_BOULE.contraste_depart) h("TUR_LUM"):set(0) h("TUR_FORCE"):set(1)
 for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_PISTE", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
 
 function apres_depart() for i = 1, 5 do geste("OP"..i.."_RAD_DATA", 1) end end -- molette sur les pistes dès le départ

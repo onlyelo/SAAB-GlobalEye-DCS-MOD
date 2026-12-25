@@ -120,7 +120,7 @@ local compteurs = {}
 local function ordre(nom) -- vrai quand un compteur a changé, avec le sens
 	local v, avant = valeur(nom), compteurs[nom]
 	compteurs[nom] = v
-	return avant and v ~= avant and (v > avant and 1 or -1) or nil
+	return avant and v ~= avant and (v > avant and 1 or -1) or nil, avant and math.abs(v - avant) -- sens, nombre d'appuis
 end
 local function identifier(radar)
 	local n = ordre("ORD_IFF") and valeur("ORD_IFF_PISTE")
@@ -221,16 +221,16 @@ local function position(v, plus, moins, n) -- N42 10.80, comme les pages de navi
 	return string.format("%s%0"..n.."d %05.2f", s, math.floor(m / 6000), (m % 6000) / 100)
 end
 local function pointer(marche)
-	local zoom = ordre("ORD_TUR_ZOOM")
+	local zoom, appuis = ordre("ORD_TUR_ZOOM")
 	if not marche then tourelle.arreter()
 	else
-		if zoom then tourelle.zoom(zoom) end
+		if zoom then for _ = 1, math.min(9, appuis) do tourelle.zoom(zoom) end end
 		tourelle.maj(PAS, t, moi, {az = valeur("ORD_TUR_AZ"), site = valeur("ORD_TUR_SITE"), piste = valeur("ORD_TUR_PISTE")}, pistes, sol)
 	end
 	for k = 1, pistes.MAX do local p = pistes.cases[k] if p then p.suivie = p.num == tourelle.piste end end
 	local vue = tourelle.piste > 0 and pistes.par_numero(tourelle.piste)
 	if vue and vue.vrai_nom and tourelle.dist > 0 and tourelle.dist < TOURELLE.portee_identification then vue.nom = propre(vue.vrai_nom) end -- reconnu à l'image
-	publier("TUR_CAP", (moi.cap + tourelle.az) % 360) publier("TUR_SITE_FIN", tourelle.site) -- pour Systems/boule.lua
+	publier("TUR_CAP", (moi.cap + tourelle.az) % 360) publier("TUR_SITE_FIN", tourelle.site) publier("TUR_AZ_FIN", tourelle.az) -- sans arrondi, pour Systems/boule.lua et les repères sur l'image
 	publier("TUR_AZ", arrondi(tourelle.az * 10) / 10) publier("TUR_SITE", arrondi(tourelle.site * 10) / 10)
 	publier("TUR_CHAMP", TOURELLE.champs[tourelle.rang]) publier("TUR_MODE", tourelle.mode) publier("TUR_PISTE", tourelle.piste)
 	publier("TUR_DIST", arrondi(tourelle.dist / NM * 10) / 10)
@@ -257,7 +257,7 @@ local function montrer()
 			publier(q.."_AGE", math.max(0, math.floor(t - p.t))) publier(q.."_SRC", pistes.sources(p, t))
 		end
 	end
-	publier("PST_NB", nb) publier("PST_CAP", arrondi((moi.cap + moi.convergence) * 10) / 10 % 360)
+	publier("PST_NB", nb) publier("PST_CAP", arrondi((moi.cap + moi.convergence) * 100) / 100 % 360)
 end
 
 -- ---------------------------------------------------------------- boucle

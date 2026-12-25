@@ -1,7 +1,7 @@
 -- Tourelle optronique : angles, butées, champs, suivi d'une piste, distance et point visé au sol. Pas de vidéo.
 -- Site compté depuis l'horizon (tourelle stabilisée), azimut depuis le nez, sans butée. Sans ordre, elle garde le dernier point du sol visé.
 local rad, deg, sin, cos = math.rad, math.deg, math.sin, math.cos
-local T = {az = 0, site = 0, rang = 1, mode = 1, piste = 0, dist = 0}
+local T = {az = 0, site = 0, rang = TOURELLE.rang_depart or 1, mode = 1, piste = 0, dist = 0}
 local ordre_vu, sol, calcul = 0, nil, 0
 local function ecart(a) return (a + 180) % 360 - 180 end
 local function borner(v, a, b) return math.max(a, math.min(b, v)) end

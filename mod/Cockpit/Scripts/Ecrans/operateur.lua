@@ -6,6 +6,7 @@ local AVANT = ECRAN == "ECRAN_4"
 if AVANT then DALLE_L, DALLE_H, LARGEUR, SANS_FOND = 0.307, 0.23, 1360, true else DALLE_L, DALLE_H, LARGEUR = 0.64, 0.42, 1360 end
 dofile(LockOn_Options.script_path.."Ecrans/briques.lua")
 SANS_FOND = nil
+dofile(LockOn_Options.script_path.."camera_boule.lua")
 dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
 local N = AVANT and "6" or ECRAN:sub(-1)
 local E, O, C, PAGE_OP, MENU = "EOP"..N.."_", "OPS"..N.."_", "CDE_OP"..N.."_", "PAGE_OP"..N, "OPS"..N.."_MENU"
@@ -49,7 +50,8 @@ local function symboles() -- mêmes pièces pour la carte et pour la vue de la t
 		k = k + 1
 		local S, c = E.."S"..k, COULEURS[id]
 		REPERE(CX, CY, {dx = {S.."X", 1}, dy = {S.."Y", 1}}, function()
-			for f, pts in ipairs(FORMES) do est(S, f, function() LIGNES(c, pts, 3, true) end) end
+			local function forme() for f, pts in ipairs(FORMES) do est(S, f, function() LIGNES(c, pts, 3, true) end) end end
+			if AVANT then forme() else est(E.."LARGE", 0, forme) est(E.."LARGE", 1, function() SI(S, 0.5, 3.5, function() LIGNES(c, {{-10, 34}, {0, 26}, {10, 34}}, 3) end) end) end -- sur l'image : un chevron dessous, la cible reste visible
 			SI(S, 0.5, 3.5, function() VAL(c, 15, -14, 20, "g", "%.0f", S.."N") end)
 			TRAIT_MOBILE(c, S.."V", 2.5, K)
 		end)
@@ -73,7 +75,7 @@ local function ecoute()
 	end
 	VAL("blanc", 800, 750, 24, "d", "%.0f EMITTERS", E.."NB")
 end
-local function tourelle()
+local function tourelle_avant() -- répétiteur des pilotes : dessin seul, l'image de la boule est réservée aux postes arrière
 	BOITE("noir", "trait", 24, 64, 782, 702, 3)
 	local v = OP.vue
 	for _, a in ipairs({-1, 1}) do
@@ -94,6 +96,66 @@ local function tourelle()
 		RECT("trait", 780, 200, 3, 440) for s = -90, 20, 30 do RECT("gris", 768, 280 - s * 4, 12, 2) end
 		SI("TUR_SITE", -90.5, 20.5, function() REPERE(780, 280, {dy = {"TUR_SITE", -4}}, function() POLY("cyan", {{-4, 0}, {-20, -9}, {-20, 9}}) end) end)
 	end)
+end
+-- page tourelle des postes : grande image de la boule (miroir du jeu, camera_boule.lua) et colonne étroite
+local function croix(x, y, l, e) for _, c in ipairs({{"noir", e + 3, 2}, {"blanc", e, 0}}) do for _, a in ipairs({-1, 1}) do
+	RECT(c[1], x + (a < 0 and -l or 28) - c[3], y - c[2] / 2, l - 28 + 2 * c[3], c[2]) RECT(c[1], x - c[2] / 2, y + (a < 0 and -l or 28) - c[3], c[2], l - 28 + 2 * c[3])
+end end end
+-- une image de la boule, demi-largeur l, selon la voie lue dans p
+local function vue(x, y, l, p)
+	local haut = l * 0.75
+	for v = 1, #CAMERA_BOULE.voies do est(p, v, function()
+		for c, contraste in ipairs(CAMERA_BOULE.contrastes) do est("TUR_CONTRASTE", c, function()
+			local e = CreateElement "ceTexPoly"
+			e.material = MakeMaterial("mirrors", v == 2 and {25, 255, 55, 255} or {255, 255, 255, 255})
+			e.vertices = {{-l * K, haut * K}, {l * K, haut * K}, {l * K, -haut * K}, {-l * K, -haut * K}}
+			e.indices, e.tex_coords = {0, 1, 2, 0, 2, 3}, {{0, 0}, {1, 0}, {1, 1}, {0, 1}}
+			poser(e, {x = x, y = y, p = {"TUR_FORCE"}, c = {{"opacity_using_parameter", 0}, {"set_contrast_raw", contraste * (v == 2 and 1.3 or 1)}}})
+		end) end
+	end) end
+end
+local function tourelle()
+	local I, x, l = OP.image, 972, 366
+	RECT("noir", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h)
+	est("CDE_OPTRONIQUE_MISSION", 0, function() TEXTE("ambre", I.x, I.y, 44, "m", "TURRET OFF") end)
+	SI("MB_IMAGE", 0.5, 1.5, function()
+		SI("TUR_LUM", 0.5, 3.5, function() RECT("blanc", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h) end) -- fond clair : image plus claire
+		vue(I.x, I.y, I.l, "TUR_VOIE")
+		SI("TUR_PETIT", 0.5, 3.5, function() -- petite image, en bas à droite
+			local l = OP.petite.l
+			RECT("noir", OP.petite.x - l - 3, OP.petite.y - l * 0.75 - 3, 2 * l + 6, l * 1.5 + 6) vue(OP.petite.x, OP.petite.y, l, "TUR_PETIT")
+			croix(OP.petite.x, OP.petite.y, 50, 2) CADRE("blanc", OP.petite.x - l, OP.petite.y - l * 0.75, 2 * l, l * 1.5, 2)
+			for v = 1, 2 do est("TUR_PETIT", v, function() TEXTE("ambre", OP.petite.x - l + 10, OP.petite.y - l * 0.75 + 16, 21, "g", CAMERA_BOULE.voies[v]) end) end
+		end)
+		croix(I.x, I.y, 100, 3)
+	end)
+	CADRE("trait", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h, 3)
+	est("CDE_OPTRONIQUE_MISSION", 1, function()
+		CERCLE("cyan", 78, 706, 40, 2) REPERE(78, 706, {rot = {"EOP_TURR", 1}}, function() RECT("cyan", -2, -40, 4, 40) end) RECT("vert", 75, 700, 6, 12) -- direction vue de dessus
+		RECT("cyan", 936, 200, 3, 440) for s = -90, 20, 30 do RECT("cyan", 924, 280 - s * 4, 12, 2) end
+		SI("TUR_SITE", -90.5, 20.5, function() REPERE(936, 280, {dy = {"TUR_SITE", -4}}, function() POLY("cyan", {{-4, 0}, {-20, -9}, {-20, 9}}) end) end)
+	end)
+	BLOC(x, 62, l, 262, "TURRET")
+	local g, d, m, y = x + 14, x + l - 14, x + 178, 122
+	ETAT(g, y, 25, "g", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}})
+	SI("TUR_PISTE", 0.5, 1e6, function() VAL("vert", d, y, 25, "d", "TRK %.0f", "TUR_PISTE") end)
+	TEXTE("gris", g, y + 33, 22, "g", "SENSOR") for v, n in ipairs(CAMERA_BOULE.voies) do est("TUR_VOIE", v, function() TEXTE("cyan", d, y + 33, 25, "d", n) end) end
+	local function paire(k, t1, f1, p1, t2, f2, p2) local q = y + 33 * k TEXTE("gris", g, q, 22, "g", t1) VAL("vert", m, q, 25, "d", f1, p1) TEXTE("gris", m + 18, q, 22, "g", t2) VAL("vert", d, q, 25, "d", f2, p2) end
+	paire(2, "FOV", "%.1f", "TUR_CHAMP", "NM", "%.1f", "TUR_DIST") paire(3, "AZ", "%+.1f", "TUR_AZ", "EL", "%+.1f", "TUR_SITE") paire(4, "CONT", "%.0f", "TUR_CONTRASTE", "BRT", "%+.0f", "TUR_LUM")
+	VAL("vert", g, y + 165, 23, "g", "%s", "EOP_TURLAT") VAL("vert", d, y + 165, 23, "d", "%s", "EOP_TURLON")
+	BLOC(x, 332, l, 128, "SELECTED TRACK")
+	est(E.."D", 0, function() TEXTE("gris", x + l / 2, 414, 24, "m", "NONE") end)
+	SI(E.."D", 0.5, 4.5, function()
+		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, g, 390, 27, "g", "%.0f", E.."DNUM") TEXTE(c, d, 390, 22, "d", NOMS[k]) end) end
+		VAL("blanc", g + 62, 390, 23, "g", "%s", E.."DNOM") VAL("blanc", g, 432, 24, "g", "%03.0f", E.."DBRG") VAL("blanc", m + 10, 432, 24, "d", "%.1f NM", E.."DDIST") VAL("blanc", d, 432, 24, "d", "%s", E.."DALT")
+	end)
+	BLOC(x, 468, l, 296, "TRACKS")
+	for r = 1, OP.lignes do
+		local q, p = 494 + r * 25.5, E.."L"..r
+		est(E.."RANG", r, function() RECT("choix", x + 4, q - 12, l - 8, 25) end)
+		for k, c in ipairs(COULEURS) do est(p, k, function() RECT(c, x + 10, q - 8, 8, 17) end) end
+		SI(p, 0.5, 4.5, function() VAL("blanc", x + 64, q, 21, "d", "%.0f", p.."N") VAL("blanc", x + 74, q, 21, "g", "%s", p.."NOM") VAL("blanc", d, q, 21, "d", "%s", p.."POS") end)
+	end
 end
 local function liaison()
 	ETAT(24, 150, 26, "g", "L16_ETAT", {{"L16 OFF", "ambre", -0.5, 0.5}, {"NET ENTRY", "ambre", 0.5, 1.5}, {"IN NET", "vert", 1.5, 2.5}})
@@ -145,9 +207,9 @@ end
 local function actions()
 	BLOC(X, Y, L, H, "ACTIONS")
 	for k, t in ipairs(OP.actions) do
-		local y = Y + 28 + k * 28
-		est(O.."ACTION", k, function() RECT("choix", X + 4, y - 14, L - 8, 28) end)
-		TEXTE("blanc", X + 24, y, 23, "g", t)
+		local y = Y + 34 + k * 19
+		est(O.."ACTION", k, function() RECT("choix", X + 4, y - 10, L - 8, 19) end)
+		TEXTE("blanc", X + 24, y, 18, "g", t)
 	end
 end
 local function bandeau()
@@ -171,7 +233,7 @@ if AVANT then PAGE(function() SI(PAGE_OP, 0.5, 6.5, function()
 	RECT("fond", 0, 0, LARGEUR, 1020) RECT("pan2", 0, 0, LARGEUR, 54) RECT("trait", 0, 54, LARGEUR, 3)
 	TEXTE("gris", 24, 28, 30, "g", "MISSION") VAL("blanc", 1336, 28, 34, "d", "%s", "NAV_HEURE")
 	for n, t in pairs(OP.titres) do est("PAGE_BAS", n, function() TEXTE("blanc", 190, 28, 34, "g", t) end) end
-	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle) est(PAGE_OP, 5, liaison)
+	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle_avant) est(PAGE_OP, 5, liaison)
 	est(E.."ROSE", 1, rose) est(E.."CARTE", 1, carte)
 	symboles() piste() liste()
 	BLOC(24, 782, 1314, 210, "SENSORS")
@@ -191,8 +253,9 @@ PAGE(function()
 	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle) est(PAGE_OP, 5, liaison)
 	SI(PAGE_OP, 0.5, 5.5, function()
 		est(E.."ROSE", 1, rose) est(E.."CARTE", 1, carte)
-		symboles() piste() bandeau()
-		SI(MENU, 1.5, 3.5, liste) est(MENU, 1, comms) est(MENU, 4, actions)
+		symboles() bandeau()
+		est(E.."LARGE", 0, function() piste() SI(MENU, 1.5, 3.5, liste) end)
+	 est(MENU, 1, comms) est(MENU, 4, actions)
 	end)
 	SI("ALERTE_OP", 0.5, 5.5, function() RECT("rouge", 0, 0, LARGEUR, 57) VAL("blanc", 680, 30, 36, "m", "GENERAL ALERT  -  STATION %.0f", "ALERTE_OP") end)
 end)

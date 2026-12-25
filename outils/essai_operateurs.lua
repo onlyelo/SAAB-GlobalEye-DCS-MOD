@@ -45,7 +45,7 @@ local function cran(poste, n) for _ = 1, math.abs(n) do OPE.SetCommand(cmd["OP".
 local function touche(nom, garder) TOU.SetCommand(cmd["T_OP_"..nom], 1) if garder then passer(garder) end TOU.SetCommand(cmd["T_OP_"..nom], 0) passer(0.5) end
 
 -- avion au cap vrai 90 (magnétique 95), radar en route
-for k, x in pairs({ALIM_BARRE_1 = 1, ALIM_BARRE_2 = 1, ALIM_BARRE_SEC = 1, NAV_CAP = math.rad(95), NAV_ECART_MAG = 5, NAV_ALT = 30000, NAV_PORTEE = 40, TUR_CHAMP = 20, TUR_AZ = 0, TUR_SITE = 0, TUR_MODE = 2, TUR_LAT = "N42 10.80", TUR_LON = "E042 28.80", L16_NB = 3, L16_ETAT = 2}) do poser(k, x) end
+for k, x in pairs({ALIM_BARRE_1 = 1, ALIM_BARRE_2 = 1, ALIM_BARRE_SEC = 1, NAV_CAP = math.rad(95), NAV_ECART_MAG = 5, NAV_ALT = 30000, NAV_PORTEE = 40, TUR_CHAMP = 20, TUR_AZ = 0, TUR_SITE = 0, TUR_AZ_FIN = 0, TUR_SITE_FIN = 0, TUR_MODE = 2, TUR_LAT = "N42 10.80", TUR_LON = "E042 28.80", L16_NB = 3, L16_ETAT = 2}) do poser(k, x) end
 local function piste(k, id, cat, num, est, nord, alt, vit, rte, src, nom)
 	for c, x in pairs({ID = id, CAT = cat, NUM = num, X = est * 1852, Y = nord * 1852, ALT = alt, VIT = vit, RTE = rte, AGE = 2, SRC = src, NOM = nom}) do poser("PST"..k.."_"..c, x) end
 end
@@ -80,7 +80,7 @@ cran(1, 3) clic("OP1_RAD_CANAL_APPUI") voir("mode radar", v("ORD_RADAR_MODE"), 1
 
 voir("écoute : émetteurs", v("EOP3_NB"), 2) voir("à droite : x", v("EOP_E1X") > 0 and v("EOP_E1Y") < 0, true) voir("tir : à gauche", v("EOP_E2X") < 0, true) voir("tir en rouge", v("EOP3_L2"), 3)
 cran(3, 1) voir("émetteur choisi", v("OPS3_EMET"), 1) clic("OP3_RAD_CANAL_APPUI") voir("piste sur le gisement", v("OPS3_SEL"), 104)
-voir("tourelle : dans le champ", v("EOP4_S1N"), 101) voir("tourelle : au centre", v("EOP4_S1X"), 0) voir("tourelle : plus bas que nous", v("EOP4_S1Y") > 0, true) voir("tourelle : le seul ami dans le champ", v("EOP4_S9N"), 106) voir("tourelle : hors champ", v("EOP4_S10"), 0)
+voir("tourelle : dans le champ", v("EOP4_S1N"), 101) voir("tourelle : au centre", v("EOP4_S1X"), 492 - 410) voir("tourelle : plus bas que nous", v("EOP4_S1Y") > 413 - 432, true) voir("tourelle : le seul ami dans le champ", v("EOP4_S9N"), 106) voir("tourelle : hors champ", v("EOP4_S10"), 0)
 tenir("OP4_RAD_NAV") cran(4, 1) voir("zoom", v("ORD_TUR_ZOOM"), 1)
 voir("liaison 16 : pistes reçues", v("EOP5_NB"), 2)
 
@@ -95,6 +95,16 @@ place = 2 -- poste 1
 touche("PORTEE_PLUS") voir("touche : portée", v("OPS1_PORTEE"), 240) touche("PORTEE_MOINS") touche("PISTE_SUIVANTE") voir("touche : piste", v("OPS1_SEL"), 102)
 touche("AMI") voir("touche : ami", v("ORD_ID"), 2) touche("IFF") voir("touche : IFF", v("ORD_IFF"), 2) touche("TOURELLE_PISTE") voir("touche : tourelle asservie", v("ORD_TUR_PISTE"), 102) touche("TOURELLE_PISTE") voir("touche : tourelle lâchée", v("ORD_TUR_PISTE"), 0)
 TOU.SetCommand(cmd.T_OP_TOURELLE_G, 1) passer(2) voir("touche tenue", v("ORD_TUR_AZ"), -1) TOU.SetCommand(cmd.T_OP_TOURELLE_G, 0) passer(0.2) voir("touche relâchée", v("ORD_TUR_AZ"), 0)
+-- caméra : touches directes, seulement au poste et sur la page tourelle
+place = 5 local vol = v("NB_ENT_AP") or 0 TOU.SetCommand(cmd.T_FREIN, 1) passer(0.3) voir("caméra : haut", v("ORD_TUR_SITE"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 1) passer(0.3) voir("caméra : en biais", v("ORD_TUR_AZ") + v("ORD_TUR_SITE"), 2)
+TOU.SetCommand(cmd.T_FREIN, 0) passer(0.3) voir("caméra : à droite seule", v("ORD_TUR_AZ") + 10 * v("ORD_TUR_SITE"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 0) passer(0.3) voir("caméra : arrêtée", v("ORD_TUR_AZ"), 0)
+TOU.SetCommand(cmd.T_PA, 1) passer(0.3) voir("caméra : à gauche", v("ORD_TUR_AZ"), -1) TOU.SetCommand(cmd.T_PA, 0) passer(0.3) voir("le pilote auto n'a pas bougé", v("NB_ENT_AP") or 0, vol)
+local z = v("ORD_TUR_ZOOM") TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 1) TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 0) TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 1) TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 0) voir("deux zooms", v("ORD_TUR_ZOOM"), z + 2)
+TOU.SetCommand(cmd.T_EO_VOIE, 1) TOU.SetCommand(cmd.T_EO_VOIE, 0) voir("voie suivante", v("TUR_VOIE"), 2) touche("CONTRASTE_PLUS") voir("contraste", v("TUR_CONTRASTE"), 5) touche("LUM_MOINS") voir("plus sombre", v("TUR_LUM") * v("TUR_FORCE"), -0.8)
+local function appui(n) TOU.SetCommand(cmd["T_EO_"..n], 1) TOU.SetCommand(cmd["T_EO_"..n], 0) end
+appui("INCRUSTER") voir("petite image : TV sous le vert", v("TUR_PETIT"), 1) appui("ECHANGER") voir("échange", v("TUR_VOIE") * 10 + v("TUR_PETIT"), 12) appui("VOIE")
+appui("INCRUSTER") voir("petite image fermée", v("TUR_PETIT"), 0)
+place = 4 TOU.SetCommand(cmd.T_EO_VOIE, 1) TOU.SetCommand(cmd.T_EO_VOIE, 0) voir("autre page : rien", v("TUR_VOIE"), 2) TOU.SetCommand(cmd.T_PA, 1) TOU.SetCommand(cmd.T_PA, 0) voir("autre page : pilote auto", v("NB_ENT_AP"), vol + 1)
 place = 6 touche("PORTEE_PLUS") voir("poste 5", v("OPS5_PORTEE"), 240) place = 0 touche("PORTEE_PLUS") voir("pilote : rien", v("OPS1_PORTEE"), 160)
 
 poser("PST2_ID", 0) passer(0.5) voir("piste perdue", v("EOP1_D"), 0) voir("repère effacé", v("EOP1_SELV"), 0)
@@ -135,7 +145,7 @@ do
 	place = 5 poser("OPS4_SEL", 0) touche("PISTE_SUIVANTE") local n = v("OPS4_SEL") voir("ensemble : piste choisie", n > 100, true)
 	touche("HOSTILE") voler(1) voir("ensemble : classée hostile", v("EOP4_D"), 3) touche("AMI") voler(1) voir("ensemble : reclassée amie", v("EOP4_D"), 2)
 	touche("TOURELLE_PISTE") voler(6) voir("ensemble : tourelle en suivi", v("TUR_MODE"), 3) voir("ensemble : sur la bonne piste", v("TUR_PISTE"), n)
-	voir("ensemble : la piste est au centre de la vue", v("EOP4_SELV") == 1 and math.abs(v("EOP4_SELX")) < 30 and math.abs(v("EOP4_SELY")) < 30, true)
+	voir("ensemble : la piste est au centre de la vue", v("EOP4_SELV") == 1 and math.abs(v("EOP4_SELX") - 82) < 40 and math.abs(v("EOP4_SELY") + 19) < 40, true)
 	touche("ZOOM_PLUS") voler(1) voir("ensemble : zoom", v("TUR_CHAMP"), 20) TOU.SetCommand(cmd.T_OP_TOURELLE_D, 1) voler(1) TOU.SetCommand(cmd.T_OP_TOURELLE_D, 0) voler(1) voir("ensemble : la main reprend", v("TUR_MODE"), 2)
 	touche("TOURELLE_PISTE") voler(3) voir("ensemble : suivi repris", v("TUR_MODE"), 3) touche("RADAR") voir("ensemble : mode radar", v("ORD_RADAR_MODE"), 2)
 end

@@ -304,6 +304,28 @@ elif QUOI == 'cockpit':
             if c.data_path == 'energy':
                 for q in c.keyframe_points: q.co.y *= k; q.handle_left.y *= k; q.handle_right.y *= k
         o.data.cutoff_distance = 4.5 if k == 14 else 2.0
+    # Camera de la boule : un miroir invisible par poste arriere, au bout d'un bras anime parti de l'oeil de l'operateur (camera_boule.lua).
+    # Arguments : 8110 azimut (-1 a 1 = -180 a 180 degres, positif a gauche), 8111 site (-1 a 1 = -90 a 90, positif vers le bas), 8112 distance (0 a 1 = 0 a 190 m derriere l'oeil),
+    # 8113 roulis autour de l'axe de visee (-1 a 1 = -180 a 180, positif a droite) : l'horizon reste droit.
+    for p in range(1, 6):
+        parent = ancre; ou = (4.20 - 1.05 * (p - 1), -0.02, 0.42)   # comme PLACES dans mod/Views.lua (y change de signe)
+        for i, (nom, arg) in enumerate((('AZ', 8110), ('SITE', 8111), ('DIST', 8112), ('ROULIS', 8113))):
+            e = bpy.data.objects.new(f'MB{p}_{nom}', None); C['Export'].objects.link(e); e.parent = parent
+            if i == 0: e.location = ou
+            e.animation_data_create(); e.animation_data.action = bpy.data.actions.new(f'{arg}_MB{p}_{nom}')
+            for f in range(100 if i == 2 else 0, 201, 5):
+                a = (f - 100) / 100
+                if i == 0: e.rotation_euler = (0, 0, math.pi * a)
+                elif i == 1: e.rotation_euler = (0, math.pi / 2 * a, 0)
+                elif i == 2: e.location = (-190 * a, 0, 0)
+                else: e.rotation_euler = (math.pi * a, 0, 0)
+                e.keyframe_insert('location' if i == 2 else 'rotation_euler', frame=f)
+            for c in e.animation_data.action.fcurves:
+                for k in c.keyframe_points: k.interpolation = 'LINEAR'
+            parent = e
+        e = bpy.data.objects.new(f'MIROIR_BOULE_{p}', None); C['Export'].objects.link(e); e.parent = parent
+        e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
+    S.frame_set(100)
     boite('BOITE_UTILE', 'USER_BOX', (-11.9, -2, -1.8), (2.5, 1.2, 1.2))
     boite('BOITE_TOTALE', 'BOUNDING_BOX', (-12, -2.1, -1.9), (2.6, 1.3, 1.3))
     SORTIE = os.path.join(RACINE, 'mod', 'Cockpit', 'Shapes'); os.makedirs(SORTIE, exist_ok=True)

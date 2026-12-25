@@ -120,10 +120,21 @@ do
 	dofile(creators[devices.BOULE][2]) post_initialize() creators[devices.BOULE] = nil
 	local h = get_param_handle
 	local function voir(titre, lu, attendu) n.essais_boule = (n.essais_boule or 0) + 1 if math.abs(lu - attendu) > 0.01 then faute("boule :", titre, lu, "au lieu de", attendu) end end
-	local function viser(cap, site) h("TUR_MODE"):set(2) h("TUR_CAP"):set(cap) h("TUR_SITE_FIN"):set(site) for _ = 1, 200 do update() end end
+	local function viser(cap, site) h("TUR_MODE"):set(2) h("TUR_CAP"):set(cap) h("TUR_SITE_FIN"):set(site) h("TUR_CHAMP"):set(2) for _ = 1, 200 do update() end end
 	viser(30, 0) voir("droit devant", dessin[1702], 0) voir("a l'horizon", dessin[1703], 0)
 	viser(120, -45) voir("a droite", dessin[1702], -0.5) voir("vers le bas", dessin[1703], 0.5)
 	r = 10 viser(120, 0) voir("incline a droite", dessin[1703], -0.5) r, q = 0, 10 viser(30, 0) voir("cabre", dessin[1703], 10 / 90)
+	-- image des postes : bras du miroir (azimut + à gauche, site + vers le bas, roulis + à droite), allumée seulement au poste, page tourelle
+	r, q = 0, 0 viser(120, -45) voir("bras azimut", h("MB_AZ"):get(), -0.5) voir("bras site", h("MB_SITE"):get(), 0.5) voir("bras droit", h("MB_ROULIS"):get(), 0)
+	voir("bras long", h("MB_LONG"):get(), CAMERA_BOULE.largeur / 2 / math.tan(math.rad(1)) / CAMERA_BOULE.bras)
+	r = 20 viser(30, 0) voir("horizon droit", h("MB_ROULIS"):get(), -20 / 180) viser(120, 0) voir("incline, de cote", h("MB_ROULIS"):get(), 0) r = 0
+	local siege, place, avant = 0, get_player_crew_index, #JEU.ordres
+	get_player_crew_index = function() return siege end
+	h("S_CAMERA"):set(0) h("PAGE_OP4"):set(4) update() voir("place du pilote", h("MB_IMAGE"):get(), 0)
+	siege = 5 update() voir("poste 4", h("MB_IMAGE"):get(), 1) siege = 4 update() voir("poste 3, autre page", h("MB_IMAGE"):get(), 0)
+	siege = 5 update() h("TUR_MODE"):set(1) update() voir("tourelle arretee", h("MB_IMAGE"):get(), 0)
+	voir("allumages", #JEU.ordres - avant, 4) h("S_CAMERA"):set(1) update() voir("camera de la VTH pas au poste", #JEU.ordres - avant, 4) siege = 0 update() voir("VTH", #JEU.ordres - avant, 5) h("S_CAMERA"):set(0) update()
+	get_player_crew_index = place h("PAGE_OP4"):set(0)
 	get_base_data = donner
 end
 for id, c in pairs(creators) do
@@ -355,9 +366,10 @@ for _, g in pairs(GLOBALEYE_LUMIERES.lights) do for _, l in ipairs(g.lights) do 
 do
 	local tous = {}
 	for nom in pairs(P) do tous[nom] = true end
+	for k = 1, 32 do for _, c in ipairs({"ID", "NOM", "CAT", "NUM", "X", "Y", "ALT", "VIT", "RTE", "AGE", "SRC"}) do tous["PST"..k.."_"..c] = true end end -- pistes : écrites seulement quand il y en a
 	for _, e in ipairs({"croisiere", "froid", "sol", "approche", "panne"}) do local f = io.open("efm/build/etats/"..e..".txt") if f then for l in f:lines() do local nom = l:match("^([%w_]+)") if nom then tous[nom] = true end end f:close() end end
 	local l = {}
-	for nom in pairs(tous) do if not nom:find("^NB_") and not nom:find("^EOP") and not nom:find("^ENT_") and not nom:find("^ESSAI") and not nom:find("^R%u+_CONTACT_%d") and not nom:find("^SCAN_ZONE") and not nom:find("^RADAR_%u+_?%u*_STABILIZATION") and nom ~= "RADAR_MODE" and nom ~= "IFF_INTERROGATOR_STATUS" and nom ~= "INVITE" and nom ~= "DEPART" and nom ~= "POSTE_PRET" and nom ~= "SON_ROUGE_ACQUITTE" then l[#l + 1] = nom end end
+	for nom in pairs(tous) do if not nom:find("^NB_") and not nom:find("^MB_") and nom ~= "S_CAMERA" and not nom:find("^EOP") and not nom:find("^ENT_") and not nom:find("^ESSAI") and not nom:find("^R%u+_CONTACT_%d") and not nom:find("^SCAN_ZONE") and not nom:find("^RADAR_%u+_?%u*_STABILIZATION") and nom ~= "RADAR_MODE" and nom ~= "IFF_INTERROGATOR_STATUS" and nom ~= "INVITE" and nom ~= "DEPART" and nom ~= "POSTE_PRET" and nom ~= "SON_ROUGE_ACQUITTE" then l[#l + 1] = nom end end
 	table.sort(l)
 	local t = "-- Fichier généré par outils/essai_dcs.lua liste : ne pas modifier à la main.\nLISTE_RESEAU = {\n\t\""..table.concat(l, "\", \"").."\"}\n"
 	n.partagees = #l

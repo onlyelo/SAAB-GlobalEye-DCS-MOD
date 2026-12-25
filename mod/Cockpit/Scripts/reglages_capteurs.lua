@@ -23,7 +23,7 @@ TRIANGULATION = {pas = 3, ouverture = 2, erreur = 0.35, portee = 450000}	-- navi
 RELIEF_MAX = 250000		-- au-delà (mètres), seul l'horizon radar compte : le calcul du relief coûte cher
 IFF = {portee = 460000, cycle = 8}
 OUBLI = {40, 120, 120}	-- secondes sans détection avant d'effacer une piste : avion, navire, sol
-TOURELLE = {haut = 20, bas = -90, champs = {40, 20, 10, 5, 2, 0.8}, vitesse = 60, portee_sol = 120000, portee_identification = 40000}
+TOURELLE = {haut = 20, bas = -90, champs = {60, 40, 20, 10, 5, 2, 0.8}, rang_depart = 2, vitesse = 60, portee_sol = 120000, portee_identification = 40000}
 LIAISON = {entree = 15, cycle = 8, portee = 555000, portee_capteur = 120000,
 	-- types équipés, par début de nom ; un ami dont le type est inconnu est supposé équipé
 	types = {"F-16", "F-15", "FA-18", "F/A-18", "F-14", "F-22", "F-35", "Rafale", "Mirage 2000-5", "M-2000", "Typhoon", "JAS39", "E-3", "E-2", "E-7", "GlobalEye", "A-10C", "Tornado", "PERRY", "USS_", "CVN", "Stennis", "TICONDEROG", "LHA", "La_Combattante"}}
