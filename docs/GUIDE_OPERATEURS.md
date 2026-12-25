@@ -45,6 +45,12 @@ Une photo du terrain prise au radar, de jour comme de nuit. Elle se dessine lign
 | Zone plus petite / plus grande (de 1,25 à 40 NM de côté) | E / A |
 | Envoyer la caméra sur le curseur | Z / Q / S / D puis F |
 
+**Où regarde le radar ?**
+- **Sur la carte, avant l'image** : un cadre rose montre la zone que R va prendre, reliée à l'avion par un trait. En haut à droite : sa taille (MAP 10.0 NM) et le côté regardé depuis le nez (LEFT 071 = 71° à gauche). Cadre **ambre** = image impossible, avec la raison : BLIND ZONE (droit devant ou derrière), TOO FAR, TOO CLOSE, SEA RADAR OFF.
+- **Cadre bleu** : la zone de la dernière image prise.
+- **Sur l'image** : en bas à droite, un petit plan avec l'avion au centre (son avant en haut), la zone et les angles morts, puis le relèvement (BRG), la distance (NM) et le côté. Il suit l'avion en direct.
+- **Petit avion vert au bord de l'image** : de quel côté nous sommes, et dans quel sens nous volons.
+
 - **Clair** : pentes tournées vers nous, bâtiments, véhicules et navires (points brillants).
 - **Noir** : eau, rivières, pistes d'aéroport, et ombre derrière le relief : là, le radar ne voit rien.
 - Le bas de l'image est le côté le plus proche de nous. La flèche N montre le nord.

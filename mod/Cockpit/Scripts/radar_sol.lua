@@ -13,6 +13,14 @@ RADAR_IMAGE = {
 }
 RADAR_IMAGE.lettres = {42, 43} -- lettres permises : ni chiffre ni signe spécial (un texte tout en chiffres deviendrait un nombre ; l'accolade ne s'affiche pas)
 for c = 58, 122 do if c ~= 59 and c ~= 92 and c ~= 96 then table.insert(RADAR_IMAGE.lettres, c) end end
+-- image possible ? marche du radar, distance du centre, côté de la zone et hauteur de l'avion (mètres), gisement (degrés). Même règle pour l'ordre et pour le cadre dessiné d'avance sur la carte.
+function RADAR_IMAGE.etat(marche, d, l, hauteur, g)
+	g = math.abs((g + 180) % 360 - 180)
+	if not marche then return -1 elseif d > RADAR_IMAGE.portee then return -3
+	elseif d < l * 0.55 or math.deg(math.atan2(hauteur, d)) > RADAR_IMAGE.rasant then return -4
+	elseif g < RADAR_IMAGE.aveugle or g > 180 - RADAR_IMAGE.aveugle then return -2 end
+	return 1
+end
 function RADAR_IMAGE.police()
 	local chars = {}
 	for k, c in ipairs(RADAR_IMAGE.lettres) do chars[k] = {c, 32, 16} end

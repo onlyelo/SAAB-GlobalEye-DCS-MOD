@@ -323,11 +323,7 @@ local function photographier(marche)
 		local e, n, c, s = valeur("ORD_SOL_PX"), valeur("ORD_SOL_PY"), math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence))
 		local x, z = moi.x + e * s + n * c, moi.z + e * c - n * s
 		local d, l = distance({x = x, z = z}, moi), RADAR_IMAGE.largeurs[math.max(1, math.min(#RADAR_IMAGE.largeurs, valeur("ORD_SOL_L")))] * NM
-		local g = math.abs(gisement({x = x, z = z}))
-		local etat = 1
-		if not marche then etat = -1 elseif d > RADAR_IMAGE.portee then etat = -3
-		elseif d < l * 0.55 or deg(math.atan2(moi.alt - math.max(0, sol(x, z)), d)) > RADAR_IMAGE.rasant then etat = -4
-		elseif g < RADAR_IMAGE.aveugle or g > 180 - RADAR_IMAGE.aveugle then etat = -2 end
+		local etat = RADAR_IMAGE.etat(marche, d, l, moi.alt - math.max(0, sol(x, z)), gisement({x = x, z = z}))
 		if etat == 1 then
 			image = {x = x, z = z}
 			local ux, uz, pas, N, nb = (x - moi.x) / d, (z - moi.z) / d, l / RADAR_IMAGE.points, RADAR_IMAGE.points, 0

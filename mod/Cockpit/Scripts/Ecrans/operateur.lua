@@ -17,6 +17,8 @@ local NOMS = {"UNKNOWN", "FRIEND", "HOSTILE", "NEUTRAL"}
 local function est(p, n, dessin) SI(p, n - 0.5, n + 0.5, dessin) end
 local function ligne(x, y, l, titre, f, p, coul) TEXTE("gris", x, y, 23, "g", titre) VAL(coul or "blanc", x + l, y, 27, "d", f, p) end
 
+-- zone vue par le radar du sol : quatre bords et le trait depuis l'avion (carre, Systems/operateurs.lua)
+local function carre(coul, p, x, y, e, seul) REPERE(x, y, {}, function() for b = 1, seul and 4 or 5 do TRAIT_MOBILE(coul, p..b, b == 5 and e * 0.6 or e, K) end end) end
 local function avion() RECT("vert", CX - 2, CY - 20, 4, 38) POLY("vert", {{CX, CY - 8}, {CX + 22, CY + 5}, {CX + 22, CY + 9}, {CX - 22, CY + 9}, {CX - 22, CY + 5}}) RECT("vert", CX - 9, CY + 14, 18, 4) end
 local function rose()
 	CERCLE("gris", CX, CY, R, 2) CERCLE("trait", CX, CY, R / 2, 2)
@@ -43,6 +45,10 @@ local function carte()
 	TEXTE("gris", 800, 84, 22, "d", "RADAR") ETAT(800, 112, 24, "d", "CDE_RADAR_MISSION", {{"OFF", "ambre", -1, 0.5}})
 	est("CDE_RADAR_MISSION", 1, function() ETAT(800, 112, 24, "d", "ORD_RADAR_MODE", {{"AIR", "cyan", 0.5, 1.5}, {"SEA", "cyan", 1.5, 2.5}, {"MIXED", "cyan", 2.5, 3.5}}) end)
 	est(E.."CUR", 1, function() VAL("mag", 800, 142, 24, "d", "%s", E.."CURT") end)
+	est(PAGE_OP, 2, function()
+		est(E.."W", 1, function() carre("cyan", E.."W", CX, CY, 2, true) end) -- dernière image faite
+		for k, c in ipairs({"mag", "ambre"}) do est(E.."Z", k, function() carre(c, E.."Z", CX, CY, 3) VAL(c, 800, 172, 24, "d", "%s", E.."ZT") VAL(c, 800, 202, 24, "d", "%s", E.."ZC") end) end -- prochaine image : ce que prendra R
+	end)
 	VAL("blanc", 800, 750, 24, "d", "%.0f TRACKS", E.."NB") SI(E.."CACHES", 0.5, 99, function() VAL("ambre", 800, 720, 22, "d", "%.0f NOT DRAWN", E.."CACHES") end)
 end
 local FORMES = {{{0, -12}, {10, 8}, {-10, 8}}, {{-13, -3}, {13, -3}, {7, 8}, {-7, 8}}, {{-9, -9}, {9, -9}, {9, 9}, {-9, 9}}} -- avion, navire, sol
@@ -192,6 +198,20 @@ local function image_du_sol()
 	CADRE("trait", CX - s - 3, h - s - 3, 2 * s + 6, 2 * s + 6, 3)
 	BOITE("fond", "trait", CX - s, h - s, 188, 36, 2) VAL("cyan", CX - s + 94, h - s + 19, 24, "m", "MAP %.1f NM", "EOP_SOLL")
 	SI("EOP_SOLP", -1, 99.5, function() BOITE("fond", "trait", CX - 95, h - s, 190, 36, 2) VAL("ambre", CX, h - s + 19, 24, "m", "MAPPING %.0f", "EOP_SOLP") end)
+	-- petit plan : l'avion au centre, son avant en haut, la zone et les angles morts
+	local x, y, g, d = CX + s - 90, h + s - 84, CX + s - 168, CX + s - 12
+	BOITE("fond", "trait", CX + s - 180, h + s - 272, 180, 272, 2)
+	TEXTE("gris", g, h + s - 250, 21, "g", "BRG") VAL("cyan", d, h + s - 250, 25, "d", "%03.0f", "EOP_SOLB")
+	TEXTE("gris", g, h + s - 220, 21, "g", "NM") VAL("cyan", d, h + s - 220, 25, "d", "%.1f", "EOP_SOLD")
+	VAL("cyan", d, h + s - 190, 25, "d", "%s", "EOP_SOLC")
+	CERCLE("trait", x, y, OP.plan + 6, 2)
+	for _, a in ipairs({-1, 1}) do for _, b in ipairs({0, 180}) do local x1, y1 = POL(x, y, 14, b + a * RADAR_IMAGE.aveugle) local x2, y2 = POL(x, y, OP.plan + 5, b + a * RADAR_IMAGE.aveugle) TRAIT("gris", x1, y1, x2, y2, 1.5) end end
+	carre("cyan", "EOP_SOLV", x, y, 3)
+	POLY("vert", {{x, y - 11}, {x + 8, y + 9}, {x - 8, y + 9}})
+	-- notre place, au bord de l'image du côté de l'avion, dans le sens où il vole
+	REPERE(CX, CY, {dx = {"EOP_SOLX", 1}, dy = {"EOP_SOLY", 1}, rot = {"EOP_SOLN", 1}}, function()
+		for _, q in ipairs({{"noir", 3}, {"vert", 0}}) do local c, m = q[1], q[2] RECT(c, -2.5 - m, -20 - m, 5 + 2 * m, 38 + 2 * m) RECT(c, -20 - m, -3 - m, 40 + 2 * m, 6 + 2 * m) RECT(c, -9 - m, 12 - m, 18 + 2 * m, 5 + 2 * m) end
+	end)
 	est(E.."CUR", 1, function() BOITE("fond", "trait", CX + s - 206, h - s, 206, 36, 2) VAL("mag", CX + s - 10, h - s + 19, 24, "d", "%s", E.."CURT") end)
 	REPERE(CX - s + 40, h + s - 44, {rot = {"EOP_SOLR", -1}}, function() LIGNES("cyan", {{0, 26}, {0, -26}}, 3) LIGNES("cyan", {{-8, -14}, {0, -28}, {8, -14}}, 3) TEXTE("cyan", 0, -42, 22, "m", "N") end)
 end

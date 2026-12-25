@@ -399,6 +399,56 @@ function placer(p, pg, por, avant, poste)
 		return r * math.sin(a), -r * math.cos(a)
 	end
 end
+-- carré de côté l (mètres) centré à e, n (mètres vers l'est et le nord vrais), tourné vers axe : ses quatre bords et le trait qui part de l'avion, en pixels, avant de l'avion en haut
+local function carre(P, etat, e, n, l, axe, echelle, borne)
+	mettre(P, etat)
+	for b = 1, 5 do mettre(P..b, etat ~= 0 and 1 or 0) end
+	if etat == 0 then return end
+	local c, s, ca, sa, t = math.cos(math.rad(axe)), math.sin(math.rad(axe)), math.cos(math.rad(cap_vrai)), math.sin(math.rad(cap_vrai)), {}
+	local function point(a, b) -- a vers la droite de la zone, b vers le loin
+		local x, y = e + a * l * c + b * l * s, n - a * l * s + b * l * c
+		return borner((x * ca - y * sa) * echelle, -borne, borne), borner((x * sa + y * ca) * echelle, -borne, borne)
+	end
+	for k, q in ipairs({{-0.5, -0.5}, {0.5, -0.5}, {0.5, 0.5}, {-0.5, 0.5}}) do t[k] = {point(q[1], q[2])} end
+	for k = 1, 4 do local a, b = t[k], t[k % 4 + 1] mettre(P..k.."X1", a[1]) mettre(P..k.."Y1", a[2]) mettre(P..k.."X2", b[1]) mettre(P..k.."Y2", b[2]) end
+	local x, y = point(0, -0.5)
+	mettre(P.."5X1", 0) mettre(P.."5Y1", 0) mettre(P.."5X2", x) mettre(P.."5Y2", y)
+end
+local function cote(rel) -- côté regardé, compté depuis le nez
+	rel = (rel + 180) % 360 - 180
+	return string.format("%s %03.0f", rel < 0 and "LEFT" or "RIGHT", math.abs(rel))
+end
+local REFUS = {[-1] = "SEA RADAR OFF", [-2] = "BLIND ZONE", [-3] = "TOO FAR", [-4] = "TOO CLOSE"}
+-- page SURFACE : cadre de la prochaine image (ce que fera R) et cadre de la dernière
+local function zones(i, carte, por)
+	local E, O, k = "EOP"..i.."_", "OPS"..i.."_", OP.r / por / 1852
+	local e, n
+	if carte then
+		local p = trouver(lire_param(O.."SEL"))
+		if lire_param(O.."CUR") > 0.5 then e, n = vers_monde(i, lire_param(O.."CX"), lire_param(O.."CY")) elseif p then e, n = p.X, p.Y end
+	end
+	local d = e and math.sqrt(e * e + n * n) or 0
+	if e and d > 1 and d * k <= OP.r * 1.01 then
+		local l, axe = RADAR_IMAGE.largeurs[borner(lire_param("ORD_SOL_L"), 1, #RADAR_IMAGE.largeurs)], math.deg(math.atan2(e, n))
+		local etat = RADAR_IMAGE.etat(lire_param("CDE_RADAR_MISSION") > 0.5 and lire_param("ORD_RADAR_MODE") ~= 1, d, l * 1852, lire_param("NAV_ALT") / 3.28084, axe - cap_vrai)
+		carre(E.."Z", etat == 1 and 1 or 2, e, n, l * 1852, axe, k, OP.r)
+		mettre(E.."ZT", REFUS[etat] or string.format(l < 2 and "MAP %.2f NM" or "MAP %.1f NM", l)) mettre(E.."ZC", cote(axe - cap_vrai))
+	else carre(E.."Z", 0) end
+	e, n = lire_param("SOL_DE"), lire_param("SOL_DN")
+	carre(E.."W", carte and lire_param("SOL_N") > 0 and math.sqrt(e * e + n * n) * k <= OP.r and 1 or 0, e, n, lire_param("SOL_L"), lire_param("SOL_AXE"), k, OP.r)
+end
+-- sur l'image : où est la zone par rapport à nous, et où nous sommes par rapport à la zone
+local function situer()
+	if lire_param("SOL_N") == 0 then return carre("EOP_SOLV", 0) end
+	local e, n, l, axe = lire_param("SOL_DE"), lire_param("SOL_DN"), lire_param("SOL_L"), lire_param("SOL_AXE")
+	local d, vers = math.sqrt(e * e + n * n), math.deg(math.atan2(e, n))
+	carre("EOP_SOLV", 1, e, n, l, axe, OP.plan / (d + l * 0.75), OP.plan)
+	mettre("EOP_SOLB", cap360(vers + ecart)) mettre("EOP_SOLD", d / 1852) mettre("EOP_SOLC", cote(vers - cap_vrai))
+	local x, y = vers_image(0, 0)
+	local m = (OP.sol - 30) / math.max(math.abs(x), math.abs(y), 1)
+	if m < 1 then x, y = x * m, y * m end -- hors de l'image : ramené au bord
+	mettre("EOP_SOLX", x) mettre("EOP_SOLY", y) mettre("EOP_SOLN", -math.rad(cap_vrai - axe))
+end
 local function ecran(i)
 	local E, O = "EOP"..i.."_", "OPS"..i.."_"
 	local avant = i == 6 -- répétiteur des pilotes : suit la portée de leur carte et montre la piste hostile la plus proche, sinon la plus proche
@@ -451,6 +501,7 @@ local function ecran(i)
 		local d = math.sqrt(e * e + n * n) / 1852
 		mettre(E.."CURT", string.format(image and "CUR %03d/%5.1f" or "CUR %03d/%3.0f", cap360(math.deg(math.atan2(e, n)) + ecart), d))
 	end
+	if not avant then zones(i, pg == 2 and not image, por) end
 	mettre(E.."NB", pg == 3 and #emetteurs or #montrees) mettre(E.."CACHES", caches)
 	-- piste choisie
 	local p = trouver(sel)
@@ -514,6 +565,7 @@ local function communs()
 		mettre(E.."X", r * math.sin(a)) mettre(E.."Y", -r * math.cos(a))
 	end
 	mettre("EOP_SOLR", -math.rad(lire_param("SOL_AXE"))) mettre("EOP_SOLL", lire_param("SOL_L") / 1852)
+	situer()
 	mettre("EOP_TURR", -math.rad(lire_param("TUR_AZ")))
 	mettre("EOP_TURLAT", texte(H.TUR_LAT:get(), 14)) mettre("EOP_TURLON", texte(H.TUR_LON:get(), 14))
 end
@@ -521,12 +573,12 @@ end
 -- valeurs de départ, avant le premier dessin
 for i = 1, 6 do
 	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, EMET = 0, MENU = 3, ACTION = 1, SOL = 0, CUR = 0, CX = 0, CY = -60, RADIO = 1, EMIS = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
-	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "AVEC", "CURT"}) do mettre("EOP"..i.."_"..k, "---") end
+	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "AVEC", "CURT", "ZT", "ZC"}) do mettre("EOP"..i.."_"..k, "---") end
 	mettre("EOP"..i.."_CHRONO", "00:00:00")
 	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
 end
 for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") end
-mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
+mettre("EOP_SOLC", "---") mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
 h("ALERTE_OP"):set(0) h("PAGE_OP6"):set(0)
 h("ORD_RADAR_MODE"):set(3) h("ORD_SOL_L"):set(RADAR_IMAGE.largeur_depart)
 local heure = (get_absolute_model_time() / 3600) % 24

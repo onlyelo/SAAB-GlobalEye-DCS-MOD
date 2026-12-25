@@ -169,13 +169,20 @@ do
 		place = 3
 		local function t2(n) TOU.SetCommand(cmd[n], 1) TOU.SetCommand(cmd[n], 0) voler(1) end
 		poser("OPS2_CUR", 0) poser("OPS2_SEL", 0) t2("T_EO_VOIE") voir("sol : sans curseur ni piste", v("OPS2_MSG"), "PUT CURSOR ON AREA")
-		poser("OPS2_CUR", 1) poser("OPS2_CX", 100) poser("OPS2_CY", 100) t2("T_EO_VOIE")
+		poser("OPS2_CUR", 1) poser("OPS2_CX", 100) poser("OPS2_CY", 100) voler(1)
+		voir("sol : cadre de la zone sur la carte", v("EOP2_Z"), 1) voir("sol : taille annoncée", v("EOP2_ZT"), "MAP 10.0 NM") voir("sol : côté annoncé", v("EOP2_ZC"), "RIGHT 135")
+		voir("sol : le trait part vers le curseur", v("EOP2_Z5X2") > 0 and v("EOP2_Z5Y2") < 0 and math.abs(v("EOP2_Z5X2") + v("EOP2_Z5Y2")) < 2, true)
+		poser("OPS2_CX", 0) voler(1) voir("sol : angle mort annoncé", v("EOP2_ZT"), "BLIND ZONE") voir("sol : cadre ambre", v("EOP2_Z"), 2) poser("OPS2_CX", 100) poser("OPS2_CY", 100)
+		t2("T_EO_VOIE")
+		-- le cadre dessiné d'avance dit la même chose que l'image
 		voir("sol : image demandée", v("SOL_ETAT"), 1) voir("sol : page image", v("OPS2_SOL"), 1) voir("sol : carte cachée", v("EOP2_CARTE"), 0) voir("sol : image montrée", v("EOP2_IMAGE"), 1) voir("sol : curseur au centre", v("OPS2_CX"), 0)
 		voir("sol : même distance que sur la carte", math.abs(math.sqrt(v("SOL_DE") ^ 2 + v("SOL_DN") ^ 2) / 1852 - math.sqrt(20000) / 330 * v("OPS2_PORTEE")) < 1.5, true)
+		voir("sol : relèvement", v("EOP_SOLB"), 135) voir("sol : côté sur l'image", v("EOP_SOLC"), "RIGHT 135") voir("sol : distance", math.abs(v("EOP_SOLD") - math.sqrt(20000) / 330 * v("OPS2_PORTEE")) < 1.5, true)
+		voir("sol : l'avion est au bas de l'image", math.abs(v("EOP_SOLX")) < 5 and v("EOP_SOLY") > 300, true) voir("sol : il vole vers le haut à gauche", math.abs(math.deg(v("EOP_SOLN")) - 135) < 1, true)
 		t2("T_EO_ZOOM_PLUS") voir("sol : zone plus petite", v("SOL_L"), 5 * 1852) t2("T_EO_ZOOM_MOINS") voir("sol : zone plus grande", v("SOL_L"), 10 * 1852)
 		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", -169) t2("T_VOLETS_PLUS")
 		voir("sol : F vise 2,5 milles plus loin que le centre", math.abs((math.sqrt(v("ORD_TUR_PX") ^ 2 + v("ORD_TUR_PY") ^ 2) - math.sqrt(v("SOL_DE") ^ 2 + v("SOL_DN") ^ 2)) / 1852 - 2.5) < 0.2, true)
-		t2("T_EO_VOIE") voir("sol : retour à la carte", v("EOP2_CARTE"), 1)
+		t2("T_EO_VOIE") voir("sol : retour à la carte", v("EOP2_CARTE"), 1) voir("sol : cadre de la dernière image", v("EOP2_W"), 1)
 	end
 end
 print(essais.." essais, "..fautes.." faute(s)")
