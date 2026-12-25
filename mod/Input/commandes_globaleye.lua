@@ -114,7 +114,7 @@ return function(folder, _, clavier, env, res)
 		ordre("T_OP_"..t[1], "Opérateur : "..t[2], 'Opérateurs', t[3], {t[4]}, 1, 0)
 	end
 	-- Au poste, page tourelle affichée : avec W (frein), A (pilote auto) et F (volets), qui changent alors de rôle (Systems/touches.lua)
-	for _, t in ipairs({{"BAS", "vers le bas", "S"}, {"DROITE", "à droite", "D"}, {"ZOOM_PLUS", "zoom avant", "E"}, {"ZOOM_MOINS", "zoom arrière", "Q"}, {"VOIE", "changer de voie (TV / basse lumière)", "R"}, {"INCRUSTER", "petite image de l'autre voie", "C"}, {"PISTE", "piste suivante (F : la suivre ou la lâcher)", "T"}, {"ECHANGER", "échanger grande et petite image", "V"}}) do
+	for _, t in ipairs({{"BAS", "vers le bas", "S"}, {"DROITE", "à droite", "D"}, {"ZOOM_PLUS", "zoom avant", "E"}, {"ZOOM_MOINS", "zoom arrière", "Q"}, {"VOIE", "changer de voie, ou image radar du sol (page SURFACE)", "R"}, {"INCRUSTER", "petite image de l'autre voie", "C"}, {"PISTE", "piste suivante (F : la suivre ou la lâcher)", "T"}, {"ECHANGER", "échanger grande et petite image", "V"}}) do
 		ordre("T_EO_"..t[1], "Au poste, curseur ou caméra : "..t[2], 'Opérateurs', t[3], nil, 1, 0)
 	end
 	if not clavier then

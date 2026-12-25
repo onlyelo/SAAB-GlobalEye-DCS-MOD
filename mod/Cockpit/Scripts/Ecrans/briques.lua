@@ -30,7 +30,7 @@ local function finir(e, o)
 	e.name = o.nom or (PREFIXE..n)
 	e.h_clip_relation = o.decoupe or h_clip_relations.COMPARE
 	e.level = NIVEAU
-	e.use_mipfilter = true
+	e.use_mipfilter = not o.net
 	e.additive_alpha = false
 	e.collimated = HUD
 	local g = o.dans or GROUPE

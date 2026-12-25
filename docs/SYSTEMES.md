@@ -271,6 +271,10 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Capteurs** : le radar du jeu (`avSimpleRadar`) donne les avions, son écoute (`avSimpleRWR`) donne les émetteurs. `Systems/mission.lua` en fait des pistes. Navires et véhicules : par la passerelle (ci-dessous) ; sans elle, ceux qui émettent sont situés par triangulation en une minute environ.
   - **Portée** : dépend de la taille de la cible (`SURFACES`, racine quatrième), de l'horizon et du relief ; tirage au hasard à chaque passage, donc une piste au loin clignote puis se perd. Avion bas vu de flanc : confondu avec le sol (`DOPPLER`).
   - **Type** : caché tant que la caméra, l'écoute ou la Liaison 16 ne l'a pas donné (`nommer` dans `mission.lua`).
+- **Image radar du sol** (page SURFACE, touche R) : `Systems/radar_sol.lua` calcule 160 x 160 points, une ligne à la fois, avec la hauteur du terrain, l'eau, les bâtiments et les pistes d'aéroport ; réglages dans `radar_sol.lua`. Environ 220 ms de calcul étalées sur 5 à 12 s.
+  - **Affichage** : 160 lignes de texte dans une police dont chaque lettre est deux points sur 8 nuances. Fabriquer la police (hors git) : `node outils/radar_sol/police.mjs`. Voir une image hors du jeu : `luae outils/radar_sol/apercu.lua 10 > image.pgm`.
+  - **Vérifié en jeu** : relief et ombres, rivière, bâtiments, véhicules arrêtés, navire, curseur puis caméra. Pas vus : piste d'aéroport, entre deux PC.
+  - Pas de routes (0,4 ms par question, trop lent) ni de forêts (le jeu ne les donne pas).
 - **Passerelle** : fichier `GlobalEyePasserelle.lua` dans `Saved Games\DCS\Scripts\Hooks` (accord de Luke du 25/12/2026). Donne la position des véhicules et navires. Demande un redémarrage de DCS après la pose ; en multijoueur, il faut que le serveur permette l'export des objets (jamais essayé). Détail : `CONTRAT_CAPTEURS.md`.
 - **Postes arrière** : 5 pages par poste, petits afficheurs vivants (`Ecrans/operateur_petits.lua` : tension, chrono, radios, interphone). L'écran du bas des pilotes montre les mêmes images (pages 19 et 22 à 26, « poste 6 » dans `operateurs.lua`).
 - **Nuit** (mission `GLOBALEYE_ESSAI_PISTE_NUIT`) : gravures, écrans, VTH, phares et salle arrière vérifiés.
@@ -317,6 +321,7 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - Portée du bras : variable `arm_length` (mètres) dans `clickable_defs.lua`. Sans elle, environ 1 m : les bords des consoles ne répondent pas. Ici 5.
 - `avSimpleRadar` ajoute une case `RADAR_CONTACT_xx` à chaque passage du faisceau, sans dire quel avion c'est ; `TIME` est l'âge de l'écho. Les gisements de `avSimpleRWR` sont inversés (`ECOUTE_JEU.sens = -1`).
 - `Terrain` n'est pas une variable du jeu : `require("terrain")` dans chaque fichier.
+- Police maison (`fonts`, image TGA) : la hauteur dessinée vaut 0,25 x le premier nombre de `stringdefs`. Prévoir dans l'image une marge qui prolonge chaque dessin, sinon les lettres voisines bavent. L'accolade `{` ne s'affiche pas.
 - Maj+R ne recharge pas l'EDM : redémarrer le jeu.
 - `outils/essai_dcs.lua` contrôle ces points, sauf la ligne et les couleurs : le lancer avant chaque essai.
 

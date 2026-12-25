@@ -8,6 +8,7 @@ dofile(LockOn_Options.script_path.."Ecrans/briques.lua")
 SANS_FOND = nil
 dofile(LockOn_Options.script_path.."camera_boule.lua")
 dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
+dofile(LockOn_Options.script_path.."radar_sol.lua")
 local N = AVANT and "6" or ECRAN:sub(-1)
 local E, O, C, PAGE_OP, MENU = "EOP"..N.."_", "OPS"..N.."_", "CDE_OP"..N.."_", "PAGE_OP"..N, "OPS"..N.."_MENU"
 local CX, CY, R = OP.cx, OP.cy, OP.r
@@ -52,7 +53,7 @@ local function symboles() -- mêmes pièces pour la carte et pour la vue de la t
 		local S, c = E.."S"..k, COULEURS[id]
 		REPERE(CX, CY, {dx = {S.."X", 1}, dy = {S.."Y", 1}}, function()
 			local function forme() for f, pts in ipairs(FORMES) do est(S, f, function() LIGNES(c, pts, 3, true) end) end end
-			if AVANT then forme() else est(E.."LARGE", 0, forme) est(E.."LARGE", 1, function() SI(S, 0.5, 3.5, function() LIGNES(c, {{-10, 34}, {0, 26}, {10, 34}}, 3) end) end) end -- sur l'image : un chevron dessous, la cible reste visible
+			if AVANT then forme() else est(E.."CHEVRON", 0, forme) est(E.."CHEVRON", 1, function() SI(S, 0.5, 3.5, function() LIGNES(c, {{-10, 34}, {0, 26}, {10, 34}}, 3) end) end) end -- sur l'image : un chevron dessous, la cible reste visible
 			SI(S, 0.5, 3.5, function() VAL(c, 15, -14, 20, "g", "%.0f", S.."N") end)
 			TRAIT_MOBILE(c, S.."V", 2.5, K)
 		end)
@@ -173,6 +174,28 @@ local function liaison()
 	SI("L16_ETAT", 1.5, 2.5, function() VAL("vert", 24, 690, 24, "g", "%.0f UNITS", "L16_NB") end)
 end
 
+-- image radar du sol (Systems/radar_sol.lua) : une ligne de texte par ligne de points, avec une police faite de nuances
+local function image_du_sol()
+	local s, h = OP.sol, OP.sol_y
+	RECT("noir", CX - s - 3, h - s - 3, 2 * s + 6, 2 * s + 6)
+	fontdescription = fontdescription or {}
+	fontdescription["font_radar_sol"] = RADAR_IMAGE.police()
+	local police, pas = MakeFont(fontdescription["font_radar_sol"], {55, 255, 75, 255}), 2 * s / RADAR_IMAGE.points
+	for j = 1, RADAR_IMAGE.points do
+		local e = CreateElement "ceStringPoly"
+		e.material = police
+		e.stringdefs = {4 * pas * K, 4 * pas * K, 0, 0} -- une case de la police = 4 points de côté, le dessin en occupe 2 x 1
+		e.alignment = "LeftCenter"
+		e.formats = {"%s"}
+		poser(e, {net = true, x = CX - s, y = h + s - (j - 0.5) * pas, p = {"EOP_SOL"..j}, c = {{"text_using_parameter", 0, 0}}})
+	end
+	CADRE("trait", CX - s - 3, h - s - 3, 2 * s + 6, 2 * s + 6, 3)
+	BOITE("fond", "trait", CX - s, h - s, 188, 36, 2) VAL("cyan", CX - s + 94, h - s + 19, 24, "m", "MAP %.1f NM", "EOP_SOLL")
+	SI("EOP_SOLP", -1, 99.5, function() BOITE("fond", "trait", CX - 95, h - s, 190, 36, 2) VAL("ambre", CX, h - s + 19, 24, "m", "MAPPING %.0f", "EOP_SOLP") end)
+	est(E.."CUR", 1, function() BOITE("fond", "trait", CX + s - 206, h - s, 206, 36, 2) VAL("mag", CX + s - 10, h - s + 19, 24, "d", "%s", E.."CURT") end)
+	REPERE(CX - s + 40, h + s - 44, {rot = {"EOP_SOLR", -1}}, function() LIGNES("cyan", {{0, 26}, {0, -26}}, 3) LIGNES("cyan", {{-8, -14}, {0, -28}, {8, -14}}, 3) TEXTE("cyan", 0, -42, 22, "m", "N") end)
+end
+
 local X, L = 822, 516 -- colonne de droite
 local function piste()
 	BLOC(X, 64, L, 254, "SELECTED TRACK")
@@ -261,7 +284,7 @@ PAGE(function()
 	est("APPEL_OP"..N, 1, function() TEXTE("ambre", 960, 29, 28, "g", "CALL") end) est("APPEL_POSTE", 1, function() TEXTE("ambre", 730, 29, 28, "g", "COCKPIT CALL") end)
 	est(PAGE_OP, 0, function() TEXTE("gris", 680, 470, 40, "m", "DISPLAY OFF") end)
 	for k, t in ipairs({"AIR PICTURE", "SURFACE PICTURE", "ELECTRONIC SUPPORT", "ELECTRO OPTICAL TURRET", "LINK 16"}) do est(PAGE_OP, k, function() TEXTE("blanc", 230, 29, 32, "g", t) end) end
-	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle) est(PAGE_OP, 5, liaison)
+	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle) est(PAGE_OP, 5, liaison) est(E.."IMAGE", 1, image_du_sol)
 	SI(PAGE_OP, 0.5, 5.5, function()
 		est(E.."ROSE", 1, rose) est(E.."CARTE", 1, carte)
 		symboles() bandeau()

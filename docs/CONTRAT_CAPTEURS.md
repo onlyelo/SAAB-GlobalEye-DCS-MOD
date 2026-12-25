@@ -28,7 +28,13 @@ Publié : `TUR_AZ`, `TUR_SITE` (degrés, + à droite et vers le haut), `TUR_CHAM
 `ORD_TUR_AZ`, `ORD_TUR_SITE` (−1 à 1, vitesse de déplacement), `ORD_TUR_ZOOM` (compteur, + ou −), `ORD_TUR_PISTE` (n° de piste à suivre, 0 = lâcher ; écrit aussi par MISSION après un verrouillage),
 `ORD_TUR_VERROU` (compteur : prendre la cible la plus proche de la croix, sinon garder le point du sol), `ORD_TUR_POINT` (compteur : viser le point `ORD_TUR_PX`, `ORD_TUR_PY`, mètres vers l'est et le nord vrais depuis l'avion),
 `ORD_IFF` (compteur : interroger la piste `ORD_IFF_PISTE`), `ORD_ID_PISTE` + `ORD_ID` (compteur `ORD_ID_N` : classer une piste à la main),
-`ORD_RADAR_MODE` (1 air, 2 mer, 3 mixte).
+`ORD_RADAR_MODE` (1 air, 2 mer, 3 mixte),
+`ORD_SOL` (compteur : prendre une image radar du sol centrée sur `ORD_SOL_PX`, `ORD_SOL_PY`, mètres vers l'est et le nord vrais depuis l'avion, de largeur n° `ORD_SOL_L` dans `RADAR_IMAGE.largeurs`).
+
+## Image radar du sol
+Une seule image pour tout l'avion. Publié par MISSION à la prise de vue : `SOL_N` (compteur), `SOL_X`, `SOL_Z` (centre, grille du jeu), `SOL_L` (côté en mètres), `SOL_AX`, `SOL_AZ`, `SOL_ALT` (avion), `SOL_AXE` (relèvement vrai du haut de l'image), `SOL_E1` à `SOL_E40` (échos : ligne x 1000 + colonne), `SOL_DE`, `SOL_DN` (centre depuis l'avion, mis à jour),
+`SOL_ETAT` (1 prise, -1 radar coupé, -2 trop près de la route, -3 trop loin, -4 trop près).
+Chaque place calcule ensuite le terrain chez elle (`EOP_SOL<ligne>`, jamais partagés).
 
 ## Passerelle : véhicules et navires de la mission
 Le poste n'a pas accès aux objets du jeu. `outils/passerelle/GlobalEyePasserelle.lua`, posé dans `Saved Games\DCS\Scripts\Hooks` par `node outils/installer_passerelle.mjs` (l'enlever : `... retirer`), les envoie une fois par seconde à ce PC seulement (UDP 127.0.0.1:10318).

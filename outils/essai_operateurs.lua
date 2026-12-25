@@ -164,5 +164,18 @@ do
 	touche("PISTE_SUIVANTE") touche("PISTE_PRECEDENTE") touche("TOURELLE_PISTE") voler(4) voir("ensemble : suivi repris", v("TUR_MODE"), 3)
 	touche("PISTE_SUIVANTE") local m = v("OPS4_SEL") touche("TOURELLE_PISTE") voler(4) voir("ensemble : une autre piste, sans lâcher d'abord", v("TUR_PISTE"), m)
 	touche("TOURELLE_PISTE") voler(0.4) voir("ensemble : lâchée", v("TUR_PISTE"), 0) TOU.SetCommand(cmd.T_OP_TOURELLE_PISTE, 1) TOU.SetCommand(cmd.T_OP_TOURELLE_PISTE, 0) voler(1) voir("ensemble : verrouillée à la volée", v("TUR_PISTE"), m) voir("ensemble : message", v("OPS4_MSG"), "LOCKED ON TRK "..m) touche("RADAR") voir("ensemble : mode radar", v("ORD_RADAR_MODE"), 2)
+	-- image radar du sol, demandée au poste 2 autour du curseur, puis agrandie, puis retour à la carte
+	do
+		place = 3
+		local function t2(n) TOU.SetCommand(cmd[n], 1) TOU.SetCommand(cmd[n], 0) voler(1) end
+		poser("OPS2_CUR", 0) poser("OPS2_SEL", 0) t2("T_EO_VOIE") voir("sol : sans curseur ni piste", v("OPS2_MSG"), "PUT CURSOR ON AREA")
+		poser("OPS2_CUR", 1) poser("OPS2_CX", 100) poser("OPS2_CY", 100) t2("T_EO_VOIE")
+		voir("sol : image demandée", v("SOL_ETAT"), 1) voir("sol : page image", v("OPS2_SOL"), 1) voir("sol : carte cachée", v("EOP2_CARTE"), 0) voir("sol : image montrée", v("EOP2_IMAGE"), 1) voir("sol : curseur au centre", v("OPS2_CX"), 0)
+		voir("sol : même distance que sur la carte", math.abs(math.sqrt(v("SOL_DE") ^ 2 + v("SOL_DN") ^ 2) / 1852 - math.sqrt(20000) / 330 * v("OPS2_PORTEE")) < 1.5, true)
+		t2("T_EO_ZOOM_PLUS") voir("sol : zone plus petite", v("SOL_L"), 5 * 1852) t2("T_EO_ZOOM_MOINS") voir("sol : zone plus grande", v("SOL_L"), 10 * 1852)
+		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", -169) t2("T_VOLETS_PLUS")
+		voir("sol : F vise 2,5 milles plus loin que le centre", math.abs((math.sqrt(v("ORD_TUR_PX") ^ 2 + v("ORD_TUR_PY") ^ 2) - math.sqrt(v("SOL_DE") ^ 2 + v("SOL_DN") ^ 2)) / 1852 - 2.5) < 0.2, true)
+		t2("T_EO_VOIE") voir("sol : retour à la carte", v("EOP2_CARTE"), 1)
+	end
 end
 print(essais.." essais, "..fautes.." faute(s)")

@@ -4,6 +4,7 @@
 -- En plus du contrat : PST_CAP (cap vrai de l'avion, pour tourner une carte), CAPTEURS_MARCHE (lu par le radar du jeu).
 SYSTEME = "MISSION"
 dofile(LockOn_Options.script_path.."reglages_capteurs.lua")
+dofile(LockOn_Options.script_path.."radar_sol.lua")
 local dossier = LockOn_Options.script_path.."Systems/"
 local source, nom_source
 if SOURCE_CAPTEURS then source, nom_source = SOURCE_CAPTEURS, "essai hors jeu" else source, nom_source = dofile(dossier.."capteurs_source.lua") end
@@ -314,6 +315,43 @@ local function pointer(marche)
 	publier("TUR_LAT", g and position(g.lat, "N", "S", 2) or "---") publier("TUR_LON", g and position(g.lon, "E", "W", 3) or "---")
 end
 
+-- ---------------------------------------------------------------- image radar du sol, demandée par un poste. Dessin : Systems/radar_sol.lua, à chaque place.
+-- SOL_ETAT : 1 acceptée, -1 radar ventral coupé, -2 trop près de la route de l'avion, -3 trop loin, -4 trop près. SOL_DE, SOL_DN : centre de l'image vu de l'avion (mètres, est et nord vrais). SOL_AXE : direction du haut de l'image.
+local image
+local function photographier(marche)
+	if ordre("ORD_SOL") then
+		local e, n, c, s = valeur("ORD_SOL_PX"), valeur("ORD_SOL_PY"), math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence))
+		local x, z = moi.x + e * s + n * c, moi.z + e * c - n * s
+		local d, l = distance({x = x, z = z}, moi), RADAR_IMAGE.largeurs[math.max(1, math.min(#RADAR_IMAGE.largeurs, valeur("ORD_SOL_L")))] * NM
+		local g = math.abs(gisement({x = x, z = z}))
+		local etat = 1
+		if not marche then etat = -1 elseif d > RADAR_IMAGE.portee then etat = -3
+		elseif d < l * 0.55 or deg(math.atan2(moi.alt - math.max(0, sol(x, z)), d)) > RADAR_IMAGE.rasant then etat = -4
+		elseif g < RADAR_IMAGE.aveugle or g > 180 - RADAR_IMAGE.aveugle then etat = -2 end
+		if etat == 1 then
+			image = {x = x, z = z}
+			local ux, uz, pas, N, nb = (x - moi.x) / d, (z - moi.z) / d, l / RADAR_IMAGE.points, RADAR_IMAGE.points, 0
+			image.axe = deg(math.atan2(uz, ux))
+			local function echo(ex, ez)
+				local i, j = arrondi(((ez - z) * ux - (ex - x) * uz) / pas + N / 2 + 0.5), arrondi(((ex - x) * ux + (ez - z) * uz) / pas + N / 2 + 0.5)
+				if i >= 1 and i <= N and j >= 1 and j <= N and nb < RADAR_IMAGE.echos then nb = nb + 1 publier("SOL_E"..nb, i * 1000 + j) end
+			end
+			for _, u in pairs(passerelle.unites) do
+				if u.cat == 2 then local v = math.max(u.v, 0.1) for k = -70, 70, math.max(pas, 14) do echo(u.x + u.vx / v * k, u.z + u.vz / v * k) end -- un navire : une barre dans le sens de sa route
+				elseif u.v < RADAR_IMAGE.immobile then echo(u.x, u.z) if pas < 10 then echo(u.x + pas, u.z) end end
+			end
+			for k = nb + 1, RADAR_IMAGE.echos do publier("SOL_E"..k, 0) end
+			publier("SOL_X", x) publier("SOL_Z", z) publier("SOL_L", l) publier("SOL_AX", moi.x) publier("SOL_AZ", moi.z) publier("SOL_ALT", moi.alt)
+			publier("SOL_N", valeur("SOL_N") + 1)
+		end
+		publier("SOL_ETAT", etat) publier("SOL_REP", valeur("SOL_REP") + 1)
+	end
+	if image then
+		local dn, de, c, s = image.x - moi.x, image.z - moi.z, math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence))
+		publier("SOL_DE", arrondi(de * c + dn * s)) publier("SOL_DN", arrondi(dn * c - de * s)) publier("SOL_AXE", arrondi((image.axe + moi.convergence) * 100) / 100)
+	end
+end
+
 -- ---------------------------------------------------------------- publication
 local CLASSES = {"UNK", "SHIP", "VEHICLE"}
 local function nommer(p) -- texte et certitude : 0 classe seulement, 1 supposé d'après son radar, 2 certain
@@ -382,6 +420,7 @@ function sur_temps(dt)
 	identifier(radar)
 	ecouter(alim and lire("AUTOPROTECTION") > 0.5)
 	pointer(alim and lire("OPTRONIQUE_MISSION") > 0.5)
+	photographier(radar and mode_radar() ~= 1)
 	montrer()
 	journal = journal - PAS
 	if JOURNAL_CAPTEURS and alim and (journal <= 0 or premier and valeur("PST_NB") > 0) then
@@ -395,4 +434,6 @@ dofile(LockOn_Options.script_path.."Systems/commun.lua")
 montrer()
 for _, k in ipairs({"TUR_LAT", "TUR_LON"}) do P[k]:set("---") end
 ecouter(false)
+for _, k in ipairs({"SOL_N", "SOL_X", "SOL_Z", "SOL_L", "SOL_AX", "SOL_AZ", "SOL_ALT", "SOL_DE", "SOL_DN", "SOL_AXE", "SOL_ETAT", "SOL_REP"}) do P[k]:set(0) end
+for k = 1, RADAR_IMAGE.echos do P["SOL_E"..k]:set(0) end
 dire("source : "..nom_source..(Terrain and ", relief lu" or ", relief absent"))

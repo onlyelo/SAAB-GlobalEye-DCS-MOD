@@ -35,6 +35,23 @@ Le relèvement et la distance du curseur s'affichent en haut à droite (CUR). Il
 - **Plus la cible est grosse, plus on la voit loin** : gros porteur au-delà de 480 km, chasseur vers 300 à 400, avion furtif à moins de 100. Navire jusqu'à l'horizon. Véhicule arrêté à 120 km, en mouvement à 300, un peu plus en groupe.
 - **On peut perdre une piste** : relief, horizon, zones aveugles devant et derrière, cible trop loin, ou avion bas qui vole de flanc (son écho se noie dans celui du sol). Elle continue alors sur sa lancée, son âge (AGE) monte, puis elle s'efface après 40 secondes, 2 minutes pour un navire ou un véhicule.
 
+## L'image radar du sol (page SURFACE)
+Une photo du terrain prise au radar, de jour comme de nuit. Elle se dessine ligne par ligne, du bas vers le haut, en 5 à 12 secondes.
+
+| Action | Touche |
+|---|---|
+| Prendre l'image autour du curseur, ou de la piste choisie | R |
+| Revenir à la carte | R |
+| Zone plus petite / plus grande (de 1,25 à 40 NM de côté) | E / A |
+| Envoyer la caméra sur le curseur | Z / Q / S / D puis F |
+
+- **Clair** : pentes tournées vers nous, bâtiments, véhicules et navires (points brillants).
+- **Noir** : eau, rivières, pistes d'aéroport, et ombre derrière le relief : là, le radar ne voit rien.
+- Le bas de l'image est le côté le plus proche de nous. La flèche N montre le nord.
+- Les routes et les forêts n'apparaissent pas.
+- Refus possibles : **TOO CLOSE TO TRACK LINE** (zone droit devant ou derrière), **AREA TOO FAR** (plus de 80 NM), **AREA TOO CLOSE** (trop près sous l'avion), **SEA RADAR OFF** (radar coupé ou en mode air).
+- L'image est une photo : elle ne bouge plus une fois prise. Change de taille (E ou A) pour la refaire au même endroit.
+
 ## Identifier
 Le radar ne donne pas le type. Un contact s'affiche **UNK**, **SHIP**, **VEHICLE** ou **6 VEHICLES** tant que personne ne l'a identifié.
 - **Caméra** : la suivre et zoomer. « ZOOM IN TO IDENTIFY » puis « IDENTIFYING » s'affichent en haut de l'image ; après 3 secondes, le type apparaît : **6x T-72B**, ou **T-72B +5** si le groupe est mélangé.
