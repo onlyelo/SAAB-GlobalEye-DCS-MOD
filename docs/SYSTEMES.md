@@ -1,0 +1,274 @@
+# Systèmes embarqués : ce que font les autres avions DCS, et notre plan
+
+Lecture seule de `G:\DCS World` faite le 24/12/2026 (FA-18C, F-16C, AH-64D, A-10C II, JF-17, M-2000C, OH-58D, AJS37). On s'inspire de l'organisation, on ne recopie pas le code.
+
+## Ce que tous ont en commun
+- `device_init.lua` déclare deux listes : `creators` (les systèmes) et `indicators` (les écrans).
+- Un écran = un type d'afficheur, un fichier `init.lua` (ses pages), le système qui le nourrit, et trois repères du modèle 3D (centre, bas, droite) qui donnent sa place et sa taille.
+- Une page = des traits, textes et symboles posés en Lua, bougés par des « contrôleurs » qui lisent des valeurs.
+
+| Avion | Systèmes | Écrans |
+|---|---|---|
+| FA-18C | 69 | 16 |
+| F-16C | 65 | 26 |
+| AH-64D | 87 | 28 |
+| A-10C II | 75 | 20 |
+| JF-17 | 46 | 16 |
+| M-2000C | 46 | 20 |
+
+(Nombre de lignes de déclaration, ordre de grandeur.)
+
+## Ce qu'on ne peut pas lire
+Le calcul (radar, navigation, calculateurs) est dans la DLL de chaque avion, compilée : seules la déclaration et une partie des pages sont lisibles. Presque aucun n'utilise de système en Lua (AJS37 : 9 lignes ; JF-17 et OH-58D : 1).
+
+## Notre architecture
+1. **Écrans** : `ccIndicator`, l'afficheur générique, avec nos pages Lua. 21 sont déclarés, avec leurs repères ; ils n'affichent qu'une mire d'essai.
+2. **Systèmes** : `avLuaDevice`, 19 déclarés. Ils reçoivent les 678 commandes et rangent leurs valeurs dans des paramètres (`CDE_*`, `LAMPE_*`, `PAGE_OP*`…).
+3. **EFM (C++)** : lit et écrit les mêmes paramètres par `ed_cockpit_get_parameter_handle` et `ed_cockpit_update_parameter_with_number` (`G:\DCS World\API\include\Cockpit\ccParametersAPI.h`). Le modèle de vol et le calcul lourd s'y branchent sans refaire les écrans.
+
+## Les 30 systèmes
+« Relié » : déjà déclaré dans `devices.lua`, il reçoit ses boutons ; son calcul reste à écrire. Source : `outils/ecrans/systemes.mjs`.
+
+### Vol et navigation
+| Système | Déclaré | Rôle | Dans DCS | Chantier |
+|---|---|---|---|---|
+| Centrales air et inertie | à ajouter | Vitesses, altitude, cap, position, vent | get_base_data() en Lua | 1. Navigation |
+| Gestion de vol (FMS) | `NAVIGATION` | Route, points ajoutés en vol, circuit de patrouille, heures et carburant | Route lue dans la mission, puis table Lua modifiable | 1. Navigation |
+| Radionavigation | à ajouter | VOR, ILS, TACAN | Balises de la carte DCS, écarts calculés en Lua | 1. Navigation |
+| Pilote automatique et automanette | `PILOTE_AUTO` | Cap, route, altitude, vitesse, approche | Modes et directeur de vol en Lua, gouvernes par l’EFM | 2. Vol |
+| Anticollision et alarme sol | à ajouter | Trafic proche, relief devant l’avion | Relief lu en Lua ; trafic : même source que le radar | 2. Vol |
+| Radar météo | à ajouter | Pluie et turbulence devant l’avion | Échos simulés d’après la météo de la mission | 4. Capteurs |
+| Transpondeur | à ajouter | Code, altitude, réponse amie | Lua ; lien possible avec SRS | 5. Liaisons |
+
+### Énergie et cellule
+| Système | Déclaré | Rôle | Dans DCS | Chantier |
+|---|---|---|---|---|
+| Moteurs et APU | `MOTEURS` | Régimes, températures, démarrage, inverseurs | Lua d’abord, vraie poussée par l’EFM | 2. Vol |
+| Électricité | `ELECTRIQUE` | 4 générateurs, APU, éolienne, batteries, délestage | Lua (le type tout fait ne gère que 2 générateurs) | 3. Énergie et cellule |
+| Hydraulique | `HYDRAULIQUE` | 3 circuits et leurs pompes | Lua | 3. Énergie et cellule |
+| Carburant et masse | `CARBURANT` | Réservoirs, transferts, centrage | Lua, puis EFM | 3. Énergie et cellule |
+| Commandes de vol | `COMMANDES_VOL` | Volets, becs, spoilers, compensateurs | EFM | 2. Vol |
+| Train et freins | `TRAIN` | Train, trappes, freins, direction | Lua, puis EFM | 2. Vol |
+| Air, pressurisation, oxygène | `AIR` | Altitude cabine, température, masques | Lua | 3. Énergie et cellule |
+| Antigivrage | `DEGIVRAGE` | Ailes, capots, sondes, vitres | Lua | 3. Énergie et cellule |
+| Incendie | `FEU` | Détection et extincteurs | Lua ; dégâts réels par l’EFM | 3. Énergie et cellule |
+| Alarmes | `ALARMES` | Messages, voyants, sons | Lua | 2. Vol |
+| Portes et cabine | `CABINE` | Portes, trappes, passagers | Lua et pièces mobiles du modèle | 3. Énergie et cellule |
+| Éclairage du poste | `ECLAIRAGE` | Panneaux, écrans, plafond | Lua, script déjà écrit | 3. Énergie et cellule |
+| Feux extérieurs | `FEUX_EXT` | Navigation, atterrissage, formation | Lua, script déjà écrit | 3. Énergie et cellule |
+
+### Affichage
+| Système | Déclaré | Rôle | Dans DCS | Chantier |
+|---|---|---|---|---|
+| Écrans, viseur et tablettes | `ECRANS` | Page choisie sur chaque écran, curseur, heure | ccIndicator et pages Lua | 1. Navigation |
+
+### Mission
+| Système | Déclaré | Rôle | Dans DCS | Chantier |
+|---|---|---|---|---|
+| Radar principal | `MISSION` | Avions et navires, 150° de chaque côté | Contacts du jeu, puis filtre latéral dans nos calculs | 4. Capteurs |
+| Radar ventral | à ajouter | Navires tout autour, image du sol | Même source, fond tiré du relief | 4. Capteurs |
+| Interrogateur IFF | à ajouter | Ami ou inconnu | Lua, sur les pistes du radar | 4. Capteurs |
+| Écoute radar et autoprotection | à ajouter | Radars qui nous éclairent, alertes, leurres | avSimpleRWR pour l’écoute, type des leurres à choisir | 4. Capteurs |
+| Optronique | à ajouter | Caméra jour et infrarouge, suivi, photos | Vraie image par une DLL dont l’auteur doit donner son accord | 4. Capteurs |
+| Fusion des pistes | à ajouter | Une seule piste par avion ou navire, toutes sources réunies | Lua, plus une petite DLL si besoin | 4. Capteurs |
+| Radios et interphone | `RADIO` | VHF, UHF, HF, satellite, équipage | avDefaultLuaRadio et avIntercom | 5. Liaisons |
+| Liaisons 16 et 22, messages | à ajouter | Partage des pistes avec la chasse et les navires | Simulées en Lua, vraie Liaison 16 en C++ plus tard | 5. Liaisons |
+| Consoles des opérateurs | `OPERATEURS` | 250 boutons des 5 postes, page de chaque poste | Lua, script déjà écrit | 4. Capteurs |
+
+## Les 96 pages d'écran
+Dessinées par `outils/ecrans/` avec un seul état de vol et un seul style. Contenu imaginé d'après des photos publiques et l'usage courant : aucune documentation officielle des pages n'a été trouvée.
+Commandes : `node outils/ecrans/rendre.mjs [filtre]` (images et contrôle des textes), `node outils/ecrans/publier.mjs` (page à consulter), `node outils/textures/ecrans.mjs` (images fixes du modèle 3D).
+
+Répartition au poste : `ECRAN_1` et `ECRAN_3` = vol ; `ECRAN_2` (centre haut) = moteurs et alertes ; `ECRAN_4` (centre bas) = multifonction. Les écrans 2 et 4 sont inversés par rapport aux premières textures.
+Couleurs : blanc échelles, vert normal, cyan réglable ou choisi, magenta cible du FMS, ambre attention, rouge alarme. Pistes : bleu ami, vert neutre, jaune inconnu, rouge hostile. Texte en majuscules sans accent dans l'avion.
+
+| Écran | Famille | Page | Accès |
+|---|---|---|---|
+| Écrans pilote et copilote | Vol | Croisière et patrouille | Toujours affiché |
+| Écrans pilote et copilote | Vol | Approche | Mode APPROCHE du pilote auto |
+| Écrans pilote et copilote | Vol | Ordre anticollision | Automatique |
+| Écran central haut | Moteurs | Moteurs et alertes | Toujours affiché |
+| Écran central haut | Moteurs | Avec panne | Automatique |
+| Écran central bas | Navigation | Route | Curseur, onglet NAVIGATION |
+| Écran central bas | Navigation | Plan | Curseur, onglet NAVIGATION |
+| Écran central bas | Navigation | Météo | Curseur, onglet NAVIGATION |
+| Écran central bas | Navigation | Terrain | Curseur, onglet NAVIGATION |
+| Écran central bas | Navigation | Trafic | Curseur, onglet NAVIGATION |
+| Écran central bas | FMS | Menu | Touche MENU |
+| Écran central bas | FMS | Plan de vol | Touche FPL |
+| Écran central bas | FMS | Étapes | Touche LEGS |
+| Écran central bas | FMS | Départ et arrivée | Touche DEP/ARR |
+| Écran central bas | FMS | Performances | Touche PERF |
+| Écran central bas | FMS | Profil vertical | Touche VNAV |
+| Écran central bas | FMS | Base de points | Touche NAVDATA |
+| Écran central bas | FMS | Messages | Touche MSG |
+| Écran central bas | FMS | Circuit de patrouille | Depuis MENU |
+| Écran central bas | Systèmes | État | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Moteurs et APU | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Électricité 115 V | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Électricité 28 V | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Hydraulique | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Carburant | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Air et pressurisation | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Antigivrage | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Commandes de vol | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Portes et train | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Alimentation de la mission | Curseur, onglet SYSTEMES |
+| Écran central bas | Systèmes | Disjoncteurs | Curseur, onglet SYSTEMES |
+| Écran central bas | Radios | Réglage | Curseur, onglet RADIOS |
+| Écran central bas | Radios | Transpondeur | Curseur, onglet RADIOS |
+| Écran central bas | Listes | Normales | Curseur, onglet LISTES |
+| Écran central bas | Listes | Secours | Clic sur une alerte |
+| Écran central bas | Mission | Tactique | Curseur, onglet MISSION |
+| Écran central bas | Mission | Vidéo | Curseur, onglet MISSION |
+| Viseur | Vol | Croisière | Bras abaissé |
+| Viseur | Vol | Approche | Mode APPROCHE |
+| Viseur | Vol | Décollage | Au sol |
+| Instrument de secours | Vol | Normal | Toujours affiché |
+| Instrument de secours | Vol | Alignement | Touche CAGE |
+| Écrans latéraux | Pages | Éclairage | Touche 1 |
+| Écrans latéraux | Pages | Oxygène | Touche 2 |
+| Écrans latéraux | Pages | Audio | Touche 3 |
+| Écrans latéraux | Pages | Horloge | Touche 4 |
+| Afficheurs du pilote auto | Réglages | Vitesse | Molette VITESSE |
+| Afficheurs du pilote auto | Réglages | Cap | Molette CAP |
+| Afficheurs du pilote auto | Réglages | Vitesse verticale | Molette VS |
+| Afficheurs du pilote auto | Réglages | Altitude | Molette ALTITUDE |
+| Afficheurs radio | Pages | COM 1 | Touche COM 1 |
+| Afficheurs radio | Pages | COM 2 | Touche COM 2 |
+| Afficheurs radio | Pages | NAV 1 | Touche NAV 1 |
+| Afficheurs radio | Pages | NAV 2 | Touche NAV 2 |
+| Afficheurs radio | Pages | ATC 1 | Touche ATC 1 |
+| Afficheurs radio | Pages | ATC 2 | Touche ATC 2 |
+| Tablettes | Pages | Accueil | Barre du bas |
+| Tablettes | Pages | Carte d'approche | Barre du bas |
+| Tablettes | Pages | Listes | Barre du bas |
+| Tablettes | Pages | Masses et centrage | Barre du bas |
+| Tablettes | Pages | Performances | Barre du bas |
+| Tablettes | Pages | Météo des terrains | Barre du bas |
+| Tablettes | Pages | Notices | Barre du bas |
+| Tablettes | Pages | Ordre de mission | Barre du bas |
+| Consoles | Situation aérienne | Situation | Touche SITUATION AÉRIENNE du poste |
+| Consoles | Situation aérienne | Pistes | Touche SITUATION AÉRIENNE du poste |
+| Consoles | Situation aérienne | IFF | Touche SITUATION AÉRIENNE du poste |
+| Consoles | Situation aérienne | Pilotage du radar | Touche SITUATION AÉRIENNE du poste |
+| Consoles | Situation aérienne | Guidage chasse | Touche SITUATION AÉRIENNE du poste |
+| Consoles | Situation maritime | Situation | Touche SITUATION MARITIME du poste |
+| Consoles | Situation maritime | Navires | Touche SITUATION MARITIME du poste |
+| Consoles | Situation maritime | Image radar de navire | Touche SITUATION MARITIME du poste |
+| Consoles | Situation maritime | Image radar du sol | Touche SITUATION MARITIME du poste |
+| Consoles | Situation maritime | Recherche et secours | Touche SITUATION MARITIME du poste |
+| Consoles | Écoute radar | Spectre | Touche ÉCOUTE RADAR du poste |
+| Consoles | Écoute radar | Relèvements | Touche ÉCOUTE RADAR du poste |
+| Consoles | Écoute radar | Bibliothèque | Touche ÉCOUTE RADAR du poste |
+| Consoles | Écoute radar | Autoprotection | Touche ÉCOUTE RADAR du poste |
+| Consoles | Optronique | Infrarouge | Touche OPTRONIQUE du poste |
+| Consoles | Optronique | Voie jour | Touche OPTRONIQUE du poste |
+| Consoles | Optronique | Pointage | Touche OPTRONIQUE du poste |
+| Consoles | Optronique | Prises de vue | Touche OPTRONIQUE du poste |
+| Consoles | Liaisons | Radios | Touche LIAISONS du poste |
+| Consoles | Liaisons | Liaison 16 | Touche LIAISONS du poste |
+| Consoles | Liaisons | Liaison 22 | Touche LIAISONS du poste |
+| Consoles | Liaisons | Messages | Touche LIAISONS du poste |
+| Consoles | Liaisons | Journal | Touche LIAISONS du poste |
+| Consoles | Liaisons | Ordres | Touche LIAISONS du poste |
+| Consoles | Liaisons | État des capteurs | Touche LIAISONS du poste |
+| Petits écrans des consoles | Radio | COM | Touche COM |
+| Petits écrans des consoles | Radio | NAV | Touche NAV |
+| Petits écrans des consoles | Radio | DATA | Touche DATA |
+| Petits écrans des consoles | Radio | MENU | Touche MENU |
+| Petits écrans des consoles | Interphone | Interphone | Toujours affiché |
+| Petits écrans des consoles | Chrono | Chrono | Toujours affiché |
+| Petits écrans des consoles | Alimentation | Alimentation | Toujours affiché |
+
+### Valeurs à fournir par système
+- **Centrales air et inertie** : `air.alt`, `air.baro`, `air.cas`, `air.mach`, `air.sat`, `air.tas`, `air.tat`, `air.vmin`, `air.vmo`, `air.vs`, `centrale.assiette`, `centrale.cap`, `centrale.gps1`, `centrale.gps2`, `centrale.irs`, `centrale.lat`, `centrale.lon`, `centrale.pente`, `centrale.roulis`, `centrale.route`, `centrale.sol`, `centrale.vent`, `centrale.vent_dir`, `radiosonde.haut`
+- **Gestion de vol (FMS)** : `fms.altitude`, `fms.arrivee`, `fms.carb_arrivee`, `fms.depart`, `fms.dist`, `fms.ecart`, `fms.heure`, `fms.route`, `fms.source`, `fms.suivant`, `fms.vol`
+- **Radionavigation** : `nav.glide`, `nav.ils`, `nav.ils_id`, `nav.ils_route`, `nav.loc`, `nav.mini`, `nav.vor1`, `nav.vor1_dist`, `nav.vor1_id`, `nav.vor2`, `nav.vor2_dist`, `nav.vor2_id`
+- **Pilote automatique et automanette** : `pa.alt`, `pa.arme`, `pa.cap`, `pa.cas`, `pa.etat`, `pa.fd_a`, `pa.fd_r`, `pa.mode_gaz`, `pa.mode_lat`, `pa.mode_vert`
+- **Anticollision et alarme sol** : `tcas.mode`
+- **Radar météo** : `meteo.gain`, `meteo.mode`, `meteo.site`
+- **Transpondeur** : `transpondeur.adsb`, `transpondeur.code`, `transpondeur.ident`, `transpondeur.mode4`, `transpondeur.mode5`
+- **Moteurs et APU** : `apu.egt`, `apu.huile`, `apu.porte`, `apu.regime`, `mot.debit_d`, `mot.debit_g`, `mot.huile_p_d`, `mot.huile_p_g`, `mot.huile_q_d`, `mot.huile_q_g`, `mot.huile_t_d`, `mot.huile_t_g`, `mot.inv_d`, `mot.inv_g`, `mot.itt_d`, `mot.itt_g`, `mot.mode`, `mot.n1_cible`, `mot.n1_d`, `mot.n1_g`, `mot.n2_d`, `mot.n2_g`, `mot.vib_d`, `mot.vib_g`
+- **Électricité** : `elec.apu`, `elec.bat_ar`, `elec.bat_ar_t`, `elec.bat_av`, `elec.bat_av_t`, `elec.dc_v`, `elec.delestage`, `elec.gen1`, `elec.gen2`, `elec.gen3`, `elec.gen4`, `elec.gen_hz`, `elec.gen_v`, `elec.liaison`, `elec.rat`, `elec.tr1`, `elec.tr2`, `elec.tre1`, `elec.tre2`
+- **Hydraulique** : `hyd.p1`, `hyd.p2`, `hyd.p3`, `hyd.pompes`, `hyd.q1`, `hyd.q2`, `hyd.q3`, `hyd.t1`, `hyd.t2`, `hyd.t3`
+- **Carburant et masse** : `carb.ar`, `carb.brule`, `carb.c`, `carb.cg`, `carb.d`, `carb.g`, `carb.largage`, `carb.t`, `masse.equipage`, `masse.max`, `masse.max_att`, `masse.vide`
+- **Commandes de vol** : `cdv.ail_d`, `cdv.ail_g`, `cdv.becs`, `cdv.dir`, `cdv.lacet`, `cdv.prof`, `cdv.spoilers`, `cdv.stab`, `cdv.trim_ail`, `cdv.trim_dir`, `cdv.volets`
+- **Train et freins** : `train.autobrake`, `train.freins`, `train.parc`, `train.pneus`, `train.pos`
+- **Air, pressurisation, oxygène** : `cond.cabine_alt`, `cond.cabine_vs`, `cond.dp`, `cond.p_d`, `cond.p_g`, `cond.pack_d`, `cond.pack_g`, `cond.t_arriere`, `cond.t_mission`, `cond.t_poste`, `cond.t_repos`, `cond.terrain`, `oxy.equipage`, `oxy.passagers`, `oxy.pression`, `oxy.reserve`
+- **Antigivrage** : `degi.ailes`, `degi.capot_d`, `degi.capot_g`, `degi.givre`, `degi.parebrise`, `degi.t_aile_d`, `degi.t_aile_g`
+- **Incendie** : `feu.apu`, `feu.bouteilles`, `feu.mot_d`, `feu.mot_g`
+- **Alarmes** : `alerte.liste`
+- **Portes et cabine** : `portes.etat`
+- **Éclairage du poste** : `eclairage.ecrans`, `eclairage.plafond`, `eclairage.planche`, `eclairage.pylone`
+- **Écrans, viseur et tablettes** : `heure.date`, `heure.mission`, `heure.utc`
+- **Radar principal** : `radarp.canal`, `radarp.etat`, `radarp.modules`, `radarp.portee`, `radarp.puissance`, `radarp.secteur`, `radarp.t`
+- **Radar ventral** : `radarm.etat`, `radarm.houle`, `radarm.mode`, `radarm.portee`, `radarm.site`, `radarm.t`
+- **Interrogateur IFF** : `iff.etat`, `iff.modes`, `iff.portee`
+- **Écoute radar et autoprotection** : `esm.bande`, `esm.etat`, `esm.leurres_em`, `esm.leurres_ir`, `esm.programme`
+- **Optronique** : `opt.champ`, `opt.enregistre`, `opt.etat`, `opt.laser`, `opt.t`, `opt.voie`
+- **Fusion des pistes** : `calcul.charge`, `calcul.conso`, `calcul.refroid_debit`, `calcul.refroid_t`, `calcul.serveurs`, `calcul.stockage`
+- **Radios et interphone** : `radio.chiffre`, `radio.emission`, `radio.hf1`, `radio.hf2`, `radio.satcom`, `radio.uhf1`, `radio.uhf2`, `radio.vhf1`, `radio.vhf1_a`, `radio.vhf2`, `radio.vhf2_a`, `radio.vhf3`
+- **Liaisons 16 et 22, messages** : `l16.charge`, `l16.etat`, `l16.membres`, `l16.numero`, `l16.reseau`, `l22.etat`, `l22.unites`
+
+## Recherches du 24/12/2026 (lecture seule, rien essayé en jeu)
+Racine A-4E-C : `D:\DCS BAZAR\DCS MODS\Community_A-4E-C_v2.3\Mods\aircraft\A-4E-C`. On s'inspire, on ne recopie pas.
+
+### Radar de l'A-4E-C
+- Radar = un système Lua (`avLuaDevice`, `Cockpit/Scripts/device_init.lua:72`) et un écran (`ccIndicator`, ligne 119). Le relief est lu en Lua : `require('terrain')`, `isVisible`, `GetSurfaceType` (`RADAR/apg53a.lua:331`, `356`).
+- L'écran est fait de points déplacés par des paramètres. Il ne montre pas les avions, et la partie qui trouve les navires n'est pas publiée.
+
+### Radar latéral Erieye
+- DCS décrit un radar par `declare_sensor` avec un seul secteur en azimut. Aucun exemple à deux secteurs. Meilleur modèle : KJ-2000, 360° et 420 km (`CoreMods/aircraft/ChinaAssetPack/Entries/Loadouts/sensors.lua:305`).
+- Choix : déclarer 360° pour l'IA, puis ne garder dans notre calcul que 150° de chaque côté. L'avant et l'arrière sont couverts par le radar ventral et la Liaison 16.
+- Contacts du cockpit, trois voies : `avSimpleRadar` (existe pour les mods, exemple public limité à 120°), `LoGetWorldObjects` relayé par une petite DLL, ou la mission elle-même. En multijoueur, l'export des objets dépend du serveur (`allow_object_export`).
+
+### Radar météo
+Simulé : DCS ne fournit pas de carte des pluies. Échos placés d'après la météo de la mission, corrigés par la densité mesurée autour de l'avion (`ed_fm_set_clouds_density`, `API/include/FM/wHumanCustomPhysicsAPI.h`).
+
+### Optronique
+- Vraie image possible : le mod A-29B le fait avec `avSimplest.dll`, une DLL fermée, autorisée sur demande aux mods gratuits et ouverts. C'est à Luke d'écrire à son auteur.
+- Sans accord : image symbolique dans l'écran, ou vue extérieure plein écran (`LoSetCameraPosition`).
+
+### Navigation et pilote automatique
+- Tout le calcul de navigation peut se faire en Lua, sans EFM : route de la mission (`get_mission_route()`), position (`get_base_data()`), conversion en latitude/longitude, pistes et balises de la carte.
+- Points ajoutés ou déplacés en vol : oui. La route devient une table Lua, modifiée au FMS puis validée par EXEC. Partage avec un équipier : C++ nécessaire.
+- Piège : `getHeading` tourne à l'envers, `getMagneticHeading` est normal.
+- Pilote automatique : Lua gère les modes et calcule roulis, vitesse verticale et vitesse voulus. L'EFM bouge les gouvernes. Avant l'EFM : directeur de vol, puis essai des ordres DCS 386, 389 et 408.
+- Modes : HDG, NAV, ALT, VS, FLC, VNAV, APPR, automanette. **Il manque une commande de remise de gaz (TOGA)** sur les manettes.
+- Fond de carte : trait de côte à préparer hors du jeu, une fois par théâtre.
+
+### Autres systèmes prévus par DCS
+Radio `avDefaultLuaRadio`, interphone `avIntercom`, écoute radar `avSimpleRWR`, alerte missile `avMLWS`, sons `create_sound_host`.
+
+## Ce qui marche en jeu (25/12/2026)
+- Page NAVIGATION / ROUTE sur `ECRAN_4` (centre bas) : carte cap en haut, route de la mission, point suivant, vitesses, position. Calcul dans `Systems/navigation.lua`, dessin dans `Ecrans/navigation.lua`.
+- Commandes de vol électriques provisoires (`Systems/commandes_vol.lua`) : le manche et les flèches passent par un calculateur ; lâchés, pente et inclinaison sont tenues. À remplacer par l'EFM.
+- Touches : `mod/Input/commandes_globaleye.lua`.
+
+### Pièges des écrans DCS
+- Tous les éléments d'une page ont le même `level` que le fond qui découpe (8 ici), sinon ils sont masqués.
+- Un élément lit une valeur au moment où on la lui donne : remplir une liste à part, puis l'affecter. Ne jamais affecter `nil` à un élément (plantage).
+- `ceSimpleLineObject` : `tex_params` obligatoire et matière sans image, sinon ligne invisible.
+- Le jeu éclaircit les couleurs : les donner à la puissance 2,2.
+- `%s` sur un paramètre numérique ou vide fait planter le jeu ; un texte tout en chiffres devient un nombre.
+- `device_commands` n'existe qu'après le chargement de `Systems/commun.lua`. Un fichier de touches appelé par `dofile` ne voit ni `folder`, ni `_`, ni les `iCommand…`.
+- Les vues enregistrées comptent à partir de 0 : `iCommandViewSnapView0` montre `SnapViews[1][1]`.
+- Zone de clic d'un bouton = échelle de son connecteur `PTR_` dans l'EDM (sans échelle : cube d'un mètre, tous les boutons se recouvrent). `exporter.py` la règle.
+- Maj+R ne recharge pas l'EDM : redémarrer le jeu.
+- `outils/essai_dcs.lua` contrôle ces points, sauf la ligne et les couleurs : le lancer avant chaque essai.
+
+## Ordre conseillé
+0. Premier essai réel dans DCS : écran fait, boutons cliquables vérifiés (levier de train, interrupteur de phare, viseur) ; reste une aiguille.
+1. Navigation : position, route et points, pages FMS, carte, circuit de patrouille, ILS.
+2. Vol : écran de vol, moteurs, alertes, pilote automatique, puis EFM.
+3. Énergie et cellule : électricité, hydraulique, carburant, air, antigivrage.
+4. Capteurs : écoute radar, Erieye en solo, ventral, météo, optronique.
+5. Liaisons : radios, IFF, Liaisons 16 et 22, partage entre équipiers.
+
+## À vérifier dans le jeu
+- Le nombre d'écrans actifs en même temps et leur coût en images par seconde (page la plus lourde : 226 formes).
+- `avSimpleRadar` accepte-t-il ±180° et 450 km ? Voit-il les contacts en multijoueur ?
+- L'effet des ordres 386, 389 et 408 sur un avion sans EFM.
+- `get_mission_route()` en multijoueur, et le coût de `GetHeight` pour la page Terrain.
+- Mod GlobalEye déjà installé : son capteur ne semble pas porter le même nom des deux côtés (`Erieye ER` et `Erieye_ER`). Non modifié.

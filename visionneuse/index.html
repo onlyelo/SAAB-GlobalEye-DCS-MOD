@@ -1,0 +1,134 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GlobalEye : visionneuse</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1b1d1f;color:#d9dbdc;font:13px/1.4 "Segoe UI",system-ui,sans-serif}
+canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#p{position:fixed;top:0;right:0;bottom:0;width:232px;overflow:auto;padding:14px;background:#232628;border-left:1px solid #34383b}
+h1{font-size:15px;font-weight:600;margin:0 0 2px}#info{color:#9a9fa3;margin:0 0 14px}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{padding:0;margin-bottom:6px;color:#9a9fa3}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.t{grid-template-columns:1fr 1.25fr 1fr}.t button{padding:7px 2px}
+button{font:inherit;color:inherit;background:#2e3235;border:1px solid #3d4246;border-radius:4px;padding:7px 6px;cursor:pointer}
+button:hover{background:#383d41}button[aria-pressed=true]{background:#d9762b;border-color:#d9762b;color:#17191a}
+button:focus-visible,input:focus-visible{outline:2px solid #f0a060;outline-offset:1px}
+label{display:block;margin-bottom:8px}label span{float:right;color:#9a9fa3}input[type=range]{width:100%;accent-color:#d9762b;margin:2px 0 0}
+#nom{position:fixed;left:14px;bottom:14px;background:#232628;border:1px solid #34383b;border-radius:4px;padding:7px 10px;max-width:calc(100% - 270px)}
+#nom button{margin-left:8px;padding:2px 8px}
+#aff{display:none}
+@media(max-width:640px){#p{top:auto;left:0;width:auto;height:38%;border-left:0;border-top:1px solid #34383b}#nom{bottom:calc(38% + 8px);left:8px;max-width:calc(100% - 16px)}}
+</style>
+<div id="p"><h1>GlobalEye</h1><p id="info">Chargement du modèle…</p>
+<fieldset><legend>Ambiance</legend><div class="g t" id="amb"></div></fieldset>
+<fieldset><legend>Vues</legend><div class="g" id="vues"></div></fieldset>
+<fieldset><legend>Intérieur</legend><div class="g" id="vint"></div></fieldset>
+<fieldset><legend>Affichage</legend><div class="g" id="modes"></div></fieldset>
+<fieldset><legend>Lumières</legend><div class="g" id="lum"></div></fieldset>
+<fieldset><legend>Pièces mobiles</legend><div id="cur"></div><button id="pose" style="width:100%">Simuler un atterrissage</button><button id="raz" style="width:100%">Tout au neutre</button></fieldset></div>
+<div id="nom">Clique une pièce pour voir son nom. Au poste : clic gauche, clic droit et molette, comme dans DCS (au doigt : appui court, appui long)</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';import{OrbitControls}from'three/addons/controls/OrbitControls.js';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{RoomEnvironment}from'three/addons/environments/RoomEnvironment.js';import{creer,BOUTONS}from'./lib/lumieres.js';
+const $=i=>document.getElementById(i),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.AgXToneMapping;R.toneMappingExposure=.95;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x6d777f);S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.42;
+const sun=new THREE.DirectionalLight(0xfff2e0,2.6);sun.position.set(14,26,16);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:80});sun.shadow.bias=-.0004;sun.shadow.normalBias=.05;S.add(sun);
+const sol=new THREE.Mesh(new THREE.CircleGeometry(120,96),new THREE.MeshStandardMaterial({color:0x55595c,roughness:.95}));sol.rotation.x=-Math.PI/2;sol.position.y=-2.74;sol.receiveShadow=true;S.add(sol);
+const C=new THREE.PerspectiveCamera(38,1,.05,400),K=new OrbitControls(C,R.domElement);K.enableDamping=true;K.minDistance=.6;K.maxDistance=90;const COUPE=[new THREE.Plane(new THREE.Vector3(0,0,-1),.02)];let dedans=false;
+const val={},TACT=matchMedia('(pointer:coarse)').matches,TEL=TACT&&Math.min(screen.width,screen.height)<600;let sale=true;const redraw=()=>{sale=true},ombres=()=>{R.shadowMap.needsUpdate=true};K.addEventListener('change',redraw);
+const L=creer({R,S,C,sun,sol,val,room:S.environment,tactile:TACT,telephone:TEL,redraw});
+const VUES={'Avant':[24,5,16],'Arrière':[-26,9,18],'Profil':[0,1.5,38],'Dessus':[-.01,42,0],'Dessous':[14,-20,12],'Nez':[18.5,.6,5.5,11.5,-.2,0],'Moteur':[1,2.2,7.5,-6,.4,-2],'Radar':[10,5.5,8,1.5,2.2,0],'Train':[4.5,-1.6,6,-1.2,-1.6,-1],'Queue':[-22,6,8,-13,2.6,0],'Optronique':[12.3,-1.95,1.35,10.45,-1.55,0],'Volets':[-9,3.2,-14,-2.5,-1,-5.5],'Coupe':[3.6,2.4,15,3.6,0,0]};
+// Vues intérieures : l'œil reste sur place, on tourne la tête (repère three : x, haut, -gauche). [œil, point regardé, champ]
+const INT={'Pilote':[[11.12,.62,-.53],[11.95,.16,-.40],62],'Poste entier':[[10.42,.66,0],[11.9,.30,0],72],'Pylône':[[11.05,.42,0],[11.45,-.28,0],62],'Panneau haut':[[11.12,.50,0],[11.52,.95,0],70],'Consoles':[[5.28,.55,.55],[2.2,-.12,-.45],68],'Opérateur':[[3.17,.42,.02],[3.14,.10,-.9],70],'Baies':[[-.70,.45,0],[-3.2,0,-.05],72],'Repos':[[5.75,.55,.05],[8.6,-.15,0],72],'Entrée':[[9.62,.55,.38],[9.6,-.25,-1],78]};
+function dedansVue(n){const[p,c,f]=INT[n];dedans=true;coupe(false);const a=new THREE.Vector3(...p),d=new THREE.Vector3(...c).sub(a).normalize();K.minDistance=.001;K.enableZoom=K.enablePan=false;K.rotateSpeed=-.35;K.target.copy(a).addScaledVector(d,.01);C.position.copy(a);C.near=.02;C.fov=f;C.updateProjectionMatrix();sol.visible=true;L.vue(true);ombres();K.update();redraw()}
+function dehors(){dedans=false;L.vue(false);K.minDistance=.6;K.enableZoom=K.enablePan=true;K.rotateSpeed=1;C.near=.05;taille()}
+function coupe(v){R.clippingPlanes=v?COUPE:[];redraw()}
+R.domElement.addEventListener('wheel',e=>{if(!dedans)return;e.preventDefault();const{cm}=vise(e);if(cm&&ROUE.includes(cm.typ)){nomme(cm,commande(cm.o.name,e.deltaY<0?1:-1,true));pose();return}C.fov=Math.min(95,Math.max(12,C.fov*(1+e.deltaY*.0008)));C.updateProjectionMatrix();redraw()},{passive:false});
+function vue(n){dehors();coupe(n==='Coupe');const v=VUES[n];C.position.set(v[0],v[1],v[2]);K.target.set(v[3]??-1,v[4]??.4,v[5]??0);sol.visible=n!=='Dessous'&&n!=='Optronique';ombres();K.update();redraw()}
+const bt=(p,t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);$(p).append(b);return b};
+for(const n in VUES)bt('vues',n,()=>vue(n));for(const n in INT)bt('vint',n,()=>dedansVue(n));
+const BA=['Jour','Crépuscule','Nuit'].map(n=>bt('amb',n,()=>{L.regler(n);taille();pose()})),BL=Object.keys(BOUTONS).map(n=>bt('lum',n,()=>{L.basculer(n);pose()}));bt('lum','Tout éteindre',()=>{L.eteindre();pose()});const majL=()=>{for(const b of BA)b.setAttribute('aria-pressed',b.textContent===L.amb());for(const b of BL)b.setAttribute('aria-pressed',L.allume(b.textContent))};
+let mode='Réaliste',M=null;const MB=['Réaliste','Pièces','Filaire','Sol'].map(n=>bt('modes',n,()=>{if(n==='Sol')sol.visible=!sol.visible;else{mode=n;applique()}majB();redraw()}));
+const majB=()=>MB.forEach(b=>b.setAttribute('aria-pressed',b.textContent==='Sol'?sol.visible:b.textContent===mode));
+const teinte=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return new THREE.Color().setHSL((h%360)/360,.42,.42+(h>>9)%20/100)};
+let sel=null;const cache=new Set();
+function applique(){M&&M.traverse(o=>{if(!o.isMesh)return;const u=o.userData;u.o??=o.material;const n=nomDe(o);if(mode==='Réaliste')o.material=u.o;else if(mode==='Pièces')o.material=u.c??=new THREE.MeshStandardMaterial({color:teinte(n),roughness:.55});else o.material=u.f??=new THREE.MeshBasicMaterial({color:0x14181a,wireframe:true});if(sel===n)o.material=SEL});ombres()}
+const SEL=new THREE.MeshStandardMaterial({color:0xe07a28,roughness:.45,emissive:0x4a1f00});
+function nomDe(o){while(o&&!o.userData.piece)o=o.parent;return o?o.name:''}
+const LAB={volets:['Volets',0],becs:['Becs',0],spoilers:['Spoilers',0],ailerons:['Ailerons',-1],profondeur:['Profondeur',-1],direction:['Direction',-1],soufflantes:['Soufflantes',0],boule_azimut:['Boule : azimut',-1],boule_site:['Boule : site',-1],train:['Train rentré',0],porte:['Porte-escalier',0],issue:['Issue de secours',0],orientation_roue:['Roue avant',-1],amortisseurs:['Amortisseurs',-.4],roues:['Rotation des roues',0],gaz:['Manettes de poussée',0],inverseurs:['Inverseurs de poussée',0],portes_interieures:['Portes intérieures',0]};
+const V3=a=>new THREE.Vector3(a[0],a[2],-a[1]);
+// Chaque pièce mobile porte ses réglages : axe, cmd, deg, glisse (m), cles = [t,v,t,v…] (séquence, multiplie deg et glisse).
+function suivre(c,t){for(let i=0;i<c.length-2;i+=2)if(t<=c[i+2])return c[i+1]+(c[i+3]-c[i+1])*(t-c[i])/Math.max(1e-9,c[i+2]-c[i]);return c[c.length-1]}
+// Le train rentre amortisseurs au repos et roue avant dans l'axe.
+function valeur(c){const v=val[c]??0;return c==='amortisseurs'||c==='orientation_roue'?v*(1-Math.min(1,(val.train??0)/.15)):v}
+function pose(){for(const m of mob){const t=valeur(m.c),k=m.k?suivre(m.k,t):t;m.o.quaternion.copy(m.q);if(m.d)m.o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(m.x,m.d*k*Math.PI/180));m.o.position.copy(m.p);if(m.g)m.o.position.addScaledVector(m.g,k)}if(M)M.position.y=.156*valeur('amortisseurs');voyants();pages();L.eclairer(true);majL();ombres();redraw()}
+let mob=[];const anim=new Map();
+// Clic sur une commande du poste (propriété « clic ») : bouton = impulsion, sinon position suivante.
+// Une commande vaut son argument DCS réel (vmin à vmax). « cible » dit où elle va pour un clic gauche (s=1), droit (s=-1) ou un cran de molette (r=true).
+const arr=v=>Math.round(v*1e4)/1e4,TEMPS={LEVIER:700,CACHE:260,AXE:90,AXE_C:90,LEVIER_AXE:160,MOLETTE_P:90},ROUE=['AXE','AXE_C','LEVIER_AXE','MOLETTE_P','SELECTEUR','BASCULE3'];
+function cible(m,v,s,r){const borne=x=>arr(Math.min(m.vmax,Math.max(m.vmin,x)));switch(m.typ){
+ case'BOUTON':return{b:1,puis:0};
+ case'BASCULE3R':case'ROTATIF_R':return{b:s,puis:0};
+ case'SELECTEUR_R':return s>0&&v>=0?{b:1,puis:0}:{b:borne(v+s)};
+ case'MOLETTE_P':return r?{b:arr(v+s*m.pas)}:{pousse:1};
+ case'POUSSOIR':case'CACHE':case'BASCULE2':return{b:v>.5?0:1};
+ case'LEVIER':if(m.noms.length===2)return{b:v>.5?0:1};
+ default:return{b:borne(v+s*m.pas)}}}
+function commande(nom,s=1,r=false){const m=mob.find(m=>m.o.name===nom&&m.clic);if(!m)return'';if(r&&!ROUE.includes(m.typ))return'';
+ if(m.cache&&(val['clic:'+m.cache]??0)<.5)return'cache fermé';
+ const q=anim.get(m.c),v=q?(q.puis??q.b):val[m.c]??0,k=cible(m,v,s,r);
+ if(k.pousse){m.lum=!m.lum;return'poussoir'}
+ if((m.genre==='PB'||m.op)&&m.lampe)m.lum=!m.lum;
+ if(m.groupe){if((anim.get(m.c)?.b??val[m.c])>.5)return'déjà choisi';for(const o of mob)if(o.groupe===m.groupe&&o!==m&&(val[o.c]||anim.has(o.c)))anim.set(o.c,{a:val[o.c]??0,b:0,t:performance.now(),d:130})}
+ if(k.b===v&&k.puis===undefined)return'en butée';
+ anim.set(m.c,{a:val[m.c]??0,b:k.b,t:performance.now(),d:m.c==='train'?5000:TEMPS[m.typ]??(m.press?90:130),puis:k.puis});
+ if(m.typ==='CACHE'&&k.b===0){const i='clic:'+m.o.name.replace('_CACHE','');if(val[i])anim.set(i,{a:val[i],b:0,t:performance.now(),d:130})}
+ return''}
+function etat(m){const q=anim.get(m.c),v=q?q.b:val[m.c]??0;let t;if(m.typ==='BOUTON')t='poussoir à impulsion';else if(m.typ==='MOLETTE_P')t='molette sans fin'+(m.noms[0]?', appui : '+m.noms[0].toLowerCase():'');else if(m.noms.length>1)t=m.noms[Math.round((v-m.vmin)/(m.vmax-m.vmin)*(m.noms.length-1))];else t=Math.round((v-m.vmin)/(m.vmax-m.vmin)*100)+' %';return[t,arr(m.typ==='MOLETTE_P'?((v%1)+1)%1:v)]}
+function voyants(){const e=(val['clic:CK_ESSAI_LAMPES']??0)>.5;for(const m of mob)if(m.feux){const n=e||m.op&&(val['clic:CB_OP'+m.op+'_AUD_ESSAI']??0)>.5||(m.typ==='POUSSOIR'?(val[m.c]??0)>.5:m.lum)?1:0;for(const f of m.feux){if(m.op){f.color.copy(m.genre==='CAUT'?AMBREL:TEMOIN).multiplyScalar(n?.5:.05);f.emissive.copy(m.genre==='CAUT'?AMBREL:TEMOIN);f.emissiveIntensity=n?.95:0;continue}f.emissive.copy(n&&m.genre==='PB'?VERTL:BLANCL);const z=L.niv(f.userData.feu);f.emissiveIntensity=f.emissiveMap?(n?2.4:z*(m.genre==='PB'?.75:.3)):n?1.8:0}}}
+// Touches AIR, MER, ESM, OPTRO, LIAISON : la page choisie s'affiche sur l'écran du poste (toutes les pages sont dans la même image).
+const PU=[.333252,.66626,.000244,.333252,.66626],PV=[.532471,.532471,.282471,.282471,.282471];
+function pages(){for(const m of mob){if(!m.page||(anim.get(m.c)?.b??val[m.c]??0)<.5)continue;const e=M?.getObjectByName('ECRAN_OP_'+m.op);if(!e||e.userData.page===m.page)continue;const g=e.geometry.attributes.uv;e.userData.uv??=g.array.slice();e.userData.page=m.page;const u=e.userData.uv,i=m.op-1,j=m.page-1;for(let k=0;k<g.count;k++)g.setXY(k,u[2*k]+PU[j]-PU[i],u[2*k+1]-PV[j]+PV[i]);g.needsUpdate=true}}
+// Les 250 petites commandes des postes ne sont dessinées que de près : la visionneuse reste fluide.
+let proche='';function pres(){const k=Math.tan(C.fov*Math.PI/360);let s='';for(let i=1;i<6;i++)s+=Math.hypot(C.position.x-5.3+1.05*i,C.position.y,C.position.z+.8)*k<3.1?1:0;if(s===proche)return;proche=s;for(const m of mob)if(m.op)m.o.visible=s[m.op-1]==='1'}
+function avance(t){if(!anim.size)return;for(const[c,q]of anim){const u=Math.min(1,(t-q.t)/q.d);val[c]=q.a+(q.b-q.a)*(q.suite?u*u*(3-2*u):u);if(u===1){if(q.suite?.length){const[b,d]=q.suite[0];anim.set(c,{a:q.b,b,t,d,suite:q.suite.slice(1)})}else if(q.puis!==undefined)anim.set(c,{a:q.b,b:q.puis,t,d:120});else anim.delete(c)}}pose();if(!anim.size)curseurs()}
+function curseurs(){const cs=[...new Set(mob.map(m=>m.c))].filter(c=>!c.startsWith('clic:')).sort((a,b)=>Object.keys(LAB).indexOf(a)-Object.keys(LAB).indexOf(b));$('cur').replaceChildren(...cs.map(c=>{const[t,min]=LAB[c]??[c,0];const l=document.createElement('label'),s=document.createElement('span'),i=document.createElement('input');Object.assign(i,{type:'range',min,max:1,step:.005,value:val[c]??0});s.textContent=Math.round((val[c]??0)*100)+' %';l.append(t,s,i);i.oninput=()=>{val[c]=+i.value;s.textContent=Math.round(i.value*100)+' %';pose()};return l}))}
+$('raz').onclick=()=>{anim.clear();for(const k in val)val[k]=0;for(const m of mob){m.lum=false;if(m.clic)val[m.c]=m.defaut}L.regler(L.amb());curseurs();pose()};
+// Atterrissage : amortisseurs détendus, enfoncement, rebond, retour à l'assiette au sol.
+$('pose').onclick=()=>{anim.clear();val.train=0;val.amortisseurs=1;pose();anim.set('amortisseurs',{a:1,b:1,t:performance.now(),d:500,suite:[[-.4,380],[.22,420],[-.12,380],[0,350]]})};
+let der='';
+// Chaque voyant a sa propre matière pour s'allumer seul ; chaque commande démarre à sa position de repos.
+const TON={KORRY:['INT_POUSSOIRS'],PB:['INT_TOUCHES','INT_GRAVURE'],WARN:['INT_TOUCHES'],CAUT:['INT_TOUCHES'],FEU:['INT_TOUCHES']},VERTL=new THREE.Color(.25,1,.45),BLANCL=new THREE.Color(1,1,1),AMBREL=new THREE.Color(1,.42,.02),TEMOIN=new THREE.Color(.03,1,.14);
+// Textures : le modèle n'en contient pas, chaque matière est habillée d'après tex/matieres.json. Tailles réduites sur tablette et téléphone.
+const MATS=new Map(),IMG=new Map();let FICHE=null,posees=0,aPoser=0;
+const plafond=(n,q)=>!TACT?1e9:n.startsWith('PEAU')?(q==='col'?2048:q==='nrm'?1024:512)/(TEL?2:1):n==='INT_ECRANS'?2048:TEL?1024:1536;
+function image(nom,matiere,q){const cle=nom+(!TACT&&q==='col'&&matiere.startsWith('PEAU')?'_4k':'');if(!IMG.has(cle)){aPoser++;IMG.set(cle,(async()=>{const h=await fetch('tex/'+cle+'.webp');if(!h.ok)throw Error(cle+' '+h.status);const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};let b=await createImageBitmap(await h.blob(),o);const m=Math.max(b.width,b.height),p=plafond(matiere,q);if(m>p){const c=await createImageBitmap(b,{...o,resizeWidth:b.width*p/m,resizeHeight:b.height*p/m,resizeQuality:'high'});b.close();b=c}
+ const t=new THREE.Texture(b);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=TACT?4:12;t.colorSpace=q==='col'||q==='emi'?THREE.SRGBColorSpace:THREE.NoColorSpace;t.needsUpdate=true;posees++;return t})())}return IMG.get(cle)}
+function inscrire(m){const n=m.name;if(!MATS.has(n))MATS.set(n,new Set());MATS.get(n).add(m)}
+async function habille(){FICHE??=await(await fetch('tex/matieres.json')).json();for(const n of MATS.keys())FICHE[n]??=FICHE[n.replace(/_(RADOME|POLI)$/,'')];const ordre=[...MATS.keys()].filter(n=>FICHE[n]).sort((a,b)=>b.startsWith('PEAU')-a.startsWith('PEAU')),file=[];
+ for(const n of ordre){const d=FICHE[n],tous=g=>{for(const m of MATS.get(n)){g(m);m.needsUpdate=true}redraw()};
+  tous(m=>{if(d.couleur)m.color.setRGB(...d.couleur);if(d.rugosite!=null)m.roughness=d.rugosite;if(n==='INT_ECRANS'){m.metalness=1;m.roughness=.3}if(d.alpha!=null){m.transparent=true;m.opacity=d.alpha;m.depthWrite=false}if(d.emission&&!d.emi){m.emissive.setRGB(...d.emission);m.emissiveIntensity=0}});
+  if(d.col)file.push([n,'col',d.col,t=>tous(m=>{m.map=t;m.color.set(0xffffff)})]);
+  if(d.emi)file.push([n,'emi',d.emi,t=>{tous(m=>{m.emissiveMap=t;if(!m.userData.voyant){m.emissive.set(0xffffff);m.emissiveIntensity=0}});L.eclairer(true)}]);
+  if(d.nrm)file.push([n,'nrm',d.nrm,t=>tous(m=>{m.normalMap=t})]);
+  if(d.roughmet)file.push([n,'roughmet',d.roughmet,t=>tous(m=>{m.roughnessMap=m.metalnessMap=t;if(n.startsWith('PEAU'))m.aoMap=t;m.roughness=m.metalness=1})])}
+ L.eclairer(true);const rang={col:0,emi:0,roughmet:1,nrm:2};file.sort((a,b)=>rang[a[1]]-rang[b[1]]);let i=0;const base=$('info').textContent;
+ await Promise.all(Array.from({length:TACT?3:6},async()=>{while(i<file.length){const[n,q,nom,g]=file[i++];try{g(await image(nom,n,q))}catch(e){console.warn(e)}$('info').textContent=base+(i<file.length?', textures '+Math.round(i/file.length*100)+' %':'')}}));$('info').textContent=base;redraw()}
+function prepare(){for(const m of mob){if(!m.clic)continue;val[m.c]??=m.defaut;if(!m.lampe)continue;m.feux=[];m.o.traverse(o=>{if(o.isMesh&&(m.op?['INT_VERT','INT_JAUNE']:TON[m.genre])?.includes(o.material.name)){o.material=o.material.clone();o.material.userData.voyant=m.genre;m.feux.push(o.material)}})}}
+async function charge(){try{const h=await fetch('modele.glb',{method:'HEAD'}),d=h.headers.get('last-modified')+h.headers.get('content-length');if(!h.ok||d===der)return;const g=await new GLTFLoader().loadAsync('modele.glb?'+Date.now());der=d;
+ if(M){S.remove(M);M.traverse(o=>o.geometry?.dispose())}M=g.scene;mob=[];let n=0,t=0;const LU=[];
+ for(const nd of g.parser.json.nodes.keys()){const o=await g.parser.getDependency('node',nd);const j=g.parser.json.nodes[nd];if(j.extras?.feu){const a=new THREE.Object3D();a.name=o.name;a.position.copy(o.position);a.quaternion.copy(o.quaternion);o.parent.add(a);o.parent.remove(o);LU.push({o:a,e:j.extras});continue}if(j.mesh===undefined&&!j.extras?.cmd)continue;o.userData.piece=1;if(j.mesh!==undefined)n++;const e=j.extras;if(e?.cmd)mob.push({o,c:e.cmd==='clic'?'clic:'+o.name:e.cmd,clic:e.clic,arg:e.arg,typ:e.typ,vmin:e.vmin??0,vmax:e.vmax??1,pas:e.pas??1,noms:e.noms?e.noms.split('|'):[],defaut:e.defaut??0,titre:e.titre,sys:e.systeme,cache:e.cache,genre:e.genre,lampe:e.lampe,arg2:e.arg2,groupe:e.groupe,page:e.page,op:e.systeme==='OPERATEURS'?+o.name[5]:0,lum:false,press:['PB','KORRY','TCH','WARN','CAUT','FEU'].includes(e.genre),d:e.deg??0,x:e.axe?V3(e.axe).normalize():new THREE.Vector3(1,0,0),k:e.cles??null,g:e.glisse?V3(e.glisse):null,q:o.quaternion.clone(),p:o.position.clone()})}
+ M.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;t+=o.geometry.index?o.geometry.index.count/3:0;if(cache.has(nomDe(o)))o.visible=false}});S.add(M);proche='';L.zones(M,nomDe);prepare();MATS.clear();{const vus=new Set();M.traverse(o=>{if(o.isMesh&&!vus.has(o.material)){vus.add(o.material);inscrire(o.material)}})}L.recense(LU);applique();curseurs();pose();
+ $('info').textContent=`${n} pièces, ${Math.round(t).toLocaleString('fr')} triangles, mis à jour à ${new Date(h.headers.get('last-modified')).toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'})}`;habille().then(()=>pose()).catch(e=>console.warn(e))}catch(e){if(!M)$('info').textContent='Modèle illisible pour le moment, nouvel essai…';console.warn(e)}}
+// Au doigt : appui court = clic gauche, appui long = clic droit, pincement = zoom (à l'intérieur aussi).
+let px,py,long=0,faitLong=false;const doigts=new Map();let ecart=0;const dist=()=>{const[a,b]=[...doigts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+R.domElement.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;faitLong=false;clearTimeout(long);if(e.pointerType!=='touch')return;doigts.set(e.pointerId,[px,py]);if(doigts.size===2){faitLong=true;ecart=dist()}else if(doigts.size===1){const p={clientX:px,clientY:py};long=setTimeout(()=>{const{cm}=viseDoigt(p);faitLong=true;if(!cm)return;sel=null;nomme(cm,commande(cm.o.name,-1));applique();pose()},450)}});
+R.domElement.addEventListener('pointermove',e=>{if(!doigts.has(e.pointerId))return;doigts.set(e.pointerId,[e.clientX,e.clientY]);if(Math.hypot(e.clientX-px,e.clientY-py)>10)clearTimeout(long);if(doigts.size===2&&dedans){const d=dist();C.fov=Math.min(95,Math.max(12,C.fov*ecart/Math.max(1,d)));ecart=d;C.updateProjectionMatrix();redraw()}});
+for(const n of['pointerup','pointercancel'])R.domElement.addEventListener(n,e=>{clearTimeout(long);doigts.delete(e.pointerId)});
+// Un doigt est large : à l'intérieur, si le point touché n'est pas une commande, on cherche la plus proche autour.
+function viseDoigt(e){const v=vise(e);if(v.cm||!dedans)return v;for(const d of[7,14,20])for(let i=0;i<8;i++){const a=i*Math.PI/4,w=vise({clientX:e.clientX+d*Math.cos(a),clientY:e.clientY+d*Math.sin(a)});if(w.cm)return w}return v}
+function vise(e){if(!M)return{};const b=R.domElement.getBoundingClientRect(),r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),C);const h=r.intersectObject(M,true).find(x=>x.object.visible&&(!R.clippingPlanes.length||x.point.z<.02));let cm=null;for(let o=h?.object;o&&!cm;o=o.parent)cm=mob.find(m=>m.o===o&&m.clic)??null;return{h,cm}}
+R.domElement.onpointerup=e=>{if(!M||faitLong||e.button===1||Math.hypot(e.clientX-px,e.clientY-py)>(e.pointerType==='touch'?10:4))return;const{h,cm}=(e.pointerType==='touch'?viseDoigt:vise)(e);if(e.button===2&&!cm)return;sel=cm||!h?null:nomDe(h.object);const msg=cm?commande(cm.o.name,e.button===2?-1:1):'';nomme(cm,msg);applique();pose()};
+function nomme(cm,msg){const d=$('nom');if(cm){const[t,v]=etat(cm);d.textContent=`${cm.titre} : ${t}${msg?' ('+msg+')':''}. ${cm.clic}, argument ${cm.arg} = ${v}`}else d.textContent=sel??'Clique une pièce pour voir son nom. Au poste : clic gauche, clic droit et molette, comme dans DCS (au doigt : appui court, appui long)';if(sel){const b=document.createElement('button');b.textContent='Masquer';b.onclick=()=>{cache.add(sel);M.traverse(o=>{if(o.isMesh&&nomDe(o)===sel)o.visible=false});ombres();sel=null;nomme();redraw()};d.append(b)}if(cache.size){const b=document.createElement('button');b.textContent='Tout réafficher';b.onclick=()=>{cache.clear();M.traverse(o=>o.visible=true);ombres();nomme();redraw()};d.append(b)}}
+function taille(){const p=innerWidth<=640,w=p?innerWidth:innerWidth-232,h=p?innerHeight*.62:innerHeight;R.setSize(w,h);C.aspect=w/h;if(!dedans)C.fov=w/h<1.2?52:38;C.updateProjectionMatrix();redraw()}addEventListener('resize',taille);taille();vue('Avant');majB();
+R.setAnimationLoop(()=>{avance(performance.now());L.tic(performance.now());K.update();if(sale){sale=false;pres();L.avantRendu();R.render(S,C)}});
+window.GE={L,THREE,R,S,C,K,val,INT,pose,redraw,commande,dehors,cible,etat,vise,anim,get M(){return M},MATS,IMG,etatTex:()=>[posees,aPoser],get mob(){return mob},oeil(a,b,f=38){dehors();C.fov=f;C.near=.02;C.updateProjectionMatrix();K.minDistance=.001;C.position.set(a[0],a[2],-a[1]);K.target.set(b[0],b[2],-b[1]);sol.visible=false;K.update();redraw()}}; // accès pour les contrôles automatiques
+for(;;){await charge();await new Promise(r=>setTimeout(r,4000))} // un seul chargement à la fois, même en connexion lente
+</script></html>

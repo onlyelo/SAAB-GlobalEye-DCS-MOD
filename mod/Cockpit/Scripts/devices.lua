@@ -1,0 +1,23 @@
+-- Fichier généré par outils/generer_cockpit.mjs : ne pas modifier à la main.
+local n = 0
+local function suivant() n = n + 1 return n end
+devices = {}
+devices["AIR"] = suivant()
+devices["ALARMES"] = suivant()
+devices["CABINE"] = suivant()
+devices["CARBURANT"] = suivant()
+devices["COMMANDES_VOL"] = suivant()
+devices["DEGIVRAGE"] = suivant()
+devices["ECLAIRAGE"] = suivant()
+devices["ECRANS"] = suivant()
+devices["ELECTRIQUE"] = suivant()
+devices["FEU"] = suivant()
+devices["FEUX_EXT"] = suivant()
+devices["HYDRAULIQUE"] = suivant()
+devices["MISSION"] = suivant()
+devices["MOTEURS"] = suivant()
+devices["NAVIGATION"] = suivant()
+devices["OPERATEURS"] = suivant()
+devices["PILOTE_AUTO"] = suivant()
+devices["RADIO"] = suivant()
+devices["TRAIN"] = suivant()

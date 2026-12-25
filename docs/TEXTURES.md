@@ -1,0 +1,37 @@
+# GlobalEye : textures
+
+Tout est calculé par des scripts : aucune photo, aucun téléchargement. Appliqué dans `blender/globaleye.blend` et dans la visionneuse le 24/12/2026 ; affiché dans DCS le 25/12/2026.
+
+## Contenu de `textures/`
+| Dossier | Contenu |
+|---|---|
+| `motifs/` | 33 motifs avec leur taille réelle (`motifs.json`), dont 2 masques de salissure |
+| `gravures/` | 15 planches d'inscriptions du poste et des consoles, atlas des touches (4096 x 4096, lettres du clavier opérateur en bas) et des poussoirs |
+| `exterieur/` | joints et rivets, trappes, salissures, et leur position (`structure.json`) |
+| `marquages/` | cocardes, drapeaux, inscriptions, position (`placement.json`), livrées (`livrees.json`) |
+| `materiaux.json` | la recette de chacun des 37 matériaux du modèle |
+| `finales/` | images posées sur le modèle : peau 8192 px (`PEAU_<zone>_*`), autres matières, `matieres.json` (matière → images). `web/` : versions légères webp, `_4k` pour ordinateur |
+| `apercu_*.png` | planches de contrôle |
+
+Fichiers : `_col` couleur sRGB, `_nrm` normale OpenGL, `_roughmet` (rouge occlusion, vert rugosité, bleu métal), `_emi` éclairage.
+
+## Comment c'est posé
+- **Peau** : 6 zones (FUS_AV, FUS_AR, AILE_G, AILE_D, EMPENNAGE, MOTEURS), un dépliage unique chacune, tout est cuit dedans : peinture, patine, ombres douces, joints, rivets, trappes, salissures, marquages. `_RADOME` et `_POLI` utilisent les mêmes images.
+- **Autres matières** : motif répété à l'échelle réelle, ou planche gravée (`PL_*`).
+- **Écrans** : 24 pages dans une seule image, matière `INT_ECRANS`, emplacements dans `gravures/ecrans.json`. Les 5 écrans opérateur ont chacun leur maillage : ne pas les relier.
+- Couche UV unique nommée `Float2`. Le GLB est exporté sans images ; la visionneuse les ajoute par nom de matière.
+
+## Refaire
+`node outils/textures/<script>.mjs`, dans cet ordre : `gravures`, `touches`, `motifs`, `exterieur`, `marquages`, `structure`, `materiaux`, `cuire_peau` (tout 8192, 25 s), `ecrans`, `finaliser`, puis `apercu_gravures`, `apercu_motifs`, `apercu_exterieur`, `apercu_marquages`, `apercu_avion`.
+**Si la géométrie change**, réexporter le GLB puis relancer `gravures`, `touches`, `structure`, `cuire_peau` et `finaliser` : les positions en dépendent.
+
+Format du jeu : `node outils/textures/dds.mjs [filtre]` écrit `mod/Textures/gefr_*.dds` (BC7 pour couleur, émission et rugosité ; BC5 pour les normales, vert inversé ; rugosité ramenée à 4096).
+
+## Reste à faire
+- Conversion au format du jeu faite (`outils/textures/dds.mjs`). À juger de près en jeu : les verres.
+- Pages d'écrans : images fixes et fictives, à animer avec les scripts `mod/Cockpit/Scripts/Ecrans`.
+- Livrée pixelisée : `cuire_peau.mjs tout 8192 pix` (prête, non posée).
+- Panneau supérieur : les boutons sont tournés de 180° (repère vers le bas, ARRET à droite). Les gravures suivent ; relancer `gravures` et `touches` si on les retourne.
+- Commande de roue avant : seuls G et D sont gravés, la place manque pour son nom.
+- Découpe en vague des capots de nacelle : non faite, joints droits.
+- Marquages, codes et insigne sont fictifs ; pressions et valeurs indicatives.

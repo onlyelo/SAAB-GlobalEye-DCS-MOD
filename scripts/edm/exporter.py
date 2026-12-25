@@ -1,0 +1,247 @@
+"""Export de l'avion au format DCS (EDM). Blender 4.5 :
+  blender.exe -b blender/globaleye_edm.blend --python scripts/edm/exporter.py -- exterieur|cockpit|collision
+Travaille en memoire sur la copie d'export : le .blend n'est pas enregistre."""
+import bpy, bmesh, sys, os, re, time
+from mathutils import Vector, Matrix
+
+QUOI = sys.argv[sys.argv.index('--') + 1]
+RACINE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+SORTIE = os.path.join(RACINE, 'mod', 'Shapes')
+NOM = 'GlobalEye_FR'
+PREFIXE = 'gefr_'
+OEIL = (11.10, 0.53, 0.61)      # oeil du pilote gauche (repere Blender) = origine du modele du poste ; meme point dans mod/Views.lua et mainpanel_init.lua
+CLARTE_POSTE = 2.5   # ecrans et inscriptions du poste : lisibles en plein jour (juge en jeu)
+ECRANS_ACTIFS = ('ECRAN_4',)   # ecrans dessines par le jeu : dalle noire au lieu de l'image fixe
+BAISSE = {'LUM_ATT': 15, 'LUM_TRAIN': 10, 'LUM_ROULAGE': 5, 'LUM_AILE': 3}  # phares trop forts en jeu : puissance divisee
+T0 = time.time()
+S = bpy.data.scenes['Scene']
+bpy.context.window.scene = S
+bpy.ops.preferences.addon_enable(module='io_scene_edm')
+S.frame_set(100)  # argument 0 : avion au repos, train rentre
+C = bpy.data.collections
+
+def objets(nom):
+    return list(C[nom].all_objects)
+
+def vider(noms):
+    for n in noms:
+        if n in C:
+            for o in objets(n):
+                bpy.data.objects.remove(o)
+
+def racine(o):
+    while o.parent: o = o.parent
+    return o
+
+# ---------------------------------------------------------------- matieres
+ARG_FEU = {'GE_FEU_ROUGE': 190, 'GE_FEU_VERT': 191, 'GE_FEU_BLANC': 192, 'GE_ANTICOLLISION': 193, 'GE_ECLAT': 204, 'GE_FORMATION': 200, 'INT_LUMIERE': 1710}
+ARG_PHARE = {'PHARE_ROULAGE': 209, 'PHARE_ATT_G': 208, 'PHARE_ATT_D': 1708, 'PHARE_TRAIN': 1709, 'FEU_AILE': 1712, 'FEU_DERIVE': 1713}
+FORCE = {'GE_FEU_ROUGE': 6.0, 'GE_FEU_VERT': 6.0, 'GE_FEU_BLANC': 6.0, 'GE_ANTICOLLISION': 12.0, 'GE_ECLAT': 15.0, 'GE_FORMATION': 1.0, 'INT_LUMIERE': 3.0, 'GE_PHARE': 6.0, 'INT_ECRANS': 1.0}
+TEXTURES = set()
+
+def image(nom):
+    n = PREFIXE + nom
+    TEXTURES.add(n)
+    return bpy.data.images.get(n) or bpy.data.images.new(n, 4, 4)
+
+def convertir(m, descriptions):
+    t = m.node_tree
+    p = next((n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    base, coul, force, cemi = None, (0.5, 0.5, 0.5, 1), 0.0, (0, 0, 0, 1)
+    images, trans = {}, False
+    if p:
+        coul = tuple(p.inputs['Base Color'].default_value)
+        force = p.inputs['Emission Strength'].default_value
+        cemi = tuple(p.inputs['Emission Color'].default_value)
+        trans = bool(p.inputs['Alpha'].links)
+    for n in t.nodes:
+        if n.type == 'TEX_IMAGE' and n.image:
+            x = re.match(r'(?:web_)?(.+?)_(col|nrm|roughmet|emi)(?:_4k)?\.\w+$', n.image.name)
+            if x: images[x.group(2)] = x.group(1) + '_' + x.group(2)
+    if t.animation_data: t.animation_data_clear()
+    t.nodes.clear()
+    sortie = t.nodes.new('ShaderNodeOutputMaterial')
+    verre = trans and 'VERRE' in m.name
+    g = t.nodes.new('EdmGlassShaderNodeType' if verre else 'EdmDefaultShaderNodeType')
+    g.post_init(descriptions['EDM_Glass_Material' if verre else 'EDM_Default_Material'])
+    if g.outputs: t.links.new(g.outputs[0], sortie.inputs[0])
+    def lier(genre, entree):
+        if genre not in images: return False
+        n = t.nodes.new('ShaderNodeTexImage'); n.image = image(images[genre])
+        t.links.new(n.outputs['Color'], g.inputs[entree]); return True
+    if verre:
+        g.inputs['Glass Color (Color Filter)'].default_value = (0.96, 0.97, 0.97, 1)
+        lier('col', 'Diffuse Color (Dirt)'); lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal/Scratches (Non-Color)')
+        return
+    if not lier('col', 'Base Color'): g.inputs['Base Color'].default_value = coul if sum(coul[:3]) else (0.002, 0.002, 0.002, 1)
+    lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal (Non-Color)')
+    if m.name == 'GE_PHARE': cemi, force = (1.0, 0.95, 0.88, 1), 1.0
+    if force > 0:
+        if not lier('emi', 'Emissive'): g.inputs['Emissive'].default_value = cemi
+        v = FORCE.get(m.name, force)
+        if QUOI == 'cockpit' and not m.name.endswith('_LAMPE'): v *= CLARTE_POSTE; print('lumineux', m.name, round(v, 2))
+        e = g.inputs['Emissive Value']; e.default_value = v
+        if m.name.endswith('_LAMPE'):
+            for f, x in ((100, force), (200, 4.0)):
+                e.default_value = x; e.keyframe_insert('default_value', frame=f)
+        elif m.name in ARG_FEU or m.name == 'GE_PHARE':
+            for f, x in ((100, 0.0), (200, v)):
+                e.default_value = x; e.keyframe_insert('default_value', frame=f)
+
+def matieres():
+    import materials.material_tools as mt
+    d = mt.build_material_descriptions()
+    for m in bpy.data.materials:
+        if m.users and m.use_nodes: convertir(m, d)
+    if 'GE_PEINTURE' in bpy.data.materials: pass
+
+def separer(n):
+    # le meme pupitre a des boutons a voyant et d'autres sans : matiere a part pour ceux qui s'allument
+    for s in n.material_slots:
+        m = s.material
+        if not m or m.name.endswith('_LAMPE') or m.name not in ('INT_POUSSOIRS', 'INT_TOUCHES'): continue
+        s.link = 'OBJECT'; s.material = bpy.data.materials.get(m.name + '_LAMPE') or m.copy()
+        if not s.material.name.endswith('_LAMPE'): s.material.name = m.name + '_LAMPE'
+
+def textures(liste):
+    with open(os.path.join(RACINE, 'mod', liste), 'w') as f: f.write('\n'.join(sorted(TEXTURES)))
+    for x in sorted(TEXTURES):
+        if not os.path.exists(os.path.join(RACINE, 'mod', 'Textures', x + '.dds')): print('TEXTURE MANQUANTE', x)
+
+def boite(nom, genre, lo, hi):
+    o = bpy.data.objects.new(nom, None); o.empty_display_type = 'CUBE'
+    lo, hi = Vector(lo), Vector(hi)
+    o.location = (lo + hi) / 2; o.scale = (hi - lo) / 2
+    C['Export'].objects.link(o); o.EDMProps.SPECIAL_TYPE = genre
+
+def exporter(fichier):
+    bpy.context.view_layer.update()
+    r = bpy.ops.edm.export(filepath=os.path.join(SORTIE, fichier))
+    f = os.path.join(SORTIE, fichier)
+    print('EXPORT', r, fichier, os.path.getsize(f) if os.path.exists(f) else 'ABSENT', round(time.time() - T0), 's')
+
+os.makedirs(SORTIE, exist_ok=True)
+vider(['_CONSTRUCTION', 'RENDU'])
+for n in ('REND_SOL', 'REPERE_OEIL'):
+    if n in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[n])
+for o in list(S.collection.objects): bpy.data.objects.remove(o)
+
+if QUOI == 'exterieur':
+    vider(['CONNECTEURS_COCKPIT'])
+    for o in objets('LUMIERES_INT'):
+        if o.get('arg_lum') not in (1710,): bpy.data.objects.remove(o)
+    # l'interieur vu du dehors : pieces fixes, visibles a moins de 60 m, cachees quand on est au poste (argument 114)
+    interieur = objets('COCKPIT_0') + objets('CABINE_0')
+    mats = {o: o.matrix_world.copy() for o in interieur}
+    ancre = bpy.data.objects.new('INTERIEUR', None)
+    C['COCKPIT_0'].objects.link(ancre)
+    for o in interieur: o.animation_data_clear()
+    for o in interieur:
+        o.parent = ancre; o.matrix_parent_inverse = Matrix.Identity(4); o.matrix_world = mats[o]
+        for v in list(o.vertex_groups): o.vertex_groups.remove(v)
+    loin = C.new('LOD_0_60'); C['Export'].children.link(loin)
+    for n in ('COCKPIT_0', 'CABINE_0'):
+        C['Export'].children.unlink(C[n]); loin.children.link(C[n])
+    C['LOD_0_300'].name = 'EXTERIEUR'
+    ancre.animation_data_create()
+    a = bpy.data.actions.new('114_INTERIEUR'); ancre.animation_data.action = a
+    for f, v in ((100, True), (199, True), (200, False)):
+        ancre.VISIBLE = v; ancre.keyframe_insert('VISIBLE', frame=f)
+    matieres()
+    for o in objets('EXTERIEUR') + interieur:
+        if o.type != 'MESH': continue
+        o.EDMProps.TWO_SIDED = True
+        noms = [s.material.name for s in o.material_slots if s.material]
+        arg = next((ARG_FEU[n] for n in noms if n in ARG_FEU), -1)
+        if 'GE_PHARE' in noms: arg = next((v for k, v in ARG_PHARE.items() if o.name.startswith(k)), -1)
+        o.EDMProps.EMISSIVE_ARG = arg
+        if 'GE_PHARE' in noms and arg < 0: print('PHARE SANS ARGUMENT', o.name)
+    for o in objets('LUMIERES_EXT') + objets('LUMIERES_INT'):
+        o.EDMProps.LIGHT_POWER_ARG = int(o['arg_lum'])
+    for o in objets('LUMIERES_EXT'):
+        k = next((v for n, v in BAISSE.items() if o.name.startswith(n)), 1)
+        o.data.energy /= k
+        for c in (o.data.animation_data.action.fcurves if k > 1 else []):
+            if c.data_path == 'energy':
+                for p in c.keyframe_points: p.co.y /= k; p.handle_left.y /= k; p.handle_right.y /= k
+    for n in ('PHARE_TRAIN_G', 'PHARE_TRAIN_D'):   # phares de la jambe avant : caches tant que le train n'est pas presque sorti
+        o = bpy.data.objects[n]; assert not (o.animation_data and o.animation_data.action), n
+        o.animation_data_create(); o.animation_data.action = bpy.data.actions.new('0_' + n)
+        for f, v in ((100, False), (179, False), (180, True), (200, True)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
+    for o in objets('EXTERIEUR'):
+        if o.type == 'MESH' and o.name.startswith('RADAR_'):
+            w = o.modifiers.new('NORMALES', 'WEIGHTED_NORMAL'); w.weight = 100; w.keep_sharp = True
+    boite('BOITE_UTILE', 'USER_BOX', (-16.2, -14.5, -2.95), (14.5, 14.5, 5.6))
+    boite('BOITE_TOTALE', 'BOUNDING_BOX', (-16.6, -14.8, -3.4), (15.0, 14.8, 5.8))
+    boite('BOITE_LUMIERE', 'LIGHT_BOX', (-40, -45, -25), (150, 45, 25))
+    exporter(NOM + '.edm')
+    textures('textures_utilisees.txt')
+elif QUOI == 'cockpit':
+    garde = [o for o in objets('COCKPIT_0') if o.get('edm_type') != 'Connector'] + [bpy.data.objects[n] for n in ('CLOISON_POSTE', 'PORTE_POSTE', 'MARCHE_POSTE')]
+    garde += [o for o in objets('CONNECTEURS_COCKPIT') if racine(o) in garde]
+    garde += [o for o in objets('LUMIERES_INT') if o['arg_lum'] > 3000 and o['arg_lum'] < 7000]
+    for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
+    ancre = bpy.data.objects.new('POSTE', None); C['Export'].objects.link(ancre)
+    ancre.location = [-v for v in OEIL]
+    noir = bpy.data.materials.new('ECRAN_ACTIF'); noir.use_nodes = True
+    p = next(n for n in noir.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value = (0.002, 0.002, 0.003, 1)
+    for o in garde:
+        if o.parent is None: o.parent = ancre; o.matrix_parent_inverse = Matrix.Identity(4)
+        if o.get('edm_type') == 'Connector':
+            o.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
+            if o.name.startswith('PTR_'):   # le jeu lit la taille de la zone de clic dans l'echelle du connecteur (sans elle : cube d'un metre)
+                assert not o.children, o.name
+                o.scale = [2 * o.empty_display_size] * 3
+        if o.type != 'MESH': continue
+        for v in list(o.vertex_groups): o.vertex_groups.remove(v)
+        if o.get('lampe'): separer(o)
+        if o.name in ECRANS_ACTIFS:
+            for s in o.material_slots: s.link = 'OBJECT'; s.material = noir
+    matieres()
+    for o in garde:
+        if o.type == 'MESH': o.EDMProps.TWO_SIDED = True; o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or -1)
+        elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = int(o['arg_lum'])
+    boite('BOITE_UTILE', 'USER_BOX', (-1.5, -2, -1.8), (2.5, 1.2, 1.2))
+    boite('BOITE_TOTALE', 'BOUNDING_BOX', (-1.6, -2.1, -1.9), (2.6, 1.3, 1.3))
+    SORTIE = os.path.join(RACINE, 'mod', 'Cockpit', 'Shapes'); os.makedirs(SORTIE, exist_ok=True)
+    print('POSTE', sum(o.type == 'MESH' for o in garde), 'pieces', sum(len(o.data.loop_triangles) or sum(len(p.vertices) - 2 for p in o.data.polygons) for o in garde if o.type == 'MESH'), 'triangles', sum(o.EDMProps.SPECIAL_TYPE == 'CONNECTOR' for o in garde if o.type == 'EMPTY'), 'connecteurs')
+    exporter('Cockpit_GlobalEye.edm')
+    textures('textures_cockpit.txt')
+else:
+    # coque simple pour les impacts et le sol : enveloppes convexes nommees comme les cellules du jeu
+    P = {}
+    def pts(noms, filtre=lambda v: True):
+        r = []
+        for n in noms:
+            for o in (objets(n) if n in C else [bpy.data.objects[n]]):
+                if o.type == 'MESH': r += [w for w in (o.matrix_world @ v.co for v in o.data.vertices) if filtre(w)]
+        return r
+    fus = ['CABINE_PILOTAGE', 'FUSELAGE_AV', 'FUSELAGE_CENTRE', 'FUSELAGE_AR', 'CONE_QUEUE', 'NEZ_RADOME']
+    P['NOSE_CENTER'] = pts(fus, lambda v: v.x > 11.9)
+    P['COCKPIT'] = pts(fus, lambda v: 9.9 < v.x < 12.1)
+    P['FUSELAGE_CENTER_F'] = pts(fus, lambda v: 4.9 < v.x < 10.2)
+    P['FUSELAGE_CENTER_T'] = pts(fus, lambda v: -2 < v.x < 5.8)
+    P['TAIL_F'] = pts(fus, lambda v: -7 < v.x < -1.7)
+    P['TAIL_T'] = pts(fus, lambda v: v.x < -6.7)
+    P['FUSELAGE_BOTTOM'] = pts(['KARMAN', 'RADOME_VENTRAL'])
+    P['RADAR'] = pts(['RADAR_CENTRE', 'RADAR_ANTENNE_G', 'RADAR_ANTENNE_D'])
+    P['FIN_L_CENTER'] = pts(['DERIVE_BAS']); P['FIN_L_TOP'] = pts(['DERIVE_HAUT', 'BULBE_EMPENNAGE']); P['RUDDER'] = pts(['GOUVERNE_DIRECTION'])
+    for c, l in (('G', 'L'), ('D', 'R')):
+        P[f'WING_{l}_IN'] = pts([f'AILE_{c}_INT']); P[f'WING_{l}_CENTER'] = pts([f'AILE_{c}_MED']); P[f'WING_{l}_OUT'] = pts([f'AILE_{c}_EXT', f'WINGLET_{c}'])
+        P[f'FLAP_{l}_IN'] = pts([f'VOLET_{c}1']); P[f'FLAP_{l}_OUT'] = pts([f'VOLET_{c}2']); P[f'AILERON_{l}'] = pts([f'AILERON_{c}'])
+        P[f'STABILIZER_{l}_IN'] = pts([f'STAB_{c}_INT']); P[f'STABILIZER_{l}_OUT'] = pts([f'STAB_{c}_EXT']); P[f'ELEVATOR_{l}'] = pts([f'PROFONDEUR_{c}'])
+        P[f'ENGINE_{l}'] = pts([f'NACELLE_{c}_LEVRE', f'NACELLE_{c}_ENTREE', f'NACELLE_{c}_CAPOT', f'NACELLE_{c}_INVERSEUR'])
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+    n = 0
+    for nom, p in P.items():
+        if len(p) < 4: print('VIDE', nom); continue
+        bm = bmesh.new()
+        for v in p[::max(1, len(p) // 1500)]: bm.verts.new(v)
+        r = bmesh.ops.convex_hull(bm, input=bm.verts)
+        bmesh.ops.delete(bm, geom=list({v for v in r['geom_interior'] + r['geom_unused'] if isinstance(v, bmesh.types.BMVert)}), context='VERTS')
+        bmesh.ops.dissolve_limit(bm, angle_limit=0.14, verts=bm.verts, edges=bm.edges)
+        bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        me = bpy.data.meshes.new(nom); bm.to_mesh(me); n += len(me.polygons); bm.free()
+        o = bpy.data.objects.new(nom, me); C['Export'].objects.link(o); o.EDMProps.SPECIAL_TYPE = 'COLLISION_SHELL'
+    print('COQUE', len(P), 'pieces', n, 'triangles')
+    exporter(NOM + '_collision.edm')

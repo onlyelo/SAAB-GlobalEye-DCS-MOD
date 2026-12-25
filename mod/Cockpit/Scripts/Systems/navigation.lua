@@ -1,0 +1,152 @@
+-- Système NAVIGATION : lit la route de la mission et prépare tout ce qu'affiche la page de navigation (paramètres NAV_*).
+-- Repère du jeu : x vers le nord, z vers l'est (mètres). Écran : cap en haut, en mètres sur la dalle.
+SYSTEME = "NAVIGATION"
+dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
+local NM, KT, FT = 1852, 1.943844, 3.28084
+local deg = math.deg
+local capteurs = get_base_data()
+local P = setmetatable({}, {__index = function(t, k) local h = get_param_handle("NAV_"..k) rawset(t, k, h) return h end})
+local route, suivi = {}, {x = nil, z = nil, t = 0, vn = 0, ve = 0}
+local pret = false
+-- L'écran se dessine avant le premier calcul : un texte encore vide (donc un nombre) fait planter le jeu.
+-- De même, le jeu range "035" comme le nombre 35 : une valeur faite de chiffres s'affiche avec un format de nombre, jamais %s.
+for _, k in ipairs({"LAT", "LON", "HEURE", "NOM", "ARRIVEE", "TEMPS"}) do P[k]:set("---") end
+for i = 1, CARTE.points do P["PT_NOM"..i]:set("---") end
+
+local function deux(n) return string.format("%02d", n) end
+local function heure(s) s = math.floor(s % 86400) return deux(math.floor(s / 3600))..":"..deux(math.floor(s / 60) % 60) end
+local function angle(a) a = math.floor(a % 360 + 0.5) return a == 0 and 360 or a > 360 and a - 360 or a end
+local function position(v, pos, neg, n)
+	local s = v < 0 and neg or pos
+	v = math.abs(v)
+	local d = math.floor(v)
+	local m = (v - d) * 60
+	if m >= 59.995 then d, m = d + 1, 0 end
+	return string.format("%s%0"..n.."d %05.2f", s, d, m)
+end
+local function majuscules(s) -- la police de l'écran n'a pas d'accents
+	for a, b in pairs({["é"] = "E", ["è"] = "E", ["ê"] = "E", ["à"] = "A", ["ç"] = "C", ["ô"] = "O", ["î"] = "I", ["É"] = "E", ["È"] = "E"}) do s = s:gsub(a, b) end
+	return s:upper():gsub("[^%w %-/]", ""):sub(1, 10)
+end
+
+local function charger()
+	route = {}
+	local r = get_mission_route()
+	for i, w in ipairs(r or {}) do
+		local nom = (w.name and w.name ~= "") and majuscules(tostring(w.name)) or ""
+		if nom == "" then nom = i == 1 and "DEPART" or "PT"..deux(i - 1) end
+		if tonumber(nom) then nom = "PT "..nom end
+		route[i] = {x = w.x, z = w.y, alt = w.alt or 0, nom = nom}
+	end
+	pret = true
+	P.ACTIF:set(math.min(2, #route))
+	P.ACTIF_VOULU:set(0)
+	if P.PORTEE:get() == 0 then P.PORTEE:set(40) end
+end
+
+-- garde la partie du segment qui tombe dans la carte
+local function couper(x1, y1, x2, y2)
+	local a, b, dx, dy = 0, 1, x2 - x1, y2 - y1
+	for _, q in ipairs({{-dx, x1 - CARTE.x1}, {dx, CARTE.x2 - x1}, {-dy, y1 - CARTE.y1}, {dy, CARTE.y2 - y1}}) do
+		if q[1] == 0 then if q[2] < 0 then return end
+		else
+			local t = q[2] / q[1]
+			if q[1] < 0 then a = math.max(a, t) else b = math.min(b, t) end
+		end
+	end
+	if a > b then return end
+	return x1 + a * dx, y1 + a * dy, x1 + b * dx, y1 + b * dy
+end
+
+function sur_temps(dt)
+	if not pret then charger() end
+	local x, alt, z = capteurs.getSelfCoordinates()
+	local cap = (360 - deg(capteurs.getHeading())) % 360          -- par rapport à la grille du jeu
+	local cap_mag = deg(capteurs.getMagneticHeading()) % 360
+	local ecart = cap_mag - cap                                    -- passe de la grille au nord magnétique
+
+	-- vitesse et route au sol, mesurées sur le déplacement réel toutes les demi-secondes
+	suivi.t = suivi.t + dt
+	if not suivi.x then suivi.x, suivi.z, suivi.t = x, z, 0
+	elseif suivi.t >= 0.5 then
+		suivi.vn, suivi.ve = (x - suivi.x) / suivi.t, (z - suivi.z) / suivi.t
+		suivi.x, suivi.z, suivi.t = x, z, 0
+	end
+	local vs = math.sqrt(suivi.vn ^ 2 + suivi.ve ^ 2)
+	local vers = vs > 5 and deg(math.atan2(suivi.ve, suivi.vn)) or cap
+
+	-- point visé : choix du pilote, sinon passage automatique à moins de 1,5 NM
+	local n, actif = #route, P.ACTIF:get()
+	local voulu = P.ACTIF_VOULU:get()
+	if voulu ~= 0 and n > 0 then actif = (actif - 1 + voulu) % n + 1 P.ACTIF_VOULU:set(0) end
+	local w = route[actif]
+	local d = w and math.sqrt((w.x - x) ^ 2 + (w.z - z) ^ 2) or 0
+	if w and d < 1.5 * NM and actif < n and vs > 40 and voulu == 0 then
+		actif = actif + 1
+		w = route[actif]
+		d = math.sqrt((w.x - x) ^ 2 + (w.z - z) ^ 2)
+	end
+	P.ACTIF:set(actif)
+
+	P.CAP:set(math.rad(cap_mag))
+	P.CAP_TXT:set(angle(cap_mag))
+	P.ROUTE_SOL:set(math.rad(cap - vers))                          -- angle à l'écran, positif vers la gauche
+	P.SOL:set(math.floor(vs * KT + 0.5))
+	P.VRAIE:set(math.floor(capteurs.getTrueAirSpeed() * KT + 0.5))
+	P.ALT:set(math.floor(capteurs.getBarometricAltitude() * FT / 10 + 0.5) * 10)
+	local g = lo_to_geo_coords(x, z)
+	P.LAT:set(position(g.lat, "N", "S", 2))
+	P.LON:set(position(g.lon, "E", "W", 3))
+	local maintenant = get_absolute_model_time()
+	P.HEURE:set(heure(maintenant))
+	local portee = P.PORTEE:get()
+	P.PORTEE_DEMI:set(portee / 2)
+
+	P.POINT:set(w and 1 or 0)
+	if w then
+		local rel = deg(math.atan2(w.z - z, w.x - x))
+		P.NOM:set(w.nom)
+		P.DIST:set(math.min(9999, d / NM))
+		P.RELEVEMENT:set(angle(rel + ecart))
+		P.RELEVEMENT_ECRAN:set(math.rad(cap - rel))
+		P.ALT_POINT:set(math.floor(w.alt * FT / 10 + 0.5) * 10)
+		if vs > 15 and d / vs < 36000 then
+			local s = d / vs
+			P.ARRIVEE:set(heure(maintenant + s))
+			P.TEMPS:set(s < 3600 and deux(math.floor(s / 60))..":"..deux(math.floor(s % 60)) or math.floor(s / 3600).."H"..deux(math.floor(s / 60) % 60))
+		else P.ARRIVEE:set("--:--") P.TEMPS:set("--:--") end
+	end
+
+	-- carte : les points de la route autour du point visé, tournés dans le sens de l'avion
+	local ech, c, s = CARTE.rayon / (portee * NM), math.cos(math.rad(cap)), math.sin(math.rad(cap))
+	local premier = math.max(1, math.min(actif - 3, n - CARTE.points + 1))
+	local avant_x, avant_y
+	if premier > 1 then
+		local v = route[premier - 1]
+		avant_x, avant_y = CARTE.x + ((v.z - z) * c - (v.x - x) * s) * ech, CARTE.y + ((v.x - x) * c + (v.z - z) * s) * ech
+	end
+	for i = 1, CARTE.points do
+		local k = premier + i - 1
+		local v = route[k]
+		local vu, trait = 0, 0
+		if v then
+			local dn, de = v.x - x, v.z - z
+			local ex, ey = CARTE.x + (de * c - dn * s) * ech, CARTE.y + (dn * c + de * s) * ech
+			if ex > CARTE.x1 and ex < CARTE.x2 and ey > CARTE.y1 and ey < CARTE.y2 then
+				vu = k == actif and 2 or 1
+				P["PT_X"..i]:set(ex) P["PT_Y"..i]:set(ey) P["PT_NOM"..i]:set(v.nom)
+			end
+			if avant_x then
+				local x1, y1, x2, y2 = couper(avant_x, avant_y, ex, ey)
+				if x1 then
+					trait = k == actif and 2 or 1
+					P["TR_X1_"..i]:set(x1) P["TR_Y1_"..i]:set(y1) P["TR_X2_"..i]:set(x2) P["TR_Y2_"..i]:set(y2)
+				end
+			end
+			avant_x, avant_y = ex, ey
+		end
+		P["PT"..i]:set(vu)
+		P["TR"..i]:set(trait)
+	end
+end
+dofile(LockOn_Options.script_path.."Systems/commun.lua")
