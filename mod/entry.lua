@@ -13,7 +13,7 @@ declare_plugin(self_ID, {
 	info			= _("Avion de guet aérien GlobalEye, version française. Modèle de vol et systèmes de bord, version d'essai."),
 	load_immediately = true,
 	binaries		= {"GlobalEyeFM"},
-	InputProfiles	= {["GlobalEye_FR"] = current_mod_path .. "/Input"},
+	InputProfiles	= {["GlobalEye_FR"] = current_mod_path .. "/Input", ["GlobalEye_FR_ARRIERE"] = current_mod_path .. "/InputArriere"}, -- avant ; postes arrière
 })
 
 mount_vfs_model_path	(current_mod_path .. "/Shapes")

@@ -7,7 +7,7 @@ struct Alerte { const char* texte; int niveau; bool (*vrai)(); double delai; dou
 inline bool m_marche() { return A.m[0].tourne || A.m[1].tourne; }
 inline bool en_haut() { return !A.sol && A.e.hsol > 120; }
 inline bool gaz_decollage() { return A.sol && (A.levier[0] > 0.55 || A.levier[1] > 0.55) && A.e.sol < 45; }
-inline double vmo() { double p = A.e.p, qc = p * (pow(1 + 0.2 * 0.90 * 0.90, 3.5) - 1), mmo = 340.294 * sqrt(5 * (pow(qc / 101325 + 1, 2 / 7.0) - 1)) * KT, v = std::min(340.0, mmo); if (A.volets > 1) v = std::min(v, A.volets > 17 ? 185.0 : A.volets > 7 ? 210.0 : 225.0); if (A.jambe[1] > 0.02) v = std::min(v, 250.0); return v; }
+inline double vmo() { double p = A.e.p, qc = p * (pow(1 + 0.2 * 0.85 * 0.85, 3.5) - 1), mmo = 340.294 * sqrt(5 * (pow(qc / 101325 + 1, 2 / 7.0) - 1)) * KT, v = std::min(340.0, mmo); if (A.volets > 1) v = std::min(v, A.volets > 17 ? 185.0 : A.volets > 7 ? 210.0 : 225.0); if (A.jambe[1] > 0.02) v = std::min(v, 250.0); return v; }
 
 inline std::vector<Alerte>& alertes_liste() {
 	static std::vector<Alerte> l = {
@@ -32,7 +32,7 @@ inline std::vector<Alerte>& alertes_liste() {
 		{"FUEL LO QTY", AMBRE, [] { return total_carb() < 1500; }, 3}, {"FUEL IMBALANCE", AMBRE, [] { return fabs(A.carb[0] - A.carb[1]) > 450; }, 4},
 		{"L FUEL PUMP OFF", AMBRE, [] { return A.m[0].tourne && !A.pompe_c[0]; }, 3}, {"R FUEL PUMP OFF", AMBRE, [] { return A.m[1].tourne && !A.pompe_c[1]; }, 3},
 		{"L PACK OFF", AMBRE, [] { return en_haut() && !A.pack[0]; }, 6}, {"R PACK OFF", AMBRE, [] { return en_haut() && !A.pack[1]; }, 6}, {"CABIN DIFF PRESS", AMBRE, [] { return A.cab_dp > 10.6 || A.cab_dp < -0.6; }, 2},
-		{"FLAPS FAIL", AMBRE, [] { return fabs(A.volets - CRANS_VOLETS[A.cran]) > 1; }, 30}, {"STAB TRIM FAIL", AMBRE, [] { return !stab_libre(); }, 0.5},
+		{"FLAP OVERSPEED", AMBRE, [] { return !A.sol && A.volets > 1 && A.e.cas * KT > vmo() + 2; }, 0.5}, {"GEAR OVERSPEED", AMBRE, [] { return !A.sol && A.volets <= 1 && A.jambe[0] + A.jambe[1] + A.jambe[2] > 0.05 && A.e.cas * KT > vmo() + 2; }, 0.5}, {"FLAPS FAIL", AMBRE, [] { return fabs(A.volets - CRANS_VOLETS[A.cran]) > 1; }, 30}, {"STAB TRIM FAIL", AMBRE, [] { return !stab_libre(); }, 0.5},
 		{"BRAKES OVHT", AMBRE, [] { return A.frein_t[0] > 420 || A.frein_t[1] > 420; }, 1}, {"SPOILERS EXTENDED", AMBRE, [] { return !A.sol && A.e.hsol > 0 && A.e.hsol < 245 && LIRE("CDE_LEVIER_SPOILERS") > 0.05; }, 1},
 		{"YAW DAMPER OFF", AMBRE, [] { return en_haut() && A.yd < 0.5; }, 3}, {"AP DISCONNECT", AMBRE, [] { return A.e.t - P.coupure_t < 6 && P.coupure_t > 0; }, 0},
 		{"PITOT HEAT OFF", AMBRE, [] { return m_marche() && LIRE("CDE_DEGIVRAGE_SONDES") < 0.5; }, 6}, {"DOOR OPEN", AMBRE, [] { return LIRE("PORTE_OUVERTE") > 0.5 && m_marche(); }, 2},

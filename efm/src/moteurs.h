@@ -4,9 +4,10 @@
 
 inline double poussee_max() {                     // par moteur, selon altitude et Mach
 	double s = A.e.rho / 1.225, M = A.e.mach;
-	return POUSSEE * pow(s, 0.75) * (1 - 0.75 * M + 0.35 * M * M) * borner(1 - (A.e.temp - 303) * 0.008, 0.7, 1);
+	return POUSSEE * pow(s, 0.75) * (1 - 0.58 * M + 0.20 * M * M) * borner(1 - (A.e.temp - 303) * 0.008, 0.7, 1);
 }
-inline double part_poussee(double n1) { return n1 < N1_RAL ? 0.04 * n1 / N1_RAL * n1 / N1_RAL : 0.04 + 0.96 * pow((n1 - N1_RAL) / (100 - N1_RAL), 1.9); }
+// pleine manette (environ 98 % de N1) = toute la poussée annoncée
+inline double part_poussee(double n1) { n1 = std::min(n1 * 1.02, 101.0); return n1 < N1_RAL ? 0.04 * n1 / N1_RAL * n1 / N1_RAL : 0.04 + 0.96 * pow((n1 - N1_RAL) / (100 - N1_RAL), 1.9); }
 
 inline void moteurs(double dt) {
 	Etat& e = A.e; double fm = poussee_max();
@@ -66,7 +67,10 @@ inline void moteurs(double dt) {
 	// APU
 	double cle = CDE("APU_MARCHE"); if (A.fige) cle = A.apu_marche ? 0 : -1;
 	bool peut = (A.dc_bat || A.dc_sec) && !OUI("EXTINCTEUR_APU") && A.carb[1] > 50 && !A.apu_panne;
-	if (cle > 0.5 && peut && e.alt < 13700) A.apu_marche = true;
+	// démarre sur DÉMARRAGE, et aussi dès que le bouton quitte ARRÊT : un clic qui saute le cran à rappel suffit
+	static double cle_av = 0; static int p_apu = -1; if (p_apu != partie) { p_apu = partie; cle_av = cle; }
+	bool quitte = cle_av < -0.5 && cle > -0.5, sans_jus = cle > -0.5 && !A.dc_bat && !A.dc_sec; if (!sans_jus) cle_av = cle;   // mis sur ON avant les batteries : il part quand elles arrivent
+	if ((cle > 0.5 || quitte) && peut && e.alt < 13700) A.apu_marche = true;
 	if (cle < -0.5 || !peut) A.apu_marche = false;
 	A.apu = A.apu_marche ? std::min(100.0, A.apu + (A.apu < 95 ? 4.2 : 1) * dt) : std::max(0.0, A.apu - 6 * dt);
 	A.apu_itt = filtre(A.apu_itt, A.apu_marche ? (A.apu < 90 ? 620 : 430) : e.temp - 273, A.apu_marche ? 3 : 30, dt);

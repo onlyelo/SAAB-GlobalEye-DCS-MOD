@@ -1,6 +1,6 @@
 # Boutons du poste : ce qu'ils font vraiment
 
-Écrit par `node outils/essai/audit_boutons.mjs` le 25/12/2026. Ne pas modifier à la main. 705 commandes essayées une par une, hors du jeu, dans toutes leurs positions.
+Écrit par `node outils/essai/audit_boutons.mjs` le 26/12/2026. Ne pas modifier à la main. 705 commandes essayées une par une, hors du jeu, dans toutes leurs positions.
 
 - **A. Réel** : change le vol, l'énergie, un capteur, une radio ou un ordre de DCS, l'éclairage, une page ou une information utile.
 - **B. Indicateur** : ne change qu'un texte, un voyant ou une alerte ; rien derrière.
@@ -11,7 +11,7 @@
 
 | Système | A | B | C | D | Total |
 |---|---:|---:|---:|---:|---:|
-| NAVIGATION | 20 | 3 |  |  | 23 |
+| NAVIGATION | 19 | 3 |  | 1 | 23 |
 | ECRANS | 155 |  |  |  | 155 |
 | TRAIN | 6 |  |  |  | 6 |
 | ECLAIRAGE | 12 | 4 |  |  | 16 |
@@ -30,12 +30,13 @@
 | FEU | 4 | 1 |  |  | 5 |
 | CARBURANT | 4 |  | 1 |  | 5 |
 | OPERATEURS | 120 | 145 |  |  | 265 |
-| **Total** | **474** | **209** | **22** | **0** | **705** |
+| **Total** | **473** | **209** | **22** | **1** | **705** |
 
 ## D. Sans effet
 
 | Système | Commandes | Cause | Correction conseillée |
 |---|---|---|---|
+| NAVIGATION | `GPWS_VOLETS` | Aucun effet mesuré. | À étudier. |
 
 ## B. Indicateurs
 
@@ -84,20 +85,20 @@
 
 | Système | Nombre | Quoi | Vol ou énergie | Radio ou ordre DCS | Son ou message | Écran | Lampes |
 |---|---:|---|---:|---:|---:|---:|---:|
-| NAVIGATION | 20 | calage altimétrique, minima, instrument de secours, centrales, voix GPWS |  |  | 6 | 18 | 3 |
+| NAVIGATION | 19 | calage altimétrique, minima, instrument de secours, centrales, voix GPWS |  |  | 5 | 18 | 3 |
 | ECRANS | 155 | pages, menus, curseurs, clavier FMS, écrans de secours |  |  |  | 154 | 1 |
 | TRAIN | 6 | train, freins, freinage automatique, roulette de nez | 5 |  | 3 | 5 | 5 |
 | ECLAIRAGE | 12 | lampes et rétroéclairage du poste |  |  |  | 7 | 8 |
 | RADIO | 30 | COM 1 et COM 2 du jeu, NAV, appel de la mission |  | 19 | 2 | 21 |  |
-| PILOTE_AUTO | 26 | pilote auto, automanette, directeurs de vol, consignes | 14 |  | 3 | 26 | 14 |
+| PILOTE_AUTO | 26 | pilote auto, automanette, directeurs de vol, consignes | 14 |  | 2 | 26 | 14 |
 | ALARMES | 4 | acquittement des alarmes |  |  |  | 2 | 4 |
 | MOTEURS | 11 | manettes, inverseurs, démarrage, APU | 11 |  | 4 | 11 | 10 |
 | COMMANDES_VOL | 17 | volets, aérofreins, compensateurs, coupures, alternat | 11 | 2 | 10 | 17 | 13 |
 | AIR | 20 | prélèvements d'air, pressurisation, températures, masques | 19 |  |  | 20 |  |
 | CABINE | 1 | compte rendu de vol imprimé |  |  | 1 |  |  |
-| ELECTRIQUE | 16 | générateurs, batteries, barres, éolienne | 16 | 5 | 2 | 16 | 9 |
+| ELECTRIQUE | 16 | générateurs, batteries, barres, éolienne | 16 | 5 | 2 | 16 | 7 |
 | HYDRAULIQUE | 6 | pompes et coupure | 6 |  |  | 6 |  |
-| MISSION | 5 | radar, optronique, liaison 16, autoprotection | 1 |  |  | 5 | 1 |
+| MISSION | 5 | radar, optronique, liaison 16, autoprotection |  |  |  | 5 |  |
 | FEUX_EXT | 9 | feux et phares extérieurs | 9 |  |  |  |  |
 | DEGIVRAGE | 8 | ailes, pare-brise, sondes | 5 |  |  | 7 |  |
 | FEU | 4 | extincteurs | 4 |  | 2 | 4 | 3 |

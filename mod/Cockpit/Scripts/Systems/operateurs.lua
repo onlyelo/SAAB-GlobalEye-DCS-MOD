@@ -101,7 +101,7 @@ end
 local function trouver(num) for _, p in ipairs(pistes) do if p.NUM == num then return p end end end
 
 -- ---------------------------------------------------------------- choix des opérateurs (place 1 seulement)
-local msg_t, pan = {}, {}
+local msg_t, pan, zoomer, axes = {}, {}, {}, {} -- axes : manette d'un poste, azimut, site, zoom
 local placer -- place d'une piste à l'écran, plus bas
 local sol_t = {} -- image radar demandée : temps restant et numéro de la réponse attendue
 local neuve, curseur_t, verrou_t = {}, {}, {} -- piste choisie depuis le dernier suivi ; temps restant du curseur ; réponse attendue de la tourelle
@@ -412,8 +412,12 @@ function mener_camera(i) -- cinq fois par seconde ; n'envoie que ce qui a chang�
 	elseif s ~= v.s and trouver(s) then h("ORD_TUR_PISTE"):set(s) end
 	suivie[i] = {c = c or v.c, s = s}
 end
-local function zoom(n) return reserve(function(i) h("ORD_TUR_LARGE"):set(0) monter("ORD_TUR_ZOOM", n) dire(i, n > 0 and "ZOOM IN" or "ZOOM OUT") end) end
-local function pointer(az, site) return reserve(function(i, tenu) h("ORD_TUR_PISTE"):set(0) pan[i] = {az = az, site = site, t = tenu and 30 or 0.4} end) end -- tenu : jusqu'au relâché de la touche
+-- zoom : continu tant que la touche est tenue, doux au début ; un cran pour la molette et le menu
+local function zoom(n) return reserve(function(i, tenu)
+	h("ORD_TUR_LARGE"):set(0)
+	if tenu then zoomer[i] = {sens = n, depuis = 0} else monter("ORD_TUR_ZOOM", n) dire(i, n > 0 and "ZOOM IN" or "ZOOM OUT") end
+end) end
+local function pointer(az, site) return reserve(function(i, tenu) h("ORD_TUR_PISTE"):set(0) local q = tenu and pan[i] pan[i] = {az = az, site = site, t = tenu and 30 or 0.2, depuis = q and not q.curseur and q.depuis or 0, lent = tenu == "lent", fixe = not tenu and 0.5 or nil} end) end -- tenu : jusqu'au relâché de la touche
 local function diriger(az, site) -- touches de direction : le curseur sur une carte, sinon la caméra
 	local camera = pointer(az, site)
 	return function(i, tenu)
@@ -639,6 +643,8 @@ local DIRECTS = {portee_ou_zoom(1), portee_ou_zoom(-1), function(i) piste_suivan
 	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), diriger(-1, 0), diriger(1, 0), diriger(0, 1), diriger(0, -1), mode_radar,
 	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), selon(mode_sol, incruster), selon(image_zone, echanger), cote_sol, orienter, marquer, geler_sol, fond, camera_radar, champ_camera, prendre_camera, demander, partir, armer_laser, tirer_laser,
 	chiffre("0"), chiffre("1"), chiffre("2"), chiffre("3"), chiffre("4"), chiffre("5"), chiffre("6"), chiffre("7"), chiffre("8"), chiffre("9"), effacer_saisie, valider_saisie, viser_route, viser_marque}
+-- 55 à 62 : mêmes directions, vitesse lente et constante
+for _, d in ipairs({{-1, 0}, {1, 0}, {0, 1}, {0, -1}, {-1, 1}, {1, 1}, {-1, -1}, {1, -1}}) do local f = diriger(d[1], d[2]) DIRECTS[#DIRECTS + 1] = function(i) return f(i, "lent") end end
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)
@@ -665,6 +671,15 @@ local function appuyer(i)
 	elseif m == 4 then ACTIONS[lire_param("OPS"..i.."_ACTION")](i)
 	elseif pg == 3 then piste_sur_emetteur(i)
 	else interroger(i) end
+end
+
+-- manette d'un poste, reçue par le même bouton : -(axe x 0,1 + (position + 1) x 0,045), axe 1 azimut, 2 site, 3 zoom
+function manette(i, v)
+	local k = math.floor(v / 0.1 + 1e-6)
+	local a = (v - k * 0.1) / 0.045 - 1
+	a = math.abs(a) < 0.05 and 0 or (math.abs(a) - 0.05) / 0.95 * (a > 0 and 1 or -1)
+	axes[i] = axes[i] or {0, 0, 0}
+	if axes[i][k] then axes[i][k] = a * math.abs(a) end -- fin autour du centre
 end
 
 function sur_commande(nom, v)
@@ -700,7 +715,12 @@ function sur_commande(nom, v)
 	elseif suf == "RAD_CANAL_APPUI" then
 		if v > 0.99 then appuyer(i)
 		elseif v > 0.005 then local f = DIRECTS[math.floor(v / 0.01 + 0.5)] if f then f(i, true) end
-		elseif pan[i] and pan[i].t > 0.4 then pan[i].t = math.max(0.001, pan[i].t - 29.9) end -- un appui bref bouge quand même un peu
+		elseif v < -0.05 then manette(i, -v)
+		else
+			-- 0 : tout relâché ; -0,01 : le zoom ; -0,02 : la direction
+			if v > -0.005 or v < -0.015 then if pan[i] and pan[i].t > 0.4 then if pan[i].curseur then pan[i].t = math.max(0.001, pan[i].t - 29.9) elseif pan[i].depuis > 0 then pan[i] = nil else pan[i].t = 0.01 end end end -- un appui bref bouge quand même un peu
+			if v > -0.015 and zoomer[i] then if zoomer[i].depuis > 0 then zoomer[i] = nil else zoomer[i].fini = true end end
+		end
 	elseif suf == "CHRONO" and v > 0.5 then marche[i] = not marche[i]
 	elseif suf == "CHRONO_RAZ" and v > 0.5 then chrono[i] = 0
 	elseif suf == "AUD_ESSAI" then essai[i] = v > 0.5 end
@@ -771,11 +791,34 @@ function sur_temps(dt)
 			if s and s.NUM ~= lire_param("OPS"..i.."_SEL") then h("OPS"..i.."_SEL"):set(s.NUM) neuve[i] = true end -- toucher une piste la choisit
 			if q.t <= 0 or not sur_carte(i) then pan[i] = nil end
 		elseif pan[i] then
-			az, site = az + pan[i].az, site + pan[i].site
+			-- part très doucement, à pleine vitesse après 1,4 s : un appui bref déplace l'image de moins d'un centième
+			local q = pan[i]
+			local k = q.fixe or q.lent and OP.camera_douce or OP.camera_douce + (1 - OP.camera_douce) * math.min(1, q.depuis / 1.4) ^ 2
+			q.depuis = q.depuis + dt
+			az, site = az + q.az * k, site + q.site * k
 			pan[i].t = pan[i].t - dt
 			if pan[i].t <= 0 then pan[i] = nil end
 		end
 	end
+	-- manettes et zoom tenu : seulement pour celui qui a la caméra
+	local fort = 0
+	for i = 1, 5 do
+		local a, z = axes[i], zoomer[i]
+		if a and (a[1] ~= 0 or a[2] ~= 0 or a[3] ~= 0) and (page[i] == 4 or a_la_main(i)) and lire_param("ORD_CAM") == 0 then donner(i) end
+		if lire_param("ORD_CAM") ~= i then zoomer[i] = nil
+		else
+			if a and (page[i] == 4 or a_la_main(i)) then
+				if a[1] ~= 0 or a[2] ~= 0 then az, site = az + a[1], site + a[2] h("ORD_TUR_PISTE"):set(0) end
+				if a[3] ~= 0 then fort = fort + a[3] h("ORD_TUR_LARGE"):set(0) end
+			end
+			if z then
+				z.depuis = z.depuis + dt
+				fort = fort + z.sens * math.min(1, 0.25 + z.depuis)
+				if z.fini then zoomer[i] = nil end
+			end
+		end
+	end
+	mettre("ORD_TUR_ZOOMER", borner(fort, -1, 1))
 	suivi_t = suivi_t - dt
 	if suivi_t <= 0 then suivi_t = 0.2 local i = lire_param("ORD_TUR_SUIVI") if i >= 1 and i <= 5 then mener_camera(i) end end
 	for i = 1, 5 do if a_la_main(i) then curseur_camera(i) end end
@@ -810,6 +853,11 @@ local function aide(m, pg)
 	if pg == 4 and m == 2 then return "ZOOM    PUSH: SLAVE / RELEASE" end
 	return AIDES[m] or AIDES[3]
 end
+local function pose_image(x, y, avant) -- un point de l'image, compté depuis le centre de la carte, comme les autres pages
+	if avant then return x, y end
+	local r = math.pi * lire_param("MB_ROULIS") -- l'image penche avec l'avion (boule.lua)
+	return x * math.cos(r) - y * math.sin(r) + OP.image.x - OP.cx, x * math.sin(r) + y * math.cos(r) + OP.image.y - OP.cy
+end
 -- place d'une piste à l'écran, en pixels depuis le centre (x à droite, y vers le bas) ; rien si elle est hors champ
 function placer(p, pg, por, avant, poste)
 	if poste and eventail(poste, pg) then return point_eventail(p.X, p.Y) end
@@ -819,11 +867,14 @@ function placer(p, pg, por, avant, poste)
 		return
 	end
 	if pg == 4 then
-		local champ = math.max(0.5, lire_param("TUR_CHAMP")) / 2
+		-- ce que montre vraiment l'image (Systems/boule.lua), pour que les repères ne s'en écartent pas
+		local boule = lire_param("MB_CHAMP") > 0
+		if p.NUM and p.NUM == lire_param("TUR_PISTE") and lire_param("TUR_MODE") == 3 and lire_param("MB_CALE") > 0.5 then return pose_image(0, 0, avant) end
+		local champ = math.max(0.5, lire_param(boule and "MB_CHAMP" or "TUR_CHAMP")) / 2
 		local d = math.max(p.dist * 1852, 1)
 		local site = math.deg(math.atan2((p.ALT - lire_param("NAV_ALT")) / 3.28084, d)) -- le monde du jeu est plat, comme pour la visée (capteurs_tourelle.lua)
 		-- même perspective que l'image : tangentes autour de l'axe de visée (valeurs fines, pas celles affichées)
-		local g, s, v = math.rad(p.rel - lire_param("TUR_AZ_FIN")), math.rad(site), math.rad(lire_param("TUR_SITE_FIN"))
+		local g, s, v = math.rad(p.rel - lire_param(boule and "MB_VUE_AZ" or "TUR_AZ_FIN")), math.rad(site), math.rad(lire_param(boule and "MB_VUE_SITE" or "TUR_SITE_FIN"))
 		local devant = math.cos(s) * math.cos(g) * math.cos(v) + math.sin(s) * math.sin(v)
 		if devant <= 0 then return end
 		local I = OP.image
@@ -831,10 +882,7 @@ function placer(p, pg, por, avant, poste)
 		local k = l / math.tan(math.rad(champ)) / devant
 		local x, y = math.cos(s) * math.sin(g) * k, -(math.sin(s) * math.cos(v) - math.cos(s) * math.cos(g) * math.sin(v)) * k
 		if math.abs(x) >= l or math.abs(y) >= haut then return end
-		if avant then return x, y end
-		local r = math.pi * lire_param("MB_ROULIS") -- l'image penche avec l'avion (boule.lua)
-		x, y = x * math.cos(r) - y * math.sin(r), x * math.sin(r) + y * math.cos(r)
-		return x + I.x - OP.cx, y + I.y - OP.cy -- comptés depuis le centre de la carte, comme les autres pages
+		return pose_image(x, y, avant)
 	else
 		local ax, ay, rp, nez, cadre = vue_poste(poste, pg)
 		local r, a = p.dist / por * rp, math.rad(p.rel + nez)
@@ -1110,7 +1158,7 @@ local heure = (get_absolute_model_time() / 3600) % 24
 local nuit = heure >= 21 or heure < 5 -- départ de nuit : voie verte amplifiée d'office
 h("TUR_VOIE"):set(nuit and 2 or 1) h("TUR_PIP"):set(0) h("TUR_PETIT"):set(0) h("TUR_FORCE"):set(1)
 h("TUR_CONTRASTE"):set(nuit and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) h("TUR_LUM"):set(nuit and 3 or 0)
-for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_PISTE", "ORD_TUR_POINT", "ORD_TUR_PX", "ORD_TUR_PY", "ORD_TUR_VERROU", "ORD_CAM", "ORD_TUR_SUIVI", "ORD_TUR_MAIN", "ORD_TUR_LARGE", "ORD_SOL", "ORD_SOL_PX", "ORD_SOL_PY", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
+for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_ZOOMER", "ORD_TUR_PISTE", "ORD_TUR_POINT", "ORD_TUR_PX", "ORD_TUR_PY", "ORD_TUR_VERROU", "ORD_CAM", "ORD_TUR_SUIVI", "ORD_TUR_MAIN", "ORD_TUR_LARGE", "ORD_SOL", "ORD_SOL_PX", "ORD_SOL_PY", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
 
 function apres_depart() for i = 1, 5 do geste("OP"..i.."_RAD_DATA", 1) end end -- molette sur les pistes dès le départ
 dofile(LockOn_Options.script_path.."Systems/commun.lua")

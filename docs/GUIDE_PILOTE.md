@@ -61,7 +61,7 @@ C'est l'image normale du jeu, teintée en vert : elle reste sombre la nuit. Sa n
 ## La vitesse du pilote auto
 Le bouton **SPD MAN** dit qui choisit la vitesse. Sous le chiffre du haut de l'écran de vol :
 - **MAN** (bleu clair) : c'est toi, avec la molette de vitesse.
-- **FMS** (violet) : l'avion choisit. 250 kt sous 10 000 ft, 300 kt puis Mach 0,80 au-dessus, et la vitesse d'approche quand les volets sortent. Tourner la molette te rend la main.
+- **FMS** (violet) : l'avion choisit. 250 kt sous 10 000 ft, 300 kt puis Mach 0,76 au-dessus, et la vitesse d'approche quand les volets sortent. Tourner la molette te rend la main.
 
 ## Les baies de la mission
 **REFROIDISSEMENT MISSION** doit rester allumé. Éteint, l'alerte MISSION COOL OFF paraît ; après 6 minutes environ les baies sont trop chaudes et les postes arrière se coupent, jusqu'à ce qu'elles refroidissent. Température : page AIR, ligne MISSION RACKS.

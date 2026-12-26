@@ -32,7 +32,8 @@ LASER = {portee = 20 * 1852}	-- désignateur de la boule : portée en mètres (e
 PASSERELLE = {marche = true, port_laser = 10317, port = 10318, groupe = 400}	-- véhicules et navires de la mission (outils/passerelle) ; groupe : véhicules à moins de tant de mètres = une seule piste
 RADAR_SOL = {arret = 120000, mobile = 300000, vitesse = 1.5, pistes = 14}	-- radar ventral sur le sol : portée (m) d'un véhicule arrêté, en mouvement, vitesse (m/s) qui les sépare, pistes au plus
 OUBLI = {40, 120, 120}	-- secondes sans détection avant d'effacer une piste : avion, navire, sol
-TOURELLE = {haut = 20, bas = -90, champs = {60, 40, 20, 10, 5, 2, 0.8}, rang_depart = 2, vitesse = 60, portee_sol = 120000, portee_identification = 60000,
+TOURELLE = {haut = 20, bas = -90, champ_max = 60, champ_min = 0.8, champ_depart = 40, cran = 1.25, zoom = 1.2, allure = 0.9, vitesse = 60, portee_sol = 120000, portee_identification = 60000,
+	-- champ en degrés ; cran : zoom d'un cran de molette ; zoom et allure : vitesse, touche tenue à fond (part du champ par seconde)
 	verrou = 0.15,	-- F prend la cible la plus proche de la croix, jusqu'à cette part du champ
 	tailles = {25, 110, 7}, pixels = 14, duree = 3}	-- identification à l'image : taille (m) d'un avion, d'un navire, d'un véhicule ; elle doit couvrir tant de pixels pendant tant de secondes
 NOM_AU_RADAR = false	-- vrai : le type s'affiche dès la détection, comme le donne le radar du jeu

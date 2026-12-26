@@ -2,6 +2,11 @@
 
 **Clavier français :** DCS nomme les touches comme sur un clavier américain. Ce tableau donne la touche **à presser sur ton clavier AZERTY** ; le nom vu dans les réglages DCS est entre parenthèses quand il diffère.
 
+## Deux jeux de touches
+À l'avant (pilote, copilote), les touches pilotent l'avion. À l'arrière (postes 1 à 5), elles commandent la caméra, la carte et le radar : une même touche peut donc servir deux fois. Le mod change de jeu tout seul quand tu changes de place, en une demi-seconde ; il lui faut le fichier « passerelle » (posé sur ce PC).
+
+Dans les réglages DCS, ce sont deux avions : « GlobalEye France » et « GlobalEye France : postes arrière ». Les réglages de l'un ne changent pas l'autre.
+
 ## L'essentiel
 | Action | Touche |
 |---|---|
@@ -49,7 +54,7 @@ Cap, vitesse et altitude choisis : molettes du bandeau, à la souris (assignable
 | **Place suivante** | Alt gauche + P |
 | Pilote, copilote, opérateurs 1 à 5 | 1 à 7 |
 
-Postes arrière, caméra comprise (H pour la prendre ou la rendre, Z Q S D, A, E, R) : touches dans [GUIDE_OPERATEURS.md](GUIDE_OPERATEURS.md). Écrans et menus du pilote : [GUIDE_PILOTE.md](GUIDE_PILOTE.md).
+Touches des postes arrière : [GUIDE_OPERATEURS.md](GUIDE_OPERATEURS.md). Écrans et menus du pilote : [GUIDE_PILOTE.md](GUIDE_PILOTE.md).
 
 ## Radios
 | Action | Commande |
@@ -94,6 +99,15 @@ Taper le nom avec les touches du clavier du poste (souris), puis presser une tou
 
 Le pilote auto en mode Route (Alt gauche + 2) suit aussitôt la nouvelle route.
 
+## Les vitesses à ne pas dépasser
+| Configuration | Maximum |
+|---|---|
+| Volets 6° / 16° / 30° | 225 / 210 / 185 kt |
+| Train sorti | 250 kt |
+| Tout rentré | 340 kt, ou Mach 0,80 environ en altitude |
+
+« FLAP OVERSPEED » ou « GEAR OVERSPEED » en ambre : rentrer les volets (Ctrl gauche + F) ou le train (G), ou ralentir. Valeurs estimées, le radar sur le dos freine l'avion par rapport au jet d'affaires.
+
 ## Un premier vol en cinq minutes
 1. Mission `GLOBALEYE_ESSAI_FROID` : Windows gauche + Début, puis attendre « Démarrage auto terminé ».
 2. Ou `GLOBALEYE_ESSAI_PISTE` : moteurs déjà en marche. Gaz à fond, tirer doucement vers 130 nœuds, train rentré (G), volets rentrés (Ctrl gauche + F).
@@ -101,7 +115,7 @@ Le pilote auto en mode Route (Alt gauche + 2) suit aussitôt la nouvelle route.
 4. Approche : `GLOBALEYE_ESSAI_ILS`. Q, Maj gauche + Q, Alt gauche + 4 (rester en palier), puis Alt gauche + 3 : l'avion capture l'axe et le plan de descente tout seul. Sortir les volets et le train, puis descendre la vitesse choisie vers VREF + 5 (VREF est affichée sur l'écran de vol). À 200 pieds (« MINIMUMS »), couper le pilote auto, arrondir doucement, puis freiner.
 
 ## Manettes
-Les axes du manche, du palonnier et des **deux manettes de gaz séparées** s'assignent dans les réglages DCS, avion « GlobalEye ». Rien n'a été changé dans les réglages des autres avions.
+Les axes du manche, du palonnier et des **deux manettes de gaz séparées** s'assignent dans les réglages DCS, avion « GlobalEye France ». Pour la caméra, avion « GlobalEye France : postes arrière » : trois axes à assigner toi-même (azimut, site, zoom), utiles pour un petit joystick ou une mini-manette. Rien n'a été changé dans les réglages des autres avions.
 
 ## Voler à plusieurs
 DCS partage la position de l'avion, pas les boutons ni les écrans d'un mod : c'est le mod qui s'en charge. Ce partage est **coupé par défaut**. Pour l'activer, chaque joueur modifie `Cockpit/Scripts/reglages_reseau.lua` dans le dossier du mod :

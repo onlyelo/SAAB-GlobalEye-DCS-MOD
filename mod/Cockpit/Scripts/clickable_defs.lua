@@ -31,10 +31,10 @@ function rappel_centre(bulle, dev, cmd, arg)
 		arg = {arg, arg}, arg_value = {1, -1}, arg_lim = {{0, 1}, {-1, 0}}, updatable = true, use_OBB = true,
 		use_release_message = {true, true}, animated = {true, true}, animation_speed = {VITESSE, VITESSE} }
 end
--- ARRET / MARCHE / DEMARRAGE : clic gauche tenu = démarrage puis retour sur MARCHE, clic droit = ARRET ou MARCHE.
+-- ARRET / MARCHE / DEMARRAGE : clic gauche = démarrage, puis retour sur MARCHE ; clic droit = ARRET, et y reste (deux poussoirs : rien n'alterne).
 function rappel_haut(bulle, dev, cmd, arg)
-	return { class = {class_type.BTN, class_type.TUMB}, hint = bulle, device = dev, action = {cmd, cmd}, stop_action = {cmd, nil},
-		arg = {arg, arg}, arg_value = {1, -1}, arg_lim = {{0, 1}, {-1, 0}}, updatable = true, use_OBB = true,
+	return { class = {class_type.BTN, class_type.BTN}, hint = bulle, device = dev, action = {cmd, cmd}, stop_action = {cmd, nil},
+		arg = {arg, arg}, arg_value = {1, -1}, stop_value = {0, -1}, arg_lim = {{-1, 1}, {-1, 1}}, updatable = true, use_OBB = true,
 		use_release_message = {true, false}, animated = {true, true}, animation_speed = {VITESSE, VITESSE} }
 end
 -- Molette ou levier continu, avec butées.

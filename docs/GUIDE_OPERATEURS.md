@@ -4,6 +4,8 @@ Le GlobalEye est un avion de guet : son radar voit très loin, et cinq opérateu
 
 **S'asseoir à un poste** : touches 3 à 7 (opérateurs 1 à 5). Radar, écoute, tourelle et Liaison 16 doivent être en marche au poste de pilotage (le démarrage automatique le fait).
 
+**Les touches changent avec la place** : dès que tu t'assois à l'arrière, le clavier ne pilote plus l'avion, il commande ton poste. Réglages DCS : avion « GlobalEye France : postes arrière ».
+
 ## Les cinq pages
 Les cinq postes sont identiques : chacun peut ouvrir n'importe quelle page. Au départ, chaque poste montre la sienne.
 
@@ -25,7 +27,8 @@ L'avion est au centre, l'avant est en haut. Le grand cercle est la portée chois
 | Action | Touche |
 |---|---|
 | Déplacer le curseur | Z / Q / S / D |
-| Choisir un contact | poser le curseur dessus, ou T pour le suivant |
+| Déplacement lent et précis | Maj gauche + Z / Q / S / D |
+| Choisir un contact | poser le curseur dessus, T pour le suivant, Maj gauche + T pour le précédent |
 | Envoyer la caméra sur ce contact, ou sur ce point du sol s'il n'y a rien dessous | F |
 | Portée plus petite / plus grande | E / A |
 | **DCLT** : tout autour, côté gauche seul, côté droit seul | X |
@@ -125,8 +128,9 @@ Ces touches marchent assis à un poste, page OPTRONIQUE ouverte. Sur les autres 
 
 | Action | Touche |
 |---|---|
-| Tourner la caméra (garder appuyé) | Z / Q / S / D |
-| Zoom avant / arrière | E / A |
+| Tourner la caméra (garder appuyé : elle accélère en douceur) | Z / Q / S / D ou flèches |
+| Réglage fin | Maj gauche + Z / Q / S / D |
+| Zoom continu avant / arrière (garder appuyé ; il s'arrête où tu lâches) | E / A |
 | Changer de voie : couleurs (DAY TV) ou vert (LOW LIGHT) | R |
 | Petite image de l'autre voie : montrer / cacher | C |
 | Échanger la grande et la petite image | V |
@@ -189,16 +193,15 @@ Page écoute radar : la molette choisit un émetteur, l'appui choisit la piste p
 ## Au clavier (agit sur le poste où tu es assis)
 | Action | Touche |
 |---|---|
-| Piste suivante / précédente | Alt droite + N / B |
-| IFF | Alt droite + I |
+| Piste suivante / précédente | T / Maj gauche + T |
+| IFF | I |
 | Classer amie / hostile / neutre / inconnue | Alt droite + 1 / 2 / 3 / 4 |
-| Portée + / − | Alt droite + flèche haut / bas |
-| Tourelle : suivre la piste / lâcher | Alt droite + T |
-| Tourelle : zoom avant / arrière | Alt droite + flèche droite / gauche |
-| Curseur de la carte, ou caméra sur sa page (garder appuyé) | Maj droite + flèches |
+| Portée plus petite / plus grande, ou zoom de la caméra | E / A |
+| Suivre la piste / lâcher | F |
+| Curseur de la carte, ou caméra sur sa page (garder appuyé) | Z / Q / S / D ou flèches |
 | Radar : air / mer / mixte | Alt droite + R |
 
-Toutes s'assignent aussi à une manette (réglages DCS, catégorie « Opérateurs »).
+Toutes s'assignent aussi à une manette (réglages DCS, avion « GlobalEye France : postes arrière »). La caméra a en plus trois axes : azimut, site et zoom.
 
 ## Parler et écouter
 Le bas de l'écran montre les radios écoutées (en vert), le mode (STANDBY, LISTEN, TRANSMIT), la ligne d'interphone et l'oxygène. Deux postes sur la même ligne (L1 à L4) sont ensemble. Ces réglages sont affichés, ils ne changent pas le son de DCS.

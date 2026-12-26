@@ -170,7 +170,7 @@ do
 	local dx, dz = cible.x - E.moi.x, cible.z - E.moi.z local plat = math.sqrt(dx * dx + dz * dz)
 	voir("suivi", E.val("TUR_MODE") == 3) proche("azimut", E.val("TUR_AZ"), math.deg(math.atan2(dz, dx)), 0.6) proche("site", E.val("TUR_SITE"), math.deg(math.atan2(-6000, plat)), 0.6) proche("distance", E.val("TUR_DIST"), math.sqrt(plat ^ 2 + 6000 ^ 2) / NM, 0.2)
 	voir("pas assez de zoom : type inconnu", E.val("PST"..E.piste(cible).."_NOM") == "UNK" and E.val("TUR_IDENT") == -1, E.val("TUR_IDENT"))
-	E.ordre("ORD_TUR_ZOOM", 4) E.voler(1.2) voir("identification en cours", E.val("TUR_IDENT") > 1 and E.val("TUR_IDENT") < 99, E.val("TUR_IDENT")) E.voler(3)
+	E.ordre("ORD_TUR_ZOOM", 14) E.voler(1.2) voir("identification en cours", E.val("TUR_IDENT") > 1 and E.val("TUR_IDENT") < 99, E.val("TUR_IDENT")) E.voler(3)
 	voir("reconnu à l'image", E.val("PST"..E.piste(cible).."_NOM") == "An-26B" and E.val("PST"..E.piste(cible).."_IDENT") == 2 and E.val("TUR_IDENT") == 100)
 	E.ordre("ORD_TUR_ZOOM", 0) E.voler(0.4)
 	-- verrouillage à la volée : lâcher, puis reprendre ce qui est sous la croix
@@ -184,7 +184,8 @@ do
 	local r = E.moi.alt / math.sin(math.rad(-site)) / NM proche("distance du sol", E.val("TUR_DIST"), r, r * 0.03) voir("point visé", E.val("TUR_LAT"):match("^N%d%d %d%d%.%d%d$") and E.val("TUR_LON"):match("^E%d%d%d %d%d%.%d%d$"), tostring(E.val("TUR_LAT")))
 	local lat, az = E.val("TUR_LAT"), E.val("TUR_AZ") E.moi.cap = 25 E.voler(8) voir("garde le même point du sol en virage", math.abs(E.val("TUR_AZ") - az) > 10 and math.abs(tonumber(E.val("TUR_LAT"):sub(5)) - tonumber(lat:sub(5))) < 0.1, lat.." puis "..E.val("TUR_LAT"))
 	E.ordre("ORD_TUR_SITE", -1) E.voler(60) proche("butée basse", E.val("TUR_SITE"), -90, 0) E.ordre("ORD_TUR_SITE", 0)
-	E.ordre("ORD_TUR_ZOOM", 1) E.voler(0.4) proche("zoom avant", E.val("TUR_CHAMP"), 20, 0) E.ordre("ORD_TUR_ZOOM", 0) E.voler(0.4) proche("zoom arrière", E.val("TUR_CHAMP"), 40, 0)
+	E.ordre("ORD_TUR_ZOOM", 1) E.voler(0.4) proche("zoom avant, un cran", E.val("TUR_CHAMP"), 32, 0.001) E.ordre("ORD_TUR_ZOOM", 0) E.voler(0.4) proche("zoom arrière", E.val("TUR_CHAMP"), 40, 0.001)
+	do local avant, pas = 40, 0 E.ordre("ORD_TUR_ZOOMER", 1) for _ = 1, 40 do E.voler(0.05) pas, avant = math.max(pas, avant / E.val("TUR_CHAMP")), E.val("TUR_CHAMP") end E.ordre("ORD_TUR_ZOOMER", 0) proche("zoom tenu deux secondes : continu", E.val("TUR_CHAMP"), 40 * math.exp(-2.4), 0.2) voir("sans marche", pas < 1.07, pas) end
 	E.bouton("OPTRONIQUE_MISSION", 0) E.voler(0.4) voir("coupée : repos", E.val("TUR_MODE") == 1 and E.val("TUR_DIST") == 0 and E.val("TUR_LAT") == "---")
 end
 
@@ -271,7 +272,7 @@ do
 	voir("véhicule droit devant : vu par le radar ventral", piste(devant)) voir("avion ignoré par la passerelle", not E.piste(objet(80, 100, 20)))
 	voir("nom piégé nettoyé", E.piste(objet(120, 70, 20)))
 	voir("char ami : véhicule, type inconnu", E.val("PST"..piste(amie).."_NOM") == "VEHICLE") voir("navire : type inconnu", E.val("PST"..piste(navire).."_NOM") == "SHIP")
-	E.ordre("ORD_TUR_PISTE", n) voler(8) voir("colonne au large champ : zoomer", E.val("TUR_IDENT") == -1) E.ordre("ORD_TUR_ZOOM", 5) voler(5) k = piste(colonne[1]) voir("caméra sur la colonne : type reconnu", k and E.val("PST"..k.."_NOM") == "6x Ural-375", k and E.val("PST"..k.."_NOM")) voir("même piste", k and E.val("PST"..k.."_NUM") == n)
+	E.ordre("ORD_TUR_PISTE", n) voler(8) voir("colonne au large champ : zoomer", E.val("TUR_IDENT") == -1) E.ordre("ORD_TUR_ZOOM", 18) voler(5) k = piste(colonne[1]) voir("caméra sur la colonne : type reconnu", k and E.val("PST"..k.."_NOM") == "6x Ural-375", k and E.val("PST"..k.."_NOM")) voir("même piste", k and E.val("PST"..k.."_NUM") == n)
 	proche("distance visée (NM)", E.val("TUR_DIST"), 11.8, 0.5)
 	E.ordre("ORD_TUR_PISTE", E.val("PST"..piste(loin_roule).."_NUM")) voler(4) voir("trop loin pour reconnaître", E.val("TUR_IDENT") == -2, E.val("TUR_IDENT")) E.ordre("ORD_TUR_PISTE", n) voler(2)
 	-- un véhicule que le radar n'a pas encore montré, pris sous la croix

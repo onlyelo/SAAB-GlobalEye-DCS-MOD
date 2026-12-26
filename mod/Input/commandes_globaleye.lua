@@ -1,7 +1,8 @@
 -- Commandes du GlobalEye, communes au clavier et au manche. Les touches ne servent qu'au clavier.
 -- Un fichier appelé par dofile ne voit ni `folder`, ni `_`, ni les commandes du jeu : ils sont passés en arguments.
--- Les touches habituelles de DCS gardent leur place et leur nom ; elles sont dirigées vers le poste (Systems/touches.lua).
-return function(folder, _, clavier, env, res)
+-- Deux profils : l'avant (mod/Input, « GlobalEye_FR ») et les postes arrière (mod/InputArriere, « GlobalEye_FR_ARRIERE »). outils/passerelle change de profil avec la place.
+-- À l'avant, les touches habituelles de DCS gardent leur place et leur nom ; elles sont dirigées vers le poste (Systems/touches.lua).
+return function(folder, _, clavier, env, res, arriere)
 	local poste = folder.."../../Cockpit/Scripts/"
 	dofile(poste.."devices.lua")
 	dofile(poste.."command_defs.lua")
@@ -27,7 +28,7 @@ return function(folder, _, clavier, env, res)
 	}
 	local NOMS = {T_VOLETS_PLUS = "Volets : sortir d'un cran", T_VOLETS_PLEIN = "Volets : tout sortir", T_VOLETS_MOINS = "Volets : rentrer d'un cran", T_PORTE = "Porte : ouvrir / fermer",
 		T_AEROFREINS = "Aérofreins : sortir / rentrer", T_AEROFREINS_SORTIR = "Aérofreins : sortir", T_AEROFREINS_RENTRER = "Aérofreins : rentrer", T_MOTEURS_DEMARRER = "Moteurs : démarrage automatique",
-		T_BATTERIES = "Batteries : marche / arrêt", T_ECLAIRAGE = "Éclairage du poste (au poste opérateur : laser, tir / arrêt)", T_PHARES = "Phares : éteints / roulage / atterrissage (au poste opérateur : laser, armer / sécurité)", T_ACQUITTER = "Alarmes : acquitter"}
+		T_BATTERIES = "Batteries : marche / arrêt", T_ECLAIRAGE = "Éclairage du poste", T_PHARES = "Phares : éteints / roulage / atterrissage", T_ACQUITTER = "Alarmes : acquitter"}
 	local par_numero, sans_objet = {}, {}
 	for nom, o in pairs(R) do if env[nom] then par_numero[env[nom]] = o end end
 	for _, nom in ipairs({"iCommandPlaneShipTakeOff", "iCommandPlaneWingtipSmokeOnOff", "iCommandPlaneParachute", "iCommandPlaneJettisonWeapons", "iCommandPlaneEject", "iCommandPlaneFuelOn", "iCommandPlaneFire", "iCommandPlaneChangeWeapon",
@@ -38,15 +39,28 @@ return function(folder, _, clavier, env, res)
 	for i, a in ipairs(res.keyCommands) do
 		local c = a.down or a.pressed
 		local o = c and par_numero[c]
-		if o then
+		if o and not arriere then
 			a.down, a.pressed, a.up = device_commands[o[1]], nil, o[3] and device_commands[o[1]] or nil
 			a.value_down, a.value_up, a.cockpit_device_id, a.features = o[2], o[3], devices["TOUCHES"], nil
 			if NOMS[o[1]] then a.name = _(NOMS[o[1]]) end
 		end
-		if not (c and sans_objet[c]) then garde[#garde + 1] = a end
+		if not (c and (sans_objet[c] or arriere and o)) then garde[#garde + 1] = a end
 	end
 	res.keyCommands = garde
-	local function ajouter(t) garde[#garde + 1] = t end
+	local prises = {} -- combinaisons des commandes du mod
+	local function cle(c) local l = {} for _, m in ipairs(c.reformers or {}) do l[#l + 1] = m end table.sort(l) return table.concat(l, "+").."+"..tostring(c.key) end
+	local base = #garde
+	local function ajouter(t) garde[#garde + 1] = t for _, c in ipairs(t.combos or {}) do prises[cle(c)] = true end end
+	-- une touche du mod n'a qu'un effet : la commande générale de DCS qui l'utilisait reste dans la liste, sans touche
+	local function sans_doublon()
+		for i = 1, base do
+			local a, l = garde[i], {}
+			if a.combos and a.cockpit_device_id ~= devices["TOUCHES"] then
+				for _, c in ipairs(a.combos) do if not prises[cle(c)] then l[#l + 1] = c end end
+				a.combos = #l > 0 and l or nil
+			end
+		end
+	end
 	local function combo(touche, avec) return clavier and touche and {{key = touche, reformers = avec}} or nil end
 	local function ordre(nom, titre, categorie, touche, avec, v, relache)
 		ajouter({combos = combo(touche, avec), down = device_commands[nom], up = relache and device_commands[nom] or nil, cockpit_device_id = devices["TOUCHES"], value_down = v or 1, value_up = relache, name = _(titre), category = _(categorie)})
@@ -58,10 +72,11 @@ return function(folder, _, clavier, env, res)
 		ajouter({combos = nil, pressed = device_commands[nom], cockpit_device_id = devices[systeme], value_pressed = 0.05, name = _(titre.." : augmenter"), category = _('Autopilot')})
 		ajouter({combos = nil, pressed = device_commands[nom], cockpit_device_id = devices[systeme], value_pressed = -0.05, name = _(titre.." : diminuer"), category = _('Autopilot')})
 	end
-	ordre("T_DEMARRAGE_AUTO", "Démarrage automatique complet", 'Systems', "Home", {"LWin"})
-	ordre("T_ARRET_AUTO", "Arrêt automatique complet", 'Systems', "End", {"LWin"})
 	ordre("T_SIEGE_HAUT", "Siège : monter", 'View Cockpit', "PageUp", {"LAlt"}, 1, 0)
 	ordre("T_SIEGE_BAS", "Siège : descendre", 'View Cockpit', "PageDown", {"LAlt"}, 1, 0)
+	if not arriere then
+	ordre("T_DEMARRAGE_AUTO", "Démarrage automatique complet", 'Systems', "Home", {"LWin"})
+	ordre("T_ARRET_AUTO", "Arrêt automatique complet", 'Systems', "End", {"LWin"})
 	ordre("T_CAMERA", "VTH : caméra avant, marche / arrêt", 'View Cockpit', "M", {"LAlt"})
 	ordre("T_FREIN_PARC", "Frein de parc", 'Systems', "W", {"LShift"})
 	ordre("T_INVERSEURS", "Inverseurs de poussée : sortir / rentrer", 'Systems', "R", {"LAlt"})
@@ -95,35 +110,47 @@ return function(folder, _, clavier, env, res)
 	for i, titre in ipairs({"planche de bord", "écran de navigation", "pylône central", "console gauche", "panneau du plafond", "écran de vol"}) do
 		ajouter({combos = combo(tostring(i), {"LCtrl"}), down = env["iCommandViewSnapView"..(i - 1)], up = env.iCommandViewSnapViewStop, name = _("Vue : "..titre), category = _('View Cockpit')})
 	end
-	-- Places de l'équipage : 1 à 7
-	for i, titre in ipairs({"pilote", "copilote", "opérateur 1", "opérateur 2", "opérateur 3", "opérateur 4", "opérateur 5"}) do
-		ajouter({combos = combo(tostring(i)), down = env.iCommandViewCockpitChangeSeat, value_down = i, name = _("Aller à la place : "..titre), category = _('View Cockpit')})
-	end
-	ordre("T_PLACE", "Aller à la place suivante", 'View Cockpit', "P", {"LAlt"})
 	-- La plus utile reste affichée sans garder la touche enfoncée.
 	ajouter({combos = combo("J", {"LAlt"}), down = env.iCommandViewSnapView1, name = _("Vue : écran de navigation, à garder"), category = _('View Cockpit')})
 	ajouter({combos = combo("H", {"LAlt"}), down = env.iCommandViewSnapViewStop, name = _("Vue : retour à la vue normale"), category = _('View Cockpit')})
 	ordre("T_TABLETTE_SUIV", "Tablette du pilote : page suivante", 'Kneeboard', "]", {"RAlt"})
 	ordre("T_TABLETTE_PREC", "Tablette du pilote : page précédente", 'Kneeboard', "[", {"RAlt"})
-	-- Postes opérateurs : agissent sur le poste occupé (places 3 à 7)
-	for _, t in ipairs({{"PORTEE_PLUS", "agrandir la portée de la carte", "Up", "RAlt"}, {"PORTEE_MOINS", "réduire la portée de la carte", "Down", "RAlt"},
-		{"PISTE_SUIVANTE", "piste suivante", "N", "RAlt"}, {"PISTE_PRECEDENTE", "piste précédente", "B", "RAlt"}, {"IFF", "interroger la piste (IFF)", "I", "RAlt"},
-		{"AMI", "classer la piste amie", "1", "RAlt"}, {"HOSTILE", "classer la piste hostile", "2", "RAlt"}, {"NEUTRE", "classer la piste neutre", "3", "RAlt"}, {"INCONNU", "classer la piste inconnue", "4", "RAlt"},
-		{"TOURELLE_PISTE", "caméra : suivre, verrouiller sous la croix / lâcher", "T", "RAlt"}, {"ZOOM_PLUS", "tourelle : zoom avant", "Right", "RAlt"}, {"ZOOM_MOINS", "tourelle : zoom arrière", "Left", "RAlt"},
-		{"TOURELLE_G", "curseur ou caméra : à gauche", "Left", "RShift"}, {"TOURELLE_D", "curseur ou caméra : à droite", "Right", "RShift"}, {"TOURELLE_H", "curseur ou caméra : vers le haut", "Up", "RShift"}, {"TOURELLE_B", "curseur ou caméra : vers le bas", "Down", "RShift"},
-		{"RADAR", "mode du radar : air / mer / mixte", "R", "RAlt"},
-		{"CONTRASTE_PLUS", "image : plus de contraste", "C", "RAlt"}, {"CONTRASTE_MOINS", "image : moins de contraste", "X", "RAlt"}, {"LUM_PLUS", "image : plus claire", "V", "RAlt"}, {"LUM_MOINS", "image : plus sombre", "K", "RAlt"},
-		{"LASER_ARMER", "laser : armer / sécurité"}, {"CAMERA_ROUTE", "caméra : point suivant de la route", "W", "RAlt"}, {"CAMERA_MARQUE", "caméra : marque suivante", "H", "RAlt"},
-		{"N0", "saisie (code laser, coordonnées) : 0", "0", "RShift"}, {"N1", "saisie : 1", "1", "RShift"}, {"N2", "saisie : 2", "2", "RShift"}, {"N3", "saisie : 3", "3", "RShift"}, {"N4", "saisie : 4", "4", "RShift"}, {"N5", "saisie : 5", "5", "RShift"}, {"N6", "saisie : 6", "6", "RShift"}, {"N7", "saisie : 7", "7", "RShift"}, {"N8", "saisie : 8", "8", "RShift"}, {"N9", "saisie : 9", "9", "RShift"},
-		{"SAISIE_EFFACER", "saisie : effacer le dernier chiffre", "Back", "RShift"}, {"SAISIE_VALIDER", "saisie : valider", "Enter", "RShift"}}) do
-		ordre("T_OP_"..t[1], "Opérateur : "..t[2], 'Opérateurs', t[3], {t[4]}, 1, 0)
+	ordre("T_EO_FOND", "Fond de carte : éteint, doux, clair", 'Navigation', "N", nil, 1, 0)
+	else
+	-- Postes arrière : touches seules, sans rien de l'avion. Noms du clavier américain (W A S D = Z Q S D en français).
+	local function op(categorie, l) for _, t in ipairs(l) do
+		ordre(t[1], t[2], categorie, t[3], t[4], 1, 0)
+		if clavier and t[5] then local c = garde[#garde].combos c[#c + 1] = {key = t[5]} prises[cle(c[#c])] = true end
+	end end
+	op('Caméra et curseur', {{"T_EO_HAUT", "Curseur ou caméra : vers le haut", "W", nil, "Up"}, {"T_EO_BAS", "Curseur ou caméra : vers le bas", "S", nil, "Down"}, {"T_EO_GAUCHE", "Curseur ou caméra : à gauche", "A", nil, "Left"}, {"T_EO_DROITE", "Curseur ou caméra : à droite", "D", nil, "Right"},
+		{"T_EO_LENT_H", "Curseur ou caméra, lentement : vers le haut", "W", {"LShift"}}, {"T_EO_LENT_B", "Curseur ou caméra, lentement : vers le bas", "S", {"LShift"}}, {"T_EO_LENT_G", "Curseur ou caméra, lentement : à gauche", "A", {"LShift"}}, {"T_EO_LENT_D", "Curseur ou caméra, lentement : à droite", "D", {"LShift"}},
+		{"T_EO_ZOOM_PLUS", "Zoom avant (garder appuyé), ou portée plus courte", "E"}, {"T_EO_ZOOM_MOINS", "Zoom arrière (garder appuyé), ou portée plus longue", "Q"},
+		{"T_EO_SUIVRE", "Suivre la piste, verrouiller sous la croix / lâcher", "F"}, {"T_EO_PRENDRE", "Caméra : la prendre, la demander (deux appuis de plus : la forcer) ou la rendre", "H"},
+		{"T_EO_VOIE", "Caméra : changer de voie ; page SURFACE : écran du radar du sol", "R"}, {"T_EO_INCRUSTER", "Petite image de l'autre voie ; radar du sol : mode", "C"}, {"T_EO_ECHANGER", "Échanger grande et petite image ; radar du sol : image fine", "V"},
+		{"T_OP_CONTRASTE_PLUS", "Image : plus de contraste", "C", {"RAlt"}}, {"T_OP_CONTRASTE_MOINS", "Image : moins de contraste", "X", {"RAlt"}}, {"T_OP_LUM_PLUS", "Image : plus claire", "V", {"RAlt"}}, {"T_OP_LUM_MOINS", "Image : plus sombre", "K", {"RAlt"}},
+		{"T_OP_CAMERA_ROUTE", "Caméra : point suivant de la route", "W", {"RAlt"}}, {"T_OP_CAMERA_MARQUE", "Caméra : marque suivante", "H", {"RAlt"}}})
+	op('Pistes', {{"T_EO_PISTE", "Piste suivante", "T"}, {"T_OP_PISTE_PRECEDENTE", "Piste précédente", "T", {"LShift"}}, {"T_OP_IFF", "Interroger la piste (IFF)", "I"},
+		{"T_OP_AMI", "Classer la piste : amie", "1", {"RAlt"}}, {"T_OP_HOSTILE", "Classer la piste : hostile", "2", {"RAlt"}}, {"T_OP_NEUTRE", "Classer la piste : neutre", "3", {"RAlt"}}, {"T_OP_INCONNU", "Classer la piste : inconnue", "4", {"RAlt"}}, {"T_OP_RADAR", "Mode du radar : air / mer / mixte", "R", {"RAlt"}}})
+	op('Cartes et radar du sol', {{"T_EO_DCLT", "Alléger l'écran, ou côté du radar du sol", "X"}, {"T_EO_SENS", "Sens de l'écran (nord ou avion en haut)", "Z"}, {"T_EO_MARQUER", "Marquer le point", "B"}, {"T_EO_GELER", "Radar du sol : geler l'image", "G"}, {"T_EO_FOND", "Fond de carte : éteint, doux, clair", "N"},
+		{"T_EO_CAMERA", "Radar du sol : caméra à côté, qui suit ce que l'on désigne", "P"}, {"T_EO_CHAMP", "Radar du sol : largeur de sol montrée par la caméra", "O"}, {"T_EO_MAIN", "Radar du sol : prendre la caméra en main / rendre la main au curseur", "Space"}})
+	op('Laser et saisie', {{"T_OP_LASER_ARMER", "Laser : armer / sécurité", "L", {"RAlt"}}, {"T_EO_LASER", "Laser : tir / arrêt", "L"}, {"T_OP_SAISIE_EFFACER", "Saisie : effacer le dernier chiffre", "Back", {"RShift"}}, {"T_OP_SAISIE_VALIDER", "Saisie : valider", "Enter", {"RShift"}}})
+	for n = 0, 9 do ordre("T_OP_N"..n, "Saisie (code laser, coordonnées) : "..n, 'Laser et saisie', tostring(n), {"RShift"}, 1, 0) end
 	end
-	ordre("T_EO_FOND", "Fond de carte : éteint, doux, clair (carte des pilotes, ou écran du poste)", 'Navigation', "N", nil, 1, 0)
-	-- Au poste : avec W (frein), A (pilote auto), F (volets), X et Z (gouverne : DCLT et sens de l'écran), B (aérofreins : marquer) et G (train : geler le radar), qui changent alors de rôle (Systems/touches.lua)
-	for _, t in ipairs({{"BAS", "vers le bas", "S"}, {"DROITE", "à droite", "D"}, {"ZOOM_PLUS", "zoom avant", "E"}, {"ZOOM_MOINS", "zoom arrière", "Q"}, {"VOIE", "changer de voie, ou écran du radar du sol (page SURFACE)", "R"}, {"INCRUSTER", "petite image de l'autre voie, ou mode du radar du sol", "C"}, {"PISTE", "piste suivante (F : la suivre ou la lâcher)", "T"}, {"ECHANGER", "échanger grande et petite image, ou image fine du sol", "V"}, {"CAMERA", "écran du radar du sol : caméra à côté, qui suit ce que l'on désigne", "P"}, {"CHAMP", "écran du radar du sol : largeur de sol montrée par la caméra", "O"}, {"MAIN", "écran du radar du sol : prendre la caméra en main / rendre la main au curseur", "Space"}, {"PRENDRE", "caméra : la prendre, la demander (deux appuis de plus : la forcer) ou la rendre", "H"}}) do
-		ordre("T_EO_"..t[1], "Au poste, curseur ou caméra : "..t[2], 'Opérateurs', t[3], nil, 1, 0)
+	-- Places de l'équipage : 1 à 7
+	for i, titre in ipairs({"pilote", "copilote", "opérateur 1", "opérateur 2", "opérateur 3", "opérateur 4", "opérateur 5"}) do
+		ajouter({combos = combo(tostring(i)), down = env.iCommandViewCockpitChangeSeat, value_down = i, name = _("Aller à la place : "..titre), category = _('View Cockpit')})
 	end
-	if not clavier then
+	ordre("T_PLACE", "Aller à la place suivante", 'View Cockpit', "P", {"LAlt"})
+	sans_doublon()
+	if not clavier and arriere then
+		-- la caméra au manche : à assigner soi-même, aucun axe par défaut (une manette des gaz la ferait dériver)
+		local vol = {}
+		for _, n in ipairs({"iCommandPlaneRoll", "iCommandPlanePitch", "iCommandPlaneRudder", "iCommandPlaneThrustCommon", "iCommandPlaneThrustLeft", "iCommandPlaneThrustRight", "iCommandWheelBrake", "iCommandLeftWheelBrake", "iCommandRightWheelBrake"}) do if env[n] then vol[env[n]] = true end end
+		local axes = {}
+		for _, a in ipairs(res.axisCommands) do if not vol[a.action] then a.features = nil axes[#axes + 1] = a end end
+		for i, t in ipairs({{"AZ", "Caméra : gauche / droite"}, {"SITE", "Caméra : haut / bas"}, {"ZOOM", "Caméra : zoom"}}) do axes[#axes + 1] = {action = device_commands["T_EO_AXE_"..t[1]], cockpit_device_id = devices["TOUCHES"], name = _(t[2])} end
+		res.axisCommands = axes
+	elseif not clavier then
 		for i, a in ipairs(res.axisCommands) do a.features = nil end
 		for nom, titre in pairs({iCommandWheelBrake = "Freins", iCommandLeftWheelBrake = "Frein gauche", iCommandRightWheelBrake = "Frein droit"}) do
 			if env[nom] then res.axisCommands[#res.axisCommands + 1] = {action = env[nom], name = _(titre)} end

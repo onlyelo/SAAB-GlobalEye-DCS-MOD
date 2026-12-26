@@ -1,6 +1,7 @@
 -- Passerelle du mod GlobalEye (GlobalEye_FR) : donne à notre radar la position des véhicules et des navires de la mission.
 -- Fichier du projet GLOBALEYE-DCS (outils/passerelle), posé dans Saved Games\DCS\Scripts\Hooks. Le supprimer suffit à tout retirer.
 -- Pose aussi la tache du laser de la boule là où le mod le demande (GEL1|code|x|altitude|z, port 10317), et l'enlève dès qu'il ne demande plus rien.
+-- Met aussi le profil de touches qui va avec la place occupée (GEI1|place, 0 et 1 à l'avant) : « GlobalEye_FR » ou « GlobalEye_FR_ARRIERE ».
 -- N'agit que si le joueur est dans un GlobalEye_FR et si le serveur permet d'exporter les objets. Envoie une fois par seconde, à ce PC seulement
 -- (127.0.0.1), du texte lu par Systems/capteurs_passerelle.lua : GEP1|n° d'envoi|partie|parties|id,nature,x,z,altitude,ami,nom;...
 local ADRESSE, PORT, PORTEE, MAX = "127.0.0.1", 10318, 370000, 300
@@ -17,7 +18,7 @@ local function envoyer()
 		local n = o.Type and o.Type.level1 -- 2 sol, 3 navire
 		if (n == 2 or n == 3) and o.Position then
 			local d = (o.Position.x - x) ^ 2 + (o.Position.z - z) ^ 2
-			if d < PORTEE ^ 2 then l[#l + 1] = {d = d, t = string.format("%d,%d,%.0f,%.0f,%.0f,%d,%s", id, n == 3 and 2 or 3, o.Position.x, o.Position.z, o.Position.y,
+			if d < PORTEE ^ 2 then l[#l + 1] = {d = d, t = string.format("%d,%d,%.1f,%.1f,%.0f,%d,%s", id, n == 3 and 2 or 3, o.Position.x, o.Position.z, o.Position.y,
 				o.CoalitionID == moi.CoalitionID and 1 or 0, tostring(o.Name):gsub("[,;|%c]", " "):sub(1, 24))} end
 		end
 	end
@@ -43,6 +44,7 @@ if s and s.code == %d then s.tache:setPoint(p) return "1" end
 if s then s.tache:destroy() end
 GLOBALEYE_LASER = {code = %d, tache = Spot.createLaser(u, {x = 0, y = -1.5, z = 0}, p, %d)}
 return GLOBALEYE_LASER.tache and "1" or "0"]], "if GLOBALEYE_LASER then GLOBALEYE_LASER.tache:destroy() GLOBALEYE_LASER = nil end return \"1\""
+local place, place_t, verif, etat_touches = nil, 0, 0, nil -- place occupée, reçue avec les messages du laser
 local ecoute, demande, recue, posee, fait, moi_nom, etat_laser = nil, nil, 0, false, 0, nil, nil
 local function mission(code) -- dans les scripts de la mission ; ne répond que chez l'hôte ou en solo
 	local bon, r = pcall(net.dostring_in, "scripting", code)
@@ -61,9 +63,11 @@ local function laser(t)
 	for _ = 1, 10 do
 		local m = ecoute:receive()
 		if not m then break end
-		recue = t
 		local c, x, y, z = m:match("^GEL1|(1[1-7][1-8][1-8])|(%-?%d+%.%d)|(%-?%d+%.%d)|(%-?%d+%.%d)$")
+		if m:find("^GEL1") then recue = t end
 		if c then demande = {tonumber(c), tonumber(x), tonumber(y), tonumber(z)} elseif m == "GEL1|0" then demande = nil end
+		local p = m:match("^GEI1|([0-6])$")
+		if p then p = tonumber(p) if p ~= place then verif = 0 end place, place_t = p, t end
 	end
 	if demande and t - recue > 1.5 then demande = nil end
 	if not demande then
@@ -81,6 +85,45 @@ local function laser(t)
 	end
 end
 
+-- Profils de touches : DCS empile des calques ; on remplace celui de l'avion par celui de la place, et rien d'autre. Menu de réglages ouvert : pas de calque de l'avion, on attend.
+local AVANT, ARRIERE = "GlobalEye_FR", "GlobalEye_FR_ARRIERE"
+local function dire_touches(t) if etat_touches ~= t then etat_touches = t log.write("GLOBALEYE", log.INFO, "touches : "..t) end end
+local function profil_menu(nom) pcall(function() local f = setCustomInputProfileName or require("GameMenu").setCustomInputProfileName f(nom) end) end -- page ouverte par « Régler les commandes »
+local pret, fait_ici, refaire = false, {}, false -- réglages du joueur lus ; calques faits par nous ; réglages peut-être changés depuis
+local function profil(voulu)
+	local Input, Donnees = require("Input"), require("Input.Data")
+	local marque = Donnees.getUnitMarker()
+	local pile, rang = Input.getLayerStack(), nil
+	for i, nom in ipairs(pile) do if nom == marque..AVANT or nom == marque..ARRIERE then rang = i end end
+	if not rang then refaire = true return dire_touches("calque de l'avion absent, on attend") end
+	if pile[rang] == marque..voulu and not (refaire and fait_ici[voulu]) then refaire = false return true end
+	local charge = false
+	for _, nom in ipairs(Input.getLoadedLayers()) do charge = charge or nom == marque..voulu end
+	if not charge or voulu == ARRIERE and (refaire or not fait_ici[voulu]) then
+		local chemin = (DCS.getInputProfiles() or {})[voulu]
+		if type(chemin) == "table" then chemin = chemin.path or chemin[2] or chemin[1] end
+		if type(chemin) ~= "string" then return dire_touches("profil "..voulu.." introuvable") end
+		if not pret then Donnees.initialize(require("lfs").writedir().."Config/Input/", "./Config/Input/") pret = true end -- comme Scripts/Input/LoadInput.lua ; sans cela, calque vide
+		if fait_ici[voulu] then Donnees.unloadProfile(fait_ici[voulu]) end -- relit les réglages du joueur
+		require("Input.Loader").createUnitLayer(voulu, chemin)
+		fait_ici[voulu] = Donnees.getProfileNameByUnitName(voulu) or voulu
+	end
+	refaire = false
+	pile[rang] = marque..voulu
+	Input.setLayerStack(pile)
+	profil_menu(voulu)
+	local n = 0
+	pcall(function() n = #Donnees.getProfileKeyCommands(fait_ici[voulu] or voulu) end)
+	dire_touches((voulu == ARRIERE and "profil arrière" or "profil avant")..(n > 0 and ", "..n.." commandes" or ""))
+	return true
+end
+local function touches(t)
+	if not place or t < verif then return end
+	verif = t + 0.5
+	if t - place_t > 5 then place = nil return end -- plus dans l'avion
+	profil(place >= 2 and ARRIERE or AVANT)
+end
+
 local rappels = {}
 function rappels.onSimulationFrame()
 	local t = DCS.getRealTime()
@@ -88,6 +131,8 @@ function rappels.onSimulationFrame()
 		local bon, e = pcall(laser, t)
 		if not bon then dire_laser("erreur, arrêt : "..tostring(e)) ecoute:close() ecoute = nil end
 	end
+	local bon, e = pcall(touches, t)
+	if not bon then dire_touches("erreur : "..tostring(e)) place = nil end
 	if t < prochain then return end
 	prochain = t + 1
 	if not prise then return end
@@ -100,5 +145,5 @@ function rappels.onSimulationStart()
 	demande, posee, moi_nom, etat_laser = nil, false, nil, nil
 	if not ecoute and ok then ecoute = socket.udp() if ecoute then ecoute:settimeout(0) if not ecoute:setsockname(ADRESSE, PORT_LASER) then ecoute:close() ecoute = nil end end end
 end
-function rappels.onSimulationStop() if ecoute then ecoute:close() ecoute = nil end if prise then prise:close() prise = nil end end
+function rappels.onSimulationStop() place, etat_touches, refaire = nil, nil, true profil_menu(nil) if ecoute then ecoute:close() ecoute = nil end if prise then prise:close() prise = nil end end
 DCS.setUserCallbacks(rappels)

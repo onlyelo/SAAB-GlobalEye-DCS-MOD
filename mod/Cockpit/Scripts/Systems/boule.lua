@@ -1,19 +1,21 @@
 -- Système BOULE : tourne la boule optronique du modèle (sous l'avion) vers ce que visent les postes arrière.
--- La direction vient de Systems/mission.lua, comptée depuis l'horizon et le nord de la grille (TUR_CAP, TUR_SITE_FIN) ; ici elle est lissée,
--- puis ramenée dans les axes de l'avion à chaque pas : la boule reste pointée sur sa cible quand l'avion bouge.
+-- Systems/mission.lua donne le point du monde regardé et sa vitesse (TUR_TENU, TUR_B*), ou une direction quand elle regarde le ciel (TUR_CAP, TUR_SITE_FIN).
+-- La visée est recalculée ici à chaque pas, depuis la vraie place de l'avion : le mouvement de l'avion ne fait donc pas trembler l'image.
+-- Quand le point change (piste corrigée par un capteur, main, nouvelle cible), l'image y glisse au lieu de sauter. MB_VUE_* : direction réellement montrée, pour les repères (operateurs.lua).
 -- Oriente aussi le miroir qui fait l'image des postes (camera_boule.lua, MB_*) et allume les miroirs du jeu (commande 1625, sans état lisible : suivi ici) :
 -- au poste si sa page EO TURRET est affichée, ou la caméra à côté du radar du sol, et la tourelle en marche ; devant si la caméra de la VTH est demandée (S_CAMERA). Propre à chaque joueur, jamais partagé.
-local dt = 0.02
+local dt = 0.01
 make_default_activity(dt)
 dofile(LockOn_Options.script_path.."camera_boule.lua")
 local rad, deg, sin, cos = math.rad, math.deg, math.sin, math.cos
-local LISSAGE = 0.15 -- secondes
-local AVANCE = 0.1 -- secondes : la direction voulue n'arrive que cinq fois par seconde, elle a donc 0,1 s de retard en moyenne
+local LISSAGE = {main = 0.12, piste = 0.7, zoom = 0.12, glisse = 0.18} -- secondes ; glisse : écart de plus d'un quart de l'image
+local ALLURE = 60 -- degrés par seconde au plus
 local capteurs = get_base_data()
 local P = setmetatable({}, {__index = function(t, k) local p = get_param_handle(k) rawset(t, k, p) return p end})
 local function lire(k) return tonumber(P[k]:get()) or 0 end
 local function ecart(a) return (a + 180) % 360 - 180 end
-local cap, site, champ, vcap, vsite = nil, 0, 40, 0, 0
+local cap, site, champ, ecap, esite, point = nil, 0, 40, 0, 0, nil -- montré ; reste de glissade ; point visé
+local function vers(p, x, y, z) local a, b = p.x - x, p.z - z return deg(math.atan2(b, a)), deg(math.atan2(p.y - y, math.max(1, math.sqrt(a * a + b * b)))) end
 
 local allumee, assis, attente = {}, nil, 0 -- le jeu garde un état allumé ou éteint par place, et l'image se fige quand c'est éteint
 local function allumer(place)
@@ -34,13 +36,31 @@ function update()
 	local c, s = lire("TUR_CAP"), lire("TUR_SITE_FIN")
 	if lire("TUR_MODE") < 1.5 then c, s = 360 - deg(capteurs.getHeading()), 0 end -- arrêtée : droit devant
 	if not cap then cap, site = c, s end
-	local k = dt / LISSAGE
-	if lire("TUR_MODE") > 1.5 and lire("ORD_TUR_AZ") == 0 and lire("ORD_TUR_SITE") == 0 then -- suivi ou point gardé : sans retard sur une cible qui défile
-		local e, f = ecart(c - cap), s - site
-		vcap, vsite = vcap + 25 * e * dt, vsite + 25 * f * dt
-		cap, site = cap + (vcap + 10 * e) * dt, site + (vsite + 10 * f) * dt
-	else vcap, vsite, cap, site = 0, 0, cap + ecart(c - cap) * k, site + (s - site) * k end
-	local g, e = rad(cap + vcap * AVANCE) + capteurs.getHeading(), rad(site + vsite * AVANCE)
+	local vise = math.max(0.5, lire("TUR_CHAMP"))
+	if lire("TUR_MODE") > 1.5 and lire("TUR_TENU") > 0.5 then
+		local x, y, z = capteurs.getSelfCoordinates()
+		local bx, by, bz = lire("TUR_BX"), lire("TUR_BY"), lire("TUR_BZ")
+		if not point then point = {x = bx, y = by, z = bz} c, s = vers(point, x, y, z) ecap, esite = ecart(cap - c), site - s
+		else
+			point.x, point.z = point.x + lire("TUR_BVX") * dt, point.z + lire("TUR_BVZ") * dt
+			c, s = vers(point, x, y, z)
+			if bx ~= point.bx or by ~= point.by or bz ~= point.bz then -- nouvelle valeur : l'écart devient une glissade
+				local a, b = c, s
+				point.x, point.y, point.z = bx, by, bz
+				c, s = vers(point, x, y, z)
+				ecap, esite = ecart(ecap + a - c), esite + b - s
+			end
+		end
+		point.bx, point.by, point.bz = bx, by, bz
+		local loin = math.max(math.abs(ecap) * cos(rad(s)), math.abs(esite))
+		local tau = loin > 0.25 * champ and LISSAGE.glisse or lire("TUR_PISTE") > 0 and LISSAGE.piste or LISSAGE.main
+		local r = math.min(1, dt / tau, loin > 0 and ALLURE * dt / loin or 1)
+		ecap, esite = ecap * (1 - r), esite * (1 - r)
+		cap, site = c + ecap, s + esite
+	else point = nil cap, site = cap + ecart(c - cap) * dt / LISSAGE.main, site + (s - site) * dt / LISSAGE.main end
+	local g, e = rad(cap) + capteurs.getHeading(), rad(site)
+	P.MB_VUE_AZ:set(ecart(deg(g))) P.MB_VUE_SITE:set(site)
+	P.MB_CALE:set(point and math.max(math.abs(ecap) * cos(e), math.abs(esite)) < 0.3 * champ and 1 or 0)
 	local q, r = capteurs.getPitch(), capteurs.getRoll()
 	local a, d, h = en_avion(cos(e) * cos(g), cos(e) * sin(g), sin(e), q, r)
 	local az, el = deg(math.atan2(d, a)), deg(math.asin(math.max(-1, math.min(1, h))))
@@ -48,7 +68,8 @@ function update()
 	set_aircraft_draw_argument_value(1702, -az / 180)
 	set_aircraft_draw_argument_value(1703, math.max(-1, el < 0 and -el / 90 or -el / 20))
 	-- bras de la caméra : azimut positif à gauche, site positif vers le bas, longueur selon le champ
-	champ = champ * (math.max(0.5, lire("TUR_CHAMP")) / champ) ^ k -- zoom progressif
+	champ = champ * (vise / champ) ^ (dt / LISSAGE.zoom) -- zoom progressif
+	P.MB_CHAMP:set(champ)
 	local long = CAMERA_BOULE.longueur(champ)
 	P.MB_LONG:set(long)
 	d, h = d - CAMERA_BOULE.oeil.gauche / (long * CAMERA_BOULE.bras), h + CAMERA_BOULE.oeil.haut / (long * CAMERA_BOULE.bras) -- l'œil n'est pas au départ du bras

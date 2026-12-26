@@ -50,7 +50,7 @@ local avion = {
 	M_empty = 26000, M_nominal = 36000, M_max = 45132, M_fuel_max = 19000,
 	H_max = 15545, range = 12000, average_fuel_consumption = 0.45,
 	V_opt = 230, V_take_off = 70, V_land = 64, CAS_min = 58,
-	V_max_sea_level = 170, V_max_h = 255, Mach_max = 0.88, Vy_max = 18,
+	V_max_sea_level = 170, V_max_h = 236, Mach_max = 0.80, Vy_max = 18,
 	Ny_min = 0.0, Ny_max = 2.5, Ny_max_e = 2.0, bank_angle_max = 35, AOA_take_off = 0.14,
 	flaps_maneuver = 0.5,
 	thrust_sum_max = 13700, thrust_sum_ab = 13700, engines_count = 2,

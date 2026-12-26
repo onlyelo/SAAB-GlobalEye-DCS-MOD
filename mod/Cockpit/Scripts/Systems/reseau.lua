@@ -36,7 +36,7 @@ local function ouvrir()
 end
 local function ecrire(v)
 	if type(v) == "string" then return "~"..v:gsub("[;|\r\n]", " "):sub(1, 40) end
-	return string.format("%.6g", v)
+	return string.format("%.8g", v)
 end
 local function lire_valeur(t)
 	if t:sub(1, 1) == "~" then return t:sub(2, 41) end

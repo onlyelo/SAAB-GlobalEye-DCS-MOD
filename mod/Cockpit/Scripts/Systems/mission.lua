@@ -279,10 +279,9 @@ local function reconnaitre(p)
 	p.src[16] = t
 	if p.nom then return 100 end
 	local d = math.max(1, tourelle.dist)
-	local champs = TOURELLE.champs
 	local taille = deg(math.atan(TOURELLE.tailles[p.cat] / d)) * 936 -- 936 : largeur de l'image en pixels
-	if d > TOURELLE.portee_identification or taille / champs[#champs] < TOURELLE.pixels then return -2 end
-	if taille / champs[tourelle.rang] < TOURELLE.pixels then return -1 end
+	if d > TOURELLE.portee_identification or taille / TOURELLE.champ_min < TOURELLE.pixels then return -2 end
+	if taille / tourelle.champ < TOURELLE.pixels then return -1 end
 	if not degage(moi, p) then return 0 end
 	p.vue = (p.vue or 0) + PAS
 	if p.vue >= TOURELLE.duree then p.nom = propre(p.vrai_nom) return 100 end
@@ -304,14 +303,25 @@ local function laser(marche)
 	passerelle.eclairer(vu, valeur("ORD_LAS_CODE"))
 	publier("LAS_ETAT", etat)
 end
+-- vingt fois par seconde : visée et zoom, pour une caméra sans à-coups
+local function mener(marche, dt, t)
+	if marche then
+		tourelle.maj(dt, t, moi, {az = valeur("ORD_TUR_AZ"), site = valeur("ORD_TUR_SITE"), zoom = valeur("ORD_TUR_ZOOMER"), piste = valeur("ORD_TUR_PISTE")}, pistes, sol)
+	else tourelle.arreter() end
+	publier("TUR_CAP", (moi.cap + tourelle.az) % 360) publier("TUR_SITE_FIN", tourelle.site) publier("TUR_AZ_FIN", tourelle.az) -- sans arrondi, pour Systems/boule.lua et les repères sur l'image
+	publier("TUR_CHAMP", tourelle.champ) publier("TUR_MODE", tourelle.mode) publier("TUR_PISTE", tourelle.piste)
+	-- point du monde regardé et sa vitesse : la boule le vise elle-même, à chaque image
+	local v = tourelle.vise
+	if v then publier("TUR_BX", v.x) publier("TUR_BZ", v.z) publier("TUR_BY", v.alt) publier("TUR_BVX", v.vx) publier("TUR_BVZ", v.vz) end
+	publier("TUR_TENU", v and 1 or 0)
+end
 local function pointer(marche)
 	local vers, verrou = ordre("ORD_TUR_POINT"), ordre("ORD_TUR_VERROU")
 	local zoom, appuis = ordre("ORD_TUR_ZOOM")
-	if not marche then tourelle.arreter()
-	else
+	if marche then
 		local p = tourelle.piste > 0 and pistes.par_numero(tourelle.piste)
 		local u = p and p.unite and passerelle.unite(p.unite)
-		if u and distance(u, moi) < TOURELLE.portee_identification and degage(moi, u) then p.x, p.z, p.alt, p.vx, p.vz, p.va, p.t = u.x, u.z, u.alt, u.vx, u.vz, 0, u.t end -- l'image la montre : suivi sans attendre le radar
+		if u and distance(u, moi) < TOURELLE.portee_identification and degage(moi, u) then p.x, p.z, p.alt, p.vx, p.vz, p.va, p.t = u.x, u.z, u.alt, u.vx, u.vz, 0, u.t p.vue_exacte = u elseif p then p.vue_exacte = nil end -- l'image la montre : suivi sans attendre le radar
 		if vers then -- point désigné sur une carte : est et nord vrais depuis l'avion, ramenés dans la grille du jeu
 			local est, nord, c, s = valeur("ORD_TUR_PX"), valeur("ORD_TUR_PY"), math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence))
 			local x, z = moi.x + est * s + nord * c, moi.z + est * c - nord * s
@@ -320,19 +330,15 @@ local function pointer(marche)
 		-- caméra menée par l'écran du radar : le champ se règle tout seul sur la largeur de sol voulue
 		local poste, large = valeur("ORD_TUR_SUIVI"), valeur("ORD_TUR_LARGE")
 		if poste > 0 and large > 0 and valeur("EOP"..poste.."_CAM") > 0.5 and tourelle.dist > 1 then
-			local voulu, mieux = deg(2 * math.atan(large / 2 / tourelle.dist)), 1e9
-			for k, c in ipairs(TOURELLE.champs) do local e = math.abs(math.log(c / voulu)) if e < mieux then tourelle.rang, mieux = k, e end end
+			tourelle.regler(deg(2 * math.atan(large / 2 / tourelle.dist)))
 		end
-		if zoom then for _ = 1, math.min(9, appuis) do tourelle.zoom(zoom) end end
-		tourelle.maj(PAS, t, moi, {az = valeur("ORD_TUR_AZ"), site = valeur("ORD_TUR_SITE"), piste = valeur("ORD_TUR_PISTE")}, pistes, sol)
+		if zoom then tourelle.zoom((zoom > 0 and 1 or -1) * math.min(20, appuis)) end
 	end
 	laser(marche)
 	for k = 1, pistes.MAX do local p = pistes.cases[k] if p then p.suivie = p.num == tourelle.piste end end
 	local vue = tourelle.piste > 0 and pistes.par_numero(tourelle.piste)
 	publier("TUR_IDENT", marche and tourelle.mode == 3 and reconnaitre(vue) or 0)
-	publier("TUR_CAP", (moi.cap + tourelle.az) % 360) publier("TUR_SITE_FIN", tourelle.site) publier("TUR_AZ_FIN", tourelle.az) -- sans arrondi, pour Systems/boule.lua et les repères sur l'image
 	publier("TUR_AZ", arrondi(tourelle.az * 10) / 10) publier("TUR_SITE", arrondi(tourelle.site * 10) / 10)
-	publier("TUR_CHAMP", TOURELLE.champs[tourelle.rang]) publier("TUR_MODE", tourelle.mode) publier("TUR_PISTE", tourelle.piste)
 	publier("TUR_DIST", arrondi(tourelle.dist / NM * 10) / 10)
 	publier("TUR_VU", tourelle.point and 1 or 0) if tourelle.point then publier("TUR_GX", arrondi(tourelle.point.x)) publier("TUR_GZ", arrondi(tourelle.point.z)) end -- point du sol sous la croix, grille du jeu
 	local g = tourelle.point and lo_to_geo_coords(tourelle.point.x, tourelle.point.z)
@@ -455,9 +461,12 @@ end
 
 -- ---------------------------------------------------------------- boucle
 local attente, journal, premier = 0, 0, true
-local function situer()
+local function placer()
 	moi.x, moi.alt, moi.z = capteurs.getSelfCoordinates()
 	moi.cap = (360 - deg(capteurs.getHeading())) % 360
+end
+local function situer()
+	placer()
 	moi.tangage, moi.roulis = capteurs.getPitch and deg(capteurs.getPitch()) or 0, capteurs.getRoll and deg(capteurs.getRoll()) or 0
 	-- angle entre le nord de la grille et le nord vrai, ici
 	local a, b = lo_to_geo_coords(moi.x, moi.z), lo_to_geo_coords(moi.x + 2000, moi.z)
@@ -468,16 +477,16 @@ function sur_commande(nom, v)
 end
 function sur_temps(dt)
 	attente = attente + dt
-	if attente < PAS - 0.001 then return end
+	local alim = valeur("MISSION_ALIM") > 0.5
+	if alim then passerelle.maj(t + attente) end
+	if attente < PAS - 0.001 then placer() mener(alim and lire("OPTRONIQUE_MISSION") > 0.5, dt, t + attente) return end
 	attente = 0
 	t = t + PAS
 	situer()
-	local alim = valeur("MISSION_ALIM") > 0.5
 	local radar = alim and lire("RADAR_MISSION") > 0.5
 	publier("CAPTEURS_MARCHE", alim and (radar or l16.etat == 2) and 1 or 0)
 	if alim then
 		source.maj(t, moi)
-		passerelle.maj(t)
 		pistes.regard = tourelle.point
 		pistes.vieillir(t, moi)
 	else pistes.vider() end
@@ -485,7 +494,8 @@ function sur_temps(dt)
 	liaison(alim)
 	identifier(radar)
 	ecouter(alim and lire("AUTOPROTECTION") > 0.5)
-	pointer(alim and lire("OPTRONIQUE_MISSION") > 0.5)
+	local boule = alim and lire("OPTRONIQUE_MISSION") > 0.5
+	pointer(boule) mener(boule, dt, t)
 	photographier(radar and mode_radar() ~= 1)
 	eventail(radar and mode_radar() ~= 1)
 	montrer()

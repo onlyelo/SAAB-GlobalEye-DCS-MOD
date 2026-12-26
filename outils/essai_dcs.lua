@@ -121,7 +121,7 @@ do
 	dofile(creators[devices.BOULE][2]) post_initialize() creators[devices.BOULE] = nil
 	local h = get_param_handle
 	local function voir(titre, lu, attendu) n.essais_boule = (n.essais_boule or 0) + 1 if math.abs(lu - attendu) > 0.01 then faute("boule :", titre, lu, "au lieu de", attendu) end end
-	local function viser(cap, site) h("TUR_MODE"):set(2) h("TUR_CAP"):set(cap) h("TUR_SITE_FIN"):set(site) h("TUR_CHAMP"):set(2) for _ = 1, 200 do update() end end
+	local function viser(cap, site) h("TUR_MODE"):set(2) h("TUR_CAP"):set(cap) h("TUR_SITE_FIN"):set(site) h("TUR_CHAMP"):set(2) for _ = 1, 400 do update() end end
 	viser(30, 0) voir("droit devant", dessin[1702], 0) voir("a l'horizon", dessin[1703], 0)
 	viser(120, -45) voir("a droite", dessin[1702], -0.5) voir("vers le bas", dessin[1703], 0.5)
 	r = 10 viser(120, 0) voir("incline a droite", dessin[1703], -0.5) r, q = 0, 10 viser(30, 0) voir("cabre", dessin[1703], 10 / 90)
@@ -134,7 +134,7 @@ do
 	get_player_crew_index = function() return siege end
 	dispatch_action = function(_, c) if c == 1625 then miroir[siege] = not miroir[siege] end end
 	local function etat(titre, s, attendu)
-		siege = s for _ = 1, 30 do update() end
+		siege = s for _ = 1, 60 do update() end
 		voir(titre..", miroirs", miroir[s] and 1 or 0, attendu) voir(titre..", image", h("MB_IMAGE"):get(), s >= 2 and attendu or 0)
 	end
 	h("S_CAMERA"):set(0) h("PAGE_OP4"):set(4) etat("place du pilote", 0, 0) etat("poste 4", 5, 1) etat("retour devant", 0, 0) etat("deuxieme visite", 5, 1)

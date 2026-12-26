@@ -12,15 +12,17 @@ function S.lire(m, t)
 	envoi, parties = tonumber(envoi), tonumber(parties)
 	if parties < 1 or parties > 10 then return end
 	if lots.envoi ~= envoi then lots = {envoi = envoi, n = 0, vus = {}} end
-	for id, cat, x, z, alt, ami, nom in corps:gmatch("(%d+),([23]),(%-?%d+),(%-?%d+),(%-?%d+),([01]),([^,;|]*)") do
+	for id, cat, x, z, alt, ami, nom in corps:gmatch("(%d+),([23]),(%-?[%d%.]+),(%-?[%d%.]+),(%-?%d+),([01]),([^,;|]*)") do
 		id, x, z = tonumber(id), tonumber(x), tonumber(z)
 		local u = unites[id]
-		if not u then u = {id = id, v = 0, vx = 0, vz = 0, x = x, z = z, t0 = t} unites[id] = u end
-		if t - u.t0 >= 3 then -- vitesse sur 3 s au moins : les positions sont au mètre
-			u.vx, u.vz = (x - (u.x0 or x)) / (t - u.t0), (z - (u.z0 or z)) / (t - u.t0)
+		if not x or not z then return end
+		if not u then u = {id = id, v = 0, vx = 0, vz = 0, x0 = x, z0 = z, t0 = t, n = 0} unites[id] = u end
+		if t - u.t0 >= 0.9 then -- vitesse adoucie, d'un envoi au suivant ; un véhicule arrêté l'est vraiment
+			local a, vx, vz = u.n < 1 and 1 or 0.5, (x - u.x0) / (t - u.t0), (z - u.z0) / (t - u.t0)
+			if vx * vx + vz * vz < 0.1 then u.vx, u.vz = 0, 0 else u.vx, u.vz = u.vx + a * (vx - u.vx), u.vz + a * (vz - u.vz) end
 			u.v = math.sqrt(u.vx ^ 2 + u.vz ^ 2)
-			u.x0, u.z0, u.t0 = x, z, t
-		elseif not u.x0 then u.x0, u.z0 = x, z end
+			u.x0, u.z0, u.t0, u.n = x, z, t, u.n + 1
+		end
 		u.cat, u.x, u.z, u.alt, u.ami, u.nom, u.t = tonumber(cat), x, z, tonumber(alt), ami == "1", nom, t
 	end
 	if not lots.vus[partie] then lots.vus[partie], lots.n = true, lots.n + 1 end

@@ -6,7 +6,7 @@ enum { LAT_RIEN, LAT_ROLL, LAT_HDG, LAT_NAV, LAT_LOC };
 enum { VER_RIEN, VER_PIT, VER_ALT, VER_VS, VER_FLC, VER_ALTS, VER_VNAV, VER_GS, VER_TO, VER_GA };
 struct Pilote {
 	bool ap = false, at = false, fd1 = false, fd2 = false; int lat = 0, ver = 0; bool arme_nav = false, arme_loc = false, arme_gs = false, demi = false;
-	double cap = 0, vit = 250, mach = 0.8, alt = 5000, vs = 0, crs1 = 0, crs2 = 0; bool en_mach = false, vit_man = true;
+	double cap = 0, vit = 250, mach = 0.76, alt = 5000, vs = 0, crs1 = 0, crs2 = 0; bool en_mach = false, vit_man = true;
 	double assiette = 0, gite = 0, i_prof = 0, i_gau = 0, tang_cde = 0, gite_cde = 0, pente_cde = 0, fd_t = 0, fd_r = 0;
 	double pot = 0, vdot = 0, v_av = -1, alt_tenue = 0; bool at_poussee = false; double qnh = 1013.25, qnh_mer = 1013.25; bool std = false; double minima = 200, mda = 500; bool minima_baro = false;
 	double cap_mag = 0, alt_baro = 0, vs_f = 0; double coupure_t = -9;
@@ -29,13 +29,13 @@ inline void vitesse_fms() {
 	if (A.cran > 0 || A.volets > 2) { P.en_mach = false; P.vit = round(LIRE("S_VREF") + marge[std::min(std::max(A.cran, 0), 3)]); return; }
 	if (P.alt_baro < 10000 || (P.alt_baro < 11500 && P.vs_f < -300)) { P.en_mach = false; P.vit = 250; return; }
 	double m = 300 / KT / 340.294, qc = 101325 * (pow(1 + 0.2 * m * m, 3.5) - 1), mach = sqrt(5 * (pow(qc / e.p + 1, 2 / 7.0) - 1));   // Mach que feraient 300 kt ici
-	P.en_mach = mach > (P.en_mach ? 0.79 : 0.80); if (P.en_mach) P.mach = 0.80; else P.vit = 300;
+	P.en_mach = mach > (P.en_mach ? 0.75 : 0.76); if (P.en_mach) P.mach = 0.76; else P.vit = 300;
 }
 inline void boutons_pilote() {
 	Etat& e = A.e; double cas = e.cas * KT;
 	int c;
-	if ((c = CRANS("PA_SPD"))) { P.vit_man = true; if (P.en_mach) P.mach = borner(P.mach + c * 0.005, 0.4, 0.88); else P.vit = borner(P.vit + c, 100, 340); }
-	if (APPUI("PA_SPD_APPUI")) { P.vit_man = true; P.en_mach = !P.en_mach; if (P.en_mach) P.mach = borner(round(e.mach * 200) / 200, 0.4, 0.88); else P.vit = borner(round(cas), 100, 340); }
+	if ((c = CRANS("PA_SPD"))) { P.vit_man = true; if (P.en_mach) P.mach = borner(P.mach + c * 0.005, 0.4, 0.83); else P.vit = borner(P.vit + c, 100, 340); }
+	if (APPUI("PA_SPD_APPUI")) { P.vit_man = true; P.en_mach = !P.en_mach; if (P.en_mach) P.mach = borner(round(e.mach * 200) / 200, 0.4, 0.83); else P.vit = borner(round(cas), 100, 340); }
 	if ((c = CRANS("PA_HDG"))) P.cap = angle360(P.cap + c);
 	if (APPUI("PA_HDG_APPUI")) P.cap = round(P.cap_mag);
 	if ((c = CRANS("PA_ALT"))) P.alt = borner(P.alt + c * 100, 0, 51000);
@@ -75,7 +75,7 @@ inline void boutons_pilote() {
 	if ((APPUI("VOLANT_G_SYNC") + APPUI("VOLANT_D_SYNC")) && cds) {
 		if (P.lat == LAT_ROLL) P.gite = fabs(e.gite) < 3 ? 0 : borner(e.gite, -30, 30);
 		if (P.ver == VER_PIT) P.pente_cde = e.pente; else if (P.ver == VER_VS) P.vs = borner(round(P.vs_f * 60 / 100) * 100, -8000, 6000); else if (P.ver == VER_ALT || P.ver == VER_ALTS) { P.ver = VER_ALT; P.alt_tenue = P.alt_baro; }
-		else if (P.ver == VER_FLC || P.ver == VER_VNAV) { if (P.en_mach) P.mach = borner(round(e.mach * 200) / 200, 0.4, 0.88); else P.vit = borner(round(cas), 100, 340); }
+		else if (P.ver == VER_FLC || P.ver == VER_VNAV) { if (P.en_mach) P.mach = borner(round(e.mach * 200) / 200, 0.4, 0.83); else P.vit = borner(round(cas), 100, 340); }
 	}
 	// la commande de compensateur du volant change la consigne verticale quand le pilote auto tient l'avion
 	double tr = CDE("VOLANT_G_TRIM") + CDE("VOLANT_D_TRIM") - CDE("TRIM_STAB") + LIRE("ENT_TRIM_TANGAGE"); static double att = 0;

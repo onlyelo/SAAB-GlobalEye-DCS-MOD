@@ -340,7 +340,11 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - `%s` sur un paramètre numérique ou vide fait planter le jeu ; un texte tout en chiffres devient un nombre.
 - `device_commands` n'existe qu'après le chargement de `Systems/commun.lua`. Un fichier de touches appelé par `dofile` ne voit ni `folder`, ni `_`, ni les `iCommand…`.
 - Les vues enregistrées comptent à partir de 0 : `iCommandViewSnapView0` montre `SnapViews[1][1]`.
-- Zone de clic d'un bouton = échelle de son connecteur `PTR_` dans l'EDM (sans échelle : cube d'un mètre, tous les boutons se recouvrent). `outils/zones_clic.mjs` calcule les tailles, `exporter.py` les pose.
+- Zone de clic d'un bouton = échelle de son connecteur `PTR_` dans l'EDM (sans échelle : cube d'un mètre, tous les boutons se recouvrent). `outils/zones_clic.mjs` calcule les tailles, `exporter.py` les pose. Une boîte par pièce (3 dimensions, marge 3 mm, 1 cm au moins), réduite si elle mord sur la voisine : clics sur la voisine 7,6 % → 0,1 % (calcul).
+- Bouton ARRET / MARCHE / DEMARRAGE : deux `class_type.BTN` (un par clic), pas `BTN` + `TUMB` : le clic droit en `TUMB` ne coupait rien en jeu. L'APU part dès que le bouton quitte ARRET.
+- Profil de touches selon la place : le jeu n'en prévoit qu'un par avion. Le mod envoie `GEI1|place` à la passerelle, qui remplace le calque `Input` de l'avion (`GlobalEye_FR` ou `GlobalEye_FR_ARRIERE`). Contrôle hors jeu : `outils/essai/profils.lua` ; en jeu : ligne « touches : » du journal.
+- Numéros de commande (`command_defs.lua`) : jamais au-delà de 3999. Au-dessus, DCS transmet une valeur fausse (20,375 à l'appui, 20,25 au relâchement) : le relâchement passe pour un deuxième appui.
+- Créer un calque de touches depuis le Hook : appeler d'abord `Input.Data.initialize`, sinon le calque existe mais reste vide.
 - Portée du bras : variable `arm_length` (mètres) dans `clickable_defs.lua`. Sans elle, environ 1 m : les bords des consoles ne répondent pas. Ici 5.
 - `avSimpleRadar` ajoute une case `RADAR_CONTACT_xx` à chaque passage du faisceau, sans dire quel avion c'est ; `TIME` est l'âge de l'écho. Les gisements de `avSimpleRWR` sont inversés (`ECOUTE_JEU.sens = -1`).
 - `Terrain` n'est pas une variable du jeu : `require("terrain")` dans chaque fichier.

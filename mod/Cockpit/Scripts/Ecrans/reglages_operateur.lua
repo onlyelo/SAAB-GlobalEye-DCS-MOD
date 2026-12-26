@@ -12,6 +12,7 @@ OP = {
 	sol = 388, sol_l = 481.75, sol_y = 450, eventail_x = 506, carre_x = 412, glisse = 94,
 	colonne = {x = 998, l = 340},      -- caméra, piste et liste à côté du radar
 	en_main = 520,                     -- caméra prise en main : largeur de son cadre
+	camera_douce = 0.08, -- vitesse au début d'un appui, ou touche lente : part de la vitesse entière
 	champs_camera = {120, 300, 800, 2000}, -- caméra à côté du radar : largeurs de sol, en mètres (touche O)
 	plan = 66,                         -- petit plan sur cette image : rayon
 	lignes = 10, points = 8,           -- lignes de la liste, points de la route

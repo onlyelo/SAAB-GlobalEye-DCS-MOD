@@ -273,8 +273,8 @@ elif QUOI == 'cockpit':
     # zones de clic : place et taille calculees par outils/zones_clic.mjs, pour qu'aucune zone n'en cache une autre
     ptr = [o for o in garde if o.name.startswith('PTR_')]
     for o in ptr:
-        x, y, z, c = ZONES[o.name[4:]]; q = o.matrix_world.to_3x3().normalized().to_quaternion()
-        o.matrix_world = Matrix.LocRotScale((x - OEIL[0], y - OEIL[1], z - OEIL[2]), q, (c, c, c))
+        x, y, z, *c = ZONES[o.name[4:]]; q = o.matrix_world.to_3x3().normalized().to_quaternion()
+        o.matrix_world = Matrix.LocRotScale((x - OEIL[0], y - OEIL[1], z - OEIL[2]), q, c)
     garde += tablettes.zones(C['Export'], OEIL)
     print('ZONES', len(ptr))
     bpy.context.view_layer.update()

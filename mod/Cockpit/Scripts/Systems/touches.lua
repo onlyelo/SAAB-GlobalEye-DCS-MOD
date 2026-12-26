@@ -203,8 +203,12 @@ end
 -- Cartes (pages 1, 2 et 5) : Z Q S D déplacent le curseur, A E changent la portée, T piste suivante, F y envoie la caméra. Page 2 : R écran du radar du sol, C son mode, V image fine. Écoute (page 3) : T et F seulement.
 local SUR_CARTE = {[3] = 3, [10] = 10, [11] = 2, [12] = 1, [22] = 22, [27] = 27, [28] = 28, [29] = 29, [30] = 30, [31] = 31, [32] = 32, [33] = 33, [34] = 34, [35] = 35, [36] = 36, [37] = 37, [39] = 39, [40] = 40}
 -- Page tourelle affichée : les touches de vol servent à la caméra (Z Q S D bouger, A E zoomer, R changer de voie, C petite image, V échanger, T piste suivante, F suivre la piste). Ailleurs, elles gardent leur rôle.
-local EO, tenues, poste_eo = {T_FREIN = {0, 1}, T_EO_BAS = {0, -1}, T_PA = {-1, 0}, T_EO_DROITE = {1, 0}, T_EO_ZOOM_PLUS = 11, T_EO_ZOOM_MOINS = 12, T_EO_VOIE = 22, T_EO_INCRUSTER = 27, T_EO_ECHANGER = 28, T_LACET = 29, T_EO_PISTE = 3, T_VOLETS_PLUS = 10, T_AEROFREINS = 31, T_TRAIN = 32, T_EO_FOND = 33, T_EO_CAMERA = 34, T_EO_CHAMP = 35, T_EO_MAIN = 36, T_EO_PRENDRE = 37, T_ECLAIRAGE = 40, T_PHARES = 39}, {}, nil
+local EO, tenues, poste_eo = {T_FREIN = {0, 1}, T_EO_BAS = {0, -1}, T_PA = {-1, 0}, T_EO_DROITE = {1, 0}, T_EO_ZOOM_PLUS = 11, T_EO_ZOOM_MOINS = 12, T_EO_VOIE = 22, T_EO_INCRUSTER = 27, T_EO_ECHANGER = 28, T_LACET = 29, T_EO_PISTE = 3, T_VOLETS_PLUS = 10, T_AEROFREINS = 31, T_TRAIN = 32, T_EO_FOND = 33, T_EO_CAMERA = 34, T_EO_CHAMP = 35, T_EO_MAIN = 36, T_EO_PRENDRE = 37, T_ECLAIRAGE = 40, T_PHARES = 39,
+	-- profil de touches des postes arrière (mod/InputArriere) : chaque ordre a sa propre commande ; celles de vol ci-dessus ne servent que si DCS a gardé le profil de l'avant
+	T_EO_HAUT = {0, 1}, T_EO_GAUCHE = {-1, 0}, T_EO_SUIVRE = 10, T_EO_DCLT = 29, T_EO_SENS = 30, T_EO_MARQUER = 31, T_EO_GELER = 32, T_EO_LASER = 40,
+	T_EO_LENT_G = {-1, 0, true}, T_EO_LENT_D = {1, 0, true}, T_EO_LENT_H = {0, 1, true}, T_EO_LENT_B = {0, -1, true}}, {}, nil
 local SENS = {["-1,0"] = 13, ["1,0"] = 14, ["0,1"] = 15, ["0,-1"] = 16, ["-1,1"] = 18, ["1,1"] = 19, ["-1,-1"] = 20, ["1,-1"] = 21}
+local LENT = {[13] = 55, [14] = 56, [15] = 57, [16] = 58, [18] = 59, [19] = 60, [20] = 61, [21] = 62}
 local EO_ID = {}
 for nom, x in pairs(EO) do EO_ID[device_commands[nom]] = {nom, x} if nom:find("^T_EO") then GetSelf():listen_command(device_commands[nom]) end end
 local function camera(e, v) -- vrai si la touche a servi à la caméra
@@ -218,17 +222,31 @@ local function camera(e, v) -- vrai si la touche a servi à la caméra
 	if v > 0.5 then poste_eo = "OP"..poste.."_RAD_CANAL_APPUI" end
 	if type(x) == "number" then
 		tenues[nom] = v > 0.5 or nil
-		if v > 0.5 then geste(poste_eo, x * 0.01) end
+		if v > 0.5 then geste(poste_eo, x * 0.01) elseif x == 1 or x == 2 or x == 11 or x == 12 then geste(poste_eo, -0.01) end -- zoom relâché
 		return true
 	end
 	tenues[nom] = v > 0.5 and x or nil
-	local a, b = 0, 0
-	for _, d in pairs(tenues) do if type(d) == "table" then a, b = a + d[1], b + d[2] end end
-	geste(poste_eo, (SENS[a..","..b] or 0) * 0.01)
+	local a, b, lent = 0, 0, false
+	for _, d in pairs(tenues) do if type(d) == "table" then a, b, lent = a + d[1], b + d[2], lent or d[3] end end
+	local n = SENS[math.max(-1, math.min(1, a))..","..math.max(-1, math.min(1, b))] or -2 -- -2 : direction relâchée, le zoom continue s'il est tenu
+	geste(poste_eo, (lent and LENT[n] or n) * 0.01)
 	return true
+end
+-- axes de manette (caméra) : la position voyage par le même bouton, en négatif (décodage : manette, Systems/operateurs.lua)
+local AXES, axe_vu = {}, {0, 0, 0}
+for k, n in ipairs({"AZ", "SITE", "ZOOM"}) do local id = device_commands["T_EO_AXE_"..n] AXES[id] = k GetSelf():listen_command(id) end
+local function axe(k, v, poste)
+	poste = poste or get_player_crew_index() - 1
+	if poste < 1 or poste > 5 then return end
+	v = math.max(-1, math.min(1, v))
+	if math.abs(v) < 0.05 then v = 0 end
+	if v == axe_vu[k] or v ~= 0 and math.abs(v - axe_vu[k]) < 0.01 then return end
+	axe_vu[k] = v
+	geste("OP"..poste.."_RAD_CANAL_APPUI", -(k * 0.1 + (v + 1) * 0.045))
 end
 local ordre_commun = SetCommand
 function SetCommand(id, v)
+	if AXES[id] then return axe(AXES[id], v) end
 	if id == device_commands.T_LACET and v < -0.5 and camera({"T_LACET_G", 30}, 1) then return end -- W, gouverne gauche
 	if EO_ID[id] and camera(EO_ID[id], v) then return end
 	local k = OPERATEUR[id]
@@ -242,12 +260,27 @@ function SetCommand(id, v)
 end
 -- Place quittée : ce poste rend la caméra (ordre 38), pour que les autres n'attendent pas une place vide.
 local pas_commun, place_vue = update, nil
+-- La place occupée part vers GlobalEyePasserelle.lua (Saved Games\DCS\Scripts\Hooks), qui met le profil de touches de l'avant ou de l'arrière.
+local prise, prochain, dite = nil, 0, nil
+do
+	dofile(LockOn_Options.script_path.."reglages_capteurs.lua")
+	local s = PASSERELLE.marche and dofile(LockOn_Options.script_path.."Systems/brique_reseau.lua")
+	if s then prise = s.udp() prise:settimeout(0) end
+end
+function dire_place(p)
+	prochain = prochain - dt
+	if prise and (p ~= dite or prochain <= 0) then dite, prochain = p, 1 pcall(prise.sendto, prise, "GEI1|"..p, "127.0.0.1", PASSERELLE.port_laser) end
+end
 function update()
 	pas_commun()
 	local p = get_player_crew_index() - 1
 	if place_vue and p ~= place_vue and place_vue >= 1 and place_vue <= 5 then
 		local n = "OP"..place_vue.."_RAD_CANAL_APPUI"
+		for k = 1, 3 do axe(k, 0, place_vue) end
+		tenues, poste_tenu = {}, nil
 		geste(n, 0.38) geste(n, 0)
 	end
+	if place_vue and p ~= place_vue then for _, n in ipairs({"TANGAGE", "ROULIS", "LACET", "GAZ", "GAZ_G", "GAZ_D", "TRIM_TANGAGE", "TRIM_ROULIS", "TRIM_LACET", "FREIN"}) do h("ENT_"..n):set(0) end end -- touche encore tenue en changeant de profil
 	place_vue = p
+	dire_place(p + 1)
 end

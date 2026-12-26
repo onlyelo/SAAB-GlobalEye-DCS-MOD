@@ -1,5 +1,5 @@
 // Commandes de vol, aérodynamique et train. Coefficients choisis pour coller aux chiffres publiés du Global 6500 :
-// approche vers 110-120 nœuds, croisière Mach 0,80-0,85 entre 35 000 et 45 000 pieds, environ 1,5 t de carburant à l'heure.
+// approche vers 110-120 nœuds, croisière Mach 0,74-0,78 entre 35 000 et 43 000 pieds (le radar dorsal traîne), maximum 850 km/h, environ 1,5 t de carburant à l'heure.
 #pragma once
 #include "moteurs.h"
 #include "energie.h"
@@ -65,8 +65,9 @@ inline Coef coefficients(double al, double be, Vec w, double prof, double stab, 
 	double perdu = std::max(0.0, lin - cmax) ; A.decrochage = lin > cmax * 1.02;
 	double q2 = CORDE / (2 * V), b2 = ENV / (2 * V);
 	Coef c;
-	double ma = std::max(0.0, M - 0.80 - 0.02 * (0.5 - cl)), induit = 0.047 * (1 - 0.45 * sol);
-	c.cd = 0.0212 + induit * cl * cl + 60 * ma * ma * ma + 0.022 * hv + 0.040 * hv * hv + 0.006 * A.becs + 0.021 * (A.jambe[0] + A.jambe[1] + A.jambe[2]) / 3 + 0.075 * sp + 0.9 * be * be + perdu * 0.35 + 0.006 * A.rat * 0.4;
+	double ma = std::max(0.0, M - 0.765 - 0.02 * (0.5 - cl)), induit = 0.044 * (1 - 0.45 * sol);
+	// 0,0235 : environ 0,020 pour l'avion d'affaires, le reste pour le radar dorsal et les carénages (estimation, vitesse maximale voulue 850 km/h)
+	c.cd = 0.0235 + induit * cl * cl + 260 * ma * ma * ma + 0.018 * hv + 0.034 * hv * hv + 0.004 * A.becs + 0.018 * (A.jambe[0] + A.jambe[1] + A.jambe[2]) / 3 + 0.075 * sp + 0.9 * be * be + perdu * 0.35 + 0.006 * A.rat * 0.4;
 	c.cd += 0.03 * ((1 - A.aile[0]) + (1 - A.aile[1]) + (1 - A.empennage)) + 0.0008 * fabs(dir) / 5;
 	double prf = prof * RAD, stb = stab * RAD;
 	// centrage : marge statique 20 % ; le stabilisateur et la gouverne de profondeur cabrent quand ils sont positifs
