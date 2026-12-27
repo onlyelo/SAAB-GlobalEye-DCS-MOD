@@ -3,9 +3,11 @@
 -- Vers le poste (127.0.0.1:10321), 40 fois par seconde au plus : GET1|lacet|tangage|côté|avant|haut, en degrés (gauche et haut positifs) et en mètres depuis l'origine de l'avion (gauche positive).
 -- Rien n'est reçu. N'agit que dans un GlobalEye, en vue du poste : vu de dehors, la caméra est loin et rien n'est envoyé.
 local AVION, ADRESSE, PORT, PAS = "GlobalEye_FR", "127.0.0.1", 10321, 0.025
--- En vol, le jeu donne la caméra et l'avion à une image près : jusqu'à 2 m d'écart le long de la vitesse. On enlève cet écart en gardant l'œil à sa distance normale (OEIL) :
+-- En vol, le jeu donne la caméra et l'avion à une image près : jusqu'à 2 m d'écart le long de la vitesse. On enlève cet écart en gardant l'œil à sa distance normale (YEUX) :
 -- côté et hauteur restent justes, le penché vers l'avant n'est suivi qu'au sol (sous LENT, en m/s).
-local OEIL, LENT, DECALAGE = 11.10, 5, 0.08
+-- La place occupée vient de GlobalEyePasserelle.lua (GLOBALEYE_PLACE) ; seuls les deux pilotes et le premier poste arrière ont un corps.
+-- Au poste arrière, face au côté : en vol, se pencher vers l'écran est suivi, se pencher de côté ne l'est pas.
+local YEUX, LENT, DECALAGE = {[0] = 11.10, 11.10, 4.22}, 5, 0.08
 local ok, socket = pcall(require, "socket")
 local prise, prochain, verif, dedans, etat = nil, 0, 0, false, nil
 local function dire(t) if etat ~= t then etat = t log.write("GLOBALEYE", log.INFO, "tête : "..t) end end
@@ -20,6 +22,8 @@ local function envoyer(t)
 	local dx, dy, dz = -sh * cb + sp * ch * sb, -cp * sb, ch * cb + sp * sh * sb
 	local px, py, pz = c.p.x - d.Position.x, c.p.y - d.Position.y, c.p.z - d.Position.z
 	local avant, haut, droite = px * ax + py * ay + pz * az, px * hx + py * hy + pz * hz, px * dx + py * dy + pz * dz
+	local OEIL = YEUX[GLOBALEYE_PLACE or 0]
+	if not OEIL then return end
 	local v = Export.LoGetVectorVelocity and Export.LoGetVectorVelocity()
 	local le_long = v and v.x * ax + v.y * ay + v.z * az or 0
 	if le_long > LENT then
@@ -27,7 +31,7 @@ local function envoyer(t)
 		if math.abs(k) > DECALAGE then return end -- trop loin pour une image d'écart : vue de dehors
 		avant, haut, droite = OEIL, haut - k * (v.x * hx + v.y * hy + v.z * hz), droite - k * (v.x * dx + v.y * dy + v.z * dz)
 	end
-	if avant < 9 or avant > 13 or math.abs(droite) > 1.6 or math.abs(haut) > 2.5 then return end -- pas à l'avant, ou vue de dehors
+	if math.abs(avant - OEIL) > 2 or math.abs(droite) > 1.6 or math.abs(haut) > 2.5 then return end -- vue de dehors
 	local va, vh, vd = c.x.x * ax + c.x.y * ay + c.x.z * az, c.x.x * hx + c.x.y * hy + c.x.z * hz, c.x.x * dx + c.x.y * dy + c.x.z * dz
 	prise:sendto(string.format("GET1|%.1f|%.1f|%.3f|%.3f|%.3f", math.deg(math.atan2(-vd, va)), math.deg(math.asin(math.max(-1, math.min(1, vh)))), -droite, avant, haut), ADRESSE, PORT)
 	dire("suivie")

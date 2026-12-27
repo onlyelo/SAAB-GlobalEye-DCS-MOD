@@ -300,6 +300,7 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
   - **Tête du joueur** : `outils/passerelle/GlobalEyeTete.lua`, posé avec la passerelle, envoie la vue 40 fois par seconde (`GET1`, UDP 127.0.0.1:10321). Sans lui, le corps ne tourne pas. En vol, le jeu donne la caméra et l'avion à une image près, soit jusqu'à 2 m d'écart (mesuré) : cet écart est retiré, donc se pencher vers l'avant n'est suivi qu'au sol.
   - Le buste du joueur se tient 10 cm derrière ses yeux (`RECUL`) : plus près, on voit l'intérieur du col.
   - Maj droite + P (commande du jeu « Show Pilot Body », argument 7915) cache ou montre le corps.
+  - Poste arrière 1 : opératrice, `MB_CORPS_A1` (7916), `MB_PILOTE_A1` (7917, tête et casque), tête 1661 à 1664. Œil du joueur avancé de 5 cm (`mod/Views.lua`). `GLOBALEYE_PLACE`, donnée par la passerelle, dit à `GlobalEyeTete.lua` quelle place suivre. Postes 2 à 5 : personne pour l'instant. Pas encore vu en jeu.
   - Limites : la tête du voisin ne bouge pas en réseau ; l'équipage vu de dehors est figé. Essai hors jeu : `outils/essai_corps.lua`.
 - **Taille de l'image fine (HRM)** : `T_EO_TAILLE_MOINS` et `T_EO_TAILLE_PLUS` (3825, 3826), fonction `taille_directe` dans `Systems/operateurs.lua`. Vu en jeu.
 - **Essuie-glaces** : `scripts/edm/essuie.py`, arguments 1724 et 1725 (dehors), 7902 et 7903 (poste). Axe sur la tôle, sous le bord bas de la vitre et devant le pilote, balai déporté, comme sur un 747 ; 78° de balayage, 0,27 m² dégagés par vitre.

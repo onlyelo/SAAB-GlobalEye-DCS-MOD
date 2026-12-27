@@ -254,7 +254,7 @@ elif QUOI == 'cockpit':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import boutons, cabine, essuie, tablettes; tablettes.en_portrait(); garde += cabine.completer(garde); cabine.porte_arriere(7904); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
     import pare_brise; eau = bpy.data.materials['GE_VERRE_POSTE'].copy(); eau.name = 'VERRE_PB_EAU'; garde += pare_brise.monter(C['Export'], eau)
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
-    garde += cabine.equipage(RACINE, C['Export'], True) + cabine.joints(C['Export'])   # les pilotes : corps du joueur, voisin si sa place est occupee
+    garde += cabine.equipage(RACINE, C['Export'], True) + cabine.equipage_arriere(RACINE, C['Export']) + cabine.joints(C['Export'])   # les pilotes : corps du joueur, voisin si sa place est occupee
     garde += boutons.irs(C['Export']) + boutons.toga(C['Export']) + boutons.fms(C['Export'])
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile

@@ -102,6 +102,26 @@ def pieds_des_mats():
 EQUIPAGE = os.path.join('blender', 'equipage', 'PILOTES_DCS.blend')
 # argument -> piece montree quand il vaut 1 : tete et casque pour un autre joueur, corps aussi pour le joueur lui-meme (Systems/corps.lua)
 VISIBLE_POSTE = {'EQUIPAGE_G_TETE': 7905, 'EQUIPAGE_D_TETE': 7906, 'EQUIPAGE_G_CORPS': 7911, 'EQUIPAGE_D_CORPS': 7912, 'EQUIPAGE_G_CASQUE': 7913, 'EQUIPAGE_D_CASQUE': 7914}
+ARRIERE = os.path.join('blender', 'equipage', 'FEMME1_ARRIERE.blend')
+MOUVEMENTS_ARRIERE = {'tete_lacet': 1661, 'tete_tangage': 1662, 'tete_gauche_droite': 1663, 'tete_avant_arriere': 1664}
+VISIBLE_ARRIERE = {'EQUIPAGE_A1_CORPS': 7916, 'EQUIPAGE_A1_TETE_LOD1': 7917, 'EQUIPAGE_A1_CASQUE_LOD1': 7917}
+def visible(o, arg, present=True):
+    """present : montre quand l'argument vaut 1 ; sinon cache quand il vaut 1"""
+    o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{o.name}')
+    for f, v in ((100, not present), (149, not present), (150, present), (200, present)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
+def equipage_arriere(racine, parent):
+    """la femme n° 1, assise au poste arriere 1 (fichier de PILOTE-3D). Corps complet : le joueur voit ses mains de pres ; tete et casque en version legere."""
+    f = os.path.join(racine, ARRIERE)
+    if not os.path.exists(f): print('EQUIPAGE ARRIERE ABSENT'); return []
+    with bpy.data.libraries.load(f) as (a, b): b.objects = list(VISIBLE_ARRIERE) + ['EQUIPAGE_A1_OS']
+    L = list(b.objects)
+    for o in L: parent.objects.link(o); o['equipage'] = 1
+    for t in L[-1].animation_data.nla_tracks:   # l'exportateur lit le numero au debut du nom de l'action
+        s = t.strips[0]; n = next(n for m, n in MOUVEMENTS_ARRIERE.items() if s.action.name.startswith(m)); s.action.name = s.name = t.name = f'{n}_{s.action.name}'
+    for o in L[:-1]: visible(o, VISIBLE_ARRIERE[o.name])
+    visible(bpy.data.objects['CB_CASQUE_1'], 7916, False)   # le casque pose sur la console : elle le porte
+    bpy.context.view_layer.update()
+    print('EQUIPAGE ARRIERE', [o.name for o in L], sum(len(p.vertices) - 2 for o in L[:-1] for p in o.data.polygons), 'triangles', [t.name for t in L[-1].animation_data.nla_tracks]); return L
 def equipage(racine, parent, poste=False):
     """les deux pilotes (fichier de PILOTE-3D). Au poste : squelettes animes, bras et buste par les arguments du volant, tete par 1641-1644 et 1651-1654.
     Vu du dehors : version legere, figee mains sur le volant (le volant n'y bouge pas non plus)."""

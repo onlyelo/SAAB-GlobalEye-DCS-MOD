@@ -383,6 +383,9 @@ for i, c in ipairs({"G", "D"}) do
 	_G["MB_CORPS_"..c], _G["MB_CASQUE_"..c] = jauge(7910 + i, "MB_CORPS_"..c, 0, 1), jauge(7912 + i, "MB_PILOTE_"..c, 0, 1)
 	for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do _G["MB_TETE_"..c.."_"..m] = jauge(1630 + 10 * i + k, "MB_TETE_"..c.."_"..m, -1, 1) end
 end
+-- Opératrice du poste arrière 1 : corps, tête et casque, mouvements de tête
+MB_CORPS_A1, MB_PILOTE_A1 = jauge(7916, "MB_CORPS_A1", 0, 1), jauge(7917, "MB_PILOTE_A1", 0, 1)
+for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do _G["MB_TETE_A1_"..m] = jauge(1660 + k, "MB_TETE_A1_"..m, -1, 1) end
 -- Touche du jeu « Show Pilot Body »
 if controllers.pilot_draw then
 	pilot_draw = CreateGauge()

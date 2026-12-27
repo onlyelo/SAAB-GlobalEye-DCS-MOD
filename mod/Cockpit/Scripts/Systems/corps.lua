@@ -1,16 +1,21 @@
--- Corps des deux pilotes dans le poste (appelé par Systems/commandes_vol.lua, à chaque place, sur chaque PC).
--- Le joueur voit son propre corps, sans tête ni casque ; à une place avant occupée par un autre joueur, le personnage entier (MB_PILOTE_G et _D, Systems/reseau.lua).
+-- Corps des deux pilotes et de l'opératrice du poste arrière 1 dans le poste (appelé par Systems/commandes_vol.lua, à chaque place, sur chaque PC).
+-- Le joueur voit son propre corps, sans tête ni casque ; à une de ces places occupée par un autre joueur, le personnage entier (MB_PILOTE_G, _D et _A1, Systems/reseau.lua).
 -- Mains, bras et buste suivent le volant par les arguments du volant. Quand le joueur se penche ou tourne la tête, son corps suit :
 -- la vue vient de GlobalEyePasserelle.lua (GET1, port 10321). Sans ce fichier, la tête reste droite.
--- Son buste se tient 10 cm derrière ses yeux (RECUL) : plus près, on verrait l'intérieur du col en baissant la tête.
+-- Son buste se tient 10 cm derrière ses yeux (recul ; 4 cm au poste arrière) : plus près, on verrait l'intérieur du col en baissant la tête.
 -- La touche du jeu « Show Pilot Body » (Maj droite + P) cache ou montre son corps.
-local PORT, OEIL, RETARD, SILENCE = 10321, {avant = 11.10, cote = 0.53}, 0.12, 1
+local PORT, RETARD, SILENCE = 10321, 0.12, 1
 local MOUVEMENTS = {"LACET", "TANGAGE", "COTE", "AVANT"}
-local COURSE = {LACET = 80, TANGAGE = 40, COTE = 0.126, AVANT = 0.105} -- course du modèle à 1 : degrés, puis mètres
-local RECUL = 0.105
+-- Par place : nom, œil (mod/Views.lua : vers l'avant, vers la gauche), cap du siège (degrés, à gauche), course du modèle à 1 (degrés puis mètres ; ARRIERE à -1), recul du buste.
+local PLACES = {
+	[0] = {nom = "G", oeil = {11.10, 0.53}, cap = 0, LACET = 80, TANGAGE = 40, COTE = 0.126, AVANT = 0.105, ARRIERE = 0.105, recul = 0.105},
+	[1] = {nom = "D", oeil = {11.10, -0.53}, cap = 0, LACET = 80, TANGAGE = 40, COTE = 0.126, AVANT = 0.105, ARRIERE = 0.105, recul = 0.105},
+	[2] = {nom = "A1", oeil = {4.22, 0.03}, cap = 90, LACET = 80, TANGAGE = 40, COTE = 0.07, AVANT = 0.08, ARRIERE = 0.04, recul = 0.04}, -- face à la gauche de l'avion : se pencher vers l'écran, c'est aller à gauche ; sa gauche est vers la queue
+}
 local places = {}
-for p, c in pairs({[0] = "G", [1] = "D"}) do
-	local l = {voisin = get_param_handle("MB_PILOTE_"..c), corps = get_param_handle("MB_CORPS_"..c), x = {}, sortie = {}}
+for p, d in pairs(PLACES) do
+	local c = d.nom
+	local l = {d = d, voisin = get_param_handle("MB_PILOTE_"..c), corps = get_param_handle("MB_CORPS_"..c), x = {}, sortie = {}}
 	for _, m in ipairs(MOUVEMENTS) do l.x[m], l.sortie[m] = 0, get_param_handle("MB_TETE_"..c.."_"..m) end
 	places[p] = l
 end
@@ -23,7 +28,15 @@ end
 function lire_vue(m)
 	local a, b, c, d = tostring(m):match("^GET1|(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)|%-?[%d%.]+$")
 	a, b, c, d = tonumber(a), tonumber(b), tonumber(c), tonumber(d)
-	if a and b and c and d then vue, age = {LACET = a, TANGAGE = b, COTE = c, AVANT = d - OEIL.avant}, 0 end
+	if a and b and c and d then vue, age = {LACET = a, TANGAGE = b, COTE = c, AVANT = d}, 0 end
+end
+-- la tête du joueur, vue de son siège
+local function mouvement(d, m)
+	if m == "LACET" then return (vue.LACET - d.cap + 180) % 360 - 180 end
+	if m == "TANGAGE" then return vue.TANGAGE end
+	local avant, gauche = vue.AVANT - d.oeil[1], vue.COTE - d.oeil[2]
+	if d.cap == 90 then avant, gauche = gauche, -avant end
+	return m == "AVANT" and avant or gauche
 end
 function bouger_corps(dt)
 	age = age + dt
@@ -37,12 +50,9 @@ function bouger_corps(dt)
 		for _, m in ipairs(MOUVEMENTS) do
 			local v = 0
 			if p == ici then
-				if age < SILENCE then
-					v = vue[m] or 0
-					if m == "COTE" then v = v - (p == 0 and OEIL.cote or -OEIL.cote) end
-				end
-				if m == "AVANT" then v = v - RECUL end
-				v = math.max(-1, math.min(1, v / COURSE[m]))
+				if age < SILENCE then v = mouvement(l.d, m) end
+				if m == "AVANT" then v = v - l.d.recul end
+				v = math.max(-1, math.min(1, v / (m == "AVANT" and v < 0 and l.d.ARRIERE or l.d[m])))
 			end
 			l.x[m] = l.x[m] + (v - l.x[m]) * (1 - math.exp(-dt / RETARD))
 			l.sortie[m]:set(l.x[m])

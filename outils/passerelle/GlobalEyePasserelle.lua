@@ -67,7 +67,7 @@ local function laser(t)
 		if m:find("^GEL1") then recue = t end
 		if c then demande = {tonumber(c), tonumber(x), tonumber(y), tonumber(z)} elseif m == "GEL1|0" then demande = nil end
 		local p = m:match("^GEI1|([0-6])$")
-		if p then p = tonumber(p) if p ~= place then verif = 0 end place, place_t = p, t end
+		if p then p = tonumber(p) if p ~= place then verif = 0 end place, place_t = p, t GLOBALEYE_PLACE = p end
 	end
 	if demande and t - recue > 1.5 then demande = nil end
 	if not demande then
@@ -120,7 +120,7 @@ end
 local function touches(t)
 	if not place or t < verif then return end
 	verif = t + 0.5
-	if t - place_t > 5 then place = nil return end -- plus dans l'avion
+	if t - place_t > 5 then place, GLOBALEYE_PLACE = nil, nil return end -- plus dans l'avion
 	profil(place >= 2 and ARRIERE or AVANT)
 end
 
@@ -145,5 +145,5 @@ function rappels.onSimulationStart()
 	demande, posee, moi_nom, etat_laser = nil, false, nil, nil
 	if not ecoute and ok then ecoute = socket.udp() if ecoute then ecoute:settimeout(0) if not ecoute:setsockname(ADRESSE, PORT_LASER) then ecoute:close() ecoute = nil end end end
 end
-function rappels.onSimulationStop() place, etat_touches, refaire = nil, nil, true profil_menu(nil) if ecoute then ecoute:close() ecoute = nil end if prise then prise:close() prise = nil end end
+function rappels.onSimulationStop() GLOBALEYE_PLACE = nil place, etat_touches, refaire = nil, nil, true profil_menu(nil) if ecoute then ecoute:close() ecoute = nil end if prise then prise:close() prise = nil end end
 DCS.setUserCallbacks(rappels)

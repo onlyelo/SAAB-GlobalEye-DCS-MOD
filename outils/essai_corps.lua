@@ -53,6 +53,18 @@ end
 voir("corps du joueur", v("CORPS_G"), 1) voir("siège voisin vide", v("CORPS_D"), 0) voir("tête du voisin droite", v("TETE_D_LACET"), 0)
 arg7915 = 1 update() voir("Maj P : caché", v("CORPS_G"), 0) arg7915 = 0 update() voir("Maj P : remontré", v("CORPS_G"), 1)
 P.MB_PILOTE_D.v = 1 update() voir("voisin assis", v("CORPS_D"), 1) P.MB_PILOTE_D.v = 0
+-- poste arrière 1 : assise face à la gauche de l'avion
+place, GLOBALEYE_PLACE = 2, 2
+for _, a in ipairs({{0, 0, 0}, {200, 5, 30}}) do
+	local n = " (cap "..a[1]..")"
+	jouer(a[1], a[2], a[3], 90, 0, 4.22, 0.42, -0.03) voir("arrière : face à l'écran"..n, v("TETE_A1_LACET"), 0) voir("arrière : au centre"..n, v("TETE_A1_COTE"), 0) voir("arrière : buste en retrait"..n, v("TETE_A1_AVANT"), -1)
+	jouer(a[1], a[2], a[3], 130, -20, 4.185, 0.42, -0.11) voir("arrière : regard à sa gauche"..n, v("TETE_A1_LACET"), 0.5) voir("arrière : regard en bas"..n, v("TETE_A1_TANGAGE"), -0.5) voir("arrière : penchée à sa gauche"..n, v("TETE_A1_COTE"), 0.5) voir("arrière : penchée vers l'écran"..n, v("TETE_A1_AVANT"), 0.5, 0.02)
+end
+vit = {x = 250, y = 0, z = 0} jouer(0, 0, 0, 90, 0, 9.0, 0.42, -0.03) voir("arrière, en vol : pas de tremblement", v("TETE_A1_COTE"), 0) vit = {x = 0, y = 0, z = 0}
+voir("arrière : son corps", v("CORPS_A1"), 1) voir("arrière : pilote non montré", v("CORPS_G"), 0)
+place, GLOBALEYE_PLACE = 3, 3 for _ = 1, 100 do t = t + 0.03 cb.onSimulationFrame() update() end voir("poste 2 : poste 1 vide", v("CORPS_A1"), 0) voir("poste 2 : sa tête ne bouge personne", v("TETE_A1_AVANT"), 0)
+P.MB_PILOTE_A1.v = 1 update() voir("opératrice vue du poste 2", v("CORPS_A1"), 1) P.MB_PILOTE_A1.v = 0
+GLOBALEYE_PLACE = 1
 place = 1 jouer(90, 2, 10, -80, 0, 11.10, 0.61, 0.53) voir("copilote : regard à droite", v("TETE_D_LACET"), -1) voir("copilote : au centre", v("TETE_D_COTE"), 0) voir("copilote : son corps", v("CORPS_D"), 1) voir("copilote : place gauche vide", v("CORPS_G"), 0)
 cam.p.x = cam.p.x + 40 for _ = 1, 100 do t = t + 0.03 cb.onSimulationFrame() update() end voir("vue de dehors : tête au repos", v("TETE_D_LACET"), 0)
 print(essais.." essais, "..fautes.." faute(s)") if fautes > 0 then os.exit(1) end
