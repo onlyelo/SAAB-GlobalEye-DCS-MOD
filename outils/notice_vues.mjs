@@ -2,10 +2,10 @@
 const bas = (n, nom, etat, plus = {}) => ({ nom, ecran: 'ECRAN_4', etat, plus: { PAGE_BAS: n, ...plus } });
 export const VUES = [
 	{ nom: 'pfd_croisiere', ecran: 'ECRAN_1' }, { nom: 'pfd_approche', ecran: 'ECRAN_1', etat: 'approche' }, { nom: 'pfd_sol', ecran: 'ECRAN_1', etat: 'sol' }, { nom: 'pfd_froid', ecran: 'ECRAN_1', etat: 'froid' },
-	{ nom: 'eicas_croisiere', ecran: 'ECRAN_2' }, { nom: 'eicas_approche', ecran: 'ECRAN_2', etat: 'approche' }, { nom: 'eicas_sol', ecran: 'ECRAN_2', etat: 'sol' }, { nom: 'eicas_froid', ecran: 'ECRAN_2', etat: 'froid' }, { nom: 'eicas_panne', ecran: 'ECRAN_2', etat: 'panne' },
+	{ nom: 'eicas_croisiere', ecran: 'ECRAN_2' }, { nom: 'eicas_approche', ecran: 'ECRAN_2', etat: 'approche' }, { nom: 'eicas_sol', ecran: 'ECRAN_2', etat: 'sol' }, { nom: 'eicas_froid', ecran: 'ECRAN_2', etat: 'froid' }, { nom: 'eicas_panne', ecran: 'ECRAN_2', etat: 'panne' }, { nom: 'eicas_demarrage', ecran: 'ECRAN_2', etat: 'demarrage' },
 	bas(0, 'bas_carte'), bas(0, 'bas_menu', 'croisiere', { MENU_BAS: 1, MENU_CHOIX: 6 }),
 	...[[1, 'status'], [2, 'engines'], [3, 'ac'], [4, 'dc'], [5, 'hyd'], [6, 'fuel'], [7, 'bleed'], [8, 'antiice'], [9, 'flt'], [10, 'doors'], [11, 'gear'], [12, 'oxy'], [13, 'apu'], [14, 'comnav'], [15, 'check'], [17, 'fpl'], [18, 'wxr'], [19, 'traffic'], [20, 'terrain'], [21, 'camera'], [22, 'erieye'], [23, 'eo'], [24, 'esm'], [25, 'l16'], [26, 'autoprot']].map(([n, t]) => bas(n, 'bas_' + String(n).padStart(2, '0') + '_' + t)),
-	bas(3, 'panne_ac', 'panne'), bas(5, 'panne_hyd', 'panne'), bas(2, 'panne_eng', 'panne'), bas(15, 'sol_check', 'sol'), bas(11, 'appr_gear', 'approche'), bas(14, 'appr_comnav', 'approche'), bas(13, 'sol_apu', 'sol'),
+	bas(3, 'panne_ac', 'panne'), bas(5, 'panne_hyd', 'panne'), bas(2, 'panne_eng', 'panne'), bas(15, 'sol_check', 'sol'), bas(11, 'appr_gear', 'approche'), bas(14, 'appr_comnav', 'approche'), bas(13, 'sol_apu', 'demarrage'), bas(13, 'froid_apu', 'froid'), bas(14, 'demarrage_comnav', 'demarrage'),
 	{ nom: 'vth_croisiere', ecran: 'VERRE_VISEUR', large: 2200 }, { nom: 'vth_approche', ecran: 'VERRE_VISEUR', etat: 'approche', large: 2200 },
 	{ nom: 'secours', ecran: 'ECRAN_SECOURS', large: 512 }, { nom: 'lat_g', ecran: 'ECRAN_LAT_G', large: 900 }, { nom: 'lat_d', ecran: 'ECRAN_LAT_D', large: 900 },
 	{ nom: 'radio_com', ecran: 'AFF_RADIO_G', large: 520 }, { nom: 'pa_1', ecran: 'AFF_PA_1', large: 460 }, { nom: 'pa_2', ecran: 'AFF_PA_2', large: 460 }, { nom: 'pa_3', ecran: 'AFF_PA_3', large: 460 }, { nom: 'pa_4', ecran: 'AFF_PA_4', large: 460 },

@@ -205,7 +205,19 @@ local function couper(x1, y1, x2, y2)
 	return x1 + a * dx, y1 + a * dy, x1 + b * dx, y1 + b * dy
 end
 
+-- Voyants des trois centrales : bleu = NAV, vert = ATT, éteint = OFF (sans lueur de rétroéclairage). L'essai des lampes allume les deux.
+local COURANT, ESSAI, IRS = get_param_handle("ALIM_BARRE_SEC"), get_param_handle("ESSAI_LAMPES"), {}
+for i = 1, 3 do IRS[i] = {mode = get_param_handle("S_IRS_MODE"..i), nav = get_param_handle("LAMPE_CALAGE_IRS_"..i), att = get_param_handle("LAMPE_CALAGE_IRS_"..i.."_ATT")} end
+local function voyants_irs()
+	local jus, tous = COURANT:get() > 0.5, ESSAI:get() > 0.5
+	for _, c in ipairs(IRS) do
+		local m = c.mode:get()
+		c.nav:set(jus and (tous or m == 1) and 1 or 0) c.att:set(jus and (tous or m == 2) and 1 or 0)
+	end
+end
+
 function sur_temps(dt)
+	voyants_irs()
 	if not pret then charger() end
 	local x, alt, z = capteurs.getSelfCoordinates()
 	local cap = (360 - deg(capteurs.getHeading())) % 360          -- par rapport à la grille du jeu

@@ -65,6 +65,10 @@ static void essai_pa() {
 	titre("Montee FLC vers FL350, puis Mach"); clic("PA_SPD", 60 + 280 - 250); clic("PA_ALT", 350 - (int)lround(P.alt / 100)); clic("PA_FLC"); P.vit = 280; for (int i = 0; i < 30 && A.e.pos.y * FT < 34990; i++) { vole(60, 60, "FLC"); if (!P.en_mach && A.e.mach > 0.75) { P.mach = 0.76; P.en_mach = true; } } vole(300, 60, "croisiere"); printf("CAS: %s\n", cas().c_str()); printf("cabine %.0f ft, dp %.1f\n", A.cab_alt * FT, A.cab_dp);
 	titre("Descente VS -2000 vers 10000 ft"); clic("PA_ALT", -250); clic("PA_VS"); vole(0.1); P.vs = -2000; P.en_mach = false; P.vit = 270; for (int i = 0; i < 30 && A.e.pos.y * FT > 10100; i++) vole(60, 120, "VS"); vole(60, 30, "capture");
 }
+static void essai_vmax() {
+	titre("Vitesse maximale en palier, manettes a fond, 38 t, puis 32 t");
+	for (double m : {38000., 32000.}) for (double ft : {5000., 15000., 25000., 30000., 35000., 41000.}) { depart(2, ft / FT, 200, m == 38000 ? 13000 : 7000); clic("PA_AP"); vole(.5); clic("PA_ALT_HOLD"); A.levier[0] = A.levier[1] = 1; double v = 0; for (int i = 0; i < 60; i++) { vole(10); if (fabs(A.e.tas - v) < 0.05) break; v = A.e.tas; } printf("FL%03.0f : IAS %3.0f kt, M%.3f, TAS %3.0f kt = %3.0f km/h (VMO/MMO %.0f kt) masse %.0f\n", A.e.pos.y * FT / 100, A.e.cas * KT, A.e.mach, A.e.tas * KT, A.e.tas * 3.6, vmo(), A.e.masse); }
+}
 static void essai_pique() {
 	titre("PA engage en pique, vire, 310 kt"); for (int v : {0, 1}) { depart(2, 3000, 175, 9000); cde("LEVIER_VOLETS", v / 3.); A.m_rou = 0.4; vole(4); A.m_rou = 0; A.m_tan = -0.25; vole(5); A.m_tan = 0; ligne("avant"); clic("PA_AP"); if (v) clic("PA_AT"); vole(30, 2, "PIT"); printf("mode %d pente voulue %.1f\n", P.ver, P.pente_cde); }
 }
@@ -82,6 +86,18 @@ static void essai_ils() {
 		if (!P.ap && A.e.hsol < 60) { double b = A.e.hsol > 9 ? -3 : -0.5 - A.e.hsol * 0.15; A.m_tan = borner((b - A.e.pente) * 0.09 - A.e.w.z * DEG * 0.09, -0.6, 0.7); A.m_rou = borner(-A.e.gite * 0.05, -0.3, 0.3); if (A.e.hsol < 6) { P.at = false; A.levier[0] = A.levier[1] = 0; } }
 		pas(0.006); if (A.e.t > pr) { pr = A.e.t + 15; ligne("ILS"); } }
 	ligne("touche"); double xt = A.e.pos.x; printf("vz %.1f m/s\n", A.e.vz); A.m_rou = 0; A.m_tan = 0; cde("AUTOBRAKE", 0.2); cde("INVERSEUR_G", 1); cde("INVERSEUR_D", 1); A.levier[0] = A.levier[1] = 0; double t = A.e.t; vole(3); ligne("roule"); printf("spoilers %.1f\n", A.sol_spo); while (A.e.sol > 1 && A.e.t < t + 90) { if (A.e.t > t + 2 && A.e.sol > 30) A.levier[0] = A.levier[1] = 0; pas(0.006); } ligne("arret"); printf("distance %.0f m en %.0f s, freins %.0f C, spoilers %.1f\nCAS: %s\n", A.e.pos.x - xt, A.e.t - t, A.frein_t[0], A.sol_spo, cas().c_str());
+}
+static void verifie(const char* quoi, bool ok);
+static void essai_irs() {
+	titre("IRS et APU au demarrage"); auto m = [](int a, int b, int c) { return val("S_IRS_MODE1") == a && val("S_IRS_MODE2") == b && val("S_IRS_MODE3") == c; };
+	depart(0, 0, 0, 8000); cde("BATTERIE_AV", 1); cde("BATTERIE_AR", 1); vole(1); verifie("trois centrales eteintes, pas de suivi", m(0, 0, 0) && val("S_SUIVI") == 0);
+	for (auto n : {"CALAGE_IRS_1", "CALAGE_IRS_2", "CALAGE_IRS_3"}) { clic(n); vole(0.05); } verifie("trois clics a la suite (0,05 s) : trois NAV", m(1, 1, 1)); vole(0.5);
+	verifie("decompte des trois, vers 120 s", val("S_IRS_RESTE1") >= 119 && val("S_IRS_RESTE2") >= 119 && val("S_IRS_RESTE3") >= 119 && val("S_SUIVI") == 1);
+	clic("CALAGE_IRS_2"); vole(0.05); verifie("clic : IRS 2 en ATT, les autres en NAV", m(1, 2, 1)); vole(1); verifie("decompte ATT : moins de 20 s", val("S_IRS_RESTE2") > 0 && val("S_IRS_RESTE2") <= 20);
+	clic("CALAGE_IRS_2"); vole(0.05); verifie("clic : IRS 2 OFF, sans decompte", m(1, 0, 1) && val("S_IRS_RESTE2") == 0); clic("CALAGE_IRS_2", 3); vole(0.05); verifie("trois clics d'un coup : revient OFF", m(1, 0, 1)); clic("CALAGE_IRS_2"); vole(0.1); verifie("puis NAV", m(1, 1, 1));
+	verifie("APU a l'arret", val("S_APU") == 0 && val("S_APU_PHASE") == 0); cde("APU_MARCHE", 1); vole(0.5); cde("APU_MARCHE", 0); vole(10); verifie("APU en demarrage : regime entre 30 et 60 %, reste 10 a 15 s", val("S_APU") > 30 && val("S_APU") < 60 && val("S_APU_PHASE") == 1 && val("S_APU_RESTE") >= 10 && val("S_APU_RESTE") <= 15);
+	vole(14); verifie("APU pret au-dessus de 95 %", val("S_APU") > 95 && val("S_APU_PHASE") == 2 && val("S_APU_RESTE") == 0); vole(108); verifie("trois centrales pretes, suivi efface", val("S_IRS1") == 4 && val("S_IRS2") == 4 && val("S_IRS3") == 4 && val("S_SUIVI") == 0);
+	cde("APU_MARCHE", -1); vole(3); verifie("APU qui s'arrete", val("S_APU_PHASE") == 3); vole(20); verifie("APU arrete", val("S_APU_PHASE") == 0);
 }
 static void essai_froid() {
 	titre("Demarrage a froid"); depart(0, 0, 0, 8000); auto dit = [&](const char* t) { printf("%5.0fs %-14s apu %3.0f bat %.1fV ac%d%d%d%d dc%d%d s%d hyd %3.0f %3.0f %3.0f air %2.0f %2.0f  n2 %4.1f %4.1f itt %3.0f %3.0f | %s\n", A.e.t, t, A.apu, A.volt_bat, A.ac[0], A.ac[1], A.ac[2], A.ac[3], A.dc[0], A.dc[1], A.dc_sec, A.hyd[0], A.hyd[1], A.hyd[2], A.air[0], A.air[1], A.m[0].n2, A.m[1].n2, A.m[0].itt, A.m[1].itt, cas().c_str()); };
@@ -129,8 +145,8 @@ static void essai_boutons() {
 	depart(0, 0, 0, 8000); cde("BATTERIE_AV", 1); cde("GENERATEUR_APU", 1); cde("AIR_APU", 0.1); cde("APU_MARCHE", 0); cde("POMPE_CARB_G", 0.1); A.apu = 100; A.apu_marche = true; cde("VENTILATION_MOTEUR", 1); cde("MOTEUR_G_MARCHE", 1); vole(5); clic("DEMARRAGE_G"); vole(25); verifie("ventilation : tourne sans s'allumer", !A.m[0].tourne && A.m[0].demarreur && A.m[0].n2 > 20); cde("VENTILATION_MOTEUR", 0); vole(1); verifie("puis allumage normal", A.m[0].tourne);
 	croise(); cde("REFROIDISSEMENT_MISSION", 0); vole(5); bool avis = lu("MISSION COOL OFF") && val("MISSION_ALIM") > 0.5; for (int i = 0; i < 420; i++) electrique(1); vole(1.5); bool chaude = lu("MISSION OVHT") && val("MISSION_ALIM") < 0.5; double tb = val("S_TEMP_BAIE");
 	cde("REFROIDISSEMENT_MISSION", 1); for (int i = 0; i < 300; i++) electrique(1); vole(1); printf("       baie %.0f puis %.0f degres\n", tb, val("S_TEMP_BAIE")); verifie("refroidissement mission : alerte, coupure a chaud, retour", avis && chaude && val("MISSION_ALIM") > 0.5);
-	depart(2, 2000, 128, 9000); clic("PA_SPD_MAN"); vole(1); bool f1 = val("S_VIT_FMS") == 1 && !P.en_mach && P.vit == 250; depart(2, 6500, 200, 9000); clic("PA_SPD_MAN"); vole(1); bool f2 = !P.en_mach && P.vit == 300; depart(2, 12000, 235, 9000); clic("PA_SPD_MAN"); vole(1); bool f3 = P.en_mach && fabs(P.mach - 0.80) < 1e-9; clic("PA_SPD", 1); vole(.1); bool f4 = val("S_VIT_FMS") == 0 && fabs(P.mach - 0.805) < 1e-9;
-	depart(2, 1000, 75, 9000); cde("LEVIER_VOLETS", 1); clic("PA_SPD_MAN"); vole(12); printf("       vitesse FMS volets 30 : %.0f, Vref %.0f\n", P.vit, val("S_VREF")); verifie("vitesse FMS : 250, 300, Mach 0,80, volets, molette = manuel", f1 && f2 && f3 && f4 && fabs(P.vit - val("S_VREF") - 5) < 1.5);
+	depart(2, 2000, 128, 9000); clic("PA_SPD_MAN"); vole(1); bool f1 = val("S_VIT_FMS") == 1 && !P.en_mach && P.vit == 250; depart(2, 6500, 200, 9000); clic("PA_SPD_MAN"); vole(1); bool f2 = !P.en_mach && P.vit == 300; depart(2, 12000, 235, 9000); clic("PA_SPD_MAN"); vole(1); bool f3 = P.en_mach && fabs(P.mach - 0.76) < 1e-9; clic("PA_SPD", 1); vole(.1); bool f4 = val("S_VIT_FMS") == 0 && fabs(P.mach - 0.765) < 1e-9;
+	depart(2, 1000, 75, 9000); cde("LEVIER_VOLETS", 1); clic("PA_SPD_MAN"); vole(12); printf("       vitesse FMS volets 30 : %.0f, Vref %.0f\n", P.vit, val("S_VREF")); verifie("vitesse FMS : 250, 300, Mach 0,76, volets, molette = manuel", f1 && f2 && f3 && f4 && fabs(P.vit - val("S_VREF") - 5) < 1.5);
 	croise(); cde("DEGIVRAGE_MODE", 0); cde("DEGIVRAGE_CAPOT_G", 1); vole(1); verifie("antigivre capot gauche, molette sur OFF", bord.degivre_capot[0] && !bord.degivre_capot[1]);
 	printf("%d faute(s)\n", rates);
 }
@@ -191,6 +207,7 @@ static void essai_etat(const char* f, const std::string& quoi) {
 		met("PISTE_VUE", 1); met("PISTE_LARGEUR", 45); met("PISTE_X1", s.x); met("PISTE_Y1", s.y); met("PISTE_Z1", s.z); met("PISTE_X2", s.x + cos(k) * 2500); met("PISTE_Y2", s.y); met("PISTE_Z2", s.z + sin(k) * 2500); piste_synthetique(); }
 	else if (quoi == "sol") { depart(1, 0, 0, 8000); cde("LEVIER_VOLETS", 0.6667); vole(15); }
 	else if (quoi == "froid") { depart(0, 0, 0, 8000); vole(3); }
+	else if (quoi == "demarrage") { depart(0, 0, 0, 8000); cde("BATTERIE_AV", 1); cde("BATTERIE_AR", 1); clic("CALAGE_IRS_1"); clic("CALAGE_IRS_2"); vole(4); clic("CALAGE_IRS_3", 2); cde("APU_MARCHE", 1); vole(0.5); cde("APU_MARCHE", 0); vole(14); }
 	else { depart(2, 6000, 180, 9000); clic("PA_AP"); vole(.1); clic("PA_ALT_HOLD"); clic("PA_AT"); clic("PA_HDG_SEL"); clic("PA_HDG", 60); if (quoi == "panne") { panne("moteur_d"); panne("hyd_1"); panne("gen_1"); } vole(20); }
 	FILE* o = fopen(f, "w"); for (auto& k : F.t) if (!k.second.s.empty()) fprintf(o, "%s\t%s\n", k.first.c_str(), k.second.s.c_str()); else fprintf(o, "%s\t%.9g\n", k.first.c_str(), k.second.v); fclose(o); ligne(quoi.c_str());
 }
@@ -258,4 +275,4 @@ static void essai_perfs() {
 	for (double h : {1500., 6000., 9150., 10700., 12500.}) { depart(2, h, h < 5000 ? 140 : 220, 9000); A.levier[0] = A.levier[1] = 1; double t0 = A.e.t; while (A.e.t < t0 + 500) { tenir_pente(borner((h - A.e.pos.y) * 0.02 - 0, -3, 3)); pas(0.012); } printf("palier %5.0f ft, 35 t, plein gaz : %3.0f kt, M%.3f, %4.0f km/h ; limite %.0f kt\n", h * FT, A.e.cas * KT, A.e.mach, A.e.tas * 3.6, val("S_VMO")); cde("TRIM_STAB", 0); }
 }
 int main(int n, char** v) { if (n > 3 && std::string(v[1]) == "etat") { essai_etat(v[2], v[3]); return 0; } std::string q = n > 1 ? v[1] : "tout"; auto t = [&](const char* s) { return q == "tout" || q == s; };
-	if (t("apu")) essai_apu(); if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("gouvernes")) essai_gouvernes(); if (t("ailes")) essai_ailes(); if (t("decrochage")) essai_decrochage(); if (t("degats")) essai_degats(); if (t("palonnier")) essai_palonnier(); if (t("croisiere")) essai_vitesses(); if (t("flc")) essai_flc(); if (t("vnav")) essai_vnav(n > 2); if (t("boutons")) essai_boutons(); if (t("perfs")) essai_perfs(); }
+	if (t("apu")) essai_apu(); if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("vmax")) essai_vmax(); if (t("irs")) essai_irs(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("gouvernes")) essai_gouvernes(); if (t("ailes")) essai_ailes(); if (t("decrochage")) essai_decrochage(); if (t("degats")) essai_degats(); if (t("palonnier")) essai_palonnier(); if (t("croisiere")) essai_vitesses(); if (t("flc")) essai_flc(); if (t("vnav")) essai_vnav(n > 2); if (t("boutons")) essai_boutons(); if (t("perfs")) essai_perfs(); }

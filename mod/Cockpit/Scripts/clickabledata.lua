@@ -333,9 +333,9 @@ elements["PTR_ECLAIRAGE_PLAFOND"] = axe(_("Éclairage plafond"), devices["ECLAIR
 elements["PTR_ECLAIRAGE_LISEUSE_G"] = axe(_("Éclairage liseuse gauche"), devices["ECLAIRAGE"], device_commands["ECLAIRAGE_LISEUSE_G"], 1718, 0, 1)
 elements["PTR_ECLAIRAGE_LISEUSE_D"] = axe(_("Éclairage liseuse droite"), devices["ECLAIRAGE"], device_commands["ECLAIRAGE_LISEUSE_D"], 1719, 0, 1)
 elements["PTR_ECLAIRAGE_BANDEAU"] = axe(_("Éclairage bandeau"), devices["ECLAIRAGE"], device_commands["ECLAIRAGE_BANDEAU"], 1720, 0, 1)
-elements["PTR_CALAGE_IRS_1"] = bouton(_("Calage IRS 1"), devices["NAVIGATION"], device_commands["CALAGE_IRS_1"], 1721)
-elements["PTR_CALAGE_IRS_2"] = bouton(_("Calage IRS 2"), devices["NAVIGATION"], device_commands["CALAGE_IRS_2"], 1722)
-elements["PTR_CALAGE_IRS_3"] = bouton(_("Calage IRS 3"), devices["NAVIGATION"], device_commands["CALAGE_IRS_3"], 1723)
+elements["PTR_CALAGE_IRS_1"] = bouton(_("Calage IRS 1 : NAV (bleu) / ATT (vert) / OFF"), devices["NAVIGATION"], device_commands["CALAGE_IRS_1"], 1721)
+elements["PTR_CALAGE_IRS_2"] = bouton(_("Calage IRS 2 : NAV (bleu) / ATT (vert) / OFF"), devices["NAVIGATION"], device_commands["CALAGE_IRS_2"], 1722)
+elements["PTR_CALAGE_IRS_3"] = bouton(_("Calage IRS 3 : NAV (bleu) / ATT (vert) / OFF"), devices["NAVIGATION"], device_commands["CALAGE_IRS_3"], 1723)
 elements["PTR_PHARE_G"] = deux_positions(_("Phare gauche : ARRET / MARCHE"), devices["FEUX_EXT"], device_commands["PHARE_G"], 1724)
 elements["PTR_PHARE_NEZ"] = deux_positions(_("Phare nez : ARRET / MARCHE"), devices["FEUX_EXT"], device_commands["PHARE_NEZ"], 1725)
 elements["PTR_PHARE_D"] = deux_positions(_("Phare droite : ARRET / MARCHE"), devices["FEUX_EXT"], device_commands["PHARE_D"], 1726)
@@ -707,6 +707,11 @@ elements["PTR_VISEUR_BRAS_D"] = deux_positions(_("Viseur bras copilote : DEPLOYE
 -- Tablettes des pilotes : clic gauche = page suivante, clic droit = page précédente (Systems/touches.lua)
 for c, n in pairs({G = "gauche", D = "droite"}) do
 	elements["PTR_TAB_"..c] = {class = {class_type.BTN, class_type.BTN}, hint = _("Tablette "..n.." : page suivante / précédente"), device = devices["TOUCHES"], action = {device_commands["T_TAB_"..c.."_SUIV"], device_commands["T_TAB_"..c.."_PREC"]}, arg = {c == "G" and 5558 or 5559, c == "G" and 5558 or 5559}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}}, use_OBB = true}
+end
+-- Boutons des manettes de gaz : TO/GA et bouton rouge (Systems/touches.lua)
+for i, c in ipairs({"G", "D"}) do
+	elements["PTR_TOGA_"..c] = {class = {class_type.BTN}, hint = _("TO/GA : mode décollage / remise des gaz"), device = devices["TOUCHES"], action = {device_commands["T_TOGA"]}, arg = {5559 + i}, arg_value = {1}, arg_lim = {{0, 1}}, use_OBB = true}
+	elements["PTR_AT_"..c] = {class = {class_type.BTN}, hint = _("Automanette : marche / arrêt"), device = devices["TOUCHES"], action = {device_commands["T_AUTOMANETTE"]}, arg = {5561 + i}, arg_value = {1}, arg_lim = {{0, 1}}, use_OBB = true}
 end
 for _, o in pairs(elements) do
 	if o.class[1] == class_type.TUMB or (o.class[2] and o.class[2] == class_type.TUMB) then o.updatable = true end

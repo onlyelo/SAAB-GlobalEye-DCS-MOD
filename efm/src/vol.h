@@ -18,13 +18,13 @@ inline void commandes(double dt) {
 	Etat& e = A.e;
 	// flèches du clavier : le manche va doucement jusqu'à mi-course et revient
 	static double kt = 0, kr = 0, kl = 0;
-	kt = vers(kt, A.c_tan * 0.45, dt * (A.c_tan ? 0.7 : 1.8)); kr = vers(kr, A.c_rou * 0.6, dt * (A.c_rou ? 1.3 : 2.5)); kl = vers(kl, A.c_lac * 0.7, dt * (A.c_lac ? 1.2 : 2.5));
+	kt = vers(kt, A.c_tan * 0.45, dt * (A.c_tan ? 0.7 : 1.8)); kr = vers(kr, A.c_rou * 0.75, dt * (A.c_rou ? 1.3 : 2.5)); kl = vers(kl, A.c_lac * 0.7, dt * (A.c_lac ? 1.2 : 2.5));
 	double ev = bord.eveil;                        // pilote en manque d'oxygène : gestes de plus en plus faibles
 	A.tangage = borner(A.m_tan + kt, -1, 1) * ev; A.roulis = borner(A.m_rou + kr, -1, 1) * ev; A.lacet = borner(A.m_lac + kl, -1, 1) * ev;
 	// énergie disponible : circuits 1, 2 et 3 en parallèle
 	double h = std::max({A.hyd[0], A.hyd[1], A.hyd[2]}) / 207; A.autorite = A.fige ? 1 : borner((h - 0.15) / 0.5, 0, 1);
 	double k = adouci(e.q), pas = dt * (4 + 41 * A.autorite), au = A.autorite;
-	double prof = courbe(A.tangage) * 20 * k + A.pa_prof, gau = courbe(A.roulis) * 25 * mix(k * mix(1, 0.85, borner((e.cas * KT - 150) / 90, 0, 1)), 1, borner(fabs(A.bascule[0] - A.bascule[1]) / 0.04, 0, 1)) + A.pa_gau;   // roulis : environ 20 à 25 degrés par seconde manche à fond
+	double prof = courbe(A.tangage) * 20 * k + A.pa_prof, gau = courbe(A.roulis) * 25 * mix(std::min(1.0, k * mix(1, 1.3, borner((e.cas * KT - 150) / 90, 0, 1)) * mix(1, 0.8, borner((e.mach - 0.5) / 0.3, 0, 1))), 1, borner(fabs(A.bascule[0] - A.bascule[1]) / 0.04, 0, 1)) + A.pa_gau;   // roulis : environ 20 à 25 degrés par seconde manche à fond
 	// amortisseur de lacet et virage coordonné
 	double yd = 0; if (A.yd > 0.5 && !A.sol) { double r_but = e.tas > 40 ? G0 / e.tas * sin(e.gite * RAD) * cos(e.assiette * RAD) : 0; yd = borner((r_but + e.w.y) * DEG * 0.9 + e.beta * DEG * 0.8, -8, 8) * borner(k * 2, 0, 1); }
 	double dir = courbe(A.lacet) * 28 * borner(k * 1.15, 0, 1) + yd + A.pa_dir;

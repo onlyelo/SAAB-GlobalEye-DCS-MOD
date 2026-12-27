@@ -12,7 +12,7 @@ inline void sorties() {
 	Etat& e = A.e; double cas = e.cas * KT, ra = std::max(0.0, e.hsol * FT);
 	ecrans_alimentes();
 	// ---- pilotage
-	ECRIRE("S_CAS", std::max(cas, 0.0)); ECRIRE("S_MACH", e.mach); ECRIRE("S_TAS", e.tas * KT); ECRIRE("S_SOL", e.sol * KT);
+	ECRIRE("S_CAS", std::max(cas, 0.0)); ECRIRE("S_MACH", e.mach); ECRIRE("S_TAS", e.tas * KT); ECRIRE("S_SOL", e.sol * KT); ECRIRE("S_TAS_KMH", e.tas * 3.6); ECRIRE("S_SOL_KMH", e.sol * 3.6);
 	ECRIRE("S_ALT", P.alt_baro); ECRIRE("S_VS", e.vz * FT * 60); ECRIRE("S_TANG", e.assiette * RAD); ECRIRE("S_ROULIS", e.gite * RAD); ECRIRE("S_CAP", P.cap_mag * RAD); ECRIRE("S_CAP_DEG", P.cap_mag);
 	ECRIRE("S_AOA", A.sol && e.tas < 25 ? 0 : e.alpha * DEG); ECRIRE("S_PENTE", (e.sol > 15 ? e.pente : 0) * RAD); ECRIRE("S_DERIVE", (e.sol > 15 ? angle180(e.route - e.cap) : 0) * RAD); ECRIRE("S_ROUTE", angle360(e.route - e.cap + P.cap_mag));
 	static double bille = 0; bille = filtre(bille, A.sol && e.sol < 5 ? 0 : borner(-e.beta * DEG / 5, -1, 1), 0.3, 0.02); ECRIRE("S_BILLE", bille);

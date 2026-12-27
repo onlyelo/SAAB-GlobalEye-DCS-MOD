@@ -104,7 +104,7 @@ Le pilote auto en mode Route (Alt gauche + 2) suit aussitôt la nouvelle route.
 |---|---|
 | Volets 6° / 16° / 30° | 225 / 210 / 185 kt |
 | Train sorti | 250 kt |
-| Tout rentré | 340 kt, ou Mach 0,80 environ en altitude |
+| Tout rentré | 340 kt indiqués, ou Mach 0,80 environ en altitude (850 km/h réels) |
 
 « FLAP OVERSPEED » ou « GEAR OVERSPEED » en ambre : rentrer les volets (Ctrl gauche + F) ou le train (G), ou ralentir. Valeurs estimées, le radar sur le dos freine l'avion par rapport au jet d'affaires.
 

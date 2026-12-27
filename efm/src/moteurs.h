@@ -72,6 +72,6 @@ inline void moteurs(double dt) {
 	bool quitte = cle_av < -0.5 && cle > -0.5, sans_jus = cle > -0.5 && !A.dc_bat && !A.dc_sec; if (!sans_jus) cle_av = cle;   // mis sur ON avant les batteries : il part quand elles arrivent
 	if ((cle > 0.5 || quitte) && peut && e.alt < 13700) A.apu_marche = true;
 	if (cle < -0.5 || !peut) A.apu_marche = false;
-	A.apu = A.apu_marche ? std::min(100.0, A.apu + (A.apu < 95 ? 4.2 : 1) * dt) : std::max(0.0, A.apu - 6 * dt);
+	A.apu = A.apu_marche ? std::min(100.0, A.apu + (A.apu < 95 ? APU_MONTEE : 1) * dt) : std::max(0.0, A.apu - 6 * dt);
 	A.apu_itt = filtre(A.apu_itt, A.apu_marche ? (A.apu < 90 ? 620 : 430) : e.temp - 273, A.apu_marche ? 3 : 30, dt);
 }

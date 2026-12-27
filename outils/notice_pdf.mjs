@@ -80,7 +80,7 @@ const mesure = JSON.parse(await c.js(`JSON.stringify([...document.querySelectorA
 for (const [id, h, l] of mesure) if (h > 0 || l > 0) console.log(`DEBORDE ${id} : ${h} mm en bas, ${l} mm à droite`); else if (h < -45) console.log(`${id} : ${-h} mm de vide`);
 console.log(await c.js(`[...document.images].filter(i=>!i.naturalWidth).map(i=>i.src).join(' ')||'images : toutes présentes'`));
 const r = await c.cdp('Page.printToPDF', { printBackground: true, preferCSSPageSize: true, generateDocumentOutline: true, generateTaggedPDF: true });
-const S = path.resolve('docs/notice/GlobalEye_notice.pdf'); fs.writeFileSync(S, Buffer.from(r.data, 'base64'));
+let S = path.resolve('docs/notice/GlobalEye_notice.pdf'); try { fs.writeFileSync(S, Buffer.from(r.data, 'base64')); } catch (e) { if (e.code !== 'EBUSY') throw e; S = S.replace('.pdf', '_nouvelle.pdf'); fs.writeFileSync(S, Buffer.from(r.data, 'base64')); console.log('ancien PDF ouvert ailleurs : écrit sous un autre nom'); }
 console.log(S, (fs.statSync(S).size / 1048576).toFixed(1), 'Mio,', pages.length + 2, 'pages');
 if (process.argv[2] === 'vues') for (let k = 0; k < pages.length + 2; k++) {
 	const q = await c.cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: k * 1122.52, width: 793.7, height: 1122.52, scale: 1.5 } });

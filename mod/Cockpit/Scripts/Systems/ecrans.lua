@@ -1,8 +1,8 @@
 -- Système ECRANS : alimente les écrans et reçoit les boutons des pages.
 SYSTEME = "ECRANS"
 dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
--- barre électrique de chaque écran : secours (batterie), gauche, droite, mission. L'horizon de secours marche sur batterie.
-local BARRE = {ECRAN_1 = "SEC", ECRAN_2 = "SEC", ECRAN_3 = "2", ECRAN_4 = "1", ECRAN_SECOURS = "SEC", ECRAN_LAT_G = "1", ECRAN_LAT_D = "2", AFF_PA_1 = "SEC", AFF_PA_2 = "SEC", AFF_PA_3 = "SEC", AFF_PA_4 = "SEC", AFF_RADIO_G = "SEC", AFF_RADIO_D = "2", VERRE_VISEUR = "1", VERRE_VISEUR_D = "2",
+-- barre électrique de chaque écran : secours (batterie), gauche, droite, mission. L'écran du bas est sur batterie : il montre le démarrage de l'APU. L'horizon de secours marche sur batterie.
+local BARRE = {ECRAN_1 = "SEC", ECRAN_2 = "SEC", ECRAN_3 = "2", ECRAN_4 = "SEC", ECRAN_SECOURS = "SEC", ECRAN_LAT_G = "1", ECRAN_LAT_D = "2", AFF_PA_1 = "SEC", AFF_PA_2 = "SEC", AFF_PA_3 = "SEC", AFF_PA_4 = "SEC", AFF_RADIO_G = "SEC", AFF_RADIO_D = "2", VERRE_VISEUR = "1", VERRE_VISEUR_D = "2",
 	ECRAN_OP_1 = "M", ECRAN_OP_2 = "M", ECRAN_OP_3 = "M", ECRAN_OP_4 = "M", ECRAN_OP_5 = "M"}
 local alim = {}
 for i = 1, 5 do for _, g in ipairs({"HAUT", "CHRONO", "RADIO", "INTER"}) do BARRE["AFF_OP_"..g.."_"..i] = "P" end end

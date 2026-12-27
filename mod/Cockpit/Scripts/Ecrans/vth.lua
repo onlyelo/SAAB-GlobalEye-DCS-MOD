@@ -78,7 +78,7 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	CADRE(V, -200, -10, 46, 20, 1.2) VAL(V, -157, 0, 14, "d", "%.0f", "S_CAS")
 	SI("S_EN_MACH", -0.5, 0.5, function() VAL(V, -172, -89, 12, "m", "%.0f", "S_SEL_IAS") end) SI("S_EN_MACH", 0.5, 1.5, function() VAL(V, -172, -89, 12, "m", "M%.2f", "S_SEL_MACH") end)
 	SI("S_MACH", 0.4, 2, function() VAL(V, -172, 84, 12, "m", "M %.2f", "S_MACH") end)
-	VAL(V, -172, 102, 12, "m", "GS %.0f", "S_SOL")
+	VAL(V, -172, 102, 12, "m", "GS %.0f", "S_SOL") VAL(V, -172, 120, 12, "m", "TAS %.0f", "S_TAS")
 	-- altitude
 	for _, z in ipairs({{-70, 59}, {11, 63}}) do FENETRE(BORDS(144, z[1], 72, z[2]), function() REPERE(150, 0, {dy = {"E_ALT_RESTE", 0.16}}, function()
 		for i = -8, 9 do RECT(V, 0, -i * 16 - 0.6, i % 2 == 0 and 8 or 5, 1.2) end

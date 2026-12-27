@@ -245,7 +245,7 @@ Simulé : DCS ne fournit pas de carte des pluies. Échos placés d'après la mé
 - Points ajoutés ou déplacés en vol : oui. La route devient une table Lua, modifiée au FMS puis validée par EXEC. Partage avec un équipier : C++ nécessaire.
 - Piège : `getHeading` tourne à l'envers, `getMagneticHeading` est normal.
 - Pilote automatique : Lua gère les modes et calcule roulis, vitesse verticale et vitesse voulus. L'EFM bouge les gouvernes. Avant l'EFM : directeur de vol, puis essai des ordres DCS 386, 389 et 408.
-- Modes : HDG, NAV, ALT, VS, FLC, VNAV, APPR, automanette. **Il manque une commande de remise de gaz (TOGA)** sur les manettes.
+- Modes : HDG, NAV, ALT, VS, FLC, VNAV, APPR, automanette. Boutons TO/GA et bouton rouge (automanette) sur les manettes : pièces et zones de clic posées à l'export par `scripts/edm/boutons.py`.
 - Fond de carte : fait, avec les cartes aéronautiques du jeu (voir plus bas).
 
 ### Autres systèmes prévus par DCS
@@ -259,6 +259,10 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Énergie** (`energie.h`, `moteurs.h`) : moteurs, APU, 4 générateurs, batteries, 3 circuits hydrauliques, carburant, air et pressurisation, antigivrage, incendie. Pannes de l'éditeur de mission : essayées au banc, pas dans DCS.
 - **Écrans** : vol (×2), moteurs et alertes, navigation, 14 pages systèmes sur l'écran du bas (10 vues en jeu), secours, bandeau, VTH, 5 consoles opérateurs.
 - **Petits systèmes du poste** (`poste.h`, au banc : `banc.exe boutons` ; pas encore essayés en jeu) : trois centrales à inertie (OFF, NAV, ATT, OFF à chaque appui ; assiette après 20 s, cap après 2 min à l'arrêt), trois sources de données air dont les sondes givrent, réversions, instrument de secours autonome, oxygène et hypoxie, vitres et essuie-glaces, générateur et barre de secours, disjoncteurs, allumage continu, ventilation moteur, signaux cabine, enregistreurs, balises, porte du poste, réglages du radar météo, état de la liaison de données. Noms de panne ajoutés pour l'éditeur : `irs_1` à `irs_3`, `adc_1`, `adc_2`.
+- **IRS** : un clic = état suivant (OFF, NAV, ATT). Voyants bleu NAV (3721 à 3723) et vert ATT (8721 à 8723), écrits par `Systems/navigation.lua` d'après `S_IRS_MODEi`. `S_IRS_RESTEi` = secondes restantes.
+- **Suivi du démarrage** : bandeau APU et IRS de l'écran moteurs (`S_SUIVI`), à la place des lignes 11 à 14 des alertes, qui passent alors en page 2.
+- **APU** : `S_APU` va de 0 à 100 (jamais 0 à 1) ; `S_APU_PHASE` 0 arrêt, 1 démarrage, 2 prêt, 3 s'arrête, 4 panne. L'écran du bas est sur la barre de secours, pour montrer la page APU avant l'APU. Bruit en cabine : `outils/sons/apu.mjs`, joué par `Systems/moteurs.lua` (`update(hauteur, volume, filtre)`).
+- **Vitesses** : VMO 340 kt indiqués ; en palier à fond, 842 à 874 km/h vrais du FL300 au FL410 (banc `vmax`).
 - **Réversions d'écrans** : `Systems/ecrans.lua` choisit la vue (`VUE_ECRAN_1`, `3`, `4`), `Ecrans/commun_page.lua` charge toutes les vues de l'écran. Menu des pages de l'écran du bas : touches MENU, DISPLAY, BACK, ENTER du pylône.
 - **Sons** : 22 annonces en anglais (sol, décrochage, pente, hauteurs de 1000 à 10 ft…), carillons rouge et ambre, coupure du pilote auto, altitude choisie. Fabriqués par `node outils/sons/generer.mjs` (voix de Windows), joués par `Systems/alarmes.lua`. Le jeu confirme leur lecture ; volume et rendu jamais écoutés.
 - **Menu des pages au clavier** : Alt gauche + flèches (`T_PAGE_*` dans `Systems/touches.lua`). VTH : largeur de piste fixe à 45 m, le jeu ne la donne pas.

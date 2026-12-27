@@ -106,7 +106,7 @@ def convertir(m, descriptions):
         g.inputs['Glass Color (Color Filter)'].default_value = (0.90, 0.97, 0.92, 1) if 'VTH' in m.name else (0.96, 0.97, 0.97, 1)
         lier('col', 'Diffuse Color (Dirt)'); lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal/Scratches (Non-Color)')
         return
-    barre = m.name in ('INT_JAUNE_LAMPE', 'INT_JAUNE_ATT_LAMPE', 'INT_VERT_LAMPE')   # barres de voyant : sans leur peinture vive, sinon elles ont l'air allumees tout le temps
+    barre = m.name in ('INT_JAUNE_LAMPE', 'INT_JAUNE_ATT_LAMPE', 'INT_VERT_LAMPE', 'INT_BLEU_LAMPE', 'INT_VERT_IRS_LAMPE')   # barres de voyant : sans leur peinture vive, sinon elles ont l'air allumees tout le temps
     if m.name.startswith('INT_JAUNE') and barre: cemi, force = (1.0, 0.42, 0.0, 1), 1.2
     if barre: images['col'], images['roughmet'] = 'INT_NOIR_col', 'INT_NOIR_roughmet'   # une couleur sans image devient beige dans le jeu
     if not lier('col', 'Base Color'): g.inputs['Base Color'].default_value = coul if sum(coul[:3]) else (0.002, 0.002, 0.002, 1)
@@ -235,9 +235,10 @@ elif QUOI == 'cockpit':
     garde += objets('CB_CONSOLES') + [bpy.data.objects[n] for n in ('PAROI_CABINE', 'PLANCHER_CABINE', 'CASQUETTE_MISSION_D', 'CASQUETTE_MISSION_G', 'PLAFOND_MISSION', 'LUMIERE_MISSION_D', 'LUMIERE_MISSION_G', 'CLOISON_REPOS', 'RIDEAU_REPOS', 'CLOISON_ARRIERE', 'PORTE_ARRIERE', 'EQUIPEMENT_MISSION', 'CB_EQUIPEMENT_PLAFOND', 'CB_SORTIES', 'ARMOIRE_MISSION')]
     garde += [o for o in objets('CONNECTEURS_COCKPIT') if racine(o) in garde]
     garde += [o for o in objets('LUMIERES_INT') if o['arg_lum'] > 3000 or o.name.startswith('LUM_MISSION')]
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cabine, essuie, tablettes; tablettes.en_portrait(); garde += cabine.completer(garde); cabine.porte_arriere(7904); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import boutons, cabine, essuie, tablettes; tablettes.en_portrait(); garde += cabine.completer(garde); cabine.porte_arriere(7904); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
     garde += cabine.equipage(RACINE, C['Export'], (7905, 7906))   # le voisin, montre si sa place est occupee (MB_PILOTE_G, MB_PILOTE_D)
+    garde += boutons.irs(C['Export']) + boutons.toga(C['Export'])
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile
     ancre = bpy.data.objects.new('POSTE', None); C['Export'].objects.link(ancre)
@@ -278,7 +279,7 @@ elif QUOI == 'cockpit':
     for o in ptr:
         x, y, z, *c = ZONES[o.name[4:]]; q = Matrix((c[3:6], c[6:9], c[9:12])).to_quaternion(); c = [k / 2 for k in c[:3]]   # le jeu prend l'echelle comme une demi-taille (mesure a la souris en jeu : boite deux fois trop grande sinon)
         o.matrix_world = Matrix.LocRotScale((x - OEIL[0], y - OEIL[1], z - OEIL[2]), q, c)
-    garde += tablettes.zones(C['Export'], OEIL)
+    garde += tablettes.zones(C['Export'], OEIL) + boutons.zones(C['Export'], OEIL)
     print('ZONES', len(ptr))
     bpy.context.view_layer.update()
     garde = [p for o in garde for p in (eclater(o) if o.type == 'MESH' else [o])]

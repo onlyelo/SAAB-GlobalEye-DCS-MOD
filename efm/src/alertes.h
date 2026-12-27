@@ -91,10 +91,11 @@ inline void alertes(double dt) {
 	std::stable_sort(v.begin(), v.end(), [](Alerte* a, Alerte* b) { return a->niveau != b->niveau ? a->niveau > b->niveau : a->depuis > b->depuis; });
 	static Param *pt[LIGNES_CAS] = {}, *pn[LIGNES_CAS] = {}; int nb[5] = {};
 	for (auto* a : v) nb[a->niveau]++;
-	if (APPUI("SYSTEME_31")) page++; if (page * LIGNES_CAS >= (int)v.size()) page = 0;
+	if (APPUI("SYSTEME_31")) page++; const int L = suivi_demarrage() ? 10 : LIGNES_CAS;   // le suivi du démarrage prend la place des quatre dernières lignes : la suite passe en page 2
+	if (page * L >= (int)v.size()) page = 0;
 	for (int i = 0; i < LIGNES_CAS; i++) {
 		if (!pt[i]) { pt[i] = &param("CAS_T" + std::to_string(i + 1)); pn[i] = &param("CAS_N" + std::to_string(i + 1)); }
-		int k = i + page * LIGNES_CAS; bool ok = k < (int)v.size(); pt[i]->ecrire(ok ? v[k]->texte : "-"); pn[i]->ecrire(ok ? v[k]->niveau : 0);
+		int k = i + page * L; bool ok = i < L && k < (int)v.size(); pt[i]->ecrire(ok ? v[k]->texte : "-"); pn[i]->ecrire(ok ? v[k]->niveau : 0);
 	}
 	ECRIRE("CAS_ROUGES", nb[ROUGE]); ECRIRE("CAS_AMBRES", nb[AMBRE]); ECRIRE("CAS_AVIS", nb[AVIS] + nb[STATUT]); ECRIRE("CAS_PAGE", page + 1);
 }

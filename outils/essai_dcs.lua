@@ -243,8 +243,8 @@ for id, c in pairs(creators) do
 		local function secondes(s) for i = 1, s * 20 do update() end end
 		secondes(2) voir("mise en route : ecran pas encore pret", v("ALIM_VERRE_VISEUR"), 0) voir("mise en route : mire", v("BOOT_VERRE_VISEUR") > 0 and v("BOOT_VERRE_VISEUR") < 0.3, true)
 		secondes(10) voir("mise en route finie", v("ALIM_VERRE_VISEUR"), 1) voir("mise en route : mire enlevee", v("BOOT_VERRE_VISEUR"), -1)
-		get_param_handle("ALIM_BARRE_1"):set(0) secondes(0.5) voir("coupure : ecran noir", v("ALIM_ECRAN_4"), 0) get_param_handle("ALIM_BARRE_1"):set(1) update() voir("coupure courte : revient aussitot", v("ALIM_ECRAN_4"), 1)
-		get_param_handle("ALIM_BARRE_1"):set(0) secondes(2) get_param_handle("ALIM_BARRE_1"):set(1) secondes(1) voir("coupure longue : autotest", v("BOOT_ECRAN_4") > 0, true) secondes(12)
+		get_param_handle("ALIM_BARRE_SEC"):set(0) secondes(0.5) voir("coupure : ecran noir", v("ALIM_ECRAN_4"), 0) get_param_handle("ALIM_BARRE_SEC"):set(1) update() voir("coupure courte : revient aussitot", v("ALIM_ECRAN_4"), 1)
+		get_param_handle("ALIM_BARRE_SEC"):set(0) secondes(2) get_param_handle("ALIM_BARRE_SEC"):set(1) secondes(1) voir("coupure longue : autotest", v("BOOT_ECRAN_4") > 0, true) secondes(12)
 		get_param_handle("PAGE_BAS"):set(0) get_param_handle("MENU_BAS"):set(0) get_param_handle("PAGE_LAT_G"):set(0)
 		SetCommand(N.REV_EICAS, 0.1) SetCommand(N.REV_MFD, 0.1) update() voir("normal", v("VUE_ECRAN_1") + v("VUE_ECRAN_3") + v("VUE_ECRAN_4"), 0) voir("viseur", v("ALIM_VERRE_VISEUR"), 1)
 		SetCommand(N.REV_EICAS, 0) SetCommand(N.REV_MFD, 0.2) SetCommand(N.REV_ECRAN_D, 1) update() voir("EICAS a gauche", v("VUE_ECRAN_1"), 1) voir("carte a droite", v("VUE_ECRAN_3"), 2) voir("PFD en bas", v("VUE_ECRAN_4"), 1)
@@ -392,7 +392,7 @@ do
 	local tous = {}
 	for nom in pairs(P) do tous[nom] = true end
 	for k = 1, 32 do for _, c in ipairs({"ID", "NOM", "CAT", "NUM", "X", "Y", "ALT", "VIT", "RTE", "AGE", "SRC"}) do tous["PST"..k.."_"..c] = true end end -- pistes : écrites seulement quand il y en a
-	for _, e in ipairs({"croisiere", "froid", "sol", "approche", "panne"}) do local f = io.open("efm/build/etats/"..e..".txt") if f then for l in f:lines() do local nom = l:match("^([%w_]+)") if nom then tous[nom] = true end end f:close() end end
+	for _, e in ipairs({"croisiere", "froid", "demarrage", "sol", "approche", "panne"}) do local f = io.open("efm/build/etats/"..e..".txt") if f then for l in f:lines() do local nom = l:match("^([%w_]+)") if nom then tous[nom] = true end end f:close() end end
 	local l = {}
 	for nom in pairs(tous) do if not nom:find("^NB_") and not nom:find("^MB_") and nom ~= "S_CAMERA" and not nom:find("^EOP") and not nom:find("^ENT_") and not nom:find("^ESSAI") and not nom:find("^R%u+_CONTACT_%d") and not nom:find("^SCAN_ZONE") and not nom:find("^RADAR_%u+_?%u*_STABILIZATION") and nom ~= "RADAR_MODE" and nom ~= "IFF_INTERROGATOR_STATUS" and nom ~= "INVITE" and nom ~= "DEPART" and nom ~= "POSTE_PRET" and nom ~= "SON_ROUGE_ACQUITTE" then l[#l + 1] = nom end end
 	table.sort(l)

@@ -53,15 +53,37 @@ PAGE(function()
 		RECT("rgf", 708, y - 17, 624, 35, {si = {{n, 3.5, 4.5}}, p = {n}, c = {{"parameter_in_range", 0, 3.5, 4.5}}})
 		for _, c in ipairs({{"rouge", 4}, {"ambre", 3}, {"cyan", 2}, {"blanc", 1}}) do VAL(c[1], 724, y, 32, "g", "%s", t, {si = {{n, c[2] - 0.5, c[2] + 0.5}}}) end
 	end
-	SI("CAS_PAGE", 1.5, 9, function() VAL("blanc", 1322, 548, 26, "d", "PAGE %.0f", "CAS_PAGE") end)
+	SI("CAS_PAGE", 1.5, 9, function()
+		SI("S_SUIVI", -0.5, 0.5, function() VAL("blanc", 1322, 548, 26, "d", "PAGE %.0f", "CAS_PAGE") end)
+		SI("S_SUIVI", 0.5, 1.5, function() VAL("blanc", 1322, 384, 26, "d", "PAGE %.0f", "CAS_PAGE") end)
+	end)
+
+	-- suivi du démarrage : APU et décompte des trois centrales. Le modèle de vol libère les lignes 11 à 14 de la liste (S_SUIVI)
+	SI("S_SUIVI", 0.5, 1.5, function()
+		BOITE("fond", "cyan", 712, 404, 616, 156, 2)
+		TEXTE("blanc", 726, 428, 28, "g", "APU")
+		ETAT(800, 428, 28, "g", "S_APU_PHASE", {{"OFF", "gris", -0.5, 0.5}, {"AVAILABLE", "vert", 1.5, 2.5}, {"SHUTDOWN", "blanc", 2.5, 3.5}, {"FAIL", "ambre", 3.5, 4.5}})
+		SI("S_APU_PHASE", 0.5, 1.5, function() VAL("cyan", 800, 428, 28, "g", "START %.0f S", "S_APU_RESTE") end)
+		VALC({{"cyan", -1, 95}, {"vert", 95, 101}}, 1140, 428, 30, "d", "%.0f %%", "S_APU")
+		VALC({{"vert", -99, 700}, {"ambre", 700, 750}, {"rouge", 750, 9999}}, 1316, 428, 30, "d", "%.0f C", "S_APU_EGT")
+		BARRE("cyan", 726, 448, 588, 14, "S_APU", 100)
+		for i = 1, 3 do
+			local x, p, m = 726 + (i - 1) * 200, "S_IRS"..i, "S_IRS_RESTE"..i
+			TEXTE("blanc", x, 490, 28, "g", "IRS "..i)
+			ETAT(x + 188, 490, 26, "d", "S_IRS_MODE"..i, {{"OFF", "gris", -0.5, 0.5}, {"NAV", "cyan", 0.5, 1.5}, {"ATT", "vert", 1.5, 2.5}})
+			BOITE("noir", "trait", x, 508, 188, 44, 2)
+			SI(p, 0.5, 2.5, function() VAL("blanc", x + 94, 531, 38, "m", "%.0f S", m) end)
+			ETAT(x + 94, 531, 30, "m", p, {{"READY", "vert", 2.5, 4.5}, {"FAIL", "ambre", 4.5, 5.5}})
+		end
+	end)
 
 	-- Paramètres APU dans une ligne libre, sans recouvrir une alerte.
  SI("CAS_N14", -0.5, 0.5, function()
   SI("CAS_PAGE", -0.5, 1.5, function()
-   SI("S_APU", .1, 101, function()
+   SI("S_APU", .1, 101, function() SI("S_SUIVI", -0.5, 0.5, function()
     VAL("cyan", 724, 536, 29, "g", "APU %.0f %%", "S_APU")
     VAL("blanc", 990, 536, 29, "g", "EGT %.0f C", "S_APU_EGT")
-   end)
+   end) end)
   end)
  end)
 	-- configuration

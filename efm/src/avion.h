@@ -13,6 +13,7 @@ struct Moteur {
 	double n1 = 0, n2 = 0, itt = 15, debit = 0, huile_p = 0, huile_t = 15, vib = 0, brute = 0, poussee = 0, inv = 0, n1_cde = 0;
 	bool tourne = false, noye = false, demarreur = false, feu = false, coupe = false, panne = false; double sante = 1, t_dem = 0, glace = 0;
 };
+const double APU_MONTEE = 4.2;   // régime de l’APU au démarrage, en % par seconde (23 s de 0 à 95 %)
 struct Avion {
 	Etat e;
 	bool fige = true;                              // vrai tant que le poste n'est pas prêt : systèmes gardés dans l'état de départ
@@ -31,7 +32,7 @@ struct Avion {
 	double pa_prof = 0, pa_gau = 0, pa_dir = 0;    // ordres du pilote auto (degrés)
 	bool volets_panne = false;
 	// moteurs
-	Moteur m[2]; double apu = 0, apu_itt = 15; bool apu_marche = false, apu_feu = false, apu_panne = false;
+	Moteur m[2]; double apu = 0 /* régime en %, 0 à 100 */, apu_itt = 15; bool apu_marche = false, apu_feu = false, apu_panne = false;
 	// électrique
 	bool ac[4] = {}, ac_sec = false, dc[2] = {}, dc_sec = false, dc_bat = false, gen[4] = {}, gen_apu = false, ext = false, rat_gen = false;
 	bool gen_panne[4] = {}; double bat[2] = {1, 1}, volt_bat = 25, charge[4] = {}, rat = 0;

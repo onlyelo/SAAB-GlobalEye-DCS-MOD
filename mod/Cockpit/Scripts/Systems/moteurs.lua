@@ -17,3 +17,22 @@ function sur_temps(dt)
 	end
 end
 dofile(LockOn_Options.script_path.."Systems/commun.lua")
+
+-- Bruit de l'APU dans la cabine (outils/sons/apu.mjs), à toutes les places : le ton et la force montent avec le régime (S_APU, 0 à 100 %).
+-- Plus fort à l'arrière, l'APU est dans la queue ; en partie couvert quand les réacteurs tournent.
+local depart_moteurs, maj_moteurs = post_initialize, update
+local regime, n2g, n2d = get_param_handle("S_APU"), get_param_handle("S_N2_G"), get_param_handle("S_N2_D")
+local turbine, joue = nil, false
+function post_initialize()
+	depart_moteurs()
+	pcall(function() turbine = create_sound_host("COCKPIT", "2D", 0, 0, 0):create_sound("GlobalEye_FR/apu") end)
+end
+function update()
+	maj_moteurs()
+	if not turbine then return end
+	local n = math.max(0, math.min(1, regime:get() / 100))
+	if n < 0.02 then if joue then turbine:stop() joue = false end return end
+	local place, couvert = get_player_crew_index() >= 2 and 1 or 0.8, math.max(0, math.min(1, (math.max(n2g:get(), n2d:get()) - 20) / 35))
+	turbine:update(0.35 + 0.65 * n, place * math.sqrt(n) * (1 - 0.5 * couvert), nil) -- hauteur, volume, filtre
+	if not joue then turbine:play_continue() joue = true end
+end

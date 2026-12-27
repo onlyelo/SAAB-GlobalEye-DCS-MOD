@@ -126,20 +126,32 @@ inline void capteurs(double dt) {
 	if (APPUI("LIAISON_DONNEES")) bord.liaison_voulue = !bord.liaison_voulue;
 	bool ok = bord.liaison_voulue && LIRE("MISSION_ALIM") > 0.5 && OUI("LIAISON_16"); bord.t_liaison = ok ? bord.t_liaison + dt : 0; bord.liaison = !ok ? 0 : bord.t_liaison < 15 ? 1 : 2;
 }
-inline void poste(double dt) { centrales(dt); secours(dt); oxygene(dt); vitres(dt); cabine(dt); capteurs(dt); }
+inline void suivre_demarrage(double dt);
+inline void poste(double dt) { centrales(dt); suivre_demarrage(dt); secours(dt); oxygene(dt); vitres(dt); cabine(dt); capteurs(dt); }
 
 // ---------------------------------------------------------------- ce que les écrans et les voyants montrent
+inline double reste_suivi = 0;
+inline void suivre_demarrage(double dt) {
+	bool oui = A.apu_marche && A.apu <= 95; for (auto& c : bord.irs) oui |= !c.panne && c.noir <= 10 && ((c.mode == IRS_NAV && !c.cap) || (c.mode == IRS_ATT && !c.att));
+	reste_suivi = A.fige ? 0 : oui ? 5 : std::max(0.0, reste_suivi - dt);
+}
+inline bool suivi_demarrage() { return reste_suivi > 0; }
 inline void sorties_poste() {
-	Etat& e = A.e; Poste& b = bord; const char* C[2] = {"_G", "_D"}; static Param *pc[2][6], *pi[3], *pa[3];
+	Etat& e = A.e; Poste& b = bord; const char* C[2] = {"_G", "_D"}; static Param *pc[2][6], *pi[3], *pa[3], *pm[3];
 	for (int i : {0, 1}) {
 		if (!pc[i][0]) { const char* N[6] = {"S_ATT_OK", "S_CAP_OK", "S_ADC_OK", "S_SRC_IRS", "S_SRC_ADC", "S_PB_GLACE"}; for (int k = 0; k < 6; k++) pc[i][k] = &param(std::string(N[k]) + C[i]); }
 		double v[6] = {(double)b.att_ok[i], (double)b.cap_ok[i], (double)b.air_ok[i], b.src_irs[i] + 1.0, b.src_adc[i] + 1.0, std::max(b.glace_pb[i], b.buee[i]) * 100}; for (int k = 0; k < 6; k++) pc[i][k]->ecrire(v[k]);
 	}
 	int s = OUI("REV_ECRAN_G") ? 0 : 1;                                        // côté du PFD reporté sur l'écran du bas
 	ECRIRE("S_ATT_OK_B", b.att_ok[s]); ECRIRE("S_CAP_OK_B", b.cap_ok[s]); ECRIRE("S_ADC_OK_B", b.air_ok[s]); ECRIRE("S_SRC_IRS_B", b.src_irs[s] + 1); ECRIRE("S_SRC_ADC_B", b.src_adc[s] + 1); ECRIRE("S_CAP_OK", b.cap());
-	for (int i = 0; i < 3; i++) { if (!pi[i]) { auto n = std::to_string(i + 1); pi[i] = &param("S_IRS" + n); pa[i] = &param("S_IRS_RESTE" + n); }
+	for (int i = 0; i < 3; i++) { if (!pi[i]) { auto n = std::to_string(i + 1); pi[i] = &param("S_IRS" + n); pa[i] = &param("S_IRS_RESTE" + n); pm[i] = &param("S_IRS_MODE" + n); }
 		Centrale& c = b.irs[i]; pi[i]->ecrire(c.panne ? 5 : c.mode == IRS_OFF || c.noir > 10 ? 0 : c.mode == IRS_ATT ? (c.att ? 3 : 1) : c.cap ? 4 : c.att ? 2 : 1); // 0 arrêt, 1 alignement, 2 assiette seule en attendant, 3 mode ATT, 4 NAV, 5 panne
-		pa[i]->ecrire(c.mode == IRS_NAV ? ceil(IRS_T_NAV - c.t) : 0); }
+		double assiette = std::max(0.0, IRS_T_ATT - c.t), cap = (IRS_T_NAV - std::max(c.t, IRS_T_ATT)) * (e.sol > 1 ? 2 : 1);   // en mouvement, le cap met deux fois plus longtemps
+		bool vit = c.mode != IRS_OFF && c.noir <= 10 && !c.panne; pa[i]->ecrire(!vit ? 0 : ceil(c.mode == IRS_ATT ? assiette : assiette + cap));   // secondes avant la fin de l'alignement
+		pm[i]->ecrire(c.noir > 10 ? 0 : c.mode); }                                   // 0 OFF, 1 NAV (voyant bleu), 2 ATT (voyant vert)
+	// suivi du démarrage sur l'écran moteurs : montré tant que l'APU démarre ou qu'une centrale s'aligne, puis encore 5 s
+	ECRIRE("S_SUIVI", suivi_demarrage()); ECRIRE("S_APU_RESTE", A.apu_marche ? ceil(std::max(0.0, 95 - A.apu) / APU_MONTEE) : 0);
+	ECRIRE("S_APU_PHASE", A.apu_panne || A.apu_feu ? 4 : A.apu_marche ? (A.apu > 95 ? 2 : 1) : A.apu > 0.5 ? 3 : 0);   // 0 arrêt, 1 démarrage, 2 prêt, 3 s'arrête, 4 panne
 	// instrument de secours
 	double q = b.isis_std ? 1013.25 : b.isis_qnh, h = 44330.77 * (1 - pow(e.p / (q * 100), 0.190263)) * FT;
 	ECRIRE("S_ISIS_PRET", b.isis_t >= 30 && b.isis_cage <= 0); ECRIRE("S_ISIS_RESTE", ceil(b.isis_cage > 0 ? b.isis_cage : 30 - b.isis_t)); ECRIRE("S_ISIS_TANG", (e.assiette - b.isis_dt) * RAD); ECRIRE("S_ISIS_ROULIS", (e.gite - b.isis_dg) * RAD);

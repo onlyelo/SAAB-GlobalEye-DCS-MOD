@@ -93,6 +93,13 @@ ALIM_OP2 = jauge(8022, "ALIM_OP2", 0, 1) -- petits afficheurs de la console
 ALIM_OP3 = jauge(8023, "ALIM_OP3", 0, 1) -- petits afficheurs de la console
 ALIM_OP4 = jauge(8024, "ALIM_OP4", 0, 1) -- petits afficheurs de la console
 ALIM_OP5 = jauge(8025, "ALIM_OP5", 0, 1) -- petits afficheurs de la console
+-- Centrales IRS : bleu = NAV, vert = ATT (Systems/navigation.lua, fenêtres posées par scripts/edm/boutons.py)
+LAMPE_CALAGE_IRS_1 = jauge(3721, "LAMPE_CALAGE_IRS_1", 0, 1)
+LAMPE_CALAGE_IRS_1_ATT = jauge(8721, "LAMPE_CALAGE_IRS_1_ATT", 0, 1)
+LAMPE_CALAGE_IRS_2 = jauge(3722, "LAMPE_CALAGE_IRS_2", 0, 1)
+LAMPE_CALAGE_IRS_2_ATT = jauge(8722, "LAMPE_CALAGE_IRS_2_ATT", 0, 1)
+LAMPE_CALAGE_IRS_3 = jauge(3723, "LAMPE_CALAGE_IRS_3", 0, 1)
+LAMPE_CALAGE_IRS_3_ATT = jauge(8723, "LAMPE_CALAGE_IRS_3_ATT", 0, 1)
 -- Voyants
 LAMPE_ALARME_TRAIN_MUTE = jauge(3012, "LAMPE_ALARME_TRAIN_MUTE", 0, 1)
 LAMPE_TRAIN_SECOURS = jauge(3013, "LAMPE_TRAIN_SECOURS", 0, 1)

@@ -121,7 +121,11 @@ PAGE(function()
 	SI("S_EN_MACH", 0.5, 1.5, function() VALC({{"cyan", -0.5, 0.5}, {"mag", 0.5, 1.5}}, 123, Y0 - 28, 38, "m", "M %.2f", "S_SEL_MACH", "S_VIT_FMS") end)
 	SI("S_VIT_FMS", 0.5, 1.5, function() TEXTE("mag", 123, Y0 - 66, 24, "m", "FMS") end) SI("S_VIT_FMS", -0.5, 0.5, function() TEXTE("cyan", 123, Y0 - 66, 24, "m", "MAN") end)
 	SI("S_MACH", 0.3, 2, function() VAL("vert", 123, Y0 + H + 26, 33, "m", "M %.3f", "S_MACH") end)
-	SI("S_MACH", -1, 0.3, function() VAL("blanc", 123, Y0 + H + 26, 28, "m", "GS %.0f", "S_SOL") end)
+	SI("S_MACH", -1, 0.3, function() VAL("gris", 123, Y0 + H + 26, 28, "m", "M %.2f", "S_MACH") end)
+	-- vitesse vraie et vitesse sol, à côté du ruban (qui, lui, montre la vitesse indiquée)
+	BOITE("noir", "trait", 194, Y0 + H + 6, 250, 40, 2)
+	TEXTE("gris", 204, Y0 + H + 27, 24, "g", "TAS") VAL("vert", 314, Y0 + H + 27, 31, "d", "%.0f", "S_TAS")
+	TEXTE("gris", 330, Y0 + H + 27, 24, "g", "GS") VAL("vert", 434, Y0 + H + 27, 31, "d", "%.0f", "S_SOL")
 
 	-- ------------------------------------------------ altitude
 	local PA = 0.42 -- pixels par pied
@@ -236,7 +240,7 @@ PAGE(function()
 	VAL("blanc", 30, 960, 28, "g", "WIND %03.0f", "S_VENT_DE") VAL("blanc", 232, 960, 28, "g", "/ %.0f", "S_VENT")
 	SI("S_VENT", 2, 400, function() REPERE(330, 950, {rot = {"S_VENT_REL", 1}}, function() RECT("blanc", -2, -26, 4, 40) POLY("blanc", {{0, -34}, {-10, -14}, {10, -14}}) end) end)
 	-- colonne droite
-	for i, l in ipairs({{"TAS", "S_TAS", "%.0f"}, {"GS", "S_SOL", "%.0f"}, {"SAT", "S_SAT", "%.0f C"}, {"TAT", "S_TAT", "%.0f C"}}) do
+	for i, l in ipairs({{"TAS KMH", "S_TAS_KMH", "%.0f"}, {"GS KMH", "S_SOL_KMH", "%.0f"}, {"SAT", "S_SAT", "%.0f C"}, {"TAT", "S_TAT", "%.0f C"}}) do
 		TEXTE("gris", 1140, 656 + i * 44, 28, "g", l[1]) VAL("blanc", 1330, 656 + i * 44, 30, "d", l[3], l[2])
 	end
 	TEXTE("gris", 1140, 876, 28, "g", "HDG") VAL("cyan", 1330, 876, 30, "d", "%03.0f", "S_SEL_CAP")
