@@ -91,8 +91,11 @@ inline void vitres(double dt) {
 		bord.buee[i] = borner(bord.buee[i] + (ch[i] || e.temp > 283 ? -dt / 60 : e.temp < 258 && !A.sol ? dt / 400 : 0), 0, 1);
 		// moteurs électriques : bloqués par le vent au-dessus de 250 nœuds ; les balais reviennent se ranger à l'arrêt
 		double avant = bord.essuie[i];
-		bool veut = cd[i] > -0.5 && (i ? A.dc[1] : A.dc_sec) && poste_pret, trop = e.cas * KT > 250; bord.essuie_marche[i] = veut && !trop; bord.essuie_vite |= veut && trop;
-		if (bord.essuie_marche[i] || ph[i] > 0.01) { ph[i] += dt * (cd[i] > 0.5 ? 1.1 : 0.65); if (ph[i] >= 1) ph[i] = bord.essuie_marche[i] ? ph[i] - 1 : 0; }
+		bool veut = cd[i] > -0.5 && (i ? A.dc[1] : A.dc_sec) && poste_pret, trop = e.cas * KT > 250, vite = cd[i] > 0.5; bord.essuie_marche[i] = veut && !trop; bord.essuie_vite |= veut && trop;
+		// équipier : la marche vient du pilote, le mouvement est calculé ici ; il est ainsi le même au poste et dehors, et sans à-coups
+		if (muet) { double m = param(i ? "S_ESSUIE_M_D" : "S_ESSUIE_M_G").lire(); bord.essuie_marche[i] = m > 0.5; vite = m > 1.5; }
+		else param(i ? "S_ESSUIE_M_D" : "S_ESSUIE_M_G").ecrire(bord.essuie_marche[i] ? vite ? 2 : 1 : 0);
+		if (bord.essuie_marche[i] || ph[i] > 0.01) { ph[i] += dt * (vite ? 1.1 : 0.65); if (ph[i] >= 1) ph[i] = bord.essuie_marche[i] ? ph[i] - 1 : 0; }
 		bord.essuie[i] = 0.5 - 0.5 * cos(2 * PI * ph[i]);
 		// chaque tranche reste sans gouttes un moment après le passage du balai, puis la pluie la recouvre
 		for (int k = 0; k < 8; ++k) { double& r = bord.essuye[i][k]; r = std::max(0.0, r - dt); if (ph[i] > 0.01 && std::max(avant, bord.essuie[i]) >= k / 8.0 && std::min(avant, bord.essuie[i]) <= (k + 1) / 8.0) r = 1.15 + 0.05 * k; }
@@ -162,7 +165,7 @@ inline void sorties_poste() {
 	// oxygène, vitres, air, électricité
 	ECRIRE("S_OXY", round(b.oxy * 185) * 10); ECRIRE("S_OXY_CABINE", b.oxy_cabine * 100); ECRIRE("S_OXY_PROTEGE", b.protege); ECRIRE("S_HYPOXIE", b.hypoxie); ECRIRE("S_MASQUES_CABINE", b.masques_cabine);
 	ECRIRE("S_PB_CHAUD_G", b.chauffe_pb[0]); ECRIRE("S_PB_CHAUD_D", b.chauffe_pb[1]); ECRIRE("S_DEGIVRE_AILES", b.degivre_ailes); ECRIRE("S_DEGIVRE_CAPOT_G", b.degivre_capot[0]); ECRIRE("S_DEGIVRE_CAPOT_D", b.degivre_capot[1]);
-	ECRIRE("S_ESSUIE_G", b.essuie[0]); ECRIRE("S_ESSUIE_D", b.essuie[1]); for (int i : {0, 1}) for (int k = 0; k < 8; ++k) param(std::string("S_ESSUYE_") + "GD"[i] + char('0' + k)).ecrire(b.essuye[i][k] > 0); ECRIRE("S_TEMP_SIEGES", b.t_siege); ECRIRE("S_TEMP_BAIE", b.t_baie); ECRIRE("S_GEN_SECOURS", b.gen_secours); ECRIRE("S_ONDULEUR", b.onduleur);
+	ECRIRE_ICI("S_ESSUIE_G", b.essuie[0]); ECRIRE_ICI("S_ESSUIE_D", b.essuie[1]); { bool m = muet; muet = false; for (int i : {0, 1}) for (int k = 0; k < 8; ++k) param(std::string("S_ESSUYE_") + "GD"[i] + char('0' + k)).ecrire(b.essuye[i][k] > 0); muet = m; } ECRIRE("S_TEMP_SIEGES", b.t_siege); ECRIRE("S_TEMP_BAIE", b.t_baie); ECRIRE("S_GEN_SECOURS", b.gen_secours); ECRIRE("S_ONDULEUR", b.onduleur);
 	ECRIRE("S_SONDE1", b.glace_sonde[0] * 100); ECRIRE("S_SONDE2", b.glace_sonde[1] * 100); ECRIRE("S_SONDE3", b.glace_sonde[2] * 100);
 	// cabine
 	ECRIRE("S_CEINTURE", b.ceinture); ECRIRE("S_FUMEE", b.fumee); ECRIRE("S_ISSUES", b.issues); ECRIRE("S_ENREGISTRE", b.enregistre); ECRIRE("S_CVR_MIN", floor(b.cvr_min)); ECRIRE("S_REPERES", b.reperes);

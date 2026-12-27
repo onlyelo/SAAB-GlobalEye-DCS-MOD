@@ -109,6 +109,7 @@ chapitre('Démarrer', 'vues/v08_moteur.jpg', 'Trois minutes en automatique, ou s
 page('Démarrage automatique',
 	s(['Assis à la place 1, au sol, presser [[Windows gauche]] [[Début]].', 'Ne plus toucher à rien pendant environ 3 minutes. Un message dit où il en est.', 'Attendre « Démarrage auto terminé. Volets 16, frein de parc serré. »', 'Régler l’altitude, desserrer le frein de parc avec [[Maj gauche]] [[Z]], rouler.']),
 	p('Le même raccourci pendant la séquence l’interrompt. Pour tout éteindre au parking : [[Windows gauche]] [[Fin]].'),
+	p('**De nuit, avion éteint :** Alt gauche + L allume la lampe torche. Elle suit ton regard et marche sans batterie. Même touche pour l’éteindre.'),
 	h('Vérifier que tout est prêt'),
 	p('Écran du bas : bouton `SUMRY` pour le résumé, puis `CHECK LIST`. Chaque ligne faite passe en vert toute seule. Une ligne blanche avec un mot bleu reste à faire.'),
 	g(2, [E('bas_01_status', 'STATUS : l’avion en un coup d’œil.'), E('sol_check', 'CHECKLIST : avant démarrage, après démarrage, décollage, atterrissage.')]),

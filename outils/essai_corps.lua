@@ -64,6 +64,15 @@ vit = {x = 250, y = 0, z = 0} jouer(0, 0, 0, 90, 0, 9.0, 0.42, -0.03) voir("arri
 voir("arrière : son corps", v("CORPS_A1"), 1) voir("arrière : pilote non montré", v("CORPS_G"), 0)
 place, GLOBALEYE_PLACE = 3, 3 for _ = 1, 100 do t = t + 0.03 cb.onSimulationFrame() update() end voir("poste 2 : poste 1 vide", v("CORPS_A1"), 0) voir("poste 2 : sa tête ne bouge personne", v("TETE_A1_AVANT"), 0)
 P.MB_PILOTE_A1.v = 1 update() voir("opératrice vue du poste 2", v("CORPS_A1"), 1) P.MB_PILOTE_A1.v = 0
+-- poste arrière 2 : même siège, 1,05 m plus en arrière
+jouer(0, 0, 0, 130, -20, 3.135, 0.42, -0.11) voir("poste 2 : regard à sa gauche", v("TETE_A2_LACET"), 0.5) voir("poste 2 : penchée à sa gauche", v("TETE_A2_COTE"), 0.5) voir("poste 2 : penchée vers l'écran", v("TETE_A2_AVANT"), 0.5, 0.02) voir("poste 2 : son corps", v("CORPS_A2"), 1) voir("poste 2 : donne sa tête aux autres", v("REGARD_LACET"), 0.5)
+-- tête des autres : reçue du réseau, lissée, au repos si le siège est vide
+P.TETE_G_LACET.v = 0.6 P.TETE_A1_COTE.v = -0.4 P.MB_PILOTE_A1.v = 1
+do local avant = v("TETE_A1_COTE") update() local pas = math.abs(v("TETE_A1_COTE") - avant) voir("tête d'un autre : sans saut", pas > 0 and pas < 0.1 and 1 or 0, 1) end
+for _ = 1, 300 do t = t + 0.03 cb.onSimulationFrame() update() end
+voir("tête de l'autre opératrice suivie", v("TETE_A1_COTE"), -0.4) voir("siège vide : tête droite", v("TETE_G_LACET"), 0)
+P.MB_PILOTE_G.v = 1 for _ = 1, 300 do t = t + 0.03 cb.onSimulationFrame() update() end voir("tête du pilote suivie", v("TETE_G_LACET"), 0.6)
+P.MB_PILOTE_G.v, P.TETE_G_LACET.v, P.TETE_A1_COTE.v, P.MB_PILOTE_A1.v = 0, 0, 0, 0
 GLOBALEYE_PLACE = 1
 place = 1 jouer(90, 2, 10, -80, 0, 11.10, 0.61, 0.53) voir("copilote : regard à droite", v("TETE_D_LACET"), -1) voir("copilote : au centre", v("TETE_D_COTE"), 0) voir("copilote : son corps", v("CORPS_D"), 1) voir("copilote : place gauche vide", v("CORPS_G"), 0)
 cam.p.x = cam.p.x + 40 for _ = 1, 100 do t = t + 0.03 cb.onSimulationFrame() update() end voir("vue de dehors : tête au repos", v("TETE_D_LACET"), 0)

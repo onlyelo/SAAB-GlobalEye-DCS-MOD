@@ -54,6 +54,7 @@ inline Param& param(const std::string& nom) {
 #define PARAM(n) ([]() -> Param& { static Param& p = param(n); return p; }())
 #define LIRE(n) (PARAM(n).lire())
 #define ECRIRE(n, v) (PARAM(n).ecrire(v))
+#define ECRIRE_ICI(n, v) { bool m_ = muet; muet = false; PARAM(n).ecrire(v); muet = m_; }   // calculé sur ce PC, même à une place d'équipier
 #define CDE(n) (poste_pret ? PARAM("CDE_" n).lire() : 0.0)   // position d'une commande du poste
 #define OUI(n) (CDE(n) > 0.5)
 extern bool poste_pret;                           // faux tant que les scripts du poste n'ont pas posé leurs commandes

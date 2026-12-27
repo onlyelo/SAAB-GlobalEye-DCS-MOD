@@ -1,5 +1,5 @@
--- Corps des deux pilotes et de l'opératrice du poste arrière 1 dans le poste (appelé par Systems/commandes_vol.lua, à chaque place, sur chaque PC).
--- Le joueur voit son propre corps, sans tête ni casque ; à une de ces places occupée par un autre joueur, le personnage entier (MB_PILOTE_G, _D et _A1, Systems/reseau.lua).
+-- Corps des deux pilotes et des opératrices des postes arrière 1 et 2 dans le poste (appelé par Systems/commandes_vol.lua, à chaque place, sur chaque PC).
+-- Le joueur voit son propre corps, sans tête ni casque ; à une de ces places occupée par un autre joueur, le personnage entier (MB_PILOTE_G, _D, _A1 et _A2, Systems/reseau.lua).
 -- Mains, bras et buste suivent le volant par les arguments du volant. Quand le joueur se penche ou tourne la tête, son corps suit :
 -- la vue vient de GlobalEyePasserelle.lua (GET1, port 10321). Sans ce fichier, la tête reste droite.
 -- Son buste se tient 10 cm derrière ses yeux (recul ; 4 cm au poste arrière) : plus près, on verrait l'intérieur du col en baissant la tête.
@@ -11,14 +11,18 @@ local PLACES = {
 	[0] = {nom = "G", oeil = {11.10, 0.53}, cap = 0, LACET = 80, TANGAGE = 40, COTE = 0.126, AVANT = 0.105, ARRIERE = 0.105, recul = 0.105},
 	[1] = {nom = "D", oeil = {11.10, -0.53}, cap = 0, LACET = 80, TANGAGE = 40, COTE = 0.126, AVANT = 0.105, ARRIERE = 0.105, recul = 0.105},
 	[2] = {nom = "A1", oeil = {4.22, 0.03}, cap = 90, LACET = 80, TANGAGE = 40, COTE = 0.07, AVANT = 0.08, ARRIERE = 0.04, recul = 0.04}, -- face à la gauche de l'avion : se pencher vers l'écran, c'est aller à gauche ; sa gauche est vers la queue
+	[3] = {nom = "A2", oeil = {3.17, 0.03}, cap = 90, LACET = 80, TANGAGE = 40, COTE = 0.07, AVANT = 0.08, ARRIERE = 0.04, recul = 0.04}, -- même poste, 1,05 m plus en arrière
 }
 local places = {}
 for p, d in pairs(PLACES) do
 	local c = d.nom
-	local l = {d = d, voisin = get_param_handle("MB_PILOTE_"..c), corps = get_param_handle("MB_CORPS_"..c), x = {}, sortie = {}}
-	for _, m in ipairs(MOUVEMENTS) do l.x[m], l.sortie[m] = 0, get_param_handle("MB_TETE_"..c.."_"..m) end
+	local l = {d = d, voisin = get_param_handle("MB_PILOTE_"..c), corps = get_param_handle("MB_CORPS_"..c), x = {}, sortie = {}, recu = {}}
+	for _, m in ipairs(MOUVEMENTS) do l.x[m], l.sortie[m] = 0, get_param_handle("MB_TETE_"..c.."_"..m) l.recu[m] = get_param_handle("TETE_"..c.."_"..m) end
 	places[p] = l
 end
+-- Tête des autres joueurs : chacun donne la sienne (MB_REGARD_*), Systems/reseau.lua la partage (TETE_<place>_*, environ cinq fois par seconde) ; elle est lissée ici.
+local RETARD_AUTRES, regard = 0.25, {}
+for _, m in ipairs(MOUVEMENTS) do regard[m] = get_param_handle("MB_REGARD_"..m) end
 local prise, vue, age, montre, touche = nil, {}, 99, true, nil
 do
 	local s = dofile(LockOn_Options.script_path.."Systems/brique_reseau.lua")
@@ -53,8 +57,9 @@ function bouger_corps(dt)
 				if age < SILENCE then v = mouvement(l.d, m) end
 				if m == "AVANT" then v = v - l.d.recul end
 				v = math.max(-1, math.min(1, v / (m == "AVANT" and v < 0 and l.d.ARRIERE or l.d[m])))
-			end
-			l.x[m] = l.x[m] + (v - l.x[m]) * (1 - math.exp(-dt / RETARD))
+				regard[m]:set(math.floor(v * 50 + 0.5) / 50) -- pas de 2 % : une tête immobile n'envoie rien
+			elseif l.voisin:get() > 0.5 then v = math.max(-1, math.min(1, tonumber(l.recu[m]:get()) or 0)) end
+			l.x[m] = l.x[m] + (v - l.x[m]) * (1 - math.exp(-dt / (p == ici and RETARD or RETARD_AUTRES)))
 			l.sortie[m]:set(l.x[m])
 		end
 	end

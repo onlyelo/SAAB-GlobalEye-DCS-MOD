@@ -787,7 +787,7 @@ function sur_temps(dt)
 		for _, m in ipairs(MOLETTES) do
 			local n = lire(p..m)
 			if m == "HAUT_LUM" then n = lire(p.."AUD_LAMPE") > 0.5 and n or 0 end
-			if m == "LUM_ECRAN" and not alim then n = 0 end
+			if not courant or m == "LUM_ECRAN" and not alim then n = 0 end -- plus de courant : tout s'éteint, lampes de table comprises
 			h("LUM_"..p..m):set(n)
 		end
 		if msg_t[i] then msg_t[i] = msg_t[i] - dt if msg_t[i] <= 0 then msg_t[i] = nil h("OPS"..i.."_MSG"):set("---") mettre("EOP"..i.."_DIT", 0) end end

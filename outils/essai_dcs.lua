@@ -175,6 +175,7 @@ for id, c in pairs(creators) do
 		for i in pairs(ecoute) do SetCommand(i, 1) end
 		local vu = {}
 		for i = 1, 60 do update() for a, v in pairs(dessin) do if v == 1 then vu[a] = true end end end
+		do local b = get_param_handle("ALIM_BARRE_SEC") b:set(0) for i = 1, 60 do update() for a, x in pairs(dessin) do if vu[a] and x ~= 0 then faute("feu", a, "allume sans courant") vu[a] = nil end end end b:set(1) for i = 1, 60 do update() for a, x in pairs(dessin) do if x == 1 then vu[a] = true end end end end
 		for i in pairs(ecoute) do SetCommand(i, 0) end update()
 		for _, a in ipairs({190, 191, 192, 193, 204, 208, 209, 1708, 1709, 1712, 1713}) do
 			if not vu[a] then faute("feu", a, "jamais allume") end
@@ -277,6 +278,12 @@ for id, c in pairs(creators) do
 			SetCommand(N[p.."CHRONO_RAZ"], 1) SetCommand(N[p.."CHRONO"], 1) for q = 1, 41 do update() end local x = v("CHRONO_OP"..i) SetCommand(N[p.."CHRONO"], 1) for q = 1, 41 do update() end
 			if (x == 0) == (v("CHRONO_OP"..i) == x) then faute(p, "chrono", x, v("CHRONO_OP"..i)) end
 			if v("LUM_"..p.."HAUT_LUM") ~= 0.5 then faute(p, "lampe de table") end
+			-- batteries coupées, molettes oubliées : plus une lampe
+			do
+				local b, garde = {}, {} for q, x in ipairs({"SEC", "1", "2"}) do b[q] = get_param_handle("ALIM_BARRE_"..x) garde[q] = b[q]:get() b[q]:set(0) end for q = 1, 3 do update() end
+				for nom, x in pairs(P) do if (nom:find("^LUM_"..p) or nom == "RETRO_OP"..i) and x.v ~= 0 then faute(p, "lampe allumée sans courant", nom, x.v) end end
+				for q = 1, 3 do b[q]:set(garde[q]) end for q = 1, 3 do update() end if v("LUM_"..p.."HAUT_LUM") ~= 0.5 then faute(p, "lampe de table : pas rallumée") end
+			end
 			SetCommand(N[p.."AUD_ESSAI"], 1) update() if v("LAMPE_"..p.."AUD_HF") ~= 1 then faute(p, "essai voyants") end
 			SetCommand(N[p.."AUD_ESSAI"], 0) update() if v("LAMPE_"..p.."AUD_HF") ~= 0 then faute(p, "voyant reste allume") end
 			SetCommand(N[p.."ALIM"], 0) update() if v("PAGE_OP"..i) ~= 0 then faute(p, "ecran reste allume") end
@@ -366,13 +373,15 @@ do
 	monde.defaultFFB = function() return {} end
 	monde.dofile = function(f) return dofile(f) end
 	monde.external_profile = function(f) local l = assert(loadfile("G:/DCS World/"..f)) setfenv(l, monde) return l() end
-	for _, g in ipairs({"keyboard", "joystick"}) do
-		monde.folder = "mod/Input/"..g.."/"
-		local l = assert(loadfile("mod/Input/"..g.."/default.lua")) setfenv(l, monde)
+	for q = 1, 4 do
+		local profil, g = q > 2 and "InputArriere" or "Input", q % 2 == 1 and "keyboard" or "joystick"
+		monde.folder = "mod/"..profil.."/"..g.."/"
+		local l = assert(loadfile(monde.folder.."default.lua")) setfenv(l, monde)
 		local ok, r = pcall(l)
 		if not ok then faute("touches", g, r) else
-			local pris = {}
+			local pris, torche = {}, 0
 			for _, a in ipairs(r.keyCommands) do
+				if a.down == 3256 and a.cockpit_device_id == 0 and a.name:find("Lampe torche") and (g ~= "keyboard" or a.combos and a.combos[1].key == "L" and a.combos[1].reformers[1] == "LAlt") then torche = torche + 1 end
 				n.touches = (n.touches or 0) + 1
 				if type(a.name) ~= "string" then faute("touche sans nom") end
 				for _, c in ipairs(a.combos or {}) do
@@ -381,6 +390,7 @@ do
 					if g == "keyboard" and pris[cle] and not cle:find("Mouse") then faute("touche en double", cle, a.name, "/", pris[cle]) end pris[cle] = a.name
 				end
 			end
+			if torche ~= 1 then faute("lampe torche", profil, g, torche) end
 		end
 	end
 end
@@ -392,9 +402,14 @@ do
 	local tous = {}
 	for nom in pairs(P) do tous[nom] = true end
 	for k = 1, 32 do for _, c in ipairs({"ID", "NOM", "CAT", "NUM", "X", "Y", "ALT", "VIT", "RTE", "AGE", "SRC"}) do tous["PST"..k.."_"..c] = true end end -- pistes : écrites seulement quand il y en a
+	for _, c in ipairs({"X", "Y", "Z", "VX", "VZ"}) do tous["TUR_B"..c] = true end -- point visé par la caméra : écrit seulement quand elle en tient un
+	for _, p in ipairs({"G", "D", "A1", "A2"}) do for _, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do tous["TETE_"..p.."_"..m] = true end end -- tête de chacun (Systems/corps.lua)
+	-- calculés sur chaque PC à partir de valeurs partagées : reçus par le réseau, ils avanceraient par à-coups
+	for _, nom in ipairs({"S_ESSUIE_G", "S_ESSUIE_D", "VOLANT_ROULIS", "VOLANT_TANGAGE", "PALONNIER"}) do tous[nom] = nil end
+	tous.S_ESSUIE_M_G, tous.S_ESSUIE_M_D = true, true
 	for _, e in ipairs({"croisiere", "froid", "demarrage", "sol", "approche", "panne"}) do local f = io.open("efm/build/etats/"..e..".txt") if f then for l in f:lines() do local nom = l:match("^([%w_]+)") if nom then tous[nom] = true end end f:close() end end
 	local l = {}
-	for nom in pairs(tous) do if not nom:find("^NB_") and not nom:find("^MB_") and nom ~= "S_CAMERA" and not nom:find("^EOP") and not nom:find("^ENT_") and not nom:find("^ESSAI") and not nom:find("^R%u+_CONTACT_%d") and not nom:find("^SCAN_ZONE") and not nom:find("^RADAR_%u+_?%u*_STABILIZATION") and nom ~= "RADAR_MODE" and nom ~= "IFF_INTERROGATOR_STATUS" and nom ~= "INVITE" and nom ~= "DEPART" and nom ~= "POSTE_PRET" and nom ~= "SON_ROUGE_ACQUITTE" then l[#l + 1] = nom end end
+	for nom in pairs(tous) do if not nom:find("^NB_") and not nom:find("^S_ESSUIE_[GD]$") and not nom:find("^S_ESSUYE_") and not nom:find("^MB_") and nom ~= "S_CAMERA" and not nom:find("^EOP") and not nom:find("^ENT_") and not nom:find("^ESSAI") and not nom:find("^R%u+_CONTACT_%d") and not nom:find("^SCAN_ZONE") and not nom:find("^RADAR_%u+_?%u*_STABILIZATION") and nom ~= "RADAR_MODE" and nom ~= "IFF_INTERROGATOR_STATUS" and nom ~= "INVITE" and nom ~= "DEPART" and nom ~= "POSTE_PRET" and nom ~= "SON_ROUGE_ACQUITTE" then l[#l + 1] = nom end end
 	table.sort(l)
 	local t = "-- Fichier généré par outils/essai_dcs.lua liste : ne pas modifier à la main.\nLISTE_RESEAU = {\n\t\""..table.concat(l, "\", \"").."\"}\n"
 	n.partagees = #l

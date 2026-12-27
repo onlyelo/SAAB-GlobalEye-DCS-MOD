@@ -22,6 +22,7 @@ Dans les réglages DCS, ce sont deux avions : « GlobalEye France » et « Globa
 | Freins (garder appuyé) | Z (`W`) |
 | Frein de parc | Maj gauche + Z (`LShift + W`) |
 | Inverseurs de poussée | Alt gauche + R |
+| **Lampe torche** (toutes les places, marche sans batterie) | Alt gauche + L |
 | Siège : monter / descendre (garder appuyé) | Alt gauche + Page haut / Page bas |
 | Démarrer les deux moteurs | Maj droite + Début |
 | Moteur gauche : démarrer / arrêter | AltGr + Début / Fin |

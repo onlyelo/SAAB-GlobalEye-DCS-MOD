@@ -67,6 +67,8 @@ Le bouton **SPD MAN** dit qui choisit la vitesse. Sous le chiffre du haut de l'�
 **REFROIDISSEMENT MISSION** doit rester allumé. Éteint, l'alerte MISSION COOL OFF paraît ; après 6 minutes environ les baies sont trop chaudes et les postes arrière se coupent, jusqu'à ce qu'elles refroidissent. Température : page AIR, ligne MISSION RACKS.
 
 ## La nuit
+**Démarrage de nuit, avion éteint :** Alt gauche + L allume la lampe torche, qui suit ton regard, le temps de trouver les batteries. Même touche pour l'éteindre.
+
 Écrans, tablettes et VTH baissent tout seuls entre 19 h et 20 h 30, et remontent entre 5 h et 6 h 30. Les deux molettes ÉCRANS (consoles gauche et droite) baissent encore plus si besoin.
 
 Les inscriptions des boutons s'allument avec les molettes d'éclairage : planche gauche, planche droite, bandeau, plafond, pylône. Chaque poste arrière a la sienne (ÉCLAIR). Sans courant, tout reste noir : c'est normal.
@@ -87,7 +89,7 @@ Au démarrage à froid, chaque écran s'allume avec un autotest d'une dizaine de
 Deux boutons au plafond, première rangée, début du dernier groupe à droite (gauche puis droit) : arrêt, lent, rapide. Le balai dégage les gouttes sur son passage. Pas au-dessus de 250 kt.
 
 ## Ton corps dans le cockpit
-Tu vois ton propre corps : les mains suivent le volant, le buste suit ta tête (souris, TrackIR). **Maj droite + P** le cache ou le remontre, par exemple pour atteindre un bouton derrière le volant. Le siège d'à côté montre un pilote quand un autre joueur l'occupe.
+Tu vois ton propre corps : les mains suivent le volant, le buste suit ta tête (souris, TrackIR). **Maj droite + P** le cache ou le remontre, par exemple pour atteindre un bouton derrière le volant. Le siège d'à côté montre un pilote quand un autre joueur l'occupe ; sa tête et son buste suivent les siens. Aux postes arrière 1 et 2, c'est une opératrice.
 
 ## Préparer une panne
 Dans l'éditeur de mission, onglet des pannes de l'avion, 20 au choix : moteurs, feux, générateurs, groupe auxiliaire, fuites hydrauliques, fuite de carburant, volets, train, centrales à inertie, données air.

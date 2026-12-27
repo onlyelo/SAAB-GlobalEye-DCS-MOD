@@ -109,19 +109,35 @@ def visible(o, arg, present=True):
     """present : montre quand l'argument vaut 1 ; sinon cache quand il vaut 1"""
     o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{o.name}')
     for f, v in ((100, not present), (149, not present), (150, present), (200, present)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
+DECALAGE_POSTE = -1.05   # d'un poste arriere au suivant, vers la queue
+VISIBLE_A2 = {'EQUIPAGE_A1_CORPS': 7918, 'EQUIPAGE_A1_TETE_LOD1': 7919, 'EQUIPAGE_A1_CASQUE_LOD1': 7919}   # tete : 1665 a 1668
 def equipage_arriere(racine, parent):
-    """la femme n° 1, assise au poste arriere 1 (fichier de PILOTE-3D). Corps complet : le joueur voit ses mains de pres ; tete et casque en version legere."""
+    """la femme n° 1, assise aux postes arriere 1 et 2 (fichier de PILOTE-3D). Corps complet : le joueur voit ses mains de pres ; tete et casque en version legere."""
     f = os.path.join(racine, ARRIERE)
     if not os.path.exists(f): print('EQUIPAGE ARRIERE ABSENT'); return []
     with bpy.data.libraries.load(f) as (a, b): b.objects = list(VISIBLE_ARRIERE) + ['EQUIPAGE_A1_OS']
-    L = list(b.objects)
+    L = list(b.objects); tout = []
     for o in L: parent.objects.link(o); o['equipage'] = 1
-    for t in L[-1].animation_data.nla_tracks:   # l'exportateur lit le numero au debut du nom de l'action
-        s = t.strips[0]; n = next(n for m, n in MOUVEMENTS_ARRIERE.items() if s.action.name.startswith(m)); s.action.name = s.name = t.name = f'{n}_{s.action.name}'
-    for o in L[:-1]: visible(o, VISIBLE_ARRIERE[o.name])
-    visible(bpy.data.objects['CB_CASQUE_1'], 7916, False)   # le casque pose sur la console : elle le porte
     bpy.context.view_layer.update()
-    print('EQUIPAGE ARRIERE', [o.name for o in L], sum(len(p.vertices) - 2 for o in L[:-1] for p in o.data.polygons), 'triangles', [t.name for t in L[-1].animation_data.nla_tracks]); return L
+    # poste 2 : memes maillages, autre squelette, ses propres mouvements
+    M = {o: o.copy() for o in L}
+    for o, c in M.items():
+        c.name = o.name.replace('_A1_', '_A2_'); parent.objects.link(c); c['equipage'] = 1
+        if o.parent in M: c.parent = M[o.parent]
+        else: m = o.matrix_world.copy(); m.translation.x += DECALAGE_POSTE; c.matrix_world = m
+        for d in c.modifiers:
+            if d.type == 'ARMATURE': d.object = M[d.object]
+    for os_, plus, copie in ((L[-1], 0, False), (M[L[-1]], 4, True)):
+        for t in os_.animation_data.nla_tracks:   # l'exportateur lit le numero au debut du nom de l'action
+            s = t.strips[0]
+            if copie: s.action = s.action.copy()
+            n = next(n for m, n in MOUVEMENTS_ARRIERE.items() if m in s.action.name) + plus
+            s.action.name = s.name = t.name = f'{n}_{next(m for m in MOUVEMENTS_ARRIERE if m in s.action.name)}'
+    for o in L[:-1]: visible(o, VISIBLE_ARRIERE[o.name]); M[o].animation_data_clear(); visible(M[o], VISIBLE_A2[o.name])
+    for k, arg in ((1, 7916), (2, 7918)): visible(bpy.data.objects[f'CB_CASQUE_{k}'], arg, False)   # le casque pose sur la console : elle le porte
+    bpy.context.view_layer.update(); tout = L + list(M.values())
+    for o in tout: print('ARRIERE', o.name, [round(v, 3) for v in o.matrix_world.translation], o.parent and o.parent.name, [t.name for t in o.animation_data.nla_tracks])
+    return tout
 def equipage(racine, parent, poste=False):
     """les deux pilotes (fichier de PILOTE-3D). Au poste : squelettes animes, bras et buste par les arguments du volant, tete par 1641-1644 et 1651-1654.
     Vu du dehors : version legere, figee mains sur le volant (le volant n'y bouge pas non plus)."""

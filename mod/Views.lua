@@ -25,8 +25,9 @@ local PLACES = {
 	place(OEIL, 0, {-0.45, 0.45, -0.35, 0.20, -0.20, 1.26}),
 	place({OEIL[1], OEIL[2], -OEIL[3]}, 0, {-0.45, 0.45, -0.35, 0.20, -1.26, 0.20}),
 }
-PLACES[3] = place({4.22, 0.42, -0.03}, 90, {-0.35, 0.40, -0.35, 0.25, -0.50, 0.50}) -- poste 1 : 5 cm plus près de l'écran, devant le col de l'opératrice (Systems/corps.lua, YEUX)
-for i = 2, 5 do PLACES[2 + i] = place({4.20 - 1.05 * (i - 1), 0.42, 0.02}, 90, {-0.35, 0.45, -0.35, 0.25, -0.50, 0.50}) end
+-- postes 1 et 2 : 5 cm plus près de l'écran, devant le col de l'opératrice (Systems/corps.lua, YEUX)
+for i = 1, 2 do PLACES[2 + i] = place({4.22 - 1.05 * (i - 1), 0.42, -0.03}, 90, {-0.35, 0.40, -0.35, 0.25, -0.50, 0.50}) end
+for i = 3, 5 do PLACES[2 + i] = place({4.20 - 1.05 * (i - 1), 0.42, 0.02}, 90, {-0.35, 0.45, -0.35, 0.25, -0.50, 0.50}) end
 
 ViewSettings = {
 	Cockpit = PLACES,

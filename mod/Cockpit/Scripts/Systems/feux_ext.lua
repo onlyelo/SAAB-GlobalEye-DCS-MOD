@@ -12,11 +12,12 @@ local FEUX = {
 	PHARE_ROULAGE = {209},
 }
 local TRAIN = {PHARE_NEZ = true} -- phare porté par la jambe avant : éteint train rentré
-local t = 0
+local t, barre = 0, get_param_handle("ALIM_BARRE_SEC")
 function sur_temps(dt)
 	t = t + dt
+	local courant = barre:get() > 0.5 -- batteries coupées : tout s'éteint dehors aussi
 	for nom, f in pairs(FEUX) do
-		local v = lire(nom)
+		local v = courant and lire(nom) or 0
 		if v > 0 and TRAIN[nom] and get_aircraft_draw_argument_value(0) < 0.9 then v = 0 end
 		if v > 0 and f.periode then
 			local u, vu = t % f.periode, 0

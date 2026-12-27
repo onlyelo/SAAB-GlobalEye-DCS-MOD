@@ -107,7 +107,7 @@ local function verifier(t, ok) essais = essais + 1 print((ok and "ok    " or "FA
 local function relie(j) return j.E.P.INVITE.v == 1 end
 local function recu(j, texte) local n = 0 for _, m in ipairs(j.E.messages) do if m:find(texte, 1, true) then n = n + 1 end end return n end
 local function remplir(p) -- un poste de pilote vraisemblable
-	for i, n in ipairs(p.E.LISTE_RESEAU) do if i % 2 == 0 then p.E.P[n]:set(i % 4 == 0 and 1 or i * 1.37) end end
+	for i, n in ipairs(p.E.LISTE_RESEAU) do if i % 2 == 0 and not n:find("^TETE_") then p.E.P[n]:set(i % 4 == 0 and 1 or i * 1.37) end end
 	p.E.P.S_ALT:set(12345.5) p.E.P.CAS_T1:set("L ENGINE; FIRE|X=1") p.E.P.NAV_LAT:set("N42 10.80") p.E.P.CDE_LEVIER_TRAIN:set(0)
 end
 local function egaux(a, b)
@@ -178,8 +178,33 @@ local D = joueur(5, "4_7") passer(8)
 verifier("équipier arrivé en cours de vol : poste complet", relie(D) and egaux(A, D))
 local O = joueur(6, "4_3") passer(8)
 verifier("opératrice du poste 1 : vue par les autres, pas par elle-même", A.E.P.MB_PILOTE_A1.v == 1 and C.E.P.MB_PILOTE_A1.v == 1 and D.E.P.MB_PILOTE_A1.v == 1 and O.E.P.MB_PILOTE_A1.v == 0 and O.E.P.MB_PILOTE_G.v == 1)
+-- caméra : l'image d'un équipier vise le point calculé chez le pilote
+A.E.P.TUR_TENU:set(1) A.E.P.TUR_BX:set(-123456) A.E.P.TUR_BZ:set(654321) A.E.P.TUR_BY:set(312.5) passer(1.5)
+verifier("point visé par la caméra reçu par les équipiers", O.E.P.TUR_BX.v == -123456 and O.E.P.TUR_BZ.v == 654321 and math.abs(O.E.P.TUR_BY.v - 312.5) < 0.1 and O.E.P.TUR_TENU.v == 1)
+do
+	local vus, avant = 0, nil
+	for k = 1, 100 do A.E.P.TUR_BX:set(-123456 + k * 7) passer(0.05) local x = O.E.P.TUR_BX.v if x ~= avant then vus, avant = vus + 1, x end end
+	verifier("caméra qui bouge : au moins 3 positions par seconde ("..vus / 5 ..")", vus >= 15)
+end
+-- manette de la caméra : deux axes secoués 60 fois par seconde, puis lâchés ; rien ne se perd, la fin arrive
+do
+	local id = A.E.device_commands.OP1_RAD_CANAL_APPUI
+	A.E.gestes = {}
+	local function axe(k, v) O.E.SetCommand(id, -(k * 0.1 + (v + 1) * 0.045)) end
+	for q = 1, 120 do for _ = 1, 3 do axe(1, math.sin(q)) axe(2, math.cos(q)) end passer(0.05) end
+	axe(1, 0) axe(2, 0) passer(2)
+	local fin = {}
+	for _, g in ipairs(A.E.gestes) do if g[1] == id then fin[math.floor(-g[2] / 0.1 + 1e-6)] = g[2] end end
+	verifier("manette : les deux axes arrivent, et leur retour au centre aussi ("..#A.E.gestes.." gestes)", fin[1] and math.abs(fin[1] + 0.145) < 1e-3 and fin[2] and math.abs(fin[2] + 0.245) < 1e-3 and #A.E.gestes < 90)
+end
+-- têtes : chacun voit celle des autres
+O.E.P.MB_REGARD_LACET:set(0.5) O.E.P.MB_REGARD_AVANT:set(-0.24) A.E.P.MB_REGARD_LACET:set(-0.3) passer(1.5)
+verifier("tête de l'opératrice vue par le pilote et les autres", A.E.P.TETE_A1_LACET.v == 0.5 and A.E.P.TETE_A1_AVANT.v == -0.24 and C.E.P.TETE_A1_LACET.v == 0.5)
+verifier("tête du pilote vue par les équipiers", O.E.P.TETE_G_LACET.v == -0.3 and C.E.P.TETE_G_LACET.v == -0.3)
 partir(6) passer(10)
 verifier("opératrice partie : son siège est vide", A.E.P.MB_PILOTE_A1.v == 0 and C.E.P.MB_PILOTE_A1.v == 0)
+verifier("sa tête revient droite", A.E.P.TETE_A1_LACET.v == 0)
+verifier("poste 2 : le joueur s'y voit occupé par les autres", A.E.P.MB_PILOTE_A2.v == 1 and D.E.P.MB_PILOTE_A2.v == 1 and C.E.P.MB_PILOTE_A2.v == 0)
 partir(1) passer(12)
 verifier("pilote parti : les équipiers sont prévenus une seule fois", recu(C, "liaison perdue") == 1)
 A = joueur(1, "4") remplir(A) A.E.P.S_ALT:set(777) passer(12)

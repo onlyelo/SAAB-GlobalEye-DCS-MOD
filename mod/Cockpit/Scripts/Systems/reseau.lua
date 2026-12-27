@@ -3,6 +3,7 @@
 -- Voie « jeu » : GlobalEyePasserelle.lua (Saved Games\DCS\Scripts\Hooks, source outils/passerelle/GlobalEyePartage.lua) dit qui est à bord et porte les messages par DCS. Voie « direct » : UDP vers l'adresse du pilote.
 -- Messages en texte : GE3|version|code|genre|contenu.
 --   B (équipier) : place|session|dernier message reçu|1 si le poste est complet. G : session|numéro du premier geste|commande=valeur;...
+--   T (équipier) : tête du joueur, lacet|tangage|côté|avant (-1 à 1).
 --   E (pilote) : session|numéro|rang=valeur;valeur suivante;... K : session|dernier geste fait. V : « nous n'avons pas la même version ou le même code ».
 -- Tant qu'un équipier n'a pas tout reçu, son poste calcule seul, comme sans partage. Rien de reçu n'est exécuté : numéros connus et valeurs vérifiées seulement.
 dofile(LockOn_Options.script_path.."devices.lua")
@@ -18,13 +19,24 @@ local V = RESEAU.voie == "direct" and {debit = 60000, total = 240000, taille = 1
 local SILENCE = 8 -- secondes sans rien recevoir : liaison perdue
 local invite = get_param_handle("INVITE")
 local equipage = get_param_handle("MB_EQUIPAGE") -- 1 : au moins un autre joueur relié (Systems/radio.lua)
-local voisin = {[0] = get_param_handle("MB_PILOTE_G"), [1] = get_param_handle("MB_PILOTE_D"), [2] = get_param_handle("MB_PILOTE_A1")} -- 1 : un autre joueur est assis à cette place (avant, ou premier poste arrière), son personnage se montre
+local voisin = {[0] = get_param_handle("MB_PILOTE_G"), [1] = get_param_handle("MB_PILOTE_D"), [2] = get_param_handle("MB_PILOTE_A1"), [3] = get_param_handle("MB_PILOTE_A2")} -- 1 : un autre joueur est assis à cette place (avant, ou postes arrière 1 et 2), son personnage se montre
+-- tête de chacun (Systems/corps.lua) : MB_REGARD_* celle du joueur de ce PC, TETE_<place>_* celle de tous, partagée
+local REGARD, TETES, tete_vue = {}, {}, {}
+for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do
+	REGARD[k] = get_param_handle("MB_REGARD_"..m)
+	for p, n in pairs({[0] = "G", "D", "A1", "A2"}) do TETES[p] = TETES[p] or {} TETES[p][k] = get_param_handle("TETE_"..n.."_"..m) end
+end
+local function poser_tete(p, a, b, c, d) if TETES[p] then for k, v in ipairs({a or 0, b or 0, c or 0, d or 0}) do TETES[p][k]:set(math.max(-1, math.min(1, tonumber(v) or 0))) end end end
 local prise, role, temps, siege_depart = nil, nil, 0, 0
 local poignee, est_commande, gestes, numero_t, par_nom = {}, {}, {}, {}, {}
 for id, c in pairs(COMMANDES) do gestes[id] = c if not par_nom[c.nom] then par_nom[c.nom] = id end end
 for nom, id in pairs(device_commands) do if nom:find("^T_") and nom ~= "T_PLACE" then numero_t[id] = nom end end
 for i, nom in ipairs(LISTE_RESEAU) do poignee[i] = get_param_handle(nom) local c = nom:match("^CDE_(.+)") est_commande[i] = c and par_nom[c] or nil end
 local AXES = {T_ROULIS = true, T_TANGAGE = true, T_LACET = true, T_GAZ = true, T_GAZ_G = true, T_GAZ_D = true} -- seule la dernière position compte
+
+-- ce qui bouge sous les yeux des équipiers part à chaque envoi, avant les aiguilles : visée de la caméra, têtes, manche
+local PRESSES = {}
+for i, nom in ipairs(LISTE_RESEAU) do if nom:find("^TETE_") or nom:find("^TUR_B") or nom:find("^MANCHE_") or nom == "TUR_CAP" or nom == "TUR_SITE_FIN" or nom == "TUR_CHAMP" then PRESSES[#PRESSES + 1] = i end end
 
 -- version : empreinte des deux listes, elle change dès qu'une valeur ou un bouton change
 local version = 7
@@ -113,6 +125,7 @@ local function appliquer(id, v)
 end
 local function oublier(a) -- parti : ce qu'il tenait encore est relâché
 	for id in pairs(clients[a].tenus) do appliquer(id, 0) end
+	poser_tete(clients[a].place)
 	clients[a] = nil
 	annoncer("un équipier n'est plus relié") dit = nil
 end
@@ -132,11 +145,15 @@ local function ecouter_equipier(a, genre, reste)
 			c = {geste = 0, tenus = {}, recu = numero, sonde = 0} clients[a] = c balai = N
 			annoncer("équipier relié, place "..(tonumber(place) + 1)) dit = nil
 		end
+		if c.place and c.place ~= tonumber(place) then poser_tete(c.place) end -- siège quitté : sa tête revient droite
 		c.vu, c.place = temps, tonumber(place)
 		if s == session then
 			c.recu = math.max(c.recu, math.min(numero, tonumber(recu)))
 			if complet == "0" and balai == 0 and temps - balai_t > 2 or c.trou and numero - c.recu < V.route then balai, c.trou = N, nil end
 		end
+	elseif genre == "T" and clients[a] and (clients[a].place or 0) > 0 then
+		local l, t, x, y = reste:match("^(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)$")
+		if y then poser_tete(clients[a].place, l, t, x, y) end
 	elseif genre == "G" and clients[a] then
 		local c = clients[a]
 		local s, n, l = reste:match("^(%w+)|(%d+)|(.*)$")
@@ -170,6 +187,7 @@ local function composer(presse)
 		return true
 	end
 	for i = 1, N do if sale[i] and vif[i] < 4 and not mettre(i) then return lot, taille end end
+	for _, i in ipairs(PRESSES) do if sale[i] and not mettre(i, false, true) then return lot, taille end end
 	if #lot == 0 and not presse then return lot, 0 end
 	while presse and (balai > 0 or du >= 1) do
 		if not mettre(balai_i + 1, true) then return lot, taille end
@@ -206,6 +224,7 @@ local function pilote()
 	releve = releve + dt
 	if releve < V.pas - 0.001 then return end
 	releve = 0
+	if get_player_crew_index() == 0 then poser_tete(0, REGARD[1]:get(), REGARD[2]:get(), REGARD[3]:get(), REGARD[4]:get()) end
 	for i = 1, N do local v = poignee[i]:get() if v ~= vue[i] then vue[i] = v vif[i] = vif[i] + 1 sale[i] = true end end
 	if temps - seconde >= 1 then seconde = temps for i = 1, N do vif[i] = vif[i] * 0.6 end end
 	du = math.min(N, du + N * V.pas / math.max(2, RESEAU.renvoi))
@@ -273,6 +292,12 @@ local function equipier()
 		parti_n, file_t = premier + #file - 1, temps
 		envoyer(maitre, TETE.."G|"..sa_session.."|"..premier.."|"..table.concat(l, ";"))
 	end
+	-- tête du joueur : cinq fois par seconde quand elle bouge, sinon toutes les deux secondes ; perdu en route, le suivant suffit
+	tete_vue.t = (tete_vue.t or 0) + dt
+	if relie and entier and TETES[get_player_crew_index()] and tete_vue.t >= V.pas - 0.001 then
+		local m = string.format("%.2f|%.2f|%.2f|%.2f", REGARD[1]:get(), REGARD[2]:get(), REGARD[3]:get(), REGARD[4]:get())
+		if m ~= tete_vue.m or tete_vue.t > 2 then tete_vue.m, tete_vue.t = m, 0 envoyer(maitre, TETE.."T|"..m) end
+	end
 	bonjour = bonjour - dt
 	if bonjour <= 0 then
 		essais = relie and 0 or essais + 1
@@ -285,6 +310,10 @@ local function equipier()
 		annoncer(raison or entier and "liaison perdue avec le pilote, écrans figés" or "pilote sans réponse, chaque place calcule de son côté")
 	end
 end
+-- position d'une manette de caméra (Systems/touches.lua, axe) : son numéro d'axe ; seule la dernière position pas encore partie compte
+local MANETTE = {}
+for id, c in pairs(COMMANDES) do if c.nom:find("^OP%d_RAD_CANAL_APPUI$") then MANETTE[id] = true end end
+local function axe_de(id, v) return MANETTE[id] and v < -0.05 and math.floor(-v / 0.1 + 1e-6) or nil end
 -- gestes faits à cette place (Systems/commun.lua les envoie ici)
 function SetCommand(id, v)
 	if role ~= "invite" or not entier then return end
@@ -294,6 +323,14 @@ function SetCommand(id, v)
 	-- les commandes de vol ne partent que de la place du copilote
 	if numero_t[id] and RESEAU.role == "auto" and get_player_crew_index() ~= 1 then return end
 	if temps - vu >= SILENCE then return end
+	local k = axe_de(id, v)
+	if k then
+		for q = #file, math.max(1, parti_n - premier + 2), -1 do
+			local g = file[q]
+			if not axe_de(g.id, g.v) then break end
+			if g.id == id and axe_de(id, g.v) == k then g.v, g.t = v, temps return end
+		end
+	end
 	local d = file[#file]
 	if d and d.id == id and AXES[numero_t[id]] and premier + #file - 1 > parti_n then d.v, d.t = v, temps
 	elseif #file < 40 then file[#file + 1] = {id = id, v = v, t = temps} end

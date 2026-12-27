@@ -15,12 +15,19 @@ local function adoucir(v)
 	return (v < 0 and -1 or 1) * ((1 - DOUCEUR) * u + DOUCEUR * u ^ 3)
 end
 local roue, vu = get_param_handle("ROUE_AVANT"), get_param_handle("S_ROUE")
-function sur_temps(dt)
+-- Volant, colonne et palonnier : calculés à toutes les places, d'après le manche partagé. Chez un équipier il arrive environ cinq fois par seconde : un peu plus d'inertie.
+local invite_vol = get_param_handle("INVITE")
+function animer_commandes(dt)
+	local plus = invite_vol:get() > 0.5 and 0.12 or 0
 	for _, c in ipairs(COMMANDES) do
-		c.x = c.x + (adoucir(c.entree:get()) * c.course - c.x) * (1 - math.exp(-dt / c.retard))
+		c.x = c.x + (adoucir(c.entree:get()) * c.course - c.x) * (1 - math.exp(-dt / (c.retard + plus)))
 		c.sortie:set(c.x)
 	end
+end
+function sur_temps(dt)
 	roue:set(math.max(-1, math.min(1, vu:get() / 65)))
 end
 dofile(LockOn_Options.script_path.."Systems/commun.lua")
 dofile(LockOn_Options.script_path.."Systems/corps.lua")
+local pas_corps = update
+function update() pas_corps() animer_commandes(0.02) end

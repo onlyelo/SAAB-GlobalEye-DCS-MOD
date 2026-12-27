@@ -39,6 +39,7 @@ return function(folder, _, clavier, env, res, arriere)
 	for i, a in ipairs(res.keyCommands) do
 		local c = a.down or a.pressed
 		local o = c and par_numero[c]
+		if c == 3256 then a.name = _("Lampe torche : allumer / éteindre (marche sans batterie)") end -- celle du jeu, Alt gauche + L, suit le regard
 		if o and not arriere then
 			a.down, a.pressed, a.up = device_commands[o[1]], nil, o[3] and device_commands[o[1]] or nil
 			a.value_down, a.value_up, a.cockpit_device_id, a.features = o[2], o[3], devices["TOUCHES"], nil
