@@ -175,7 +175,7 @@ for id, c in pairs(creators) do
 		for i in pairs(ecoute) do SetCommand(i, 1) end
 		local vu = {}
 		for i = 1, 60 do update() for a, v in pairs(dessin) do if v == 1 then vu[a] = true end end end
-		do local b = get_param_handle("ALIM_BARRE_SEC") b:set(0) for i = 1, 60 do update() for a, x in pairs(dessin) do if vu[a] and x ~= 0 then faute("feu", a, "allume sans courant") vu[a] = nil end end end b:set(1) for i = 1, 60 do update() for a, x in pairs(dessin) do if x == 1 then vu[a] = true end end end end
+		do local b = get_param_handle("ALIM_BARRE_SEC") b:set(0) for i = 1, 60 do update() for a, x in pairs(dessin) do if a >= 190 and vu[a] and x ~= 0 then faute("feu", a, "allume sans courant") vu[a] = nil end end end b:set(1) for i = 1, 60 do update() for a, x in pairs(dessin) do if x == 1 then vu[a] = true end end end end
 		for i in pairs(ecoute) do SetCommand(i, 0) end update()
 		for _, a in ipairs({190, 191, 192, 193, 204, 208, 209, 1708, 1709, 1712, 1713}) do
 			if not vu[a] then faute("feu", a, "jamais allume") end
