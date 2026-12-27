@@ -18,6 +18,7 @@ local V = RESEAU.voie == "direct" and {debit = 60000, total = 240000, taille = 1
 local SILENCE = 8 -- secondes sans rien recevoir : liaison perdue
 local invite = get_param_handle("INVITE")
 local equipage = get_param_handle("MB_EQUIPAGE") -- 1 : au moins un autre joueur relié (Systems/radio.lua)
+local voisin = {[0] = get_param_handle("MB_PILOTE_G"), [1] = get_param_handle("MB_PILOTE_D")} -- 1 : un autre joueur est assis à cette place avant, son personnage se montre
 local prise, role, temps, siege_depart = nil, nil, 0, 0
 local poignee, est_commande, gestes, numero_t, par_nom = {}, {}, {}, {}, {}
 for id, c in pairs(COMMANDES) do gestes[id] = c if not par_nom[c.nom] then par_nom[c.nom] = id end end
@@ -333,6 +334,10 @@ local function tour_de_role()
 		if siege_depart > 0 and temps > 15 and (not voie_vue or voie == "absente") then annoncer(voie_vue and "cette version de DCS ne transmet pas les messages" or "fichier GlobalEyePasserelle.lua absent ou ancien dans Saved Games\\DCS\\Scripts\\Hooks") end
 	end
 	if role == "pilote" then pilote() elseif role == "invite" then equipier() end
+	local assis = {}
+	for _, p in pairs(bord) do assis[p] = true end
+	for _, c in pairs(clients) do assis[c.place or -1] = true end
+	for p, h in pairs(voisin) do h:set(assis[p] and p ~= get_player_crew_index() and 1 or 0) end
 	equipage:set((role == "pilote" and next(clients) or role == "invite" and entier) and 1 or 0)
 end
 function post_initialize()

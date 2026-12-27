@@ -146,7 +146,9 @@ nb = #A.E.gestes B.E.SetCommand(A.E.device_commands.T_ROULIS, 0.5) C.E.SetComman
 verifier("manche : copilote oui, opérateur non", #A.E.gestes == nb + 1 and A.E.gestes[nb + 1][2] == 0.5)
 B.E.SetCommand(A.E.device_commands.T_PLACE, 1) passer(1)
 verifier("un équipier ne déplace pas le pilote", #A.E.gestes == nb + 1)
+verifier("pilotes voisins : chacun voit les autres, jamais soi", A.E.P.MB_PILOTE_G.v == 0 and A.E.P.MB_PILOTE_D.v == 1 and B.E.P.MB_PILOTE_G.v == 1 and B.E.P.MB_PILOTE_D.v == 0 and C.E.P.MB_PILOTE_G.v == 1 and C.E.P.MB_PILOTE_D.v == 1)
 partir(2) passer(10)
+verifier("copilote parti : son personnage disparaît", A.E.P.MB_PILOTE_G.v == 0 and A.E.P.MB_PILOTE_D.v == 0)
 verifier("copilote parti : le manche qu'il tenait est relâché, le pilote est prévenu", A.E.gestes[#A.E.gestes][2] == 0 and recu(A, "n'est plus relié") == 1)
 
 print("-- arrivée en vol, pilote qui revient")

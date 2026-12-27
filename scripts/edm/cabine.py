@@ -23,9 +23,13 @@ def porte_arriere(arg):
     a = bpy.data.objects['PORTE_ARRIERE'].animation_data
     if a and a.action: print('porte :', a.action.name, '->', arg); a.action.name = f'{arg}_PORTE_ARRIERE'
 
-def equipage(racine, parent):
-    """les deux pilotes, dans l'interieur vu du dehors (cache depuis le poste)"""
+def equipage(racine, parent, args=None):
+    """les deux pilotes : dans l'interieur vu du dehors (cache depuis le poste) ; ou dans le poste avec args = (gauche, droite), montres quand l'argument vaut 1 (place occupee par un autre joueur)"""
     f = os.path.join(racine, 'blender', 'pilotes.blend')
-    if not os.path.exists(f): print('EQUIPAGE ABSENT'); return
+    if not os.path.exists(f): print('EQUIPAGE ABSENT'); return []
     with bpy.data.libraries.load(f) as (a, b): b.collections = ['PILOTES']
-    parent.children.link(b.collections[0]); print('EQUIPAGE', [o.name for o in b.collections[0].objects])
+    parent.children.link(b.collections[0]); L = sorted(b.collections[0].objects, key=lambda o: o.name, reverse=True); print('EQUIPAGE', [o.name for o in L], args)
+    for o, arg in zip(L, args or ()):
+        o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{o.name}')
+        for f, v in ((100, False), (149, False), (150, True), (200, True)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
+    return L
