@@ -77,6 +77,23 @@ LUM_CABINE = jauge(7900, "LUM_CABINE", 0, 1)
 PORTE_POSTE = jauge(7901, "S_PORTE_POSTE", 0, 1)
 ESSUIE_G = jauge(7902, "S_ESSUIE_G", 0, 1)
 ESSUIE_D = jauge(7903, "S_ESSUIE_D", 0, 1)
+-- Tranches du pare-brise que le balai vient d'essuyer : 1 = sans gouttes (scripts/edm/pare_brise.py)
+ESSUYE_G0 = jauge(7920, "S_ESSUYE_G0", 0, 1)
+ESSUYE_G1 = jauge(7921, "S_ESSUYE_G1", 0, 1)
+ESSUYE_G2 = jauge(7922, "S_ESSUYE_G2", 0, 1)
+ESSUYE_G3 = jauge(7923, "S_ESSUYE_G3", 0, 1)
+ESSUYE_G4 = jauge(7924, "S_ESSUYE_G4", 0, 1)
+ESSUYE_G5 = jauge(7925, "S_ESSUYE_G5", 0, 1)
+ESSUYE_G6 = jauge(7926, "S_ESSUYE_G6", 0, 1)
+ESSUYE_G7 = jauge(7927, "S_ESSUYE_G7", 0, 1)
+ESSUYE_D0 = jauge(7930, "S_ESSUYE_D0", 0, 1)
+ESSUYE_D1 = jauge(7931, "S_ESSUYE_D1", 0, 1)
+ESSUYE_D2 = jauge(7932, "S_ESSUYE_D2", 0, 1)
+ESSUYE_D3 = jauge(7933, "S_ESSUYE_D3", 0, 1)
+ESSUYE_D4 = jauge(7934, "S_ESSUYE_D4", 0, 1)
+ESSUYE_D5 = jauge(7935, "S_ESSUYE_D5", 0, 1)
+ESSUYE_D6 = jauge(7936, "S_ESSUYE_D6", 0, 1)
+ESSUYE_D7 = jauge(7937, "S_ESSUYE_D7", 0, 1)
 -- Rétroéclairage des inscriptions et des boutons, une valeur par zone (Systems/eclairage.lua et operateurs.lua)
 RETRO_PLANCHE_G = jauge(8001, "RETRO_PLANCHE_G", 0, 1)
 RETRO_PLANCHE_D = jauge(8002, "RETRO_PLANCHE_D", 0, 1)
@@ -361,4 +378,17 @@ for p = 1, 5 do _G["mirrors_data_"..(p + 1)] = CAMERA_BOULE.miroir(p) end
 for i, n in ipairs({"MB_AZ", "MB_SITE", "MB_LONG", "MB_ROULIS"}) do _G[n] = jauge(8109 + i, n, -1, 1) end
 -- Pilote voisin : montré si un autre joueur occupe la place (Systems/reseau.lua)
 MB_PILOTE_G, MB_PILOTE_D = jauge(7905, "MB_PILOTE_G", 0, 1), jauge(7906, "MB_PILOTE_D", 0, 1)
+-- Corps des pilotes (Systems/corps.lua) : montré ou non, puis tête (lacet, tangage, de côté, en avant)
+for i, c in ipairs({"G", "D"}) do
+	_G["MB_CORPS_"..c], _G["MB_CASQUE_"..c] = jauge(7910 + i, "MB_CORPS_"..c, 0, 1), jauge(7912 + i, "MB_PILOTE_"..c, 0, 1)
+	for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do _G["MB_TETE_"..c.."_"..m] = jauge(1630 + 10 * i + k, "MB_TETE_"..c.."_"..m, -1, 1) end
+end
+-- Touche du jeu « Show Pilot Body »
+if controllers.pilot_draw then
+	pilot_draw = CreateGauge()
+	pilot_draw.arg_number = 7915
+	pilot_draw.input = {0, 1}
+	pilot_draw.output = {0, 1}
+	pilot_draw.controller = controllers.pilot_draw
+end
 need_to_be_closed = true

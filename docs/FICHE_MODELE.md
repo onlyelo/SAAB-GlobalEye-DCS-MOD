@@ -80,6 +80,9 @@ Réglages portés par chaque pièce : `axe`, `cmd` (commande), `deg` (débatteme
 - Types : BOUTON et POUSSOIR (reviennent), BASCULE2 et BASCULE3 (restent), BASCULE3R (revient au centre), SELECTEUR (crans), AXE et LEVIER (continus), MOLETTE_P (rotation + appui), CACHE (protège un interrupteur).
 - Consoles opérateur : 50 commandes par poste, objets `CB_OP<poste>_*`, maillages `OP_*` partagés par les 5 postes, arguments 5101 à 5550, système `OPERATEURS` (`Systems/operateurs.lua`, écrit à la main). `CONSOLE_AVANT` et `CB_CASQUE_AVANT` : anciens maillages gardés dans le fichier Blender. Clavier, souris et boutons du casque ne sont pas cliquables.
 - Dans la visionneuse, les touches des consoles ne se dessinent que de près, l'heure et les radios sont fixes.
+- Équipage : `blender/equipage/PILOTE_DCS.blend`, copie du projet PILOTE-3D (base MetaHuman). Au poste, collection `PILOTES`, animée ; dehors, `PILOTES_LOD1`, figée. Même personnage à gauche et à droite pour l'instant : les suivants gardent le corps et ne changent que le visage.
+- Portes intérieures : butées en caoutchouc côté avant (`joints` dans `scripts/edm/cabine.py`), le jour ne passe plus autour.
+- Trappe, porte principale et escalier existent aussi dans le modèle extérieur, dessiné en même temps : ceux du poste sont avancés de 8 mm (`vers_l_interieur`), sinon ils clignotent.
 - Volants, colonnes, palonniers, manettes, leviers de train, volets et aérofreins suivent les mêmes commandes que l'extérieur.
 - `REPERE_OEIL` : point de l'œil du pilote. Dans DCS, le cockpit sera un fichier EDM séparé.
 
@@ -111,7 +114,7 @@ Refaire l'essai en jeu, dans l'ordre :
 1. `logiciels/blender-4.5.18-windows-x64/blender.exe -b blender/globaleye_edm.blend --python scripts/edm/exporter.py -- exterieur` (30 s), `-- collision` (2 s) et `-- cockpit` (10 s) : écrit `mod/Shapes/` et `mod/Cockpit/Shapes/`. Le .blend n'est pas modifié. Après toute reprise de l'extérieur, refaire aussi les modèles allégés : `-- lod1`, `lod2`, `lod3`, `epave`, `bout_g`, `bout_d` (10 à 35 s chacun, `scripts/edm/lod.py`). Dégâts visibles et cassures : `scripts/edm/degats.py`, mêmes arguments que `Damage` dans `mod/GlobalEye_FR.lua` ; textures `outils/textures/degats.mjs`.
 2. `node outils/textures/dds.mjs [filtre]` (25 s) : `textures/finales/*.png` vers `mod/Textures/gefr_*.dds`.
 3. `node outils/installer_mod.mjs` : copie dans `Saved Games/DCS/Mods/aircraft/GlobalEye_FR`, seulement ce qui a changé.
-4. `node outils/essai/mission.mjs <dossier>` : écrit les missions `GLOBALEYE_ESSAI`, `_NUIT`, `_PILOTE` (en vol, route), `_FROID` (parking), `_PISTE` (décollage) et `_ILS` (approche) à partir d'une mission du Caucase décompressée.
+4. `node outils/essai/mission.mjs <dossier>` : écrit les missions `GLOBALEYE_ESSAI`, `_NUIT`, `_PILOTE` (en vol, route), `_FROID` (parking), `_PISTE` (décollage), `_PLUIE` (piste sous la pluie) et `_ILS` (approche) à partir d'une mission du Caucase décompressée.
 - Fiche de l'avion : `mod/GlobalEye_FR.lua` (7 places, modèle de vol dans `efm/`). Déclaration : `mod/entry.lua`.
 - Œil du pilote : (11.10, 0.61, −0.53) dans le repère du jeu. Le même point est dans `mod/Views.lua`, dans `OEIL` de l'exporteur et dans `outils/generer_cockpit.mjs`. Pour changer seulement l'angle ou le recul, toucher la ligne `[13]` de `mod/Views.lua`.
 - Luminosité des écrans et inscriptions du poste : `CLARTE_POSTE` dans l'exporteur.

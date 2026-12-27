@@ -125,14 +125,14 @@ page('Le radar du sol : trois modes',
 		['**HRM**', 'Comme RBM, avec les petits détails', 'Bande noire de 8° de chaque côté de la route'],
 	], [12, 38, 50]),
 	t(['Action', 'Touche'], [
-		['Regarder devant, à gauche, à droite', '[[X]]'], ['Portée, de 4,7 à 160 NM', '[[E]] / [[A]]'], ['Geler l’écran, repartir', '[[G]]'], ['Marquer le curseur', '[[B]]'], ['Envoyer la caméra sur le curseur', '[[F]]'], ['Faire une image fine, la quitter', '[[V]]'], ['Revenir à la carte des pistes', '[[R]]'],
+		['Regarder devant, à gauche, à droite', '[[X]]'], ['Portée, de 4,7 à 160 NM', '[[E]] / [[A]]'], ['Geler l’écran, repartir', '[[G]]'], ['Marquer le curseur', '[[B]]'], ['Envoyer la caméra sur le curseur', '[[F]]'], ['Faire une image fine, la quitter', '[[V]]'], ['Taille de l’image fine : moins, plus', '[[U]] / [[Y]]'], ['Revenir à la carte des pistes', '[[R]]'],
 	], [58, 42]),
 	n('`RES 617 M` en bas à droite : un point de l’écran couvre 617 mètres. Plus la portée est courte, plus c’est fin. `RADAR SCAN WIDTH` (MENU) resserre le balayage autour du curseur : il repasse plus souvent.'),
 );
 
 page('Le radar du sol : l’image fine',
 	p('Une zone carrée, prise comme une photo. La plus petite montre chaque maison, et un camion seul fait un point brillant.'),
-	s(['Poser le curseur sur la zone. Le cadre **rose** montre ce qui sera pris. **Orange** : impossible, la raison est écrite.', '[[V]] : une image grossière en moins d’une seconde, l’image fine en 3 à 6 secondes.', 'Resserrer : curseur dessus, un cadre plus petit s’affiche, [[E]] le prend. [[A]] élargit.', 'L’image se refait toute seule toutes les 7 secondes environ. [[G]] la gèle.', '[[V]] encore : quitter.']),
+	s(['Poser le curseur sur la zone. Le cadre **rose** montre ce qui sera pris. **Orange** : impossible, la raison est écrite.', '[[V]] : une image grossière en moins d’une seconde, l’image fine en 3 à 6 secondes.', 'Resserrer : curseur dessus, un cadre plus petit s’affiche, [[E]] le prend. [[A]] élargit.', 'Changer la taille à tout moment : [[U]] plus petite, [[Y]] plus grande.', 'L’image se refait toute seule toutes les 7 secondes environ. [[G]] la gèle.', '[[V]] encore : quitter.']),
 	t(['Côté de la zone', '80', '40', '20', '10', '4,7', '3,3', '1,3', '0,67 NM'], [['Un point vaut', '309 m', '154 m', '77 m', '39 m', '18 m', '13 m', '5 m', '2,6 m']], [20, 10, 10, 10, 10, 10, 10, 10, 10]),
 	h('Lire l’image'),
 	g(2, [l(['**Clair** : pentes tournées vers nous, bâtiments, véhicules, navires.', '**Noir** : eau, pistes d’aéroport, et ombre derrière le relief.', 'Les routes et les forêts n’apparaissent pas.']), l(['Le petit avion vert au bord dit de quel côté nous sommes.', 'La flèche N montre le nord.', 'Le petit plan en bas à droite : zone, relèvement, distance, côté.'])]),
@@ -241,7 +241,7 @@ page('Toutes les touches : devant',
 page('Toutes les touches : derrière',
 	g(2, [
 		t(['Partout', 'Touche'], [['Curseur ou caméra', '[[Z]] [[Q]] [[S]] [[D]] ou flèches'], ['Plus lentement', '[[Maj gauche]] en plus'], ['Portée ou zoom', '[[E]] / [[A]]'], ['Piste suivante', '[[T]]'], ['Piste précédente', '[[Maj gauche]] [[T]]'], ['Suivre, verrouiller, lâcher', '[[F]]'], ['Interroger (IFF)', '[[I]]'], ['Classer amie', '[[Alt droite]] [[1]]'], ['Classer hostile', '[[Alt droite]] [[2]]'], ['Classer neutre', '[[Alt droite]] [[3]]'], ['Classer inconnue', '[[Alt droite]] [[4]]'], ['Radar : air, mer, les deux', '[[Alt droite]] [[R]]'], ['Marquer', '[[B]]'], ['Fond de carte', '[[N]]'], ['Prendre, rendre la caméra', '[[H]]']], [48, 52]) +
-		t(['Page SEA, radar du sol', 'Touche'], [['Radar du sol, retour', '[[R]]'], ['Mode RBM, GMT, HRM', '[[C]]'], ['Image fine', '[[V]]'], ['Devant, gauche, droite', '[[X]]'], ['Nez ou côté en haut', '[[W]]'], ['Geler', '[[G]]'], ['Caméra à côté', '[[P]]'], ['Largeur de sol', '[[O]]'], ['Caméra en main', '[[Espace]]']], [54, 46]),
+		t(['Page SEA, radar du sol', 'Touche'], [['Radar du sol, retour', '[[R]]'], ['Mode RBM, GMT, HRM', '[[C]]'], ['Image fine, sa taille', '[[V]], [[U]] / [[Y]]'], ['Devant, gauche, droite', '[[X]]'], ['Nez ou côté en haut', '[[W]]'], ['Geler', '[[G]]'], ['Caméra à côté', '[[P]]'], ['Largeur de sol', '[[O]]'], ['Caméra en main', '[[Espace]]']], [54, 46]),
 		t(['Page EO/IR', 'Touche'], [['Voie jour, basse lumière', '[[R]]'], ['Petite image', '[[C]]'], ['Échanger les images', '[[V]]'], ['Contraste', '[[Alt droite]] [[C]] / [[X]]'], ['Luminosité', '[[Alt droite]] [[V]] / [[K]]'], ['Vers un point de route', '[[Alt droite]] [[W]]'], ['Vers une marque', '[[Alt droite]] [[H]]']], [48, 52]) +
 		t(['Laser et saisie', 'Touche'], [['Armer, sécurité', '[[Alt droite]] [[L]]'], ['Tir, arrêt', '[[L]]'], ['Chiffres', '[[Maj droite]] [[0]] à [[9]]'], ['Effacer un chiffre', '[[Maj droite]] [[Retour arrière]]'], ['Valider', '[[Maj droite]] [[Entrée]]']], [42, 58]) +
 		t(['Places', 'Touche'], [['Pilote, copilote', '[[1]] [[2]]'], ['Opérateurs 1 à 5', '[[3]] à [[7]]'], ['Place suivante', '[[Alt gauche]] [[P]]']], [48, 52]) +

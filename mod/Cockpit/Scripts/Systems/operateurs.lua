@@ -532,6 +532,24 @@ local function taille_sol(i, n)
 	h("ORD_SOL_L"):set(borner(lire_param("ORD_SOL_L") + n, 1, #RADAR_IMAGE.largeurs))
 	if curseur(i) then demander_sol(i, vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY"))) else demander_sol(i, sol_e(), sol_n()) end
 end
+-- U et Y : taille de la zone fine, sans toucher à la portée ; sur l'éventail et la carte seul le cadre change, sur l'image fine elle est reprise
+local function taille_directe(n) return function(i)
+	if page[i] ~= 2 then return end
+	if image_sol(i) and lire_param("SOL_PATCH") > 0.5 then return taille_sol(i, n) end
+	recevoir()
+	local rang, e, v = borner(lire_param("ORD_SOL_L"), 1, #RADAR_IMAGE.largeurs), nil, nil
+	if curseur(i) then e, v = vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY")) else local p = trouver(lire_param("OPS"..i.."_SEL")) if p then e, v = p.X, p.Y end end
+	local voulu
+	if e then -- on part de la taille montrée par le cadre, et on saute celles que la distance interdit
+		local d = math.sqrt(e * e + v * v)
+		rang = taille_possible(rang, d)
+		voulu = borner(rang + n, 1, #RADAR_IMAGE.largeurs)
+		if voulu == rang or taille_possible(voulu, d) ~= voulu then return dire(i, n > 0 and "SMALLEST SIZE AT THIS RANGE" or "LARGEST SIZE AT THIS RANGE") end
+	else voulu = borner(rang + n, 1, #RADAR_IMAGE.largeurs) end
+	h("ORD_SOL_L"):set(voulu)
+	local l = RADAR_IMAGE.largeurs[voulu]
+	dire(i, string.format(l < 1 and "IMAGE SIZE %.2f NM" or "IMAGE SIZE %.1f NM", l))
+end end
 local function mode_radar(i)
 	local m = tourner(borner(lire_param("ORD_RADAR_MODE"), 1, 3), 1, 3)
 	h("ORD_RADAR_MODE"):set(m)
@@ -651,7 +669,7 @@ local function iff_automatique(i)
 end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
 local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander,
-	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique}
+	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique, taille_directe(1), taille_directe(-1)}
 -- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
 local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
@@ -662,6 +680,7 @@ local DIRECTS = {portee_ou_zoom(1), portee_ou_zoom(-1), function(i) piste_suivan
 	chiffre("0"), chiffre("1"), chiffre("2"), chiffre("3"), chiffre("4"), chiffre("5"), chiffre("6"), chiffre("7"), chiffre("8"), chiffre("9"), effacer_saisie, valider_saisie, viser_route, viser_marque}
 -- 55 à 62 : mêmes directions, vitesse lente et constante
 for _, d in ipairs({{-1, 0}, {1, 0}, {0, 1}, {0, -1}, {-1, 1}, {1, 1}, {-1, -1}, {1, -1}}) do local f = diriger(d[1], d[2]) DIRECTS[#DIRECTS + 1] = function(i) return f(i, "lent") end end
+DIRECTS[63], DIRECTS[64] = taille_directe(1), taille_directe(-1) -- U, Y : zone fine plus petite, plus grande
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)

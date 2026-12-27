@@ -296,7 +296,15 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Baisse de nuit** : `Systems/eclairage.lua`, table `NUIT` (part d'éclat retirée), selon l'heure de la mission. VTH : `ECLAT_VTH`, opacité posée par `Ecrans/briques.lua`.
 - **Tablettes** : `Ecrans/tablette.lua` et `tablette_liste.lua`, pages dessinées par nous. `ccKneeboard` ne dessine rien sur nos écrans ; une matière `render_target_N` dans une page fait planter DCS.
 - **Mise en route des écrans** : `Ecrans/demarrage.lua`, vue en jeu devant et aux postes.
-- **Essuie-glaces** : `scripts/edm/essuie.py`, arguments 1724 et 1725, vus en jeu.
+- **Équipage** : `Systems/corps.lua` (appelé par `commandes_vol.lua`) montre le corps du joueur, sans tête ni casque, et le personnage entier à une place avant occupée par un autre joueur. Arguments 7905, 7906 (têtes), 7911 et 7912 (corps), 7913 et 7914 (casques), 1641 à 1644 et 1651 à 1654 (mouvements). Mains et bras suivent les arguments du volant.
+  - **Tête du joueur** : `outils/passerelle/GlobalEyeTete.lua`, posé avec la passerelle, envoie la vue 40 fois par seconde (`GET1`, UDP 127.0.0.1:10321). Sans lui, le corps ne tourne pas. En vol, le jeu donne la caméra et l'avion à une image près, soit jusqu'à 2 m d'écart (mesuré) : cet écart est retiré, donc se pencher vers l'avant n'est suivi qu'au sol.
+  - Le buste du joueur se tient 10 cm derrière ses yeux (`RECUL`) : plus près, on voit l'intérieur du col.
+  - Maj droite + P (commande du jeu « Show Pilot Body », argument 7915) cache ou montre le corps.
+  - Limites : la tête du voisin ne bouge pas en réseau ; l'équipage vu de dehors est figé. Essai hors jeu : `outils/essai_corps.lua`.
+- **Taille de l'image fine (HRM)** : `T_EO_TAILLE_MOINS` et `T_EO_TAILLE_PLUS` (3825, 3826), fonction `taille_directe` dans `Systems/operateurs.lua`. Vu en jeu.
+- **Essuie-glaces** : `scripts/edm/essuie.py`, arguments 1724 et 1725 (dehors), 7902 et 7903 (poste). Axe sur la tôle, sous le bord bas de la vitre et devant le pilote, balai déporté, comme sur un 747 ; 78° de balayage, 0,27 m² dégagés par vitre.
+- **Gouttes** : le jeu en met sur toute matière « verre » du poste. `scripts/edm/pare_brise.py` découpe la zone balayée en 8 tranches par vitre ; `poste.h` (`S_ESSUYE_*`, partagés entre joueurs) cache une tranche au passage du balai, elle se remouille en une seconde environ (durée estimée). Vitre sans gouttes (collimateur) : matière ordinaire transparente. Essai : mission `GLOBALEYE_ESSAI_PLUIE`.
+- **Volant** : seule l'animation est adoucie (`Systems/commandes_vol.lua` : zone morte, courbe, inertie) ; le pilotage ne change pas.
 - **Laser** : tache créée par la passerelle ; vue en jeu (journal « laser : tache posée »).
 - **Modèles allégés** : `scripts/edm/lod.py`, 150 809, 35 131 et 5 624 triangles, à partir de 150 m, 500 m et 2 km. Vus en jeu ; gain d'images par seconde non mesuré.
 - **Dégâts** : table `Damage` de `mod/GlobalEye_FR.lua`, pièces par `scripts/edm/degats.py`, images par `outils/textures/degats.mjs`. Mission `GLOBALEYE_ESSAI_DEGATS`, vus en jeu.

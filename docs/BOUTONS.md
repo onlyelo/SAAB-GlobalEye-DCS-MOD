@@ -58,7 +58,7 @@
 | CABINE | `ELT`, `BALISE_SECOURS` | Balises de détresse : alerte à l'écran, aucun signal dans DCS. |
 | CABINE | `ENREGISTREUR`, `CVR_ESSAI`, `CVR_EFFACER` | Enregistreurs : voyants, minutes et repères comptés ; rien n'est enregistré. |
 | CABINE | `PORTE_POSTE_VERROU`, `PORTE_POSTE_APPEL` | Porte du poste : état affiché, la porte ne bouge pas. |
-| DEGIVRAGE | `ESSUIE_GLACE_G`, `ESSUIE_GLACE_D` | Essuie-glaces : alerte à l'écran, pas de balai animé. |
+| DEGIVRAGE | `ESSUIE_GLACE_G`, `ESSUIE_GLACE_D` | Essuie-glaces : les balais battent (lent, rapide) et dégagent les gouttes du pare-brise. |
 | FEU | `ESSAI_FEU` | Boutons d'essai : ils allument les voyants ou font parler la voix, c'est leur rôle. |
 | OPERATEURS | `OP1 à 5_AUD_ESSAI` | Essai des voyants du poste de mission. |
 | OPERATEURS | `OP1 à 5_AUD_VHF1`, `OP1 à 5_AUD_VHF2`, `OP1 à 5_AUD_VHF3`, `OP1 à 5_AUD_UHF1`, `OP1 à 5_AUD_UHF2`, `OP1 à 5_AUD_HF`, `OP1 à 5_AUD_L16`, `OP1 à 5_AUD_SATCOM`, `OP1 à 5_AUD_INT1`, `OP1 à 5_AUD_INT2`, `OP1 à 5_AUD_CABINE`, `OP1 à 5_AUD_PILOTE` | Choix des écoutes du poste de mission : seul le voyant du bouton change. |

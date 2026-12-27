@@ -84,7 +84,10 @@ C'est à nous, pas le bloc-notes de DCS : les pages qu'une mission ajoute au blo
 Au démarrage à froid, chaque écran s'allume avec un autotest d'une dizaine de secondes, puis montre sa page. Les drapeaux rouges ATT et HDG restent tant que les centrales à inertie s'alignent : 20 secondes pour l'horizon, 2 minutes pour le cap.
 
 ## Les essuie-glaces
-Deux boutons au plafond, première rangée : arrêt, lent, rapide. Pas au-dessus de 250 kt.
+Deux boutons au plafond, première rangée, début du dernier groupe à droite (gauche puis droit) : arrêt, lent, rapide. Le balai dégage les gouttes sur son passage. Pas au-dessus de 250 kt.
+
+## Ton corps dans le cockpit
+Tu vois ton propre corps : les mains suivent le volant, le buste suit ta tête (souris, TrackIR). **Maj droite + P** le cache ou le remontre, par exemple pour atteindre un bouton derrière le volant. Le siège d'à côté montre un pilote quand un autre joueur l'occupe.
 
 ## Préparer une panne
 Dans l'éditeur de mission, onglet des pannes de l'avion, 20 au choix : moteurs, feux, générateurs, groupe auxiliaire, fuites hydrauliques, fuite de carburant, volets, train, centrales à inertie, données air.

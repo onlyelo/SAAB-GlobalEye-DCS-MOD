@@ -5,7 +5,7 @@ dofile(LockOn_Options.script_path.."command_defs.lua")
 dofile(LockOn_Options.script_path.."commandes.lua")
 dofile(LockOn_Options.script_path.."positions_depart.lua")
 local dev = GetSelf()
-local dt = 0.05
+local dt = PAS_TEMPS or 0.05 PAS_TEMPS = nil
 make_default_activity(dt)
 local essai, courant = get_param_handle("ESSAI_LAMPES"), get_param_handle("ALIM_BARRE_SEC")
 local invite = get_param_handle("INVITE") -- 1 : poste recopié sur celui de la place 1 (Systems/reseau.lua), rien n'est calculé ici

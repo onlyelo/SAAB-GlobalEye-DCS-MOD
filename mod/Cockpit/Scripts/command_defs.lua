@@ -848,3 +848,5 @@ device_commands["T_XPDR_IDENT"] = 3821
 device_commands["T_XPDR_M4"] = 3822
 device_commands["T_XPDR_URGENCE"] = 3823
 device_commands["T_XPDR_PAGE"] = 3824
+device_commands["T_EO_TAILLE_MOINS"] = 3825
+device_commands["T_EO_TAILLE_PLUS"] = 3826

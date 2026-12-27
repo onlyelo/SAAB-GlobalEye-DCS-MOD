@@ -62,6 +62,7 @@ Il voit le terrain de jour, de nuit et à travers les nuages. Ses modes sont ceu
 | Marquer le point du curseur | B |
 | Portée plus petite / plus grande (4,7 à 160 NM) | E / A |
 | Faire une image fine autour du curseur, ou de la piste choisie | V |
+| **Taille de l'image fine** : plus petite / plus grande, à tout moment | U / Y |
 | Quitter l'image fine | V |
 | Envoyer la caméra sur le curseur | Z / Q / S / D puis F |
 | Caméra à côté du radar : montrer / cacher | P |
@@ -94,7 +95,7 @@ En haut à gauche, la direction du curseur depuis le nez et sa distance : AZ 026
 
 Finesse : 480 points de côté, comme le F-15E. La plus petite zone (0,67 NM) donne 2,6 m par point : on distingue chaque maison, et un camion seul fait un point brillant, vu en jeu à 20 km. Zone de 4,7 NM : 18 m ; de 10 NM : 39 m ; de 80 NM : 309 m.
 
-Tailles : 80, 40, 20, 10, 4,7, 3,3, 1,3 et 0,67 NM de côté. Chacune a sa distance : les plus petites jusqu'à 39 NM, celle de 10 NM entre 11 et 155 NM. V choisit tout seul la taille permise la plus proche.
+Tailles : 80, 40, 20, 10, 4,7, 3,3, 1,3 et 0,67 NM de côté. Chacune a sa distance : les plus petites jusqu'à 39 NM, celle de 10 NM entre 11 et 155 NM. U et Y changent la taille sur l'éventail, sur la carte ou sur l'image fine : le cadre rose suit, la portée ne bouge pas. V choisit tout seul la taille permise la plus proche.
 
 **Lire l'image**
 - **Clair** : pentes tournées vers nous, bâtiments, véhicules et navires (points brillants).

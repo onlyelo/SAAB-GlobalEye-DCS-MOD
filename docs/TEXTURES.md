@@ -21,6 +21,19 @@ Fichiers : `_col` couleur sRGB, `_nrm` normale OpenGL, `_roughmet` (rouge occlus
 - **Écrans** : 24 pages dans une seule image, matière `INT_ECRANS`, emplacements dans `gravures/ecrans.json`. Les 5 écrans opérateur ont chacun leur maillage : ne pas les relier.
 - Couche UV unique nommée `Float2`. Le GLB est exporté sans images ; la visionneuse les ajoute par nom de matière.
 
+## Patine de l'extérieur (27/12/2026)
+Avion en service et entretenu : propre à 10 m, de la matière à 1 m. Teinte moyenne inchangée (écart sous 3 %).
+- `cuire_peau.mjs` calcule la patine à partir de la position sur l'avion, donc sans répétition : teinte propre à chaque tôle, crasse et filets derrière les joints (dans le vent ou vers le bas), rivets qui coulent, retouches de peinture, ventre gras, suie de l'APU (à droite), titane bleui au bout des nacelles, insectes et ternissure sur les bords d'attaque, tôles légèrement ondulées, brillance irrégulière.
+- `structure.mjs` pose 219 salissures (coulures sous trappes, hublots et charnières, huile des nacelles, rails de volets, antidérapant et pas à l'emplanture). Atlas `exterieur/salissures` : 16 bandes, 2048 x 4096.
+- Trop ou pas assez sale : dans `cuire_peau.mjs`, `fil` (filets), `liser` (joints), `vs` et `hu` (gras et huile du ventre), `pa` (suie de l'APU).
+- Train, pneus, puits, tuyères : motifs répétés (`motifs.mjs`), donc pas de saleté placée à un endroit précis (poussière de frein sur une jante, par exemple).
+- `apercu_avion.mjs [vues] [dossier images] [dossier sortie]` rend maintenant les images finales, avec des vues de près (`pres_*`) et en lumière rasante.
+
+## Poste de pilotage (27/12/2026)
+- `scripts/blender/235_finitions_poste.py` : volants gainés de cuir cousu, sièges, platines, collimateur. Aperçus : `scripts/blender/apercu_interieur.py`.
+- Ombres douces cuites : `OMBRES=1 ... exporter.py -- cockpit`, puis `dds.mjs OMBRES`. Force dans `scripts/edm/ombres.py`.
+- Trop sombre ou trop clair : teintes de base dans `motifs.mjs`, facteurs par matière dans `finaliser.mjs`.
+
 ## Langue des inscriptions
 - **Poste et consoles : en anglais** (25/12/2026), abréviations d'avion d'affaires (FLC, YD, AT, ANTI-ICE, RAT, WARNING / CAUTION...). Clavier des opérateurs en QWERTY.
 - Restent en français : bulles d'aide (`titre`), noms de touches du jeu, identifiants des scripts, marquages extérieurs.

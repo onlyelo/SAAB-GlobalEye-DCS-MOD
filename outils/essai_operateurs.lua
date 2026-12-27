@@ -198,6 +198,13 @@ do
 		poser("OPS2_CX", 370 * math.sin(math.rad(30))) poser("OPS2_CY", 363 - 370 * math.cos(math.rad(30))) voler(1)
 		voir("radar : curseur à droite", v("EOP2_CURT"), "AZ 030R  R 20.0") voir("radar : cadre de la zone", v("EOP2_Z"), 1) voir("radar : cadre autour du curseur", math.abs((v("EOP2_Z1X1") + v("EOP2_Z3X1")) / 2 - 185) < 1.5 and math.abs((v("EOP2_Z1Y1") + v("EOP2_Z3Y1")) / 2 + v("OPS2_CY")) < 1.5, true)
 		t2("T_EO_VOIE") voir("radar : carte, curseur sur le même point", math.abs(v("OPS2_CX") / 330 * v("OPS2_PORTEE") - 10) < 0.3 and math.abs(-v("OPS2_CY") / 330 * v("OPS2_PORTEE") - 17.3) < 0.3, true) t2("T_EO_VOIE") voir("radar : retour, même azimut", v("EOP2_CURT"):sub(1, 7), "AZ 030R")
+		do -- U et Y : taille de l'image fine depuis l'éventail, sans toucher à la portée ni prendre d'image
+			local l0, p0, n0 = v("ORD_SOL_L"), v("ORD_SOL_P"), v("SOL_N")
+			poser("ORD_SOL_L", 5) t2("T_EO_TAILLE_MOINS") voir("taille : U, plus petite", v("EOP2_ZT"), "MAP 3.3 NM") voir("taille : message", v("OPS2_MSG"), "IMAGE SIZE 3.3 NM")
+			t2("T_EO_TAILLE_MOINS") t2("T_EO_TAILLE_MOINS") voir("taille : la plus petite", v("EOP2_ZT"), "MAP 0.67 NM") t2("T_EO_TAILLE_MOINS") voir("taille : butée", v("OPS2_MSG"), "SMALLEST SIZE AT THIS RANGE")
+			for _ = 1, 4 do t2("T_EO_TAILLE_PLUS") end voir("taille : Y, plus grande", v("EOP2_ZT"), "MAP 10.0 NM") t2("T_EO_TAILLE_PLUS") voir("taille : interdite à 20 milles", v("OPS2_MSG"), "LARGEST SIZE AT THIS RANGE") voir("taille : inchangée", v("ORD_SOL_L"), 4)
+			voir("taille : portée gardée", v("ORD_SOL_P"), p0) voir("taille : aucune image prise", v("SOL_N"), n0) voir("taille : toujours l'éventail", v("EOP_SOLVUE"), 3) poser("ORD_SOL_L", l0)
+		end
 		t2("T_EO_ECHANGER") voir("radar : V fait l'image fine", v("EOP_SOLVUE"), 4) voir("radar : distance de l'image", math.abs(v("EOP_SOLD") - 20) < 0.5, true) voir("radar : cadre plus petit sur l'image", v("EOP2_ZT"), "MAP 4.7 NM")
 		t2("T_EO_ECHANGER") t2("T_LACET") voir("radar : X regarde à gauche", v("OPS2_MSG"), "LOOK LEFT") voir("radar : curseur hors de vue", v("OPS2_CUR"), 0)
 		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 363 - 77) voler(1) voir("radar : azimut compté du nez", v("EOP2_CURT"):sub(1, 7), "AZ 090L") voir("radar : taille permise à 4 milles", v("EOP2_ZT"), "MAP 1.3 NM")

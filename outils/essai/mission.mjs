@@ -1,4 +1,4 @@
-// Fabrique la mission d'essai GLOBALEYE_ESSAI.miz : node outils/essai/mission.mjs <dossier d'une mission décompressée du Caucase> [nuit|pilote|froid|piste|ils|capteurs|soleil] [nuit : même mission à 22 h]
+// Fabrique la mission d'essai GLOBALEYE_ESSAI.miz : node outils/essai/mission.mjs <dossier d'une mission décompressée du Caucase> [nuit|pilote|froid|piste|ils|capteurs|soleil|pluie] [nuit : même mission à 22 h]
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import zlib from 'node:zlib'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const ici = path.dirname(fileURLToPath(import.meta.url)), src = process.argv[2], genre = process.argv[3] ?? '', soir = process.argv[4] === 'nuit', tmp = path.join(os.tmpdir(), 'mission_globaleye.lua');
 const r = spawnSync('G:/DCS World/bin/luae.exe', [path.join(ici, 'mission.lua'), path.join(src, 'mission'), tmp, genre === 'nuit' || soir ? '79200' : genre === 'soleil' ? '70200' : '36000', genre], { encoding: 'utf8' });

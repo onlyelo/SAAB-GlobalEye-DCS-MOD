@@ -24,6 +24,11 @@ u4.skill = "Player"
 local function etape(nom, dx, dy, alt) return pt{type = "Turning Point", action = "Turning Point", name = nom, x = AX + dx, y = AY + dy, alt = alt, speed = 150} end
 local g4 = groupe(4, "PILOTE", u4, {pt{type = "Turning Point", action = "Turning Point", x = ux, y = uy, alt = 2500, speed = 150, ETA_locked = true},
 	etape("SENAKI", 3000, -36000, 3000), etape("KOBULETI", -33000, -48000, 4000), etape("BATUMI", -71000, -66000, 4000), etape("VANI", -22000, -14000, 3000), etape("KUTAISI", 0, 0, 1500)})
+-- "pluie" : prêt à décoller sous une pluie soutenue (gouttes sur le pare-brise, essuie-glaces)
+if arg[4] == "pluie" then
+	mission.weather.clouds.preset, mission.weather.clouds.base, mission.weather.visibility.distance = "RainyPreset2", 1500, 80000
+	arg[4] = "piste"
+end
 -- avion du joueur au sol : "froid" (à l'arrêt sur le parking) ou "piste" (moteurs en marche, prêt à décoller)
 if arg[4] == "froid" or arg[4] == "piste" then
 	local fr = arg[4] == "froid"

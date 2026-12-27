@@ -94,7 +94,8 @@ def convertir(m, descriptions):
     if t.animation_data: t.animation_data_clear()
     t.nodes.clear()
     sortie = t.nodes.new('ShaderNodeOutputMaterial')
-    verre = trans and 'VERRE' in m.name
+    glace = trans and QUOI == 'cockpit' and m.name in ('INT_VERRE', 'INT_VERRE_VTH')   # le jeu met de la pluie sur toute matière « verre » du poste : les glaces intérieures sont en matière ordinaire transparente
+    verre = trans and 'VERRE' in m.name and not glace
     g = t.nodes.new('EdmGlassShaderNodeType' if verre else 'EdmDefaultShaderNodeType')
     g.post_init(descriptions['EDM_Glass_Material' if verre else 'EDM_Default_Material'])
     if g.outputs: t.links.new(g.outputs[0], sortie.inputs[0])
@@ -104,7 +105,13 @@ def convertir(m, descriptions):
         t.links.new(n.outputs['Color'], g.inputs[entree]); return True
     if verre:
         g.inputs['Glass Color (Color Filter)'].default_value = (0.90, 0.97, 0.92, 1) if 'VTH' in m.name else (0.96, 0.97, 0.97, 1)
+        if m.name == 'VERRE_PB_EAU': g.glass_type = 'GLASS_COCKPIT'   # les gouttes de pluie du jeu se posent sur ce type de verre
         lier('col', 'Diffuse Color (Dirt)'); lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal/Scratches (Non-Color)')
+        return
+    if glace:
+        g.transparency, g.shadow_caster = 'ALPHA_BLENDING', 'SHADOW_CASTER_NO'
+        n = t.nodes.new('ShaderNodeTexImage'); n.image = image(images['col']); t.links.new(n.outputs['Color'], g.inputs['Base Color']); t.links.new(n.outputs['Alpha'], next(i for i in g.inputs if i.name.startswith('Base Alpha')))
+        lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal (Non-Color)')
         return
     barre = m.name in ('INT_JAUNE_LAMPE', 'INT_JAUNE_ATT_LAMPE', 'INT_VERT_LAMPE', 'INT_BLEU_LAMPE', 'INT_VERT_IRS_LAMPE')   # barres de voyant : sans leur peinture vive, sinon elles ont l'air allumees tout le temps
     if m.name.startswith('INT_JAUNE') and barre: cemi, force = (1.0, 0.42, 0.0, 1), 1.2
@@ -112,6 +119,9 @@ def convertir(m, descriptions):
     if not lier('col', 'Base Color'): g.inputs['Base Color'].default_value = coul if sum(coul[:3]) else (0.002, 0.002, 0.002, 1)
     lier('roughmet', 'RoughMet (Non-Color)')
     lier('nrm', 'Normal (Non-Color)')
+    if QUOI == 'cockpit' and os.path.exists(os.path.join(RACINE, 'mod', 'Textures', PREFIXE + 'OMBRES_POSTE_roughmet.dds')):   # ombres douces cuites (scripts/edm/ombres.py)
+        n = t.nodes.new('ShaderNodeTexImage'); n.image = image('OMBRES_POSTE_roughmet'); c = t.nodes.new('ShaderNodeUVMap'); c.uv_map = 'Ombres'
+        t.links.new(c.outputs['UV'], n.inputs['Vector']); t.links.new(n.outputs['Color'], g.inputs['LightMap (Non-Color)'])
     if m.name == 'GE_PHARE': cemi, force = (1.0, 0.95, 0.88, 1), 1.0
     if force > 0:
         if not lier('emi', 'Emissive'): g.inputs['Emissive'].default_value = cemi
@@ -176,6 +186,7 @@ if QUOI == 'exterieur':
         if o.get('arg_lum') not in (1710,): bpy.data.objects.remove(o)
     # l'interieur vu du dehors : pieces fixes, visibles a moins de 60 m, cachees quand on est au poste (argument 114)
     if not NIVEAU: cabine.equipage(RACINE, C['COCKPIT_0'])
+    cabine.pieds_des_mats()
     interieur = objets('COCKPIT_0') + objets('CABINE_0')
     mats = {o: o.matrix_world.copy() for o in interieur}
     ancre = bpy.data.objects.new('INTERIEUR', None)
@@ -199,7 +210,7 @@ if QUOI == 'exterieur':
     matieres()
     for o in objets('EXTERIEUR') + interieur:
         if o.type != 'MESH': continue
-        o.EDMProps.TWO_SIDED = True
+        o.EDMProps.TWO_SIDED = (not o.get('equipage') or 'TETE' in o.name)
         noms = [s.material.name for s in o.material_slots if s.material]
         arg = next((ARG_FEU[n] for n in noms if n in ARG_FEU), -1)
         if 'GE_PHARE' in noms: arg = next((v for k, v in ARG_PHARE.items() if o.name.startswith(k)), -1)
@@ -221,6 +232,11 @@ if QUOI == 'exterieur':
     for o in objets('EXTERIEUR'):
         if o.type == 'MESH' and o.name.startswith('RADAR_'):
             w = o.modifiers.new('NORMALES', 'WEIGHTED_NORMAL'); w.weight = 100; w.keep_sharp = True
+    for n in ('PAREBRISE_G', 'PAREBRISE_D', 'VITRE_LAT_G', 'VITRE_LAT_D'):   # au poste, ce sont les vitres du modèle du poste (gouttes) : pas de double vitrage
+        o = bpy.data.objects.get(n)
+        if NIVEAU or not o: continue
+        o.animation_data_create(); o.animation_data.action = bpy.data.actions.new('114_' + n)
+        for f, v in ((100, True), (199, True), (200, False)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
     if NIVEAU in ('', 'lod1', 'lod2', 'lod3'): degats.poser(objets('EXTERIEUR'), image, SOUPLE)
     boite('BOITE_UTILE', 'USER_BOX', (-16.2, -14.5, -2.95), (14.5, 14.5, 5.6))
     boite('BOITE_TOTALE', 'BOUNDING_BOX', (-16.6, -14.8, -3.4), (15.0, 14.8, 5.8))
@@ -236,8 +252,9 @@ elif QUOI == 'cockpit':
     garde += [o for o in objets('CONNECTEURS_COCKPIT') if racine(o) in garde]
     garde += [o for o in objets('LUMIERES_INT') if o['arg_lum'] > 3000 or o.name.startswith('LUM_MISSION')]
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import boutons, cabine, essuie, tablettes; tablettes.en_portrait(); garde += cabine.completer(garde); cabine.porte_arriere(7904); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
+    import pare_brise; eau = bpy.data.materials['GE_VERRE_POSTE'].copy(); eau.name = 'VERRE_PB_EAU'; garde += pare_brise.monter(C['Export'], eau)
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
-    garde += cabine.equipage(RACINE, C['Export'], (7905, 7906))   # le voisin, montre si sa place est occupee (MB_PILOTE_G, MB_PILOTE_D)
+    garde += cabine.equipage(RACINE, C['Export'], True) + cabine.joints(C['Export'])   # les pilotes : corps du joueur, voisin si sa place est occupee
     garde += boutons.irs(C['Export']) + boutons.toga(C['Export']) + boutons.fms(C['Export'])
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile
@@ -268,6 +285,7 @@ elif QUOI == 'cockpit':
                 assert not o.children, o.name
                 o.scale = [2 * o.empty_display_size] * 3
         if o.type != 'MESH': continue
+        if o.get('equipage'): continue   # garde ses poids et ses matieres
         for v in list(o.vertex_groups): o.vertex_groups.remove(v)
         if o.get('lampe'): separer(o)
         if o.name == 'PYLONE_CENTRAL':   # fenetre au-dessus des claviers : verre noir, pas une barre verte
@@ -295,6 +313,9 @@ elif QUOI == 'cockpit':
     for o in garde:
         if o.get('retro'): zones[o['retro']] = zones.get(o['retro'], 0) + 1
     print('RETRO', sorted(zones.items()))
+    import ombres
+    if os.environ.get('OMBRES'): ombres.cuire(RACINE, garde, S); sys.exit()
+    ombres.appliquer(RACINE, garde)
     matieres()
     if os.environ.get('ESSAI_CAMERA'):   # vignettes d'essai : l'image des retroviseurs (livree Cockpit_GlobalEye) selon trois matieres
         import materials.material_tools as mt
@@ -320,7 +341,7 @@ elif QUOI == 'cockpit':
             for b in me.loops: uv.data[b.index].uv = U[b.vertex_index % 4]
             me.materials.append(m); o = bpy.data.objects.new(nom, me); C['Export'].objects.link(o); o.parent = ancre
     for o in garde:
-        if o.type == 'MESH': o.EDMProps.TWO_SIDED = True; o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
+        if o.type == 'MESH': o.EDMProps.TWO_SIDED = (not o.get('equipage') or 'TETE' in o.name); o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
         elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = 7900 if o['arg_lum'] == 1710 else int(o['arg_lum'])
     # salle sans hublot : lampes plus fortes, sinon noires a cote du plein jour des vitres
     for o in garde:
@@ -330,6 +351,7 @@ elif QUOI == 'cockpit':
             if c.data_path == 'energy':
                 for q in c.keyframe_points: q.co.y *= k; q.handle_left.y *= k; q.handle_right.y *= k
         o.data.cutoff_distance = coupure
+    cabine.entree_vers_l_arriere(); cabine.veilleuse_porte(C['Export'], ancre)
     # Camera de la boule : un miroir invisible par poste arriere, au bout d'un bras anime parti de l'oeil de l'operateur (camera_boule.lua).
     # Arguments : 8110 azimut (-1 a 1 = -180 a 180 degres, positif a gauche), 8111 site (-1 a 1 = -90 a 90, positif vers le bas), 8112 distance (0 a 1 = 0 a 190 m derriere l'oeil),
     # 8113 roulis autour de l'axe de visee (-1 a 1 = -180 a 180, positif a droite), sans effet : le jeu ignore le roulis du miroir.
