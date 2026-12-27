@@ -335,7 +335,7 @@ local function tour_de_role()
 	end
 	if role == "pilote" then pilote() elseif role == "invite" then equipier() end
 	local assis = {}
-	for _, p in pairs(bord) do assis[p] = true end
+	for _, p in pairs(bord) do assis[math.max(0, p - 1)] = true end -- places du serveur : 0 pilote, 2 copilote, 3 à 7 opérateurs
 	for _, c in pairs(clients) do assis[c.place or -1] = true end
 	for p, h in pairs(voisin) do h:set(assis[p] and p ~= get_player_crew_index() and 1 or 0) end
 	equipage:set((role == "pilote" and next(clients) or role == "invite" and entier) and 1 or 0)
