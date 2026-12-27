@@ -1,5 +1,5 @@
 // Zones de clic : une boîte par commande, à la forme de la pièce, avec un peu de marge ; la marge fond tant qu'elle mord sur ce qu'on voit d'une voisine.
-// Lit cockpit/zones_mesurees.json (outils/zones_mesurer.py), écrit cockpit/zones_clic.json (lu par scripts/edm/exporter.py).
+// Lit cockpit/zones_mesurees.json (outils/zones_mesurer.py), écrit cockpit/zones_clic.json : milieu, taille, orientation (lu par scripts/edm/exporter.py).
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const P = f => path.join(path.dirname(fileURLToPath(import.meta.url)), '../cockpit', f), D = JSON.parse(fs.readFileSync(P('zones_mesurees.json')));
 const sub = (a, b) => a.map((x, i) => x - b[i]), T = (R, v) => [0, 1, 2].map(j => R[0][j] * v[0] + R[1][j] * v[1] + R[2][j] * v[2]);
@@ -15,7 +15,7 @@ const boite = (z, o, d) => entree(z, z.c.map((x, i) => x - z.b[i] / 2), z.c.map(
 // yeux : place normale, puis tête penchée
 const YEUX = { P: [[11.10, .53, .61], [11.22, .38, .60]], C: [[11.10, -.53, .61], [11.22, -.38, .60]] };
 for (let i = 1; i <= 5; i++) { const x = 4.2 - 1.05 * (i - 1); YEUX['O' + i] = [[x, -.02, .42], [x, .2, .5]] }
-const MARGE = .003, MINI = .010; // 3 mm autour de la pièce, 1 cm au moins
+const MARGE = .0005, MINI = .007; // au ras de la pièce : une zone qui dépasse semble flotter devant le bouton, surtout vue de loin ou de côté
 for (const z of D) {
 	let b = [z.lo, z.hi], max = 1;
 	if (/^(MANETTE_GAZ|LEVIER_SPOILERS|LEVIER_VOLETS|FREIN_PARC)/.test(z.nom)) { b = z.haut; max = .042 }
@@ -23,7 +23,7 @@ for (const z of D) {
 	else if (/^FAUTEUIL/.test(z.nom)) { b = [z.lo, z.hi]; max = .10 }
 	else if (/^TABLETTE_\d/.test(z.nom)) max = .10;
 	else if (/^PARE_SOLEIL/.test(z.nom)) max = .10;
-	else if (/^VISEUR_BRAS/.test(z.nom)) { b = z.haut; max = .07 }
+	if (/^VISEUR_BRAS/.test(z.nom)) { [z.lo, z.hi] = b = z.haut }
 	const d = dims(b).sort((x, y) => y - x); z.special = max < 1 || /^(INVERSEUR|LEVIER_TRAIN)/.test(z.nom);
 	z.c = milieu(b); z.s = Math.max(MINI, Math.min(max, d[0])); z.mini = Math.min(z.s, Math.max(MINI, d[1] * .85));
 	const poser = (x, y, h, s) => { z.c = T(z.R, sub([x, y, h], z.t)); z.s = s; z.mini = Math.min(z.mini, s) }, w = monde(z, z.c);
@@ -65,4 +65,4 @@ let r; for (let k = 0; k < 30; k++) { r = controle(); let bouge = 0; for (const 
 console.log('zones', D.length, '; masquées plus d\'une fois sur deux :', r.mal.length);
 console.log(r.mal.map(z => z.nom + ' ' + (z.part * 100).toFixed(0) + '%').join(' '));
 for (const [w, l] of [...r.G].sort((a, b) => b[1].size - a[1].size).slice(0, 25)) console.log('  gêne :', w.nom, w.b.map(x => (x * 1000).toFixed(0)).join('x') + ' mm', '->', l.size, [...l].slice(0, 5).join(' '));
-fs.writeFileSync(P('zones_clic.json'), '{\n' + D.map(z => `"${z.nom}": [${monde(z, z.c).map(x => x.toFixed(4)).join(', ')}, ${z.b.map(x => x.toFixed(4)).join(', ')}]`).join(',\n') + '\n}\n');
+fs.writeFileSync(P('zones_clic.json'), '{\n' + D.map(z => `"${z.nom}": [${monde(z, z.c).map(x => x.toFixed(4)).join(', ')}, ${z.b.map(x => x.toFixed(4)).join(', ')}, ${z.R.flat().map(x => +x.toFixed(5)).join(', ')}]`).join(',\n') + '\n}\n');

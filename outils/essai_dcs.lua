@@ -139,7 +139,9 @@ do
 	end
 	h("S_CAMERA"):set(0) h("PAGE_OP4"):set(4) etat("place du pilote", 0, 0) etat("poste 4", 5, 1) etat("retour devant", 0, 0) etat("deuxieme visite", 5, 1)
 	etat("poste 3, autre page", 4, 0) h("TUR_MODE"):set(1) etat("tourelle arretee", 5, 0) h("S_CAMERA"):set(1) etat("camera de la VTH pas au poste", 5, 0)
-	etat("VTH", 0, 1) h("S_CAMERA"):set(0) etat("VTH coupee", 0, 0)
+	etat("VTH", 0, 1) etat("VTH du copilote eteinte", 1, 0) h("S_CAMERA"):set(0) etat("VTH coupee", 0, 0)
+	h("S_CAMERA_D"):set(1) etat("VTH du copilote pas a gauche", 0, 0) etat("VTH du copilote", 1, 1) h("S_CAMERA_D"):set(0) etat("VTH du copilote coupee", 1, 0)
+	for s, q in pairs({[0] = {0, 1}, [1] = {1, 0}, [4] = {1, 1}}) do siege = s update() voir("viseur gauche dessine", h("MB_VTH_AILLEURS"):get(), q[1]) voir("viseur droit dessine", h("MB_VTH_AILLEURS_D"):get(), q[2]) end
 	dispatch_action = ordre
 	get_player_crew_index = place h("PAGE_OP4"):set(0)
 	get_base_data = donner
@@ -183,7 +185,16 @@ for id, c in pairs(creators) do
 	if c[2]:find("eclairage") then
 		get_param_handle("ALIM_BARRE_SEC"):set(1)
 		for i in pairs(ecoute) do SetCommand(i, 1) end for i = 1, 60 do update() end
-		for i in pairs(ecoute) do local k = COMMANDES[i] if k.typ == "AXE" then n.molettes_lumiere = (n.molettes_lumiere or 0) + 1 if P["LUM_"..k.nom].v ~= 1 then faute(k.nom, "lampe non allumee") end end end
+		for i in pairs(ecoute) do local k = COMMANDES[i] if k.typ == "AXE" and not k.nom:find("^VTH_") then n.molettes_lumiere = (n.molettes_lumiere or 0) + 1 if P["LUM_"..k.nom].v ~= 1 then faute(k.nom, "lampe non allumee") end end end
+		-- VTH : chaque panneau ne règle que la sienne
+		local N = {} for i in pairs(ecoute) do N[COMMANDES[i].nom] = i end
+		local function voir(titre, lu, attendu) n.essais_vth = (n.essais_vth or 0) + 1 if math.abs(P[lu].v - attendu) > 0.001 then faute("VTH :", titre, lu, tostring(P[lu].v), "au lieu de", attendu) end end
+		for _, q in ipairs({{"", "_D"}, {"_D", ""}}) do local moi, autre = q[1], q[2]
+			for _, c in ipairs(q) do get_param_handle("ALIM_VERRE_VISEUR"..c):set(1) SetCommand(N["VTH"..c.."_LUM"], 1) SetCommand(N["VTH"..c.."_ST_LUM"], 0.6) SetCommand(N["VTH"..c.."_ST_ON"], 0) end
+			SetCommand(N["VTH"..moi.."_LUM"], 0.4) SetCommand(N["VTH"..moi.."_ST_LUM"], 0.3) SetCommand(N["VTH"..moi.."_ST_ON"], 1) update()
+			voir("symboles", "ECLAT_VTH"..moi, 0.4) voir("autre cote", "ECLAT_VTH"..autre, 1) voir("image", "VTH_ST_NIVEAU"..moi, 3) voir("autre cote", "VTH_ST_NIVEAU"..autre, 6) voir("camera", "S_CAMERA"..moi, 1) voir("autre cote", "S_CAMERA"..autre, 0)
+			get_param_handle("ALIM_VERRE_VISEUR"..moi):set(0) update() voir("verre eteint : pas d'image", "S_CAMERA"..moi, 0) SetCommand(N["VTH"..moi.."_ST_ON"], 0) update()
+		end
 	end
 	-- Radios : bandes, échange, canaux, courant, émission unique, écoute, alternat, appels, transpondeur.
 	if c[2]:find("radio%.lua") then
@@ -228,7 +239,7 @@ for id, c in pairs(creators) do
 		local function voir(titre, lu, attendu) n.essais_ecrans = (n.essais_ecrans or 0) + 1 if lu ~= attendu then faute("ecrans :", titre, tostring(lu), "au lieu de", tostring(attendu)) end end
 		local function clic(k) SetCommand(N[k], 1) SetCommand(N[k], 0) update() end
 		for i = 1, 60 do update() end
-		for _, k in ipairs({"ALIM_BARRE_1", "ALIM_BARRE_2", "S_ATT_OK_G"}) do get_param_handle(k):set(1) end
+		for _, k in ipairs({"ALIM_BARRE_1", "ALIM_BARRE_2", "S_ATT_OK_G", "S_ATT_OK_D"}) do get_param_handle(k):set(1) end
 		local function secondes(s) for i = 1, s * 20 do update() end end
 		secondes(2) voir("mise en route : ecran pas encore pret", v("ALIM_VERRE_VISEUR"), 0) voir("mise en route : mire", v("BOOT_VERRE_VISEUR") > 0 and v("BOOT_VERRE_VISEUR") < 0.3, true)
 		secondes(10) voir("mise en route finie", v("ALIM_VERRE_VISEUR"), 1) voir("mise en route : mire enlevee", v("BOOT_VERRE_VISEUR"), -1)
@@ -237,7 +248,7 @@ for id, c in pairs(creators) do
 		get_param_handle("PAGE_BAS"):set(0) get_param_handle("MENU_BAS"):set(0) get_param_handle("PAGE_LAT_G"):set(0)
 		SetCommand(N.REV_EICAS, 0.1) SetCommand(N.REV_MFD, 0.1) update() voir("normal", v("VUE_ECRAN_1") + v("VUE_ECRAN_3") + v("VUE_ECRAN_4"), 0) voir("viseur", v("ALIM_VERRE_VISEUR"), 1)
 		SetCommand(N.REV_EICAS, 0) SetCommand(N.REV_MFD, 0.2) SetCommand(N.REV_ECRAN_D, 1) update() voir("EICAS a gauche", v("VUE_ECRAN_1"), 1) voir("carte a droite", v("VUE_ECRAN_3"), 2) voir("PFD en bas", v("VUE_ECRAN_4"), 1)
-		SetCommand(N.REV_EICAS, 0.1) SetCommand(N.REV_MFD, 0.1) SetCommand(N.REV_ECRAN_D, 0) SetCommand(N.VISEUR_BRAS, 1) update() voir("bras releve", v("ALIM_VERRE_VISEUR"), 0) SetCommand(N.VISEUR_BRAS, 0)
+		SetCommand(N.REV_EICAS, 0.1) SetCommand(N.REV_MFD, 0.1) SetCommand(N.REV_ECRAN_D, 0) SetCommand(N.VISEUR_BRAS, 1) update() voir("bras releve", v("ALIM_VERRE_VISEUR"), 0) voir("viseur du copilote toujours la", v("ALIM_VERRE_VISEUR_D"), 1) SetCommand(N.VISEUR_BRAS, 0) SetCommand(N.VISEUR_BRAS_D, 1) update() voir("bras du copilote releve", v("ALIM_VERRE_VISEUR_D"), 0) voir("viseur gauche", v("ALIM_VERRE_VISEUR"), 1) SetCommand(N.VISEUR_BRAS_D, 0)
 		clic("CURSEUR_G_MENU") voir("menu", v("MENU_BAS"), 1) voir("sur la carte", v("MENU_CHOIX"), 16) clic("CURSEUR_D_ECRAN") clic("SYSTEME_28") clic("SYSTEME_27") voir("choix", v("MENU_CHOIX"), 17) voir("pas encore change", v("PAGE_BAS"), 0)
 		clic("CURSEUR_G_VALIDE") voir("page choisie", v("PAGE_BAS"), 17) voir("menu ferme", v("MENU_BAS"), 0) clic("CURSEUR_G_ECRAN") voir("page suivante", v("PAGE_BAS"), 18) clic("CURSEUR_G_RETOUR") voir("retour carte", v("PAGE_BAS"), 0)
 		clic("LAT_G_3") voir("page laterale", v("PAGE_LAT_G"), 3) clic("LAT_G_3") voir("resume", v("PAGE_LAT_G"), 0)

@@ -705,3 +705,14 @@ COMMANDES[device_commands["OP5_ALIM"]] = {nom = "OP5_ALIM", systeme = "OPERATEUR
 COMMANDES[device_commands["OP5_LUM_ECRAN"]] = {nom = "OP5_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
 COMMANDES[device_commands["OP5_CAMERA"]] = {nom = "OP5_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}
 COMMANDES[device_commands["OP5_LASER"]] = {nom = "OP5_LASER", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}
+COMMANDES[device_commands["VTH_LUM"]] = {nom = "VTH_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
+COMMANDES[device_commands["VTH_CTR"]] = {nom = "VTH_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
+COMMANDES[device_commands["VTH_ST_LUM"]] = {nom = "VTH_ST_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.6}
+COMMANDES[device_commands["VTH_ST_CTR"]] = {nom = "VTH_ST_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.5}
+COMMANDES[device_commands["VTH_ST_ON"]] = {nom = "VTH_ST_ON", systeme = "ECLAIRAGE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["VTH_D_LUM"]] = {nom = "VTH_D_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
+COMMANDES[device_commands["VTH_D_CTR"]] = {nom = "VTH_D_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
+COMMANDES[device_commands["VTH_D_ST_LUM"]] = {nom = "VTH_D_ST_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.6}
+COMMANDES[device_commands["VTH_D_ST_CTR"]] = {nom = "VTH_D_ST_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.5}
+COMMANDES[device_commands["VTH_D_ST_ON"]] = {nom = "VTH_D_ST_ON", systeme = "ECLAIRAGE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["VISEUR_BRAS_D"]] = {nom = "VISEUR_BRAS_D", systeme = "ECRANS", typ = "LEVIER", defaut = 0}

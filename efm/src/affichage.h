@@ -25,7 +25,7 @@ inline void affichage() {
 	double dv = pente - tang; ECRIRE("E_VECTEUR", e.sol * KT > 40); ECRIRE("E_FPV_X", lim((der * cg - dv * sg) * PXR, 190)); ECRIRE("E_FPV_Y", lim(-(der * sg + dv * cg) * PXR, 210));
 	ECRIRE("E_SEL_MACH100", round(P.mach * 100)); ECRIRE("E_VS_MODE", P.ver == VER_VS);
 	// ---- ILS et rose
-	bool ils = LIRE("ILS_VU") > 0.5, src = ils && (P.arme_loc || P.lat == LAT_LOC || P.ver == VER_GS); double mag = LIRE("NAV_ECART_MAG"), loc = LIRE("ILS_LOC"), gs = LIRE("ILS_GS");
+	bool ils = LIRE("ILS_VU") > 0.5, src = ils && (LIRE("ILS_FMS") > 0.5 || P.arme_loc || P.lat == LAT_LOC || P.ver == VER_GS); double mag = LIRE("NAV_ECART_MAG"), loc = LIRE("ILS_LOC"), gs = LIRE("ILS_GS");
 	ECRIRE("E_ILS", ils); ECRIRE("E_SOURCE_ILS", src); ECRIRE("E_LOC", lim(-loc / 2.5, 1.15)); ECRIRE("E_GS", lim(gs / 0.7, 1.15)); ECRIRE("E_ILS_NM", LIRE("ILS_DIST") / 1852);
 	auto t360 = [](double a) { a = round(angle360(a)); return a < 1 ? 360.0 : a; };
 	double ci = angle360(LIRE("ILS_CAP") + mag), cn = angle360(LIRE("NAV_AXE") + mag); ECRIRE("E_ILS_CAP", t360(ci)); ECRIRE("E_DTK", t360(cn)); ECRIRE("E_CAP", t360(P.cap_mag));

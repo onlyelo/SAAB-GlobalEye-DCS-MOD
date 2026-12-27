@@ -11,6 +11,8 @@ def completer(garde):
     for n in FIXES:
         o = bpy.data.objects[n]; m = o.matrix_world.copy(); o.animation_data_clear(); o.parent = None; o.matrix_parent_inverse = Matrix.Identity(4); o.matrix_world = m
         for x in o.constraints[:]: o.constraints.remove(x)
+        for c in o.users_collection: c.objects.unlink(o)   # sort des niveaux de detail de l'exterieur
+        C['CB_STRUCTURE'].objects.link(o)
         peau = {i for i, s in enumerate(o.material_slots) if s.material and s.material.name.startswith('PEAU')}
         if peau:   # la face peinte ne se voit que du dehors
             o.data = o.data.copy(); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.delete(b, geom=[f for f in b.faces if f.material_index in peau], context='FACES'); b.to_mesh(o.data); b.free()

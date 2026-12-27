@@ -3,7 +3,7 @@
 -- La visée est recalculée ici à chaque pas, depuis la vraie place de l'avion : le mouvement de l'avion ne fait donc pas trembler l'image.
 -- Quand le point change (piste corrigée par un capteur, main, nouvelle cible), l'image y glisse au lieu de sauter. MB_VUE_* : direction réellement montrée, pour les repères (operateurs.lua).
 -- Oriente aussi le miroir qui fait l'image des postes (camera_boule.lua, MB_*) et allume les miroirs du jeu (commande 1625, sans état lisible : suivi ici) :
--- au poste si sa page EO TURRET est affichée, ou la caméra à côté du radar du sol, et la tourelle en marche ; devant si la caméra de la VTH est demandée (S_CAMERA). Propre à chaque joueur, jamais partagé.
+-- au poste si sa page EO TURRET est affichée, ou la caméra à côté du radar du sol, et la tourelle en marche ; devant si la caméra de la VTH de sa place est demandée (S_CAMERA, S_CAMERA_D). Propre à chaque joueur, jamais partagé.
 local dt = 0.01
 make_default_activity(dt)
 dofile(LockOn_Options.script_path.."camera_boule.lua")
@@ -21,11 +21,12 @@ local allumee, assis, attente = {}, nil, 0 -- le jeu garde un état allumé ou �
 local function allumer(place)
 	if allumee[place] == nil then allumee[place] = (LockOn_Options.cockpit and LockOn_Options.cockpit.mirrors) and true or false end -- option « rétroviseurs » de DCS
 	local image = place >= 2 and (lire("PAGE_OP"..(place - 1)) == 4 or lire("EOP"..(place - 1).."_CAM") > 0.5) and lire("TUR_MODE") > 1.5
-	local voulue = image or place < 2 and lire("S_CAMERA") > 0.5
+	local voulue = image or place < 2 and lire(place == 1 and "S_CAMERA_D" or "S_CAMERA") > 0.5
 	if place ~= assis then assis, attente = place, 0.3 end
 	if attente > 0 then attente = attente - dt image = false -- le temps que le changement de place soit fini
 	elseif voulue ~= allumee[place] then dispatch_action(nil, 1625) allumee[place] = voulue end
 	P.MB_IMAGE:set(image and 1 or 0)
+	P.MB_VTH_AILLEURS:set(place > 0 and 1 or 0) P.MB_VTH_AILLEURS_D:set(place ~= 1 and 1 or 0) -- 1 : ce viseur n'est pas celui du joueur, on ne le dessine pas (Ecrans/briques.lua)
 end
 local function en_avion(a, d, h, q, r) -- avant, droite, haut : de l'horizon vers les axes de l'avion ; tangage (+ à cabrer), roulis (+ à droite)
 	a, h = a * cos(q) + h * sin(q), h * cos(q) - a * sin(q)

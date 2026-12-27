@@ -198,7 +198,7 @@ PAGE(function()
 			SI("RADIO"..i.."_MARCHE", -0.5, 0.5, function() TEXTE("ambre", x + 180, 180, 36, "g", "OFF") end) SI("RADIO"..i.."_MARCHE", 0.5, 1.5, function() SI("RADIO"..i.."_EMISSION", 0.5, 1.5, function() TEXTE("vert", x + 180, 180, 36, "g", "TX") end) end) end
 		BLOC(24, 370, 1312, 330, "ILS")
 		SI("ILS_VU", 0.5, 1.5, function() TEXTE("gris", 60, 460, 30, "g", "IDENT") VAL("vert", 640, 460, 46, "d", "%s", "ILS_INDICATIF") TEXTE("gris", 60, 540, 30, "g", "FREQUENCY") VAL("vert", 640, 540, 46, "d", "%.2f", "ILS_FREQ") TEXTE("gris", 60, 620, 30, "g", "COURSE") VAL("vert", 640, 620, 46, "d", "%03.0f", "E_ILS_CAP") TEXTE("gris", 740, 460, 30, "g", "AIRPORT") VAL("vert", 1300, 460, 46, "d", "%s", "ILS_NOM") TEXTE("gris", 740, 540, 30, "g", "DISTANCE") VAL("vert", 1300, 540, 46, "d", "%.1f NM", "E_ILS_NM") end)
-		SI("ILS_VU", -0.5, 0.5, function() TEXTE("gris", 680, 540, 42, "m", "NO SIGNAL") end)
+		SI("ILS_VU", -0.5, 0.5, function() TEXTE("gris", 680, 500, 42, "m", "NO SIGNAL") TEXTE("cyan", 60, 580, 26, "g", "FMS KEY DEP / ARR: CHOOSE AN ILS OR A TACAN") end)
 		TEXTE("gris", 740, 620, 30, "g", "XPDR CODE") VAL("vert", 1300, 620, 46, "d", "%04.0f", "ATC_CODE")
 		BLOC(24, 730, 1312, 260, "POSITION") VAL("vert", 660, 840, 50, "d", "%s", "NAV_LAT") VAL("vert", 1260, 840, 50, "d", "%s", "NAV_LON") TEXTE("gris", 60, 840, 30, "g", "GPS") 
 		for i = 1, 3 do local x = 60 + (i - 1) * 420 TEXTE("gris", x, 930, 30, "g", "IRS "..i)
@@ -220,16 +220,111 @@ PAGE(function()
 		liste(696, 506, "LANDING", {{"LANDING GEAR", "DOWN", "S_TRAIN1", 0.99, 2}, {"FLAPS", "30", "S_VOLETS", 29, 31}, {"HYDRAULICS", "3000 PSI", "S_HYD_P3", 2500, 9999}, {"PARKING BRAKE", "RELEASED", "CDE_FREIN_PARC", -1, 0.5}, {"AUTOTHROTTLE", "AS REQUIRED", "S_AT", -1, 2}, {"SEAT BELTS", "ON", "S_CEINTURE", 0.5, 2}, {"WARNINGS", "NONE", "CAS_ROUGES", -1, 0.5}})
 	end)
 	page(17, "FLIGHT PLAN", function()
-		RECT("pan2", 24, 80, 1312, 50) for _, c in ipairs({{"WAYPOINT", 110, "g"}, {"COURSE", 660, "d"}, {"LEG NM", 860, "d"}, {"TOTAL NM", 1080, "d"}, {"ALT FT", 1310, "d"}}) do TEXTE("gris", c[2], 106, 27, c[3], c[1]) end
-		for i = 1, 14 do
-			local y = 160 + (i - 1) * 56
-			for k, coul in ipairs({"blanc", "mag"}) do SI("FPL_"..i, k - 0.5, k + 0.5, function()
-				if k == 2 then RECT("pan2", 24, y - 27, 1312, 54) POLY("mag", {{44, y - 12}, {66, y}, {44, y + 12}}) end
-				VAL(coul, 110, y, 36, "g", "%s", "FPL_NOM"..i) VAL(coul, 660, y, 34, "d", "%03.0f", "FPL_CAP"..i) VAL(coul, 860, y, 34, "d", "%.1f", "FPL_NM"..i) VAL(coul, 1080, y, 34, "d", "%.0f", "FPL_TOTAL"..i) VAL(coul, 1310, y, 34, "d", "%.0f", "FPL_ALT"..i)
-			end) end
+		-- FMS_VUE : 0 liste, 1 actions sur la ligne, 2 formulaire, 3 effacer ? (Systems/fms.lua)
+		local function touche(x, y, nom, effet, coul) TEXTE("cyan", x, y, 26, "g", nom) TEXTE(coul or "blanc", x + 18 + #nom * 17, y, 26, "g", effet) end
+		SI("FMS_VUE", 1.5, 2.5, function()
+			VAL("blanc", 48, 100, 40, "g", "%s", "FMS_TITRE")
+			local function case(n, y, titre, exemple, p)
+				SI("FMS_CASE", n - 0.5, n + 0.5, function()
+					SI("FMS_NEUF", 0.5, 1.5, function() RECT("choix", 260, y - 36, 1052, 72) end)
+					SI("FMS_ERR", -0.5, 0.5, function() CADRE("cyan", 260, y - 36, 1052, 72, 5) TEXTE("cyan", 48, y, 34, "g", titre) end)
+					SI("FMS_ERR", 0.5, 1.5, function() CADRE("rouge", 260, y - 36, 1052, 72, 5) TEXTE("rouge", 48, y, 34, "g", titre) end)
+				end)
+				for _, q in ipairs({{-0.5, n - 0.5}, {n + 0.5, 9}}) do SI("FMS_CASE", q[1], q[2], function() CADRE("trait", 260, y - 36, 1052, 72, 2) TEXTE("gris", 48, y, 34, "g", titre) end) end
+				VAL("blanc", 284, y, 42, "g", "%s", p)
+				TEXTE("gris", 1312, y + 56, 25, "d", exemple)
+			end
+			case(1, 190, "NAME", "LETTER FIRST, 10 CHARACTERS MAX   E.G. ALPHA", "FMS_V_NOM")
+			SI("FMS_FORMAT", -0.5, 0.5, function()
+				case(2, 320, "LAT", "DEGREES, MINUTES   E.G. N 42 10.50 OR N4210.50", "FMS_V_LAT")
+				case(3, 450, "LON", "DEGREES, MINUTES   E.G. E 042 24.30 OR E 42 24.30", "FMS_V_LON")
+			end)
+			SI("FMS_FORMAT", 0.5, 1.5, function() case(4, 385, "MGRS", "2 TO 10 DIGITS, SPACES OPTIONAL   E.G. 38T KM 62345 67890", "FMS_V_MGRS") end)
+			case(5, 580, "ALT", "OPTIONAL, FOLLOWED BY VNAV   E.G. 8000 OR FL180", "FMS_V_ALT")
+			SI("FMS_ERR", 0.5, 1.5, function() BOITE("rgf", "rouge", 24, 676, 1312, 76, 4) VAL("blanc", 680, 714, 40, "m", "%s", "FMS_ERREUR") end)
+			SI("FMS_ERR", -0.5, 0.5, function() SI("FMS_NEUF", 0.5, 1.5, function() TEXTE("cyan", 680, 714, 32, "m", "EXEC KEEPS THIS VALUE, TYPE TO REPLACE IT") end) end)
+			BLOC(24, 776, 1312, 214, "KEYS")
+			SI("FMS_CASE", -0.5, 4.5, function() touche(60, 850, "EXEC", "NEXT BOX") end) SI("FMS_CASE", 4.5, 5.5, function() touche(60, 850, "EXEC", "SAVE THE WAYPOINT", "vert") end)
+			touche(60, 900, "CLR", "ERASE, THEN PREVIOUS BOX") touche(60, 950, "FPL", "CANCEL")
+			SI("FMS_FORMAT", -0.5, 0.5, function() touche(700, 850, "NAV DATA", "SWITCH TO MGRS") end) SI("FMS_FORMAT", 0.5, 1.5, function() touche(700, 850, "NAV DATA", "SWITCH TO LAT / LON") end)
+			touche(700, 900, "SP", "SPACE")
+		end)
+		local function liste()
+			RECT("pan2", 24, 70, 1312, 44) for _, c in ipairs({{"WAYPOINT", 110, "g"}, {"COURSE", 660, "d"}, {"LEG NM", 860, "d"}, {"TOTAL NM", 1080, "d"}, {"ALT FT", 1310, "d"}}) do TEXTE("gris", c[2], 93, 26, c[3], c[1]) end
+			for i = 1, 14 do
+				local y = 140 + (i - 1) * 46
+				for k, coul in ipairs({"blanc", "mag"}) do SI("FPL_"..i, k - 0.5, k + 0.5, function()
+					if k == 2 then RECT("pan2", 24, y - 22, 1312, 44) POLY("mag", {{44, y - 12}, {66, y}, {44, y + 12}}) end
+					VAL(coul, 110, y, 34, "g", "%s", "FPL_NOM"..i) VAL(coul, 660, y, 32, "d", "%03.0f", "FPL_CAP"..i) VAL(coul, 860, y, 32, "d", "%.1f", "FPL_NM"..i) VAL(coul, 1080, y, 32, "d", "%.0f", "FPL_TOTAL"..i)
+					VAL(coul, 1310, y, 32, "d", "%.0f", "FPL_ALT"..i, {si = {{"FPL_ALT"..i, -9000, 1e6}}}) TEXTE(coul, 1310, y, 32, "d", "- - -", {si = {{"FPL_ALT"..i, -1e6, -9000}}})
+				end) end
+				SI("FPL_SEL", i - 0.5, i + 0.5, function() CADRE("cyan", 24, y - 23, 1312, 46, 4) end)
+			end
+			SI("NAV_POINT", -0.5, 0.5, function() TEXTE("gris", 680, 420, 44, "m", "NO FLIGHT PLAN") TEXTE("cyan", 680, 490, 32, "m", "PRESS EXEC TO ADD A WAYPOINT") end)
+			RECT("pan", 24, 770, 1312, 48) VAL("blanc", 48, 795, 30, "g", "%s", "FPL_POS") VAL("gris", 1312, 795, 26, "d", "%s", "FPL_RANG")
+			BOITE("fond", "cyan", 24, 826, 1312, 56, 3) VAL("cyan", 48, 855, 36, "g", "%s", "FMS_SAISIE") VAL("ambre", 1312, 855, 32, "d", "%s", "FMS_MSG")
+			touche(48, 904, "PREV / NEXT PAGE", "CHOOSE A LINE") touche(560, 904, "EXEC", "ACTIONS ON IT") touche(920, 904, "LEGS", "NEW POINT AT END")
+			TEXTE("gris", 48, 937, 26, "g", "OR TYPE A NAME, THEN") touche(560, 937, "EXEC", "DIRECT TO IT") touche(920, 937, "LEGS", "ADD IT AT END")
+			TEXTE("gris", 48, 970, 26, "g", "OR TYPE FEET, THEN") touche(560, 970, "VNAV", "SET ITS ALTITUDE") touche(920, 970, "NAV DATA", "NEAREST AIRPORT")
+			TEXTE("gris", 48, 1003, 26, "g", "TO LAND OR TO USE A TACAN") touche(560, 1003, "DEP / ARR", "LIST OF AIRPORTS, ILS AND TACAN")
 		end
-		SI("NAV_POINT", -0.5, 0.5, function() TEXTE("gris", 680, 500, 44, "m", "NO FLIGHT PLAN") end)
-		CADRE("cyan", 24, 930, 1312, 62, 3) VAL("cyan", 48, 962, 38, "g", "%s", "FMS_SAISIE") VAL("ambre", 1312, 962, 34, "d", "%s", "FMS_MSG")
+		SI("FMS_VUE", -0.5, 1.5, liste) SI("FMS_VUE", 2.5, 3.5, liste)
+		SI("FMS_VUE", 0.5, 1.5, function()
+			BOITE("pan", "cyan", 700, 168, 610, 480, 4) RECT("pan2", 704, 172, 602, 54) TEXTE("blanc", 1005, 200, 32, "m", "ACTIONS ON THIS LINE")
+			for i, t in ipairs({"NEW POINT AFTER", "NEW POINT BEFORE", "EDIT: NAME, POSITION, ALT", "DELETE", "DIRECT TO"}) do TEXTE("cyan", 730, 258 + (i - 1) * 56, 32, "g", tostring(i).." ") TEXTE("blanc", 780, 258 + (i - 1) * 56, 30, "g", t) end
+			TEXTE("cyan", 730, 538, 32, "g", "6 ")
+			SI("FMS_FORMAT", -0.5, 0.5, function() TEXTE("blanc", 780, 538, 30, "g", "POSITIONS IN MGRS") end) SI("FMS_FORMAT", 0.5, 1.5, function() TEXTE("blanc", 780, 538, 30, "g", "POSITIONS IN LAT / LON") end)
+			for i = 1, 6 do SI("FMS_CHOIX", i - 0.5, i + 0.5, function() CADRE("cyan", 714, 232 + (i - 1) * 56, 582, 52, 3) end) end
+			TEXTE("gris", 1005, 612, 24, "m", "PRESS THE NUMBER, OR EXEC.   CLR CLOSES")
+		end)
+		-- ILS et TACAN (Systems/fms_approche.lua) : 4 terrains, 5 pistes, 7 stations ; 6 ILS réglé, 8 TACAN réglé
+		local function choix()
+			VAL("blanc", 48, 100, 38, "g", "%s", "FMS_L_TITRE") VAL("gris", 1312, 100, 26, "d", "%s", "FMS_L_RANG")
+			RECT("pan2", 24, 136, 1312, 46)
+			for n, t in pairs({[4] = {"AIRPORT", "ILS", "DISTANCE NM", "BEARING"}, [5] = {"RUNWAY", "ILS", "HEADWIND KT", "CROSSWIND KT"}, [7] = {"IDENT", "NAME", "DISTANCE NM", "BEARING"}}) do SI("FMS_VUE", n - 0.5, n + 0.5, function()
+				TEXTE("gris", 48, 160, 26, "g", t[1]) TEXTE("gris", 430, 160, 26, "g", t[2]) TEXTE("gris", 1090, 160, 26, "d", t[3]) TEXTE("gris", 1312, 160, 26, "d", t[4])
+				if n == 7 then TEXTE("gris", 760, 160, 26, "g", "CHANNEL") end
+			end) end
+			for i = 1, 10 do
+				local y = 212 + (i - 1) * 54
+				SI("FMS_L_VU"..i, 0.5, 1.5, function()
+					SI("FMS_L_SEL", i - 0.5, i + 0.5, function() RECT("choix", 24, y - 26, 1312, 52) CADRE("cyan", 24, y - 26, 1312, 52, 4) end)
+					VAL("blanc", 48, y, 36, "g", "%s", "FMS_L_A"..i) VAL("vert", 430, y, 32, "g", "%s", "FMS_L_B"..i) VAL("cyan", 760, y, 28, "g", "%s", "FMS_L_C"..i)
+					SI("FMS_VUE", 4.5, 5.5, function() VAL("blanc", 1090, y, 34, "d", "%.0f", "FMS_L_D"..i) VAL("blanc", 1312, y, 34, "d", "%.0f", "FMS_L_E"..i) end)
+					for _, q in ipairs({{3.5, 4.5}, {6.5, 7.5}}) do SI("FMS_VUE", q[1], q[2], function() VAL("blanc", 1090, y, 34, "d", "%.0f", "FMS_L_D"..i) VAL("blanc", 1312, y, 34, "d", "%03.0f", "FMS_L_E"..i) end) end
+				end)
+			end
+			VAL("gris", 48, 766, 28, "g", "%s", "FMS_L_AIDE") VAL("ambre", 1312, 766, 30, "d", "%s", "FMS_MSG")
+			BLOC(24, 800, 1312, 190, "KEYS")
+			touche(60, 872, "PREV / NEXT PAGE", "CHOOSE A LINE")
+			SI("FMS_VUE", 3.5, 4.5, function() touche(60, 922, "EXEC", "SHOW ITS RUNWAYS", "vert") end) SI("FMS_VUE", 4.5, 5.5, function() touche(60, 922, "EXEC", "SET EVERYTHING FOR THIS RUNWAY", "vert") end) SI("FMS_VUE", 6.5, 7.5, function() touche(60, 922, "EXEC", "TUNE THIS STATION", "vert") end)
+			touche(60, 966, "CLR", "BACK")
+			SI("FMS_VUE", 3.5, 5.5, function() touche(760, 872, "NAV DATA", "TACAN") end) SI("FMS_VUE", 6.5, 7.5, function() touche(760, 872, "DEP / ARR", "AIRPORTS AND ILS") end)
+			SI("FMS_VUE", 3.5, 4.5, function() TEXTE("gris", 760, 922, 26, "g", "OR TYPE A NAME, THEN DEP / ARR") end) SI("FMS_VUE", 6.5, 7.5, function() TEXTE("gris", 760, 922, 26, "g", "OR TYPE 53X, THEN EXEC") end)
+		end
+		local function regle(ils)
+			VAL("blanc", 48, 110, 46, "g", "%s", "FMS_E_TITRE") VAL("blanc", 48, 180, 38, "g", "%s", "FMS_E_RADIO")
+			for k, c in ipairs({"ambre", "vert"}) do SI("FMS_E_COULEUR", k - 0.5, k + 0.5, function() CADRE(c, 24, 226, 1312, 84, 5) VAL(c, 680, 268, 44, "m", "%s", "FMS_E_SIGNAL") end) end
+			BLOC(24, 336, 1312, 270, ils and "RUNWAY" or "STATION")
+			if ils then
+				TEXTE("gris", 60, 440, 32, "g", "FINAL COURSE") VAL("blanc", 620, 440, 56, "d", "%03.0f", "FMS_E_CRS") TEXTE("gris", 740, 440, 32, "g", "DISTANCE") VAL("blanc", 1300, 440, 56, "d", "%.1f NM", "FMS_E_DIST")
+				SI("E_ILS", 0.5, 1.5, function() SI("ILS_FMS", 0.5, 1.5, function() TEXTE("gris", 60, 540, 32, "g", "PFD AND HUD") TEXTE("vert", 620, 540, 40, "d", "ON ILS") end) end)
+			else
+				TEXTE("gris", 60, 420, 32, "g", "BEARING") TEXTE("gris", 740, 420, 32, "g", "DISTANCE") TEXTE("gris", 60, 530, 32, "g", "COURSE") VAL("blanc", 620, 530, 50, "d", "%03.0f", "FMS_E_CRS") VAL("gris", 470, 530, 32, "d", "%s", "FMS_E_SENS")
+				SI("FMS_E_COULEUR", 1.5, 2.5, function() VAL("blanc", 620, 420, 56, "d", "%03.0f", "FMS_E_BRG") VAL("blanc", 1300, 420, 56, "d", "%.1f NM", "FMS_E_DIST") VAL("cyan", 740, 530, 36, "g", "%s", "FMS_E_COTE") VAL("blanc", 1300, 530, 50, "d", "%.0f DEG", "FMS_E_ECART") end)
+				SI("FMS_E_COULEUR", 0.5, 1.5, function() TEXTE("ambre", 620, 420, 56, "d", "- - -") TEXTE("ambre", 1300, 420, 56, "d", "- - -") end)
+			end
+			TEXTE("gris", 48, 656, 32, "g", "WHAT TO DO NOW") BOITE("pan2", "cyan", 24, 686, 1312, 90, 5) VAL("blanc", 680, 731, 46, "m", "%s", "FMS_E_SUITE")
+			BLOC(24, 800, 1312, 190, "KEYS")
+			if ils then touche(60, 872, "DEP / ARR", "ANOTHER AIRPORT") else touche(60, 872, "EXEC", "DIRECT TO THE STATION", "vert") touche(60, 922, "DEP / ARR", "AIRPORTS AND ILS") end
+			touche(760, 872, "NAV DATA", ils and "TACAN" or "ANOTHER STATION") touche(760, 922, "CLR", "FLIGHT PLAN")
+			VAL("ambre", 1312, 966, 28, "d", "%s", "FMS_MSG")
+		end
+		SI("FMS_VUE", 3.5, 5.5, choix) SI("FMS_VUE", 6.5, 7.5, choix)
+		SI("FMS_VUE", 5.5, 6.5, function() regle(true) end) SI("FMS_VUE", 7.5, 8.5, function() regle(false) end)
+		SI("FMS_VUE", 2.5, 3.5, function()
+			BOITE("rgf", "rouge", 260, 300, 840, 250, 5) TEXTE("blanc", 680, 356, 42, "m", "DELETE THIS WAYPOINT ?") VAL("blanc", 680, 426, 32, "m", "%s", "FPL_POS") TEXTE("ambre", 520, 500, 36, "m", "EXEC  YES") TEXTE("blanc", 840, 500, 36, "m", "CLR  NO")
+		end)
 	end)
 	page(18, "WEATHER RADAR", function()
 		BLOC(240, 200, 880, 420, "SETTINGS")

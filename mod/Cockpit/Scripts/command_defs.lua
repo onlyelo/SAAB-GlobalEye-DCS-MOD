@@ -707,6 +707,17 @@ device_commands["OP5_ALIM"] = suivant()
 device_commands["OP5_LUM_ECRAN"] = suivant()
 device_commands["OP5_CAMERA"] = suivant()
 device_commands["OP5_LASER"] = suivant()
+device_commands["VTH_LUM"] = suivant()
+device_commands["VTH_CTR"] = suivant()
+device_commands["VTH_ST_LUM"] = suivant()
+device_commands["VTH_ST_CTR"] = suivant()
+device_commands["VTH_ST_ON"] = suivant()
+device_commands["VTH_D_LUM"] = suivant()
+device_commands["VTH_D_CTR"] = suivant()
+device_commands["VTH_D_ST_LUM"] = suivant()
+device_commands["VTH_D_ST_CTR"] = suivant()
+device_commands["VTH_D_ST_ON"] = suivant()
+device_commands["VISEUR_BRAS_D"] = suivant()
 -- Clavier et manettes, reçus par Systems/touches.lua. Jamais au-delà de 3999 : DCS transmet alors une valeur fausse ; la suite est donc à partir de 3800
 device_commands["T_TANGAGE"] = 3900
 device_commands["T_ROULIS"] = 3901

@@ -68,6 +68,7 @@ ecran("ECRAN_OP_2") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_3") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_4") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_5") -- 0.64 x 0.42 m
+ecran("VERRE_VISEUR_D") -- 0.2422 x 0.162 m
 ecran("AFF_OP_HAUT_1") -- 0.098 x 0.043 m
 ecran("AFF_OP_HAUT_2") -- 0.098 x 0.043 m
 ecran("AFF_OP_HAUT_3") -- 0.098 x 0.043 m

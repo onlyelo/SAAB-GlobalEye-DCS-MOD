@@ -4,8 +4,22 @@ dofile(LockOn_Options.script_path.."Ecrans/briques.lua")
 dofile(LockOn_Options.script_path.."Ecrans/reglages_vth.lua") -- CALAGE_X, CALAGE_Y : axe de l'avion vu dans le verre
 dofile(LockOn_Options.script_path.."camera_avant.lua")
 local V, DEG = "vert", 1000 * math.rad(1)
+local CDE = "CDE_VTH"..COTE_VTH.."_" -- commandes de ce côté
 PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
-	if CAMERA then SI("S_CAMERA", 0.5, 1.5, function() IMAGE_GRILLE("mirrors", CAMERA_BORDS, camera_uv, 12, 8, CAMERA_OPAQUE) end) end
+	-- contraste des symboles : assombrit le fond du verre
+	SI(CDE.."CTR", 0.01, 1.5, function()
+		local fond = CreateElement "ceMeshPoly"
+		fond.primitivetype = "triangles"
+		fond.vertices, fond.indices = {{-700 * K, -600 * K}, {700 * K, -600 * K}, {700 * K, 600 * K}, {-700 * K, 600 * K}}, {0, 1, 2, 0, 2, 3}
+		fond.material = MakeMaterial("arcade.tga", {0, 0, 0, 105})
+		poser(fond, {plein = true, p = {CDE.."CTR"}, c = {{"opacity_using_parameter", 0}}})
+	end)
+	-- image de la caméra : luminosité en onze teintes de vert, contraste = part de l'image devant le vrai paysage
+	if CAMERA then SI("S_CAMERA"..COTE_VTH, 0.5, 1.5, function()
+		local teintes = {}
+		for i = 0, 10 do teintes[i + 1] = {0.0067 * i, 0.098 * i, 0.023 * i} end
+		IMAGE_GRILLE("mirrors", CAMERA_BORDS, camera_uv, 12, 8, CDE.."ST_CTR", "VTH_ST_NIVEAU"..COTE_VTH, teintes)
+	end) end
 	-- horizon et échelle de tangage
 	FENETRE(BORDS(-215, -250, 430, 480), function()
 		REPERE(0, 0, {rot = {"S_ROULIS", 1}}, function() REPERE(0, 0, {dy = {"H_TANG", 1}}, function()
@@ -47,7 +61,7 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	for _, a in ipairs({-30, -20, -10, 0, 10, 20, 30}) do local x1, y1 = POL(0, 0, 104, a) local x2, y2 = POL(0, 0, a % 30 == 0 and 111 or 108, a) TRAIT(V, x1, y1, x2, y2, 1.2) end
 	FENETRE(BORDS(-80, -112, 160, 60), function() REPERE(0, 0, {rot = {"S_ROULIS", 1}}, function() LIGNES(V, {{0, -103}, {-5, -95}, {5, -95}}, 1.2, true) end) end)
 	-- ruban de cap
-	FENETRE(BORDS(-100, -146, 200, 26), function() REPERE(0, 0, {dx = {"H_CAP_RESTE10", 0.32}}, function()
+	FENETRE(BORDS(-113, -146, 226, 26), function() REPERE(0, 0, {dx = {"H_CAP_RESTE10", 0.32}}, function()
 		for i = -5, 5 do
 			local x = i * 10 * DEG * 0.32
 			RECT(V, x - 0.6, -128, 1.2, 7) RECT(V, x + 5 * DEG * 0.32 - 0.6, -125, 1.2, 4)
@@ -73,8 +87,8 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	RECT(V, 149.4, -74, 1.2, 148)
 	CADRE(V, 154, -10, 56, 20, 1.2) VAL(V, 207, 0, 14, "d", "%.0f", "E_ALT_10")
 	VAL(V, 178, -89, 12, "m", "%.0f", "S_SEL_ALT")
-	VAL(V, 178, 84, 12, "m", "VS %.0f", "E_VS_SIGNE")
-	SI("S_STD", 0.5, 1.5, function() TEXTE(V, 178, 102, 12, "m", "STD") end) SI("S_STD", -0.5, 0.5, function() VAL(V, 178, 102, 12, "m", "%.0f hPa", "S_QNH") end)
+	VAL(V, 131, 79, 11, "m", "VS %.0f", "E_VS_SIGNE")
+	SI("S_STD", 0.5, 1.5, function() TEXTE(V, 131, 94, 11, "m", "STD") end) SI("S_STD", -0.5, 0.5, function() VAL(V, 131, 94, 11, "m", "%.0f hPa", "S_QNH") end)
 	SI("S_RA_VU", 0.5, 1.5, function() VAL(V, 0, 143, 15, "m", "%.0f", "E_RA") end)
 	SI("S_MINIMA_VU", 0.5, 1.5, function() TEXTE(V, 0, 109, 12, "m", "MINIMUMS") end)
 	-- modes

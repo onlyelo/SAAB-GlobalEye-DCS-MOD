@@ -23,7 +23,7 @@ RETRO_FORCE = 1.6   # molette à fond, par rapport à l'ancienne force fixe
 def zone(o, m):
     x = re.match(r'(?:CB_OP|CONSOLE_|CLAVIER_)(\d)', o.name)
     if x: return 8010 + int(x.group(1))
-    for debut, z in (('PL_BANDEAU', 'BANDEAU'), ('PL_COLONNE_TRAIN', 'PLANCHE_D'), ('PL_LATERAL_DROIT', 'PLANCHE_D'), ('PL_PLAFOND', 'PLAFOND'), ('PL_PYLONE', 'PYLONE'), ('PL_', 'PLANCHE_G')):
+    for debut, z in (('PL_BANDEAU', 'BANDEAU'), ('PL_VTH_D', 'PLANCHE_D'), ('PL_COLONNE_TRAIN', 'PLANCHE_D'), ('PL_LATERAL_DROIT', 'PLANCHE_D'), ('PL_PLAFOND', 'PLAFOND'), ('PL_PYLONE', 'PYLONE'), ('PL_', 'PLANCHE_G')):
         if m.startswith(debut): return RETRO[z]
     a = int(o.get('arg') or 0)
     if a >= 1700 and a < 1800: return RETRO['PLAFOND']
@@ -170,11 +170,12 @@ for o in list(S.collection.objects): bpy.data.objects.remove(o)
 if QUOI == 'exterieur':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import tablettes; tablettes.en_portrait()
     vider(['CONNECTEURS_COCKPIT'])
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import degats, lod
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cabine, degats, lod
     if NIVEAU: lod.alleger(NIVEAU, C, vider)
     for o in objets('LUMIERES_INT'):
         if o.get('arg_lum') not in (1710,): bpy.data.objects.remove(o)
     # l'interieur vu du dehors : pieces fixes, visibles a moins de 60 m, cachees quand on est au poste (argument 114)
+    if not NIVEAU: cabine.equipage(RACINE, C['COCKPIT_0'])
     interieur = objets('COCKPIT_0') + objets('CABINE_0')
     mats = {o: o.matrix_world.copy() for o in interieur}
     ancre = bpy.data.objects.new('INTERIEUR', None)
@@ -234,16 +235,18 @@ elif QUOI == 'cockpit':
     garde += objets('CB_CONSOLES') + [bpy.data.objects[n] for n in ('PAROI_CABINE', 'PLANCHER_CABINE', 'CASQUETTE_MISSION_D', 'CASQUETTE_MISSION_G', 'PLAFOND_MISSION', 'LUMIERE_MISSION_D', 'LUMIERE_MISSION_G', 'CLOISON_REPOS', 'RIDEAU_REPOS', 'CLOISON_ARRIERE', 'PORTE_ARRIERE', 'EQUIPEMENT_MISSION', 'CB_EQUIPEMENT_PLAFOND', 'CB_SORTIES', 'ARMOIRE_MISSION')]
     garde += [o for o in objets('CONNECTEURS_COCKPIT') if racine(o) in garde]
     garde += [o for o in objets('LUMIERES_INT') if o['arg_lum'] > 3000 or o.name.startswith('LUM_MISSION')]
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import essuie, tablettes; tablettes.en_portrait(); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cabine, essuie, tablettes; tablettes.en_portrait(); garde += cabine.completer(garde); cabine.porte_arriere(7904); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
+    garde += cabine.equipage(RACINE, C['Export'], (7905, 7906))   # le voisin, montre si sa place est occupee (MB_PILOTE_G, MB_PILOTE_D)
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile
     ancre = bpy.data.objects.new('POSTE', None); C['Export'].objects.link(ancre)
     ancre.location = [-v for v in OEIL]
     # Viseur : son repere est mis d'aplomb (perpendiculaire a l'axe de l'avion), pour que les milliradians du dessin soient ceux du monde.
-    bas, milieu = bpy.data.objects['VERRE_VISEUR_DOWN'], bpy.data.objects['VERRE_VISEUR_CENTER']
     bpy.context.view_layer.update()
-    m = bas.matrix_world.copy(); m.translation.x = milieu.matrix_world.translation.x; bas.matrix_world = m
+    for v in ('VERRE_VISEUR', 'VERRE_VISEUR_D'):
+        bas, milieu = bpy.data.objects[v + '_DOWN'], bpy.data.objects[v + '_CENTER']
+        m = bas.matrix_world.copy(); m.translation.x = milieu.matrix_world.translation.x; bas.matrix_world = m
     noir = bpy.data.materials.new('ECRAN_ACTIF'); noir.use_nodes = True
     p = next(n for n in noir.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value = (0.002, 0.002, 0.003, 1)
     ZONES = json.load(open(os.path.join(RACINE, 'cockpit', 'zones_clic.json')))
@@ -273,7 +276,7 @@ elif QUOI == 'cockpit':
     # zones de clic : place et taille calculees par outils/zones_clic.mjs, pour qu'aucune zone n'en cache une autre
     ptr = [o for o in garde if o.name.startswith('PTR_')]
     for o in ptr:
-        x, y, z, *c = ZONES[o.name[4:]]; q = o.matrix_world.to_3x3().normalized().to_quaternion()
+        x, y, z, *c = ZONES[o.name[4:]]; q = Matrix((c[3:6], c[6:9], c[9:12])).to_quaternion(); c = c[:3]
         o.matrix_world = Matrix.LocRotScale((x - OEIL[0], y - OEIL[1], z - OEIL[2]), q, c)
     garde += tablettes.zones(C['Export'], OEIL)
     print('ZONES', len(ptr))
@@ -318,12 +321,12 @@ elif QUOI == 'cockpit':
         elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = 7900 if o['arg_lum'] == 1710 else int(o['arg_lum'])
     # salle sans hublot : lampes plus fortes, sinon noires a cote du plein jour des vitres
     for o in garde:
-        k = 14 if o.name.startswith('LUM_MISSION') else 6 if o.name.startswith('LUM_CONSOLE') else 1
+        k, coupure = next((v for n, v in cabine.LAMPES.items() if o.name.startswith(n)), (1, 0))
         if k == 1 or o.type != 'LIGHT': continue
         for c in o.data.animation_data.action.fcurves:
             if c.data_path == 'energy':
                 for q in c.keyframe_points: q.co.y *= k; q.handle_left.y *= k; q.handle_right.y *= k
-        o.data.cutoff_distance = 4.5 if k == 14 else 2.0
+        o.data.cutoff_distance = coupure
     # Camera de la boule : un miroir invisible par poste arriere, au bout d'un bras anime parti de l'oeil de l'operateur (camera_boule.lua).
     # Arguments : 8110 azimut (-1 a 1 = -180 a 180 degres, positif a gauche), 8111 site (-1 a 1 = -90 a 90, positif vers le bas), 8112 distance (0 a 1 = 0 a 190 m derriere l'oeil),
     # 8113 roulis autour de l'axe de visee (-1 a 1 = -180 a 180, positif a droite), sans effet : le jeu ignore le roulis du miroir.
@@ -344,6 +347,11 @@ elif QUOI == 'cockpit':
                 for k in c.keyframe_points: k.interpolation = 'LINEAR'
             parent = e
         e = bpy.data.objects.new(f'MIROIR_BOULE_{p}', None); C['Export'].objects.link(e); e.parent = parent
+        e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
+    # Camera avant des viseurs : un miroir droit derriere l'oeil de chaque pilote, meme sens que ceux des postes (camera_avant.lua, qui donne le recul)
+    recul = float(re.search(r'RECUL = ([\d.]+)', open(os.path.join(RACINE, 'mod', 'Cockpit', 'Scripts', 'camera_avant.lua'), encoding='utf-8').read()).group(1))
+    for nom, cote in (('MIROIR_VTH_G', 1), ('MIROIR_VTH_D', -1)):
+        e = bpy.data.objects.new(nom, None); C['Export'].objects.link(e); e.parent = ancre; e.location = (OEIL[0] - recul, cote * OEIL[1], OEIL[2])
         e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
     S.frame_set(100)
     boite('BOITE_UTILE', 'USER_BOX', (-11.9, -2, -1.8), (2.5, 1.2, 1.2))

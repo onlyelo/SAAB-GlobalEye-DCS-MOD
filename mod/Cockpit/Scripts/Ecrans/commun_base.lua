@@ -10,7 +10,9 @@ z.indices = {0, 1, 2, 0, 2, 3}
 if HUD then -- viseur : le contour arrondi du verre
 	dofile(LockOn_Options.script_path.."Ecrans/reglages_vth.lua")
 	local v, t = {}, {} -- remplies avant d'être données : le jeu copie la table
-	for i, q in ipairs(CONTOUR_VTH) do v[i] = {q[1], q[2] * a} end
+	-- seul ce masque est solidaire de la vitre, le dessin reste à l'infini. Verre : 121,1 mm de demi-largeur, penché (son haut est 25 mm plus vers le nez que son milieu)
+	z.collimated = false
+	for i, q in ipairs(CONTOUR_VTH) do v[i] = {q[1] * 0.93, q[2] * 0.92 * a, -q[2] * 0.92 * 25 / 121.1} end
 	for i = 1, #v - 2 do for _, k in ipairs({0, i, i + 1}) do t[#t + 1] = k end end
 	z.vertices = v
 	z.indices = t

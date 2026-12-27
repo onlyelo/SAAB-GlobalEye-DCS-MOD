@@ -143,7 +143,7 @@ APPUIS.T_TABLETTE_PREC = function() feuilleter(get_player_crew_index() == 1 and 
 
 -- Caméra avant de la VTH, éteinte au départ (elle coûte des images par seconde). S_CAMERA = demandée ; Systems/boule.lua allume et éteint l'image.
 h("S_CAMERA"):set(0)
-APPUIS.T_CAMERA = function() h("S_CAMERA"):set(1 - h("S_CAMERA"):get()) end
+APPUIS.T_CAMERA = function() bascule(get_player_crew_index() == 1 and "VTH_D_ST_ON" or "VTH_ST_ON") end -- la VTH de sa place
 -- Menu des pages de l'écran du bas : la première flèche l'ouvre, les suivantes déplacent le choix (mêmes boutons que la souris).
 local function menu_ouvert() return h("MENU_BAS"):get() > 0.5 end
 APPUIS.T_PAGE_BAS = function() appui(menu_ouvert() and "SYSTEME_28" or "CURSEUR_G_MENU") end

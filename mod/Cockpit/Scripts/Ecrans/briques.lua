@@ -11,7 +11,8 @@ HUD = HUD or false
 local TEINTES = {fond = {5, 9, 13}, pan = {12, 21, 28}, pan2 = {23, 39, 51}, trait = {58, 80, 95}, gris = {154, 169, 180}, blanc = {240, 244, 246}, vert = {65, 227, 116},
 	cyan = {65, 205, 245}, mag = {242, 112, 232}, ambre = {255, 178, 46}, rouge = {255, 74, 61}, ciel = {37, 115, 196}, terre = {116, 72, 31}, noir = {0, 0, 0}, choix = {31, 86, 115},
 	piste = {85, 96, 106}, vtf = {18, 61, 36}, rgf = {74, 20, 16}, ruban = {11, 24, 34}, jaune = {255, 225, 90}, bleu = {92, 200, 255}, voile = {0, 0, 0, 70}}
-if HUD then TEINTES.vert = {30, 255, 70} end
+COTE_VTH = HUD and ECRAN:find("_D$") and "_D" or "" -- viseur du copilote : ses propres réglages
+if HUD then TEINTES.vert = {50, 255, 116, 221} end
 local M, F, COUL = {}, {}, {}
 for k, c in pairs(TEINTES) do
 	local v = {}
@@ -30,7 +31,7 @@ local function finir(e, o)
 	e.name = o.nom or (PREFIXE..n)
 	e.h_clip_relation = o.decoupe or h_clip_relations.COMPARE
 	e.level = NIVEAU
-	e.use_mipfilter = not o.net
+	e.use_mipfilter = not o.net and not (HUD and o.lettres) -- viseur : lettres nettes
 	e.additive_alpha = false
 	e.collimated = HUD
 	local g = o.dans or GROUPE
@@ -47,7 +48,7 @@ local function finir(e, o)
 			c[#c + 1] = {"parameter_in_range", #p - 1, q[2], q[3]}
 		end
 	end
-	if HUD and not o.decoupe and not o.plein then p[#p + 1] = "ECLAT_VTH" c[#c + 1] = {"opacity_using_parameter", #p - 1} end -- éclat réglé sur la lumière du jour (Systems/eclairage.lua)
+	if HUD and not o.decoupe and not o.plein then p[#p + 1] = "ECLAT_VTH"..COTE_VTH c[#c + 1] = {"opacity_using_parameter", #p - 1} end -- éclat réglé sur la lumière du jour (Systems/eclairage.lua)
 	if #p > 0 then e.element_params = p end
 	if #c > 0 then e.controllers = c end
 	Add(e)
@@ -87,7 +88,13 @@ function POLY(coul, points, o)
 	for k = 1, #points - 2 do i[#i + 1] = b i[#i + 1] = b + k i[#i + 1] = b + k + 1 end
 	if o.p then vider() end
 end
-function RECT(coul, x, y, w, h, o) POLY(coul, {{x, y}, {x + w, y}, {x + w, y + h}, {x, y + h}}, o) end
+function RECT(coul, x, y, w, h, o)
+	if HUD and coul == "vert" then -- viseur : traits un peu affinés, sans bouger leur milieu
+		if w <= 2 then x, w = x + w * 0.09, w * 0.82 end
+		if h <= 2 then y, h = y + h * 0.09, h * 0.82 end
+	end
+	POLY(coul, {{x, y}, {x + w, y}, {x + w, y + h}, {x, y + h}}, o)
+end
 function TRAIT(coul, x1, y1, x2, y2, e, o)
 	local dx, dy = x2 - x1, y2 - y1
 	local d = math.sqrt(dx * dx + dy * dy)
@@ -130,9 +137,9 @@ function TEXTE(coul, x, y, h, a, v, o)
 	local e = CreateElement "ceStringPoly"
 	e.material = police(coul)
 	local t = h * 0.78 * (HUD and 0.00058 * K or K)
-	e.stringdefs = {t, t * 0.80, 0, 0}
+	e.stringdefs = {t, t * (HUD and 0.74 or 0.80), 0, 0}
 	e.alignment = ANCRE[a or "g"].."Center"
-	local q = {x = x, y = y, rot = o.rot, dans = o.dans, si = o.si, p = o.p, c = o.c}
+	local q = {lettres = true, x = x, y = y, rot = o.rot, dans = o.dans, si = o.si, p = o.p, c = o.c}
 	if o.f then
 		e.formats = {o.f}
 		q.c = {{"text_using_parameter", 0, 0}}
@@ -157,17 +164,20 @@ function ETAT(x, y, h, a, p, cas, o)
 		TEXTE(c[2], x, y, h, a, c[1], {si = si, dans = o and o.dans})
 	end
 end
--- image fournie par le jeu (caméra), en vert ; miroir : gauche et droite inversées
-function IMAGE_GRILLE(nom, bords, uv, nx, ny, opaque) -- uv(x, y) : où lire l'image pour chaque direction du verre
+-- image fournie par le jeu (caméra), posée sur le monde. uv(x, y) : où lire l'image pour chaque direction du verre
+-- opacite : paramètre 0 à 1 ; niveau : paramètre entier, de 0 (noir) à #teintes - 1 ; teintes : {rouge, vert, bleu} de 0 à 1
+function IMAGE_GRILLE(nom, bords, uv, nx, ny, opacite, niveau, teintes)
 	local e, s, c, ind = CreateElement "ceTexPoly", {}, {}, {}
 	for j = 0, ny do for i = 0, nx do
 		local x, y = bords.g + (bords.d - bords.g) * i / nx, bords.b + (bords.h - bords.b) * j / ny
 		s[#s + 1] = {x * 1000 * K, y * 1000 * K} c[#c + 1] = {uv(x, y)}
 		if i < nx and j < ny then local a = j * (nx + 1) + i for _, k in ipairs({a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1}) do ind[#ind + 1] = k end end
 	end end
-	e.material = MakeMaterial(nom, {10, 150, 35, opaque})
+	e.material = MakeMaterial(nom, {255, 255, 255, 255})
 	e.vertices, e.indices, e.tex_coords = s, ind, c
-	return poser(e, {x = 0, y = 0, plein = true})
+	local c = {{"opacity_using_parameter", 0}}
+	for i, t in ipairs(teintes) do c[#c + 1] = {"change_color_when_parameter_equal_to_number", 1, i - 1, t[1], t[2], t[3]} end
+	return poser(e, {x = 0, y = 0, plein = true, p = {opacite, niveau}, c = c})
 end
 -- trait dont les deux bouts bougent : paramètres <p> (visible), <p>X1, <p>Y1, <p>X2, <p>Y2 (y vers le haut)
 function TRAIT_MOBILE(coul, p, e, gain)
@@ -252,4 +262,9 @@ end
 -- fond noir de toute la dalle
 if not HUD and not SANS_FOND then RECT("fond", 0, 0, LARGEUR, HAUTEUR) end
 -- écran sans courant : rien n'est dessiné (chaque page est dans un SI("ALIM_<écran>", …))
-function PAGE(dessin) SI("ALIM_"..ECRAN, 0.5, 1.5, dessin) vider() end
+-- viseur : seul celui de la place où est assis le joueur est dessiné (VTH_AILLEURS, Systems/boule.lua) ; vu de l'autre siège, il serait faux et coûterait pour rien
+function PAGE(dessin)
+	local function page() SI("ALIM_"..ECRAN, 0.5, 1.5, dessin) end
+	if HUD then SI("MB_VTH_AILLEURS"..COTE_VTH, -0.5, 0.5, page) else page() end
+	vider()
+end

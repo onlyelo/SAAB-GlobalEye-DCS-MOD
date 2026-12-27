@@ -159,6 +159,8 @@ gefr_PEAU_FUS_AV_roughmet
 gefr_PEAU_MOTEURS_col
 gefr_PEAU_MOTEURS_nrm
 gefr_PEAU_MOTEURS_roughmet
+gefr_PILOTE_col
+gefr_PILOTE_roughmet
 gefr_PL_BANDEAU_CENTRE_col
 gefr_PL_BANDEAU_CENTRE_emi
 gefr_PL_BANDEAU_CENTRE_nrm

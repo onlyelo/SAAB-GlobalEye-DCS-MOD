@@ -134,6 +134,55 @@ static void essai_boutons() {
 	croise(); cde("DEGIVRAGE_MODE", 0); cde("DEGIVRAGE_CAPOT_G", 1); vole(1); verifie("antigivre capot gauche, molette sur OFF", bord.degivre_capot[0] && !bord.degivre_capot[1]);
 	printf("%d faute(s)\n", rates);
 }
+// FLC : la montée va jusqu'à l'altitude choisie, même si le pilote tourne la molette pendant la montée ou la prise d'altitude
+static void essai_flc() {
+	titre("FLC : montee jusqu'a l'altitude choisie");
+	auto debut = [](double alt, double choisie, double carb = 9000, bool at = true) { depart(2, alt / FT, 135, carb); clic("PA_AP"); if (at) clic("PA_AT"); vole(.1); P.alt = choisie; clic("PA_FLC"); vole(.1); };
+	auto fin = [](const char* t, double voulue, double duree) { vole(duree); ligne(); verifie(t, fabs(P.alt_baro - voulue) < 100); };
+	for (double carb : {5000., 9000., 19000.}) for (double choisie : {10000., 13000., 20000.}) { debut(3000, choisie, carb); char t[80]; snprintf(t, 80, "%.0f t vers %.0f ft", A.e.masse / 1000, choisie); fin(t, choisie, 1100); }
+	debut(3000, 7000); while (P.ver == VER_FLC && A.e.t < 400) pas(0.006); printf("       prise de 7000 ft commencee a %.0f ft\n", P.alt_baro); clic("PA_ALT", 30); fin("7000, puis 10000 choisi pendant la prise d'altitude", 10000, 400);
+	debut(3000, 5000); while (P.alt_baro < 4000) pas(0.006); for (int i = 0; i < 50; i++) { clic("PA_ALT"); vole(0.25); } fin("molette tournee lentement de 5000 a 10000 en montant", 10000, 500);
+	debut(6000, 5000); clic("PA_VS"); vole(.1); P.vs = 3000; vole(8); for (int i = 0; i < 80; i++) { clic("PA_ALT"); vole(0.1); } fin("VS +3000, molette qui traverse l'altitude de l'avion, vers 13000", 13000, 400);
+	debut(3000, 7000); vole(300); clic("PA_ALT", 30); fin("7000 deja tenu : la molette seule ne fait pas partir l'avion", 7000, 60); clic("PA_FLC"); fin("puis FLC : 10000", 10000, 400);
+	debut(3000, 13000, 9000, false); A.levier[0] = A.levier[1] = 0.6; fin("sans automanette, manettes a 60 %", 13000, 1500);
+	debut(3000, 13000, 9000, false); A.levier[0] = A.levier[1] = 0.4; vole(1500); ligne("info"); printf("       (sans automanette, manettes a 40 %% : la poussee manque, l'avion monte a peine)\n");
+	debut(3000, 13000); auto axe = [](double g) { ordre(2004, 1 - 2 * 0.98 * g); }; axe(0.4); vole(0.1); clic("PA_AT"); if (P.at) vole(.1); if (!P.at) { clic("PA_AT"); vole(.1); } double mini = 1; for (double t = A.e.t + 200; A.e.t < t;) { axe(0.4 + 0.004 * sin(A.e.t * 40)); pas(0.006); if (A.e.t > t - 180 && P.ver == VER_FLC) mini = std::min(mini, A.levier[0]); } ligne("axe"); printf("       manette la plus basse %.2f, automanette %d\n", mini, P.at); verifie("manette des gaz du joueur qui tremble : l'automanette garde la poussee", P.at && mini > 0.85);
+	axe(0.4); vole(.1); for (int i = 0; i < 60; i++) { axe(0.4 + i * 0.005); vole(0.02); } verifie("vrai geste lent sur les gaz : l'automanette rend la main", !P.at && fabs(A.levier[0] - 0.695) < 0.02);
+	printf("%d faute(s)\n", rates);
+}
+// VNAV : altitudes des points suivies. Même calcul que Systems/navigation.lua : prochain point qui a une altitude, distance le long de la route.
+struct Pt { double nm, alt; };   // alt < 0 : point sans altitude
+static double vn_haut, vn_bas, vn_vmax; static std::vector<double> vn_passe;
+static void vole_route(const std::vector<Pt>& r, double jusqu, bool dit = false) {
+	size_t k = 0; vn_haut = -1e9; vn_bas = 1e9; vn_vmax = -1e9; vn_passe.clear(); double pro = A.e.t; int av = -1;
+	while (A.e.pos.x / 1852 < jusqu) {
+		double x = A.e.pos.x / 1852; if (k + 1 < r.size() && r[k].nm - x < 1.5) { vn_passe.push_back(P.alt_baro); k++; }
+		size_t n = k; while (n < r.size() && r[n].alt < 0) n++; bool c = n < r.size(); met("NAV_VNAV_OK", c); if (c) { met("NAV_VNAV_ALT", r[n].alt); met("NAV_VNAV_DIST", std::max(0.0, fabs(r[n].nm - x) - (n + 1 < r.size() ? 2.7 : 1.2)) * 1852); }
+		pas(0.012); vn_haut = std::max(vn_haut, P.alt_baro); vn_bas = std::min(vn_bas, P.alt_baro); vn_vmax = std::max(vn_vmax, A.e.cas * KT - vmo());
+		if (dit && (A.e.t > pro || (P.ver == VER_VNAV ? P.vn : -1) != av)) { pro = A.e.t + 60; av = P.vn; char t[20]; snprintf(t, 20, "%.0f NM", x); ligne(t); }
+	}
+}
+static void essai_vnav(bool dit) {
+	titre("VNAV : altitude des points"); auto pres = [](double a, double b, double e = 120) { return fabs(a - b) < e; };
+	auto debut = [](double alt, double choisie, double v, double vit) { depart(2, alt / FT, v, 9000); clic("PA_AP"); clic("PA_AT"); vole(.1); P.vit = vit; P.alt = alt; clic("PA_ALT_HOLD"); vole(20); P.alt = choisie; A.e.pos.x = 0; };
+	auto vnav = [] { clic("PA_VNAV"); };
+	debut(5000, 20000, 145, 250); vnav(); vole_route({{20, -1}, {45, 10000}, {90, 16000}, {150, -1}, {200, -1}}, 190, dit);
+	printf("       passages : %.0f, %.0f, %.0f, %.0f ft, maxi %.0f\n", vn_passe[0], vn_passe[1], vn_passe[2], vn_passe[3], vn_haut); verifie("montee : 10000 et 16000 tenus, puis altitude choisie", pres(vn_passe[1], 10000) && pres(vn_passe[2], 16000) && pres(P.alt_baro, 20000) && vn_haut < 20120);
+	debut(20000, 4000, 200, 280); vnav(); double h0 = P.alt_baro; vole_route({{25, -1}, {60, 10000}, {90, -1}, {110, 5000}}, 20, dit); verifie("descente : palier tant que la pente n'est pas atteinte", pres(P.alt_baro, h0) && P.ver == VER_VNAV);
+	debut(20000, 4000, 200, 280); vnav(); vole_route({{25, -1}, {60, 10000}, {90, -1}, {110, 5000}}, 109.5, dit); printf("       passages : %.0f, %.0f, %.0f ft, fin %.0f, mini %.0f, vitesse maximale %+.0f kt\n", vn_passe[0], vn_passe[1], vn_passe[2], P.alt_baro, vn_bas, vn_vmax); verifie("descente : 10000 au point, 5000 au dernier, jamais plus bas", pres(vn_passe[1], 10000) && pres(P.alt_baro, 5000) && vn_bas > 4880 && vn_vmax < 0);
+	vole_route({{0, 5000}}, 130, dit); verifie("apres le dernier point : son altitude reste tenue", pres(P.alt_baro, 5000));
+	debut(20000, 12000, 200, 280); vnav(); vole_route({{50, 5000}, {120, -1}}, 48, dit); verifie("butee : arret a l'altitude choisie (12000) malgre un point a 5000", pres(P.alt_baro, 12000) && vn_bas > 11880);
+	debut(20000, 25000, 200, 280); vnav(); vole_route({{50, 5000}, {120, -1}}, 48, dit); verifie("altitude choisie plus haute que l'avion, point plus bas : palier, pas de descente", pres(P.alt_baro, 20000, 150));
+	P.alt = 5000; vole_route({{70, 5000}, {120, -1}}, 69, dit); printf("       rattrapage : %.0f ft, %+.0f kt\n", P.alt_baro, vn_vmax); verifie("molette baissee ensuite : la descente part, 4,5 degres au plus, sans survitesse", P.alt_baro < 14000 && vn_vmax < 0);
+	debut(8000, 5000, 160, 250); vnav(); vole_route({{40, 15000}, {80, -1}}, 38, dit); verifie("point plus haut, altitude choisie plus basse : palier", pres(P.alt_baro, 8000));
+	debut(9000, 6000, 160, 250); vnav(); vole_route({{30, -1}, {60, -1}}, 58, dit); verifie("aucune altitude dans la route : altitude choisie, jamais 0 ft", pres(P.alt_baro, 6000) && vn_bas > 5900);
+	met("FMS_CRS", 50); met("FMS_CRS_N", 1); vole(.1); verifie("course donnee par le FMS (ILS ou TACAN choisi)", P.crs1 == 50 && P.crs2 == 50); clic("PA_CRS1"); vole(.1); verifie("puis la molette de course garde la main", P.crs1 != 50 && P.crs2 == 50);
+	met("ILS_VU", 1); vole(.1); bool sans = LIRE("E_SOURCE_ILS") > 0.5; met("ILS_FMS", 1); vole(.1); verifie("ILS choisi au FMS et recu : le PFD passe sur l'ILS", !sans && LIRE("E_SOURCE_ILS") > 0.5); met("ILS_VU", 0); vole(.1); verifie("pas recu : le PFD reste sur la route", LIRE("E_SOURCE_ILS") < 0.5); met("ILS_FMS", 0);
+	met("NAV_ALT_POINT", 0); debut(6000, 0, 150, 250); vnav(); vole_route({{30, 3000}, {60, -1}}, 28, dit); verifie("altitude choisie a 0 : le point a 3000 est tenu", pres(P.alt_baro, 3000));
+	debut(35000, 10000, 230, 280); clic("PA_SPD_MAN"); vnav(); vole_route({{130, 10000}, {200, -1}}, 128, dit); printf("       a 128 NM : %.0f ft, vitesse maximale %+.0f kt\n", P.alt_baro, vn_vmax); verifie("de 35000 a 10000 ft, vitesse FMS, sans survitesse", pres(P.alt_baro, 10000) && vn_vmax < 0);
+	debut(5000, 12000, 145, 250); vnav(); vole(40); for (int i = 0; i < 30; i++) { clic("PA_ALT"); vole(0.3); } vole_route({{300, -1}}, 90, dit); verifie("molette tournee pendant la montee VNAV : nouvelle altitude atteinte", pres(P.alt_baro, 15000));
+	printf("%d faute(s)\n", rates);
+}
 // Sort tous les paramètres d'un moment du vol, pour dessiner les écrans hors jeu (outils/ecrans/apercu_jeu.lua)
 static void essai_etat(const char* f, const std::string& quoi) {
 	if (quoi == "approche") { depart(2, 760, 78, 5000, 20); clic("PA_AP"); clic("PA_AT"); cde("LEVIER_VOLETS", 1); cde("LEVIER_TRAIN", 0); vole(.1); P.vit = 125; met("ILS_VU", 1); met("ILS_CAP", 28); met("ILS_LOC", 0.7); met("ILS_GS", -0.2); met("ILS_DIST", 14200); vole(1); clic("PA_APPR"); vole(26); met("ILS_VU", 1);
@@ -209,4 +258,4 @@ static void essai_perfs() {
 	for (double h : {1500., 6000., 9150., 10700., 12500.}) { depart(2, h, h < 5000 ? 140 : 220, 9000); A.levier[0] = A.levier[1] = 1; double t0 = A.e.t; while (A.e.t < t0 + 500) { tenir_pente(borner((h - A.e.pos.y) * 0.02 - 0, -3, 3)); pas(0.012); } printf("palier %5.0f ft, 35 t, plein gaz : %3.0f kt, M%.3f, %4.0f km/h ; limite %.0f kt\n", h * FT, A.e.cas * KT, A.e.mach, A.e.tas * 3.6, val("S_VMO")); cde("TRIM_STAB", 0); }
 }
 int main(int n, char** v) { if (n > 3 && std::string(v[1]) == "etat") { essai_etat(v[2], v[3]); return 0; } std::string q = n > 1 ? v[1] : "tout"; auto t = [&](const char* s) { return q == "tout" || q == s; };
-	if (t("apu")) essai_apu(); if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("gouvernes")) essai_gouvernes(); if (t("ailes")) essai_ailes(); if (t("decrochage")) essai_decrochage(); if (t("degats")) essai_degats(); if (t("palonnier")) essai_palonnier(); if (t("croisiere")) essai_vitesses(); if (t("boutons")) essai_boutons(); if (t("perfs")) essai_perfs(); }
+	if (t("apu")) essai_apu(); if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("gouvernes")) essai_gouvernes(); if (t("ailes")) essai_ailes(); if (t("decrochage")) essai_decrochage(); if (t("degats")) essai_degats(); if (t("palonnier")) essai_palonnier(); if (t("croisiere")) essai_vitesses(); if (t("flc")) essai_flc(); if (t("vnav")) essai_vnav(n > 2); if (t("boutons")) essai_boutons(); if (t("perfs")) essai_perfs(); }

@@ -4,17 +4,22 @@
 
 enum { LAT_RIEN, LAT_ROLL, LAT_HDG, LAT_NAV, LAT_LOC };
 enum { VER_RIEN, VER_PIT, VER_ALT, VER_VS, VER_FLC, VER_ALTS, VER_VNAV, VER_GS, VER_TO, VER_GA };
+enum { VN_TIENT, VN_MONTE, VN_PENTE, VN_DESCEND };   // ce que fait VNAV : palier, montée, descente sur la pente du prochain point, descente vers l'altitude choisie
 struct Pilote {
 	bool ap = false, at = false, fd1 = false, fd2 = false; int lat = 0, ver = 0; bool arme_nav = false, arme_loc = false, arme_gs = false, demi = false;
-	double cap = 0, vit = 250, mach = 0.76, alt = 5000, vs = 0, crs1 = 0, crs2 = 0; bool en_mach = false, vit_man = true;
+	double cap = 0, vit = 250, mach = 0.76, alt = 5000, vs = 0, crs1 = 0, crs2 = 0, crs_n = 0; bool en_mach = false, vit_man = true;
 	double assiette = 0, gite = 0, i_prof = 0, i_gau = 0, tang_cde = 0, gite_cde = 0, pente_cde = 0, fd_t = 0, fd_r = 0;
-	double pot = 0, vdot = 0, v_av = -1, alt_tenue = 0; bool at_poussee = false; double qnh = 1013.25, qnh_mer = 1013.25; bool std = false; double minima = 200, mda = 500; bool minima_baro = false;
+	double pot = 0, vdot = 0, v_av = -1, alt_tenue = 0; bool at_poussee = false; int ver_avant = 0; double pente_avant = 0; bool pris = false; int vn = VN_TIENT; double vn_but = 0; bool vn_palier = false; double qnh = 1013.25, qnh_mer = 1013.25; bool std = false; double minima = 200, mda = 500; bool minima_baro = false;
 	double cap_mag = 0, alt_baro = 0, vs_f = 0; double coupure_t = -9;
 	bool to() const { return ver == VER_TO || ver == VER_GA; }
+	bool plein() const { return to() || (ver == VER_FLC && alt - alt_baro > 200) || (ver == VER_VNAV && vn == VN_MONTE && vn_but - alt_baro > 200); }   // automanette : poussée de montée
+	bool mini() const { return ver == VER_FLC && alt - alt_baro < -200; }                                                                             // automanette : ralenti
 };
 extern Pilote P;
 inline const char* NOM_LAT[] = {"", "ROLL", "HDG", "FMS", "LOC"};
 inline const char* NOM_VER[] = {"", "PITCH", "ALT", "VS", "FLC", "ALTS", "VNAV", "GS", "TO", "GA"};
+inline const char* NOM_VN[] = {"VALT", "VFLC", "VPTH", "VPTH"};
+inline double vmo();
 
 inline void couper_ap() { if (P.ap) { P.ap = false; P.coupure_t = A.e.t; } }
 inline double consigne_cas() {                    // vitesse demandée, en nœuds de vitesse indiquée
@@ -48,6 +53,7 @@ inline void boutons_pilote() {
 	if (APPUI("MINIMA_G_APPUI") + APPUI("MINIMA_D_APPUI")) P.minima_baro = !P.minima_baro;       // hauteur radiosonde ou altitude barométrique
 	// appui sur les molettes de course : droit vers la balise (axe de l'ILS s'il est reçu, sinon point suivant)
 	auto direct = [&](double& crs) { if (LIRE("ILS_VU") > 0.5) crs = round(angle360(LIRE("ILS_CAP") + LIRE("NAV_ECART_MAG"))); else if (LIRE("NAV_POINT") > 0.5) crs = round(angle360(LIRE("NAV_RELEVEMENT"))); };
+	if (LIRE("FMS_CRS_N") != P.crs_n) { P.crs_n = LIRE("FMS_CRS_N"); if (P.crs_n > 0) P.crs1 = P.crs2 = angle360(LIRE("FMS_CRS")); } // ILS ou TACAN choisi au FMS
 	if (APPUI("PA_CRS1_APPUI")) direct(P.crs1);
 	if (APPUI("PA_CRS2_APPUI")) direct(P.crs2);
 	bool alim = (A.dc_sec && bord.att() && bord.air()) || A.fige;
@@ -115,20 +121,33 @@ inline void pilote(double dt) {
 	P.gite_cde = vers(P.gite_cde, but, 5 * dt);
 
 	// ---- vertical : pente voulue
-	double err_alt = P.alt - P.alt_baro, vsf = P.vs_f, g = P.pente_cde, montee = 0;
+	double err_alt = P.alt - P.alt_baro, vsf = P.vs_f, g = P.pente_cde;
 	double pot = borner(e.pente + P.vdot / G0 * DEG, -20, 25); P.pot = filtre(P.pot, pot, 1.2, dt);
 	if (P.arme_gs && P.lat == LAT_LOC && ils && gs < 0.15 && gs > -0.7) { P.ver = VER_GS; P.arme_gs = false; }
 	auto flc = [&](double vc) { double a = borner((vc - cas) / KT * 0.09, -0.9, 0.9); return borner(P.pot - a / G0 * DEG, -9, 18); };
 	double vs_pente = DEG / (V * FT);                // pieds/s vers degrés
-	bool capture = (P.ver == VER_FLC || P.ver == VER_VS || P.ver == VER_PIT || P.ver == VER_VNAV || P.to());
-	if (capture && !A.sol && e.hsol > 120 && vsf * err_alt > 0 && fabs(err_alt) < std::max(80.0, fabs(vsf) * 11)) { P.ver = VER_ALTS; P.alt_tenue = P.alt; }
-	if (P.ver == VER_ALTS && fabs(P.alt_tenue - P.alt) > 50) P.ver = VER_ALT;
+	bool capture = (P.ver == VER_FLC || P.ver == VER_VS || P.ver == VER_PIT || P.to());
+	if (capture && !A.sol && e.hsol > 120 && vsf * err_alt > 0 && fabs(err_alt) < std::max(80.0, fabs(vsf) * 11)) { P.ver_avant = P.ver; P.pente_avant = P.pente_cde; P.pris = false; P.ver = VER_ALTS; P.alt_tenue = P.alt; }
+	// molette tournée : pendant la prise d'altitude, l'avion reprend le mode d'avant vers la nouvelle altitude ; une fois en palier, il y reste
+	if (P.ver == VER_ALTS) { if (fabs(P.alt_tenue - P.alt_baro) < 60 && fabs(vsf) < 5) P.pris = true; if (fabs(P.alt_tenue - P.alt) > 50) { P.ver = P.pris ? VER_ALT : P.ver_avant; if (P.ver == VER_PIT) P.pente_cde = P.pente_avant; } }
+	auto rejoindre = [&](double h) { return (h - P.alt_baro) * 0.07 * vs_pente; };   // pente qui rejoint une altitude en douceur
+	if (P.ver != VER_VNAV) P.vn_palier = false;
 	switch (P.ver) {
 		case VER_PIT: g = P.pente_cde; break;
-		case VER_ALT: case VER_ALTS: g = borner((P.alt_tenue - P.alt_baro) * 0.07, -28, 28) * vs_pente; break;
+		case VER_ALT: case VER_ALTS: g = borner(rejoindre(P.alt_tenue), -28 * vs_pente, 28 * vs_pente); break;
 		case VER_VS: g = P.vs / 60 * vs_pente; break;
-		case VER_VNAV: {                              // descend ou monte vers l'altitude choisie, à 3° en descente
-			montee = err_alt > 0; g = montee ? flc(consigne_cas()) : -3; break; }
+		case VER_VNAV: {                              // suit l'altitude du prochain point qui en a une (Systems/navigation.lua) ; l'altitude choisie est une butée
+			bool point = LIRE("NAV_VNAV_OK") > 0.5; double h = P.alt_baro, but = LIRE("NAV_VNAV_ALT"), d = LIRE("NAV_VNAV_DIST"); int vn = VN_TIENT; bool palier = false; P.vn_but = P.alt;
+			if (fabs(err_alt) < 50) ;                                                           // à l'altitude choisie : palier
+			else if (!point) vn = err_alt > 0 ? VN_MONTE : VN_DESCEND;                          // aucun point avec altitude : vers l'altitude choisie
+			else if (err_alt > 0) { if (but > h - 200) { vn = VN_MONTE; P.vn_but = std::min(P.alt, but); } else palier = true; }   // point plus bas, mais altitude choisie plus haut : palier
+			else if (but < h + 200) { vn = VN_PENTE; P.vn_but = std::max(P.alt, but); } else palier = true;
+			double pente = -3;
+			if (vn == VN_PENTE) { double ecart = h - (but + d * FT * tan(3 * RAD)); pente = borner(-3 - ecart * 0.01, -4.5, 0); if (pente > -0.1 && h - P.vn_but > 200) { vn = VN_TIENT; palier = true; } }   // pas encore au début de descente
+			if (vn == VN_PENTE || vn == VN_DESCEND) { double trop = cas - (vmo() - 8); if (trop > 0) pente = std::min(0.0, pente + trop * 0.2); }   // jamais au-delà de la vitesse maximale
+			if (palier) { if (!P.vn_palier) P.alt_tenue = h + vsf * 3.6; P.vn_but = P.alt_tenue; } P.vn_palier = palier;
+			if (vn != VN_TIENT && fabs(P.vn_but - h) < 200) vn = VN_TIENT; P.vn = vn;
+			g = vn == VN_MONTE ? std::min(std::max(flc(consigne_cas()), 0.3), rejoindre(P.vn_but)) : vn == VN_TIENT ? borner(rejoindre(P.vn_but), -28 * vs_pente, 28 * vs_pente) : std::max(pente, rejoindre(P.vn_but)); break; }
 		case VER_FLC: g = flc(consigne_cas()); if (err_alt > 0) g = std::max(g, 0.3); else g = std::min(g, -0.3); break;
 		case VER_GS: if (!ils) { P.ver = VER_PIT; P.pente_cde = -3; } else g = borner(-3 - gs * 4.5 * borner(dist / 3000, 0.15, 1), -6, 0.5); break; // gs positif : avion au-dessus
 		case VER_TO: case VER_GA: g = A.sol ? 8 : flc(std::max(P.vit, 140.0)); g = borner(g, 1.5, 12); break;
@@ -158,9 +177,9 @@ inline void pilote(double dt) {
 	if (A.sol && A.t_sol > 2 && !P.to()) { P.lat = P.ver = 0; P.arme_loc = P.arme_gs = false; if (A.e.sol > 5) P.fd1 = P.fd2 = false; }
 	// ---- manettes automatiques
 	if (P.at && (!A.dc_sec || !bord.air() || (A.gaz_bouge[0] && A.gaz_bouge[1] && !P.to()))) P.at = false;
-	A.gaz_bouge[0] = A.gaz_bouge[1] = false;
+	if (!P.at) A.gaz_bouge[0] = A.gaz_bouge[1] = false;
 	if (P.at) {
-		static double lent = 0; double L = (A.levier[0] + A.levier[1]) / 2, but_l = L; bool plein = P.to() || ((P.ver == VER_FLC || (P.ver == VER_VNAV)) && err_alt > 200), mini = (P.ver == VER_FLC || P.ver == VER_VNAV) && err_alt < -200;
+		static double lent = 0; double L = (A.levier[0] + A.levier[1]) / 2, but_l = L; bool plein = P.plein(), mini = P.mini();
 		if (P.ver == VER_ALTS || P.ver == VER_ALT || P.ver == VER_GS || P.ver == VER_VS || P.ver == VER_PIT) P.at_poussee = false;
 		if (P.to()) but_l = 1; else if (plein) but_l = 0.92; else if (mini) but_l = cas < consigne_cas() - 8 ? 0.3 : 0.0;
 		else {                                       // poussée qu'il faut pour rejoindre la vitesse en douceur, puis manette qui la donne

@@ -693,6 +693,17 @@ elements["PTR_OP5_ALIM"] = deux_positions(_("Poste 5 alimentation écrans : ARRE
 elements["PTR_OP5_LUM_ECRAN"] = axe(_("Poste 5 luminosité écrans"), devices["OPERATEURS"], device_commands["OP5_LUM_ECRAN"], 5550, 0, 1)
 elements["PTR_OP5_CAMERA"] = bouton(_("Poste 5 caméra : la prendre, la demander ou la rendre"), devices["OPERATEURS"], device_commands["OP5_CAMERA"], 5551)
 elements["PTR_OP5_LASER"] = bouton(_("Poste 5 laser : armer / sécurité"), devices["OPERATEURS"], device_commands["OP5_LASER"], 5552)
+elements["PTR_VTH_LUM"] = axe(_("VTH : luminosité des symboles"), devices["ECLAIRAGE"], device_commands["VTH_LUM"], 9120, 0, 1)
+elements["PTR_VTH_CTR"] = axe(_("VTH : contraste des symboles"), devices["ECLAIRAGE"], device_commands["VTH_CTR"], 9121, 0, 1)
+elements["PTR_VTH_ST_LUM"] = axe(_("VTH : luminosité de l'image caméra"), devices["ECLAIRAGE"], device_commands["VTH_ST_LUM"], 9122, 0, 1)
+elements["PTR_VTH_ST_CTR"] = axe(_("VTH : contraste de l'image caméra"), devices["ECLAIRAGE"], device_commands["VTH_ST_CTR"], 9123, 0, 1)
+elements["PTR_VTH_ST_ON"] = deux_positions(_("VTH : image caméra (see through) : ARRET / MARCHE"), devices["ECLAIRAGE"], device_commands["VTH_ST_ON"], 9124)
+elements["PTR_VTH_D_LUM"] = axe(_("VTH copilote : luminosité des symboles"), devices["ECLAIRAGE"], device_commands["VTH_D_LUM"], 9125, 0, 1)
+elements["PTR_VTH_D_CTR"] = axe(_("VTH copilote : contraste des symboles"), devices["ECLAIRAGE"], device_commands["VTH_D_CTR"], 9126, 0, 1)
+elements["PTR_VTH_D_ST_LUM"] = axe(_("VTH copilote : luminosité de l'image caméra"), devices["ECLAIRAGE"], device_commands["VTH_D_ST_LUM"], 9127, 0, 1)
+elements["PTR_VTH_D_ST_CTR"] = axe(_("VTH copilote : contraste de l'image caméra"), devices["ECLAIRAGE"], device_commands["VTH_D_ST_CTR"], 9128, 0, 1)
+elements["PTR_VTH_D_ST_ON"] = deux_positions(_("VTH copilote : image caméra (see through) : ARRET / MARCHE"), devices["ECLAIRAGE"], device_commands["VTH_D_ST_ON"], 9129)
+elements["PTR_VISEUR_BRAS_D"] = deux_positions(_("Viseur bras copilote : DEPLOYE / RELEVE"), devices["ECRANS"], device_commands["VISEUR_BRAS_D"], 9130, 3)
 -- Tablettes des pilotes : clic gauche = page suivante, clic droit = page précédente (Systems/touches.lua)
 for c, n in pairs({G = "gauche", D = "droite"}) do
 	elements["PTR_TAB_"..c] = {class = {class_type.BTN, class_type.BTN}, hint = _("Tablette "..n.." : page suivante / précédente"), device = devices["TOUCHES"], action = {device_commands["T_TAB_"..c.."_SUIV"], device_commands["T_TAB_"..c.."_PREC"]}, arg = {c == "G" and 5558 or 5559, c == "G" and 5558 or 5559}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}}, use_OBB = true}

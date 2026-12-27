@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-688 commandes, 41 écrans, 239 voyants.
+699 commandes, 42 écrans, 239 voyants.
 
 ## AIR
 
@@ -143,6 +143,16 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1776 | Signe ceinture (`PTR_SIGNE_CEINTURE`) | bascule 3 positions | ARRET = -1, AUTO = 0, MARCHE = 1 |  | -1 |
 | 1777 | Signe fumee (`PTR_SIGNE_FUMEE`) | bascule 3 positions | ARRET = -1, AUTO = 0, MARCHE = 1 |  | -1 |
 | 1778 | Issues secours (`PTR_ISSUES_SECOURS`) | bascule 3 positions | ARRET = -1, ARME = 0, MARCHE = 1 |  | -1 |
+| 9120 | VTH : luminosité des symboles (`PTR_VTH_LUM`) | molette à butées | 0 à 1 |  | 1 |
+| 9121 | VTH : contraste des symboles (`PTR_VTH_CTR`) | molette à butées | 0 à 1 |  | 0 |
+| 9122 | VTH : luminosité de l'image caméra (`PTR_VTH_ST_LUM`) | molette à butées | 0 à 1 |  | 0.6 |
+| 9123 | VTH : contraste de l'image caméra (`PTR_VTH_ST_CTR`) | molette à butées | 0 à 1 |  | 0.5 |
+| 9124 | VTH : image caméra (see through) (`PTR_VTH_ST_ON`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
+| 9125 | VTH copilote : luminosité des symboles (`PTR_VTH_D_LUM`) | molette à butées | 0 à 1 |  | 1 |
+| 9126 | VTH copilote : contraste des symboles (`PTR_VTH_D_CTR`) | molette à butées | 0 à 1 |  | 0 |
+| 9127 | VTH copilote : luminosité de l'image caméra (`PTR_VTH_D_ST_LUM`) | molette à butées | 0 à 1 |  | 0.6 |
+| 9128 | VTH copilote : contraste de l'image caméra (`PTR_VTH_D_ST_CTR`) | molette à butées | 0 à 1 |  | 0.5 |
+| 9129 | VTH copilote : image caméra (see through) (`PTR_VTH_D_ST_ON`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
 
 ## ECRANS
 
@@ -303,6 +313,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1500 | Page RAPPEL ALARMES (`PTR_SYSTEME_31`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1501 | Page EFFACER ALARMES (`PTR_SYSTEME_32`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1802 | Viseur bras (`PTR_VISEUR_BRAS`) | levier à crans | DEPLOYE = 0, RELEVE = 1 |  | 0 |
+| 9130 | Viseur bras copilote (`PTR_VISEUR_BRAS_D`) | levier à crans | DEPLOYE = 0, RELEVE = 1 |  | 0 |
 
 ## ELECTRIQUE
 
@@ -826,6 +837,7 @@ Chaque écran a trois connecteurs : `_CENTER`, `_DOWN` (milieu du bas), `_RIGHT`
 | ECRAN_OP_3 | 0.64 | 0.42 |
 | ECRAN_OP_4 | 0.64 | 0.42 |
 | ECRAN_OP_5 | 0.64 | 0.42 |
+| VERRE_VISEUR_D | 0.2422 | 0.162 |
 | AFF_OP_HAUT_1 | 0.098 | 0.043 |
 | AFF_OP_HAUT_2 | 0.098 | 0.043 |
 | AFF_OP_HAUT_3 | 0.098 | 0.043 |

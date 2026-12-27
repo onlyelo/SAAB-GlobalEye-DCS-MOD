@@ -2,12 +2,12 @@
 SYSTEME = "ECRANS"
 dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
 -- barre électrique de chaque écran : secours (batterie), gauche, droite, mission. L'horizon de secours marche sur batterie.
-local BARRE = {ECRAN_1 = "SEC", ECRAN_2 = "SEC", ECRAN_3 = "2", ECRAN_4 = "1", ECRAN_SECOURS = "SEC", ECRAN_LAT_G = "1", ECRAN_LAT_D = "2", AFF_PA_1 = "SEC", AFF_PA_2 = "SEC", AFF_PA_3 = "SEC", AFF_PA_4 = "SEC", AFF_RADIO_G = "SEC", AFF_RADIO_D = "2", VERRE_VISEUR = "1",
+local BARRE = {ECRAN_1 = "SEC", ECRAN_2 = "SEC", ECRAN_3 = "2", ECRAN_4 = "1", ECRAN_SECOURS = "SEC", ECRAN_LAT_G = "1", ECRAN_LAT_D = "2", AFF_PA_1 = "SEC", AFF_PA_2 = "SEC", AFF_PA_3 = "SEC", AFF_PA_4 = "SEC", AFF_RADIO_G = "SEC", AFF_RADIO_D = "2", VERRE_VISEUR = "1", VERRE_VISEUR_D = "2",
 	ECRAN_OP_1 = "M", ECRAN_OP_2 = "M", ECRAN_OP_3 = "M", ECRAN_OP_4 = "M", ECRAN_OP_5 = "M"}
 local alim = {}
 for i = 1, 5 do for _, g in ipairs({"HAUT", "CHRONO", "RADIO", "INTER"}) do BARRE["AFF_OP_"..g.."_"..i] = "P" end end
 -- Mise en route (Ecrans/demarrage.lua) : durée en secondes, retard au départ. BOOT_<écran> va de 0 à 1 ; -1 = pas de mise en route.
-local DUREES = {ECRAN_1 = {9, 0.6}, ECRAN_2 = {8, 0}, ECRAN_3 = {9, 1.1}, ECRAN_4 = {10, 0.4}, ECRAN_SECOURS = {6, 0}, ECRAN_LAT_G = {5, 0.3}, ECRAN_LAT_D = {5, 0.8}, VERRE_VISEUR = {8, 1}}
+local DUREES = {ECRAN_1 = {9, 0.6}, ECRAN_2 = {8, 0}, ECRAN_3 = {9, 1.1}, ECRAN_4 = {10, 0.4}, ECRAN_SECOURS = {6, 0}, ECRAN_LAT_G = {5, 0.3}, ECRAN_LAT_D = {5, 0.8}, VERRE_VISEUR = {8, 1}, VERRE_VISEUR_D = {8, 1.4}}
 local COUPURE = 1 -- une coupure plus courte (changement de générateur) ne relance pas l'autotest
 for e, b in pairs(BARRE) do
 	local d, i = DUREES[e] or e:find("^AFF_PA") and {2.5, 0} or {3.5, 0.2}, tonumber(e:match("OP_%a*_?(%d)$") or "")
@@ -28,7 +28,9 @@ local function allumer(q, dt)
 	q.boot:set(q.t and math.max(0.001, q.t / q.d[1]) or -1)
 end
 -- Réversions : ce que montre chaque grand écran. ECRAN_1 et 3 : 0 PFD, 1 EICAS, 2 carte. ECRAN_4 : 0 carte et pages, 1 PFD du côté en panne.
-local vue1, vue3, vue4, viseur, assiette = get_param_handle("VUE_ECRAN_1"), get_param_handle("VUE_ECRAN_3"), get_param_handle("VUE_ECRAN_4"), get_param_handle("ALIM_VERRE_VISEUR"), get_param_handle("S_ATT_OK_G")
+local vue1, vue3, vue4 = get_param_handle("VUE_ECRAN_1"), get_param_handle("VUE_ECRAN_3"), get_param_handle("VUE_ECRAN_4")
+local VISEURS = {}
+for c, a in pairs({[""] = "G", _D = "D"}) do VISEURS[#VISEURS + 1] = {bras = "VISEUR_BRAS"..c, alim = get_param_handle("ALIM_VERRE_VISEUR"..c), boot = get_param_handle("BOOT_VERRE_VISEUR"..c), assiette = get_param_handle("S_ATT_OK_"..a)} end
 function sur_temps(dt)
 	dt = dt or 0.05 vecu = vecu + dt
 	for _, q in ipairs(alim) do allumer(q, dt) end
@@ -36,7 +38,7 @@ function sur_temps(dt)
 	vue1:set(e < 0.05 and 1 or m < 0.05 and 2 or 0)
 	vue3:set(e > 0.15 and 1 or m > 0.15 and 2 or 0)
 	vue4:set((lire("REV_ECRAN_G") > 0.5 or lire("REV_ECRAN_D") > 0.5) and 1 or 0)
-	if lire("VISEUR_BRAS") > 0.5 or assiette:get() < 0.5 then viseur:set(0) get_param_handle("BOOT_VERRE_VISEUR"):set(-1) end -- bras relevé, ou plus d'assiette à gauche : viseur éteint
+	for _, v in ipairs(VISEURS) do if lire(v.bras) > 0.5 or v.assiette:get() < 0.5 then v.alim:set(0) v.boot:set(-1) end end -- bras relevé, ou plus d'assiette de ce côté : viseur éteint
 end
 -- Un texte encore vide compte comme un nombre et fait planter le jeu : on les remplit tous dès le chargement.
 for _, k in ipairs({"NAV_LAT", "NAV_LON", "NAV_HEURE", "NAV_NOM", "S_FMA_AT", "S_FMA_LAT", "S_FMA_VER", "S_FMA_LAT_ARME", "S_FMA_VER_ARME"}) do get_param_handle(k):set(" ") end
