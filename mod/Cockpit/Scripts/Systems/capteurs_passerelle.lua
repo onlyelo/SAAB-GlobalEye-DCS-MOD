@@ -1,12 +1,28 @@
 -- Véhicules et navires de la mission, reçus du fichier outils/passerelle/GlobalEyePasserelle.lua (Saved Games\DCS\Scripts\Hooks), une fois par seconde.
 -- Sans ce fichier, ou si le serveur refuse, la liste reste vide et les capteurs marchent comme avant.
 -- Rien de reçu n'est exécuté : des nombres vérifiés et un nom nettoyé. Écoute sur ce PC seulement.
-local S = {recus = 0, unites = {}}
+-- IFF (outils/passerelle/GlobalEyeIFF.lua) : avions et navires avec ce que leur transpondeur répond. GIF1|envoi|partie|parties|id,x,z,altitude,ami,source,état,m1,m2,m3,m4,mc;...
+--   source : 1 le jeu seulement (transpondeur inconnu), 2 SRS, 3 un autre GlobalEye, 4 nom de l'unité dans la mission (@IFF:, comme LotATC). État : 0 éteint ou veille, 1 marche, 2 IDENT.
+--   m1 à m3 : code, -1 coupé. m4 : 0 coupé, 1 répond, 2 mauvaise clé. mc : altitude donnée, -1 inconnu.
+local S = {recus = 0, unites = {}, reponses = {}, codes = 0}
 local unites, prise, raison = S.unites, nil, nil
 local lots = {} -- envoi en cours : morceaux déjà reçus
 
 function S.lire(m, t)
 	if m == "GEL1|1" then S.tache_t = t return end -- la passerelle confirme : la tache laser existe dans le jeu
+	if m:find("^GIF1|") then
+		for id, x, z, alt, ami, src, etat, m1, m2, m3, m4, mc in m:gmatch("(%d+),(%-?[%d%.]+),(%-?[%d%.]+),(%-?%d+),([01]),([1-4]),([0-2]),(%-?%d+),(%-?%d+),(%-?%d+),([0-2]),(%-?[01])") do
+			x, z = tonumber(x), tonumber(z)
+			m1, m2, m3 = tonumber(m1), tonumber(m2), tonumber(m3)
+			if x and z and m1 <= 77 and m2 <= 7777 and m3 <= 7777 then
+				local a = S.reponses[id]
+				local r = {id = id, x = x, z = z, alt = tonumber(alt), ami = ami == "1", via = tonumber(src), etat = tonumber(etat), m = {math.max(-1, m1), math.max(-1, m2), math.max(-1, m3)}, m4 = tonumber(m4), mc = tonumber(mc), t = t, vx = 0, vz = 0}
+				if a and t - a.t > 0.5 then r.vx, r.vz = (x - a.x) / (t - a.t), (z - a.z) / (t - a.t) elseif a then r.vx, r.vz = a.vx, a.vz end
+				S.reponses[id] = r
+			end
+		end
+		return
+	end
 	local envoi, partie, parties, corps = m:match("^GEP1|(%d+)|(%d+)|(%d+)|(.*)$")
 	if not envoi then return end
 	envoi, parties = tonumber(envoi), tonumber(parties)
@@ -41,6 +57,25 @@ end
 function S.maj(t)
 	if prise then for _ = 1, 20 do local m = prise:receive() if not m then break end S.lire(m, t) end end
 	for id, u in pairs(unites) do if t - u.t > 4 then unites[id] = nil end end -- détruit, ou plus rien reçu
+	S.codes = 0
+	for id, r in pairs(S.reponses) do if t - r.t > 4 then S.reponses[id] = nil else S.codes = math.max(S.codes, r.via == 4 and 1 or r.via > 1 and 2 or 0) end end
+end
+-- Notre transpondeur, donné une fois par seconde à GlobalEyeIFF.lua, qui répond avec celui des autres.
+local dit_t = -9
+function S.annoncer(t, etat, m1, m2, m3, m4, mc)
+	if not prise or t - dit_t < 0.99 then return end
+	dit_t = t
+	prise:sendto(string.format("GIX1|%d|%d|%d|%d|%d|%d", etat, m1, m2, m3, m4, mc), "127.0.0.1", PASSERELLE.port_iff)
+end
+-- Qui répond à cet endroit ? unite : numéro déjà connu (navires) ; sinon l'objet le plus proche.
+function S.repond(t, unite, x, z, alt, ecart)
+	if unite and S.reponses[tostring(unite)] then return S.reponses[tostring(unite)] end
+	local choix
+	for _, r in pairs(S.reponses) do
+		local e = math.sqrt((r.x + r.vx * (t - r.t) - x) ^ 2 + (r.z + r.vz * (t - r.t) - z) ^ 2 + (alt and r.alt - alt or 0) ^ 2)
+		if e < ecart then choix, ecart = r, e end
+	end
+	return choix
 end
 local eclaire = false
 function S.eclairer(p, code) -- point du monde à éclairer, ou nil pour couper

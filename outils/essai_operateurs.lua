@@ -72,7 +72,7 @@ voir("page mer du poste 2", v("EOP2_NB"), 2) voir("sol en premier", v("EOP2_L1N"
 
 cran(1, 1) voir("première piste choisie", v("OPS1_SEL"), 101) voir("relèvement magnétique", v("EOP1_DBRG"), 95) voir("distance", v("EOP1_DDIST"), 40) voir("source", v("EOP1_DSRC"), "MAIN") voir("repère", v("EOP1_SELV"), 1)
 cran(1, 2) voir("troisième piste", v("OPS1_SEL"), 103) voir("ligne en évidence", v("EOP1_RANG"), 3) cran(1, 2) voir("retour au début", v("OPS1_SEL"), 101) cran(1, -1) voir("en arrière", v("OPS1_SEL"), 106)
-cran(1, 1) clic("OP1_RAD_CANAL_APPUI") voir("IFF", v("ORD_IFF"), 1) voir("IFF : piste", v("ORD_IFF_PISTE"), 101) voir("message", v("OPS1_MSG"), "IFF SENT TO TRK 101") passer(7) voir("message effacé", v("OPS1_MSG"), "---")
+poser("CDE_RADAR_MISSION", 1) cran(1, 1) clic("OP1_RAD_CANAL_APPUI") voir("IFF", v("ORD_IFF"), 1) voir("IFF : piste", v("ORD_IFF_PISTE"), 101) voir("message", v("OPS1_MSG"), "IFF SENT TO TRK 101") passer(7) voir("message effacé", v("OPS1_MSG"), "---")
 clic("OP2_RAD_CANAL_APPUI") voir("sans piste choisie", v("ORD_IFF"), 1)
 tenir("OP1_RAD_NAV") cran(1, 1) voir("portée 240", v("OPS1_PORTEE"), 240) voir("la lointaine paraît", v("EOP1_S10"), 1) voir("les autres postes gardent la leur", v("OPS2_PORTEE"), 160) clic("OP1_RAD_CANAL_APPUI") voir("portée de départ", v("OPS1_PORTEE"), 160)
 tenir("OP1_RAD_MENU") cran(1, 2) clic("OP1_RAD_CANAL_APPUI") voir("classer hostile", v("ORD_ID"), 3) voir("piste classée", v("ORD_ID_PISTE"), 101) voir("compteur", v("ORD_ID_N"), 1)
@@ -136,7 +136,7 @@ if arg[1] then
 	piste(1, 1, 1, 101, 40, 10, 28000, 450, 270, 1, "UNK") piste(2, 2, 1, 102, 0, -80, 22000, 420, 0, 9, "F-16C") piste(3, 3, 1, 103, 120, 60, 31000, 510, 225, 5, "SU-27") piste(4, 4, 2, 104, 60, -40, 0, 18, 90, 2, "TANKER") piste(5, 1, 3, 105, 30, 20, 900, 25, 180, 2, "UNK") piste(6, 2, 1, 106, 130, -30, 30000, 400, 90, 8, "E-2D")
 	for i = 1, 5 do poser("OPS"..i.."_SEL", ({102, 104, 0, 101, 106})[i]) poser("OPS"..i.."_PORTEE", 160) end
 	poser("TUR_AZ", -14) poser("TUR_DIST", 41.2) poser("TUR_PISTE", 101) poser("TUR_MODE", 3) poser("CDE_RADAR_MISSION", 1) poser("CDE_OPTRONIQUE_MISSION", 1) poser("CDE_AUTOPROTECTION", 1)
-	poser("RADIO1_ACTIVE", 127.5) poser("RADIO2_ACTIVE", 260) passer(1)
+	poser("RADIO1_ACTIVE", 127.5) poser("RADIO2_ACTIVE", 260) poser("NAV_CAP_TXT", 95) poser("PAGE_BAS", tonumber(arg[2]) or 0) passer(1) -- arg[2] : page de l'écran du bas
 	for i = 1, 5 do poser("ALIM_ECRAN_OP_"..i, 1) end
 	for nom, p in pairs(P) do f:write(nom, "\t", tostring(p.v), "\n") end
 	f:close()

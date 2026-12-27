@@ -54,7 +54,7 @@ local menu, choix = get_param_handle("MENU_BAS"), get_param_handle("MENU_CHOIX")
 menu:set(0) choix:set(16)
 local function en_cours() return page:get() == 0 and 16 or page:get() end
 local function aller(n) page:set(n == 16 and 0 or n) menu:set(0) end
-local function suivre(n, k) return (n - 1 + k) % 26 + 1 end
+local function suivre(n, k) return (n - 1 + k) % 27 + 1 end
 local function curseur(t)
 	local ouvert = menu:get() > 0.5
 	if t == "MENU" or t == "VALIDE" and not ouvert then choix:set(en_cours()) menu:set(ouvert and 0 or 1)

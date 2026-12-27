@@ -147,11 +147,42 @@ local function liaison(alim)
 	publier("L16_ETAT", etat) publier("L16_NB", etat == 2 and nb + 1 or 0)
 end
 
--- ---------------------------------------------------------------- IFF : tout seul à chaque cycle, ou sur ordre d'un opérateur
+-- ---------------------------------------------------------------- IFF : tout seul à chaque cycle, ou sur ordre d'un opérateur (une piste, ou un secteur)
+-- La réponse vient du vrai transpondeur de l'autre quand on le connaît (SRS, autre GlobalEye, nom dans la mission) ; sinon du jeu, qui ne sait dire que « même camp ».
+-- p.iff : etat (1 interrogée, 2 trop loin, 3 angle mort, 4 masquée, 5 IDENT), via (1 jeu, 2 SRS, 3 GlobalEye, 4 mission), m1 à m3 (0 inconnu, 1 pas de réponse, 2 + code),
+--   mc (0 inconnu, 1 non, 2 oui), m4 (0 inconnu, 1 valide, 2 pas de réponse, 3 mauvaise réponse, 4 notre clé manque).
+-- Seul un mode 4 valide fait un ami. Pas de réponse ne fait jamais un hostile (sauf HOSTILE_SANS_REPONSE).
 local function interroger(p)
 	p.iff_t = t
-	if p.manuel or p.reponse == nil or p.cat == 3 or distance(p, moi) > IFF.portee then return end
-	if p.reponse then p.id = 2 elseif p.id == 1 and HOSTILE_SANS_REPONSE then p.id = 3 end
+	local x, z, alt = pistes.prevoir(p, t)
+	local d, l = {x = x, z = z, alt = alt}, distance({x = x, z = z}, moi)
+	local g = math.abs(gisement(d))
+	local empeche = l > math.min(IFF.portee, horizon(moi.alt, alt)) and 2 or (g < RADAR_PRINCIPAL.mort or g > 180 - RADAR_PRINCIPAL.mort) and 3 or not degage(moi, d) and 4
+	if empeche then p.iff = p.iff or {via = 0, m = {0, 0, 0}, mc = 0, m4 = 0} p.iff.etat = empeche return end
+	local r = passerelle.repond(t, p.unite, x, z, p.cat == 1 and alt or nil, IFF.ecart + 0.004 * l)
+	local q = {etat = 1, via = 1, m = {0, 0, 0}, mc = 0, m4 = 0}
+	local cle = valeur("XPDR_CLE") > 0.5 -- la même clé sert à interroger
+	if p.cat == 3 then q.m, q.mc, q.m4 = {1, 1, 1}, 1, 2 -- un véhicule n'a pas de transpondeur
+	elseif r and r.via > 1 then
+		q.via, q.etat = r.via, r.etat == 2 and 5 or 1
+		local marche = r.etat > 0
+		for k = 1, 3 do q.m[k] = marche and r.m[k] >= 0 and r.m[k] + 2 or 1 end
+		q.mc = not marche and 1 or r.mc < 0 and 0 or r.mc + 1
+		q.m4 = not marche and 2 or r.m4 == 2 and 3 or r.m4 == 1 and r.ami and 1 or 2 -- l'autre camp n'a pas notre clé : il ne répond pas
+	else
+		local ami = p.reponse
+		if ami == nil and r then ami = r.ami end
+		if ami == nil then q.via = 0 else q.m4 = ami and 1 or 2 end
+	end
+	if not cle then q.m4 = 4 end
+	p.iff = q
+	if p.manuel or p.cat == 3 then return end
+	if q.m4 == 1 then p.id, p.par_iff, p.silences = 2, true, 0
+	elseif q.m4 == 2 or q.m4 == 3 then
+		p.silences = (p.silences or 0) + 1
+		if p.par_iff and p.id == 2 and p.silences >= IFF.silences then p.id, p.par_iff = 1, nil end
+		if q.m4 == 2 and p.id == 1 and HOSTILE_SANS_REPONSE then p.id = 3 end
+	end
 end
 local compteurs = {}
 local function ordre(nom) -- vrai quand un compteur a changé, avec le sens
@@ -161,14 +192,24 @@ local function ordre(nom) -- vrai quand un compteur a changé, avec le sens
 end
 local function identifier(radar)
 	local n = ordre("ORD_IFF") and valeur("ORD_IFF_PISTE")
+	local secteur = ordre("ORD_IFF_SECT") and {az = valeur("ORD_IFF_AZ"), demi = valeur("ORD_IFF_DEMI"), n = 0, amis = 0}
+	local auto = valeur("ORD_IFF_COUPE") < 0.5
+	local amis, muets = 0, 0
 	for k = 1, pistes.MAX do
 		local p = pistes.cases[k]
 		if p then
 			if p.src[8] and p.reponse and not p.manuel then p.id = 2 end -- la liaison donne l'identité
 			if p.cat == 3 and p.reponse and l16.etat == 2 and not p.manuel then p.id = 2 end -- véhicules amis : connus par la liaison, ils ne répondent pas à l'IFF
-			if radar and (p.src[1] or p.src[2]) and (p.num == n or t - (p.iff_t or -99) >= IFF.cycle) then interroger(p) end
+			if radar and (p.src[1] or p.src[2]) and (p.num == n or auto and t - (p.iff_t or -99) >= IFF.cycle) then interroger(p) end
+			if secteur and radar and (p.src[1] or p.src[2]) and math.abs(ecart(gisement(p) + moi.cap + moi.convergence - secteur.az)) <= secteur.demi then
+				interroger(p)
+				if p.iff.etat == 1 or p.iff.etat == 5 then secteur.n, secteur.amis = secteur.n + 1, secteur.amis + (p.iff.m4 == 1 and 1 or 0) end
+			end
+			if p.iff then amis, muets = amis + (p.iff.m4 == 1 and 1 or 0), muets + ((p.iff.m4 == 2 or p.iff.m4 == 3) and 1 or 0) end
 		end
 	end
+	if secteur then publier("IFF_S_N", radar and secteur.n or -1) publier("IFF_S_AMIS", secteur.amis) publier("IFF_S_REP", valeur("IFF_S_REP") + 1) end
+	publier("IFF_MARCHE", not radar and 0 or auto and 1 or 2) publier("IFF_AMIS", amis) publier("IFF_MUETS", muets) publier("IFF_SOURCE", passerelle.codes)
 	if ordre("ORD_ID_N") then
 		local p, v = pistes.par_numero(valeur("ORD_ID_PISTE")), valeur("ORD_ID")
 		if p and v >= 1 and v <= 4 then p.id, p.manuel = v, true elseif p then p.id, p.manuel, p.iff_t = 1, nil, nil end -- 0 : rendre la piste au calcul
@@ -443,6 +484,9 @@ local function montrer()
 		local nom, sur = "UNK", 0
 		if p then nom, sur = nommer(p) end
 		publier(q.."_NOM", nom) publier(q.."_IDENT", sur)
+		-- IFF en trois nombres de sept chiffres au plus : état + 10 mc + 100 m4 + 1000 source ; m1 x 10000 + m2 ; m3
+		local f = p and p.iff
+		publier(q.."_IFF", f and f.etat + 10 * f.mc + 100 * f.m4 + 1000 * f.via or 0) publier(q.."_M12", f and f.m[1] * 10000 + f.m[2] or 0) publier(q.."_M3", f and f.m[3] or 0)
 		if p then
 			nb = nb + 1
 			local x, z, alt = pistes.prevoir(p, t)
@@ -478,7 +522,10 @@ end
 function sur_temps(dt)
 	attente = attente + dt
 	local alim = valeur("MISSION_ALIM") > 0.5
-	if alim then passerelle.maj(t + attente) end
+	if alim then
+		passerelle.maj(t + attente)
+		passerelle.annoncer(t + attente, valeur("XPDR_ETAT"), valeur("XPDR_M1"), valeur("XPDR_M2"), valeur("XPDR_M3"), valeur("XPDR_M4") == 1 and 1 or 0, valeur("XPDR_MC"))
+	end
 	if attente < PAS - 0.001 then placer() mener(alim and lire("OPTRONIQUE_MISSION") > 0.5, dt, t + attente) return end
 	attente = 0
 	t = t + PAS

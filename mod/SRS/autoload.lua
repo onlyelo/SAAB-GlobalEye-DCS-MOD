@@ -1,0 +1,39 @@
+-- Pour SRS (DCS-SimpleRadioStandalone) : dit à SRS nos deux radios, l'interphone et notre transpondeur. SRS charge ce fichier tout seul
+-- (Saved Games\DCS\Mods\aircraft\GlobalEye_FR\SRS\autoload.lua) ; sans SRS il ne sert à rien et ne gêne pas.
+-- Il ne fait que lire les valeurs publiées par le poste (Systems/radio.lua) : il marche donc à toutes les places, même invitées.
+-- Transpondeur : status 0 veille, 1 en marche, 2 IDENT ; modes 1 à 3 : code affiché, -1 coupé ; mode 4 : vrai s'il répond. SRS n'a pas de case pour le mode C.
+local AVION = "GlobalEye_FR"
+local function lire(nom, defaut)
+	local ok, v = pcall(function() return get_param_handle(nom):get() end)
+	return ok and tonumber(v) or defaut
+end
+local function volume(v) return math.max(0, math.min(1, v)) end
+local RADIOS = {{nom = "COM 1", garde = 121.5e6}, {nom = "COM 2", garde = 243e6}}
+
+local function poste(d)
+	local pret = lire("MB_SRS_PRET", 0) > 0.5 -- faux pendant le chargement : volumes pleins et choix de la radio laissé à SRS
+	d.capabilities = {dcsPtt = pret, dcsIFF = true, dcsRadioSwitch = pret, intercomHotMic = false, desc = ""}
+	d.control = pret and 1 or 0
+	local r = d.radios[1]
+	r.name, r.freq, r.modulation, r.freqMode, r.volMode, r.rtMode = "Intercom", 100, 2, 0, 0, 0
+	r.volume = pret and volume(lire("MB_SRS_V0", 1)) or 1
+	for k, q in ipairs(RADIOS) do
+		r = d.radios[k + 1]
+		local f = math.floor(lire("RADIO"..k.."_ACTIVE", 0) * 1000 + 0.5) * 1000 -- kHz entiers, puis Hz
+		local marche = lire("RADIO"..k.."_MARCHE", 0) > 0.5 and f >= 118e6 and f <= 399.975e6
+		r.name, r.modulation, r.freqMode, r.volMode, r.rtMode = q.nom, 0, 0, 0, 0
+		r.freqMin, r.freqMax, r.encMode, r.enc = 118e6, 399.975e6, 0, false
+		r.freq, r.secFreq = marche and f or 1, marche and q.garde or 0 -- 1 : radio éteinte, comme dans les autres avions de SRS
+		r.volume = pret and volume(lire("MB_SRS_V"..k, 1)) or 1
+	end
+	if pret then d.selected, d.ptt = lire("MB_SRS_CHOIX", 1), lire("MB_SRS_PTT", 0) > 0.5 end
+	local function mode(n) return math.floor(lire("XPDR_M"..n, -1) + 0.5) end
+	d.iff = {status = math.floor(lire("XPDR_ETAT", 0) + 0.5), mode1 = mode(1), mode2 = mode(2), mode3 = mode(3), mode4 = lire("XPDR_M4", 0) == 1, control = 0, expansion = false, mic = -1}
+	return d
+end
+
+local M = {}
+function M.register(SR)
+	SR.exporters[AVION] = poste
+end
+return M

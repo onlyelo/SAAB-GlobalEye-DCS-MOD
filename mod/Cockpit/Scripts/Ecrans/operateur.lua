@@ -16,6 +16,8 @@ local CX, CY, R = OP.cx, OP.cy, OP.r
 local COULEURS = {"jaune", "bleu", "rouge", "vert"} -- inconnu, ami, hostile, neutre
 local NOMS = {"UNKNOWN", "FRIEND", "HOSTILE", "NEUTRAL"}
 local function est(p, n, dessin) SI(p, n - 0.5, n + 0.5, dessin) end
+-- réponse au mode 4 (Systems/operateurs.lua, iff) : pas de réponse reste gris, ce n'est pas un hostile
+local MODE4 = {{"M4 VALID", "vert", 0.5, 1.5}, {"M4 NO REPLY", "gris", 1.5, 2.5}, {"M4 BAD REPLY", "ambre", 2.5, 3.5}, {"M4 NO KEY", "ambre", 3.5, 4.5}, {"IFF RANGE", "gris", 4.5, 5.5}, {"IFF BLIND SIDE", "gris", 5.5, 6.5}, {"IFF MASKED", "gris", 6.5, 7.5}}
 local function ligne(x, y, l, titre, f, p, coul) TEXTE("gris", x, y, 23, "g", titre) VAL(coul or "blanc", x + l, y, 27, "d", f, p) end
 
 -- zone vue par le radar du sol : quatre bords et le trait depuis l'avion (carre, Systems/operateurs.lua)
@@ -168,6 +170,7 @@ local function pistes_etroites(x, l, y1, y2)
 	est(E.."D", 0, function() TEXTE("gris", x + l / 2, y1 + 82, 24, "m", "NONE") end)
 	SI(E.."D", 0.5, 4.5, function()
 		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, g, y1 + 58, 27, "g", "%.0f", E.."DNUM") TEXTE(c, d, y1 + 58, 22, "d", NOMS[k]) end) end
+		ETAT(d, y1 + 21, 21, "d", E.."DM4", MODE4)
 		VAL("blanc", g + 62, y1 + 58, 23, "g", "%s", E.."DNOM") VAL("blanc", g, y1 + 100, 24, "g", "%03.0f", E.."DBRG") VAL("blanc", m + 10, y1 + 100, 24, "d", "%.1f NM", E.."DDIST") VAL("blanc", d, y1 + 100, 24, "d", "%s", E.."DALT")
 	end)
 	BLOC(x, y2, l, 296, "TRACKS")
@@ -178,6 +181,7 @@ local function pistes_etroites(x, l, y1, y2)
 		SI(p, 0.5, 4.5, function() VAL("blanc", x + 64, q, 21, "d", "%.0f", p.."N") VAL("blanc", x + 74, q, 21, "g", "%s", p.."NOM") VAL("blanc", d, q, 21, "d", "%s", p.."POS") end)
 	end
 end
+local function rond(coul, r) local t = {} for i = 0, 47 do t[#t + 1] = {POL(0, 0, r, i * 7.5)} end POLY(coul, t) end
 -- une image de la boule, demi-largeur l, selon la voie lue dans p
 local function vue(x, y, l, p)
 	local haut = l * 0.75
@@ -192,6 +196,16 @@ local function vue(x, y, l, p)
 			for lum = -3, 3 do local g = lum > 0 and CAMERA_BOULE.gains[v][lum] or 1 c[#c + 1] = {"change_color_when_parameter_equal_to_number", 1, lum, (v == 2 and 0.08 or 1) * g, g, (v == 2 and 0.08 or 1) * g} end
 			poser(e, {x = x, y = y, p = {"TUR_FORCE", "TUR_LUM"}, c = c})
 		end) end
+		-- le soleil, trop fort pour l'écran : disque opaque par-dessus (Systems/boule.lua)
+		FENETRE(BORDS(x - l, y - haut, 2 * l, 2 * haut), function()
+			local q, fin = l / OP.image.l, v == 2 and "_v" or ""
+			for n, r in ipairs(OP.soleil) do est("MB_SOLEIL", n, function()
+				REPERE(x, y, {dx = {"MB_SOLEIL_X", q}, dy = {"MB_SOLEIL_Y", q}}, function()
+					for k = 3, 1, -1 do rond("halo"..fin, r * q * (1 + 0.1 * k)) end
+					rond("eclat"..fin, r * q)
+				end)
+			end) end
+		end)
 	end) end
 end
 -- laser sous la croix : rouge quand il éclaire vraiment
@@ -385,13 +399,17 @@ local function piste()
 	BLOC(X, 64, L, 254, "SELECTED TRACK")
 	est(E.."D", 0, function() TEXTE("gris", X + L / 2, 200, 30, "m", "NO TRACK SELECTED") end)
 	SI(E.."D", 0.5, 4.5, function()
-		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, X + 14, 126, 34, "g", "TRK %.0f", E.."DNUM") TEXTE(c, X + L - 14, 126, 30, "d", NOMS[k]) end) end
-		VAL("blanc", X + 184, 126, 24, "g", "%s", E.."DNOM")
+		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, X + 14, 121, 32, "g", "TRK %.0f", E.."DNUM") TEXTE(c, X + L - 14, 121, 28, "d", NOMS[k]) end) end
+		VAL("blanc", X + 184, 121, 24, "g", "%s", E.."DNOM")
 		local a, b = X + 14, X + 272
-		ligne(a, 168, 226, "BEARING", "%03.0f", E.."DBRG") ligne(b, 168, 230, "RANGE", "%.1f NM", E.."DDIST")
-		ligne(a, 206, 226, "COURSE", "%03.0f", E.."DRTE") ligne(b, 206, 230, "SPEED", "%.0f KT", E.."DVIT")
-		ligne(a, 244, 226, "LEVEL", "%s", E.."DALT") TEXTE("gris", b, 244, 23, "g", "AGE") VALC({{"vert", -1, 15}, {"ambre", 15, 1e6}}, b + 230, 244, 27, "d", "%.0f S", E.."DAGE")
-		ligne(a, 284, L - 28, "SOURCE", "%s", E.."DSRC")
+		ligne(a, 153, 226, "BEARING", "%03.0f", E.."DBRG") ligne(b, 153, 230, "RANGE", "%.1f NM", E.."DDIST")
+		ligne(a, 182, 226, "COURSE", "%03.0f", E.."DRTE") ligne(b, 182, 230, "SPEED", "%.0f KT", E.."DVIT")
+		ligne(a, 211, 226, "LEVEL", "%s", E.."DALT") TEXTE("gris", b, 211, 23, "g", "AGE") VALC({{"vert", -1, 15}, {"ambre", 15, 1e6}}, b + 230, 211, 27, "d", "%.0f S", E.."DAGE")
+		ligne(a, 240, L - 28, "SOURCE", "%s", E.."DSRC")
+		-- IFF : codes répondus, puis mode 4 et d'où vient la réponse
+		TEXTE("gris", a, 271, 23, "g", "IFF") VAL("blanc", X + L - 14, 271, 24, "d", "%s", E.."DIFF")
+		ETAT(a, 300, 25, "g", E.."DM4", MODE4)
+		ETAT(X + L - 14, 300, 21, "d", E.."DVIA", {{"BY GAME: SIDE ONLY", "gris", 0.5, 1.5}, {"BY SRS", "vert", 1.5, 2.5}, {"BY GLOBALEYE", "vert", 2.5, 3.5}, {"BY MISSION", "vert", 3.5, 4.5}})
 	end)
 end
 local Y, H = 326, 440

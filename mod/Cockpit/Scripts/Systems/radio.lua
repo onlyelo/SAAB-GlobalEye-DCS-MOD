@@ -1,9 +1,11 @@
 -- Système RADIO : afficheurs de fréquences, vraies radios du jeu (COM 1 et COM 2, dossier Radios/), NAV, transpondeur, panneaux audio et appels.
 -- Afficheur : touches COM/COM2/NAV/NAV2/ATC/ATC2 = page ; la même touche une 2e fois = émission sur cette radio, ou transpondeur en service.
 --   Molette = valeur en attente (vite : par MHz). Appui court = échange. Appui long = canaux de la mission (COM), réglage automatique (NAV), IDENT (ATC).
+--   ATC2 = page IFF militaire : la même touche passe à la ligne suivante, la molette prépare, l'appui valide (Systems/transpondeur.lua). ACARS : page COM / NAV, puis page XPDR / IFF, puis la carte.
 -- Panneau audio : 01 à 12 écoute, 13 haut-parleur, 14 micro du masque, 15 à 21 émission (une seule par côté).
 -- Alternat du volant : tenu = voix entre joueurs ; coup bref = menu radio du jeu.
 -- Publie, k = 1 ou 2 et c = G ou D : RADIOk_ACTIVE, _ATTENTE (MHz), _EMISSION, _MARCHE, _VOLUME, _CANAL (0 = aucun), _PAROLE ; NAVk_ACTIVE, _ATTENTE, _MANUEL ;
+--   XPDR_* : Systems/transpondeur.lua ; MB_SRS_* : ce que ce joueur entend et où il parle, pour SRS (mod/SRS/autoload.lua) ;
 --   ATCk_ACTIF, _ATTENTE, ATC_CHOIX, ATC_CODE, ATC_MODE (0 veille, 1 XPDR, 2 ALT, 3 TA, 4 TA/RA), ATC_IDENT ; RADIO_c_PAGE (1 à 6), EMIS_c (1 à 7, rang des touches 15 à 21), EMIS_c_COM ;
 --   ECOUTE_c_<nom>, HP_c, MASQUE_c, VOLUME_SATCOM, VOLUME_CABINE, APPEL_COMPTE, APPEL_POSTE.
 SYSTEME = "RADIO"
@@ -30,8 +32,9 @@ end
 local com, nav = {}, {{act = 110300, att = 109300}, {act = 110300, att = 111300}} -- kHz
 for i, r in ipairs(RADIOS) do com[i] = {act = r.act, att = r.att, canaux = r.canaux, canal = 0} end
 local atc = {{act = 1024, att = 3584}, {act = 1024, att = 3584}} -- codes 2000 et 7000, en base 10
+local xpdr = dofile(LockOn_Options.script_path.."Systems/transpondeur.lua")
 local secours = nil -- fréquences d'avant l'appui sur RADIO SECOURS
-local choix_atc, ident = 1, 0
+local ident = 0
 local function octal(c) return math.floor(c / 512) * 1000 + math.floor(c / 64) % 8 * 100 + math.floor(c / 8) % 8 * 10 + c % 8 end
 local function montrer()
 	for i = 1, 2 do
@@ -80,6 +83,7 @@ end
 local function molette(c, n)
 	local p = page[c]
 	local k = (p - 1) % 2 + 1
+	if p == 6 then return xpdr.tourner(n, atc[1]) end
 	if p <= 2 then
 		local r = com[k]
 		if r.canal > 0 then r.canal = (r.canal - 1 + (n > 0 and 1 or -1)) % #r.canaux + 1 r.att = r.canaux[r.canal]
@@ -90,6 +94,7 @@ end
 local function echanger(c)
 	local p = page[c]
 	local k = (p - 1) % 2 + 1
+	if p == 6 then return xpdr.valider(atc[1]) end
 	local r = (p <= 2 and com or p <= 4 and nav or atc)[k]
 	if p == 3 or p == 4 then
 		if r.manuel then r.act, r.att = r.att, r.act else r.manuel, r.act = true, r.att end
@@ -103,7 +108,7 @@ local function appui_long(c)
 		com[k].canal = com[k].canal > 0 and 0 or 1
 		if com[k].canal > 0 then com[k].att = com[k].canaux[1] end
 	elseif p <= 4 then nav[k].manuel = false
-	elseif k == choix_atc then ident = 18 end -- secondes
+	else ident = 18 end -- secondes
 end
 
 -- ---------------------------------------------------------------- appels cabine et mission
@@ -124,7 +129,7 @@ function sur_commande(nom, v)
 	elseif c and PAGES[suite] and v > 0.5 then
 		if page[c] ~= PAGES[suite] then page[c] = PAGES[suite]
 		elseif page[c] <= 2 then choisir_emission(c, page[c] == 1 and 1 or 4)
-		elseif page[c] >= 5 then choix_atc = page[c] - 4 end
+		elseif page[c] == 6 then xpdr.suivant() end
 	elseif a and v > 0.5 then
 		rang = tonumber(rang)
 		if rang <= 12 then ecoute[a][ECOUTES[rang]] = not ecoute[a][ECOUTES[rang]]
@@ -136,7 +141,7 @@ function sur_commande(nom, v)
 		elseif secours then com[1].act, com[2].act, secours = secours[1], secours[2], nil end
 	elseif nom == "APPEL_CABINE" and v > 0.5 then appeler("CABINE")
 	elseif nom == "APPEL_MISSION" and v > 0.5 then appeler("MISSION") du_poste = true
-	elseif nom == "ACARS" and v > 0.5 then P.PAGE_BAS:set(P.PAGE_BAS:get() == 14 and 0 or 14) end -- page COM / NAV de l'écran du bas
+	elseif nom == "ACARS" and v > 0.5 then P.PAGE_BAS:set(({[14] = 27, [27] = 0})[P.PAGE_BAS:get()] or 14) end -- pages COM / NAV puis XPDR / IFF de l'écran du bas
 	montrer() panneaux()
 end
 
@@ -225,6 +230,29 @@ local function alternat(dt)
 	return parole and parole.k or 0
 end
 
+-- Pour SRS (mod/SRS/autoload.lua), propre à chaque joueur : radio où il parle (0 interphone, 1 COM 1, 2 COM 2, -1 aucune), alternat, volumes.
+-- Devant : panneau audio et alternat du volant. Derrière : console du poste ; elle n'a pas d'alternat, chacun garde sa touche de SRS.
+local function pour_srs(parle)
+	local place = get_player_crew_index and get_player_crew_index() or 0
+	local choix, ptt, v0, v = 0, 0, 1, {0, 0}
+	if place >= 2 and place <= 6 then
+		local O, C = "OPS"..(place - 1).."_", "CDE_OP"..(place - 1).."_"
+		v0 = P[C.."INT_VOL"]:get()
+		if P["ALIM_OP"..(place - 1)]:get() > 0.5 and P[C.."AUD_VEILLE"]:get() < 0.5 then
+			for i, n in ipairs({"VHF1", "UHF1"}) do v[i] = P[C.."AUD_"..n]:get() > 0.5 and P[C.."RAD_VOL"]:get() * P[C.."AUD_VOL"]:get() or 0 end
+			if P[C.."AUD_EMISSION"]:get() > 0.5 then choix = ({[1] = 1, [4] = 2})[P[O.."EMIS"]:get()] or -1 end
+		end
+	else
+		local c = cote_joueur()
+		local e = P["EMIS_"..c]:get()
+		for i = 1, 2 do v[i] = P["ECOUTE_"..c.."_COM"..i]:get() > 0.5 and P["RADIO"..i.."_VOLUME"]:get() or 0 end
+		if e ~= 7 then choix = P["EMIS_"..c.."_COM"]:get() if choix < 1 then choix = -1 end end -- 7 : cabine
+		ptt = (parle > 0 or e == 7 and jeu.appuye) and 1 or 0
+	end
+	publier("MB_SRS_CHOIX", choix) publier("MB_SRS_PTT", ptt) publier("MB_SRS_V0", v0) publier("MB_SRS_V1", v[1]) publier("MB_SRS_V2", v[2])
+	publier("MB_SRS_PRET", 1)
+end
+
 function sur_temps(dt)
 	for _, c in ipairs(COTES) do if tenu[c] then
 		tenu[c] = tenu[c] + dt
@@ -234,10 +262,18 @@ function sur_temps(dt)
 		publier("RADIO"..i.."_MARCHE", P[r.barre]:get() > 0.5 and 1 or 0)
 		publier("RADIO"..i.."_VOLUME", lire("RADIO_"..COTES[i].."_VOL")) -- molette de gauche : COM 1, de droite : COM 2
 	end
+	local voulue = P.NAV1_DEMANDE:get() -- ILS choisi au FMS (MHz) ; -1 : rend le réglage automatique
+	if voulue ~= 0 then
+		if voulue > 0 then if nav[1].manuel then nav[1].att = nav[1].act end nav[1].act = math.floor(voulue * 1000 + 0.5) end
+		nav[1].manuel = voulue > 0
+		P.NAV1_DEMANDE:set(0) montrer()
+	end
 	local mode = math.floor(lire("TCAS") * 10 + 0.5)
 	local sous_tension = P.ALIM_BARRE_SEC:get() > 0.5
 	ident = math.max(0, ident - dt)
-	publier("ATC_CHOIX", choix_atc) publier("ATC_CODE", octal(atc[choix_atc].act)) publier("ATC_MODE", sous_tension and mode or 0) publier("ATC_IDENT", ident > 0 and sous_tension and mode > 0 and 1 or 0)
+	if xpdr.ordres() then ident = 18 end
+	xpdr.maj(dt, sous_tension, mode, ident > 0, atc[1])
+	publier("ATC_CHOIX", 1) publier("ATC_CODE", P.XPDR_URG:get() > 0.5 and 7700 or octal(atc[1].act)) publier("ATC_MODE", sous_tension and mode or 0) publier("ATC_IDENT", P.XPDR_ETAT:get() == 2 and 1 or 0)
 	publier("VOLUME_SATCOM", sous_tension and lire("SATCOM_VOL") or 0) publier("VOLUME_CABINE", sous_tension and lire("CABINE_VOL") or 0)
 	-- un opérateur appelle : même voyant et même carillon que l'appel vers la mission
 	for i = 1, 5 do
@@ -258,7 +294,7 @@ montrer()
 
 -- Aux places invitées sur_temps ne tourne pas, mais chaque joueur a ses propres radios : elles suivent les valeurs partagées.
 local depart_commun, maj_commun = post_initialize, update
-local carillon, entendu
+local carillon, entendu, alerte_vue
 function post_initialize()
 	lire_mission()
 	depart_commun()
@@ -271,6 +307,11 @@ function update()
 	local k = alternat(0.05)
 	if not invite then for i = 1, 2 do publier("RADIO"..i.."_PAROLE", k == i and 1 or 0) end end
 	radios_du_jeu(invite)
+	pour_srs(k)
+	-- mode 4 pas prêt : un carillon, à toutes les places
+	local a = P.XPDR_ALERTE:get()
+	if alerte_vue and a == 1 and alerte_vue ~= 1 and carillon then essayer("carillon", function() carillon:play_once() end) end
+	alerte_vue = a
 	local n = P.APPEL_COMPTE:get()
 	if entendu and n > entendu and carillon and P.ALIM_BARRE_SEC:get() > 0.5 and P.VOLUME_CABINE:get() > 0.02 then essayer("volume du carillon", function() carillon:update(nil, P.VOLUME_CABINE:get(), nil) end) essayer("carillon", function() carillon:play_once() end) end
 	entendu = n

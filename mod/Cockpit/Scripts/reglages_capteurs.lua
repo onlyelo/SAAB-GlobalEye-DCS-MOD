@@ -21,7 +21,8 @@ RADAR_PRINCIPAL = {portee = 550000, mort = 15, tour = {4, 6, 5}}	-- mort : demi-
 RADAR_VENTRAL = {portee = 370000, tour = 3}
 TRIANGULATION = {pas = 3, ouverture = 2, erreur = 0.35, portee = 450000}	-- navires et radars au sol situés à l'écoute : secondes entre deux relevés, degrés à parcourir, erreur admise (degrés), mètres
 RELIEF_MAX = 250000		-- au-delà (mètres), seul l'horizon radar compte : le calcul du relief coûte cher
-IFF = {portee = 460000, cycle = 8}
+IFF = {portee = 460000, cycle = 8, ecart = 3000,	-- cycle : secondes entre deux interrogations automatiques d'une piste ; ecart : mètres admis entre la piste et l'avion qui répond
+	silences = 3, secteur = 30}	-- un ami qui se tait autant de fois de suite redevient inconnu ; demi-largeur (degrés) d'une interrogation de secteur
 -- Ce que renvoie une cible (surface équivalente radar, m²) : la portée varie comme sa racine quatrième. Ordres de grandeur, par début de nom.
 SURFACES = {reference = 5, portee = 420000,	-- une cible de 5 m² est vue une fois sur deux à cette distance, presque toujours aux trois quarts
 	{0.02, "F-22", "F-35", "F-117", "B-2", "Su-57", "J-20"}, {0.3, "MQ-", "RQ-", "WingLoong", "Shahed", "Orlan"}, {1, "Rafale", "Typhoon", "JAS39", "JF-17", "F-16", "F/A-18E", "FA-18E", "B-1", "L-39", "C-101", "MB-339", "Hawk", "F-5"},
@@ -29,7 +30,7 @@ SURFACES = {reference = 5, portee = 420000,	-- une cible de 5 m² est vue une fo
 	{60, "KC", "C-", "An-", "IL-", "Tu-", "B-52", "E-3", "E-2", "A-50", "S-3", "P-3", "Yak-40", "Boeing", "Airbus", "A330", "A320", "A380", "B7"}}
 DOPPLER = {hauteur = 2000, vitesse = 28, reste = 0.05}	-- avion bas sur le relief ou l'eau qui nous présente le flanc : son écho se confond avec le sol. Vitesse d'approche (m/s) sous laquelle ça arrive, chance qui lui reste
 LASER = {portee = 20 * 1852}	-- désignateur de la boule : portée en mètres (estimation)
-PASSERELLE = {marche = true, port_laser = 10317, port = 10318, groupe = 400}	-- véhicules et navires de la mission (outils/passerelle) ; groupe : véhicules à moins de tant de mètres = une seule piste
+PASSERELLE = {marche = true, port_laser = 10317, port = 10318, port_iff = 10320, groupe = 400}	-- véhicules, navires et réponses IFF de la mission (outils/passerelle) ; groupe : véhicules à moins de tant de mètres = une seule piste
 RADAR_SOL = {arret = 120000, mobile = 300000, vitesse = 1.5, pistes = 14}	-- radar ventral sur le sol : portée (m) d'un véhicule arrêté, en mouvement, vitesse (m/s) qui les sépare, pistes au plus
 OUBLI = {40, 120, 120}	-- secondes sans détection avant d'effacer une piste : avion, navire, sol
 TOURELLE = {haut = 20, bas = -90, champ_max = 60, champ_min = 0.8, champ_depart = 40, cran = 1.25, zoom = 1.2, allure = 0.9, vitesse = 60, portee_sol = 120000, portee_identification = 60000,

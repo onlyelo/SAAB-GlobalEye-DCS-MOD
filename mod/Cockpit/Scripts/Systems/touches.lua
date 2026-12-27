@@ -187,6 +187,8 @@ function sur_temps()
 end
 
 dofile(LockOn_Options.script_path.."Systems/commun.lua")
+-- transpondeur (Systems/transpondeur.lua), place 1 : IDENT, mode 4 ON / HOLD, détresse, page XPDR / IFF
+for k, n in ipairs({"IDENT", "M4", "URGENCE", "PAGE"}) do if device_commands["T_XPDR_"..n] then APPUIS["T_XPDR_"..n] = function() h("NB_XPDR_DEMANDE"):set(k) end end end
 for _, l in ipairs({ORDRES, APPUIS}) do
 	for nom in pairs(l) do numeros[device_commands[nom]] = nom GetSelf():listen_command(device_commands[nom]) end
 end

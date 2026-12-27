@@ -13,6 +13,8 @@ Valeurs publiées par `Systems/mission.lua` avec `get_param_handle`, 5 fois par 
 | `PST<k>_AGE` | secondes depuis la dernière détection |
 | `PST<k>_SRC` | 1 radar principal, 2 radar ventral, 4 écoute, 8 liaison 16, 16 caméra (somme) |
 | `PST<k>_NOM` | texte court : type si identifié, sinon la classe : « UNK » (avion), « SHIP », « VEHICLE », « 6 VEHICLES » (jamais un texte tout en chiffres) |
+| `PST<k>_IFF` | réponse IFF : état + 10 x mode C + 100 x mode 4 + 1000 x source. État : 0 pas interrogée, 1 interrogée, 2 trop loin, 3 angle mort du radar, 4 masquée par le relief, 5 IDENT. Mode C : 0 inconnu, 1 pas de réponse, 2 répond. Mode 4 : 0 inconnu, 1 valide, 2 pas de réponse, 3 mauvaise réponse, 4 notre clé manque. Source : 1 jeu (camp seulement), 2 SRS, 3 GlobalEye, 4 nom de mission |
+| `PST<k>_M12`, `PST<k>_M3` | mode 1 x 10000 + mode 2, et mode 3 ; pour chaque mode : 0 inconnu, 1 pas de réponse, sinon code + 2 |
 | `PST<k>_IDENT` | 0 classe seulement, 1 type supposé d'après son radar (l'écran ajoute « ? »), 2 type certain (caméra ou Liaison 16) |
 
 ## Écoute radar, k = 1 à 12
@@ -30,7 +32,7 @@ Publié : `TUR_AZ`, `TUR_SITE` (degrés, + à droite et vers le haut), `TUR_CHAM
 `ORD_TUR_SUIVI` (poste dont la caméra suit la désignation radar, 0 = aucun), `ORD_TUR_LARGE` (largeur de sol voulue en mètres, 0 = champ réglé à la main), `ORD_TUR_MAIN` (1 = caméra en main : le curseur du radar suit la caméra ; propre à OPERATEURS),
 `ORD_CAM` (poste qui tient la caméra, 0 = libre), `OPSi_ATT` (rang du poste i dans l'attente, 0 = ne la demande pas) : propres à OPERATEURS, seul le poste qui la tient écrit les ordres `ORD_TUR_*`,
 `ORD_LAS_ARME` (0 sécurité, 1 armé), `ORD_LAS_TIR` (tir demandé), `ORD_LAS_CODE` (1111 à 1788) ; réponse de MISSION : `LAS_ETAT` (sens des valeurs : commentaire au-dessus de `laser` dans `Systems/mission.lua`). La tache est posée par la passerelle (`passerelle.eclairer`, UDP 127.0.0.1:10317),
-`ORD_IFF` (compteur : interroger la piste `ORD_IFF_PISTE`), `ORD_ID_PISTE` + `ORD_ID` (compteur `ORD_ID_N` : classer une piste à la main),
+`ORD_IFF` (compteur : interroger la piste `ORD_IFF_PISTE`), `ORD_IFF_SECT` (compteur : interroger tout ce qui est à `ORD_IFF_DEMI` degrés du relèvement vrai `ORD_IFF_AZ` ; réponse `IFF_S_REP` compteur, `IFF_S_N` pistes ou -1 radar coupé, `IFF_S_AMIS`), `ORD_IFF_COUPE` (1 : plus de cycle automatique), `ORD_ID_PISTE` + `ORD_ID` (compteur `ORD_ID_N` : classer une piste à la main),
 `ORD_RADAR_MODE` (1 air, 2 mer, 3 mixte),
 `ORD_SOL` (compteur : prendre une image radar du sol centrée sur `ORD_SOL_PX`, `ORD_SOL_PY`, mètres vers l'est et le nord vrais depuis l'avion, de largeur n° `ORD_SOL_L` dans `RADAR_IMAGE.largeurs`).
 `ORD_SOL_MODE` (1 RBM, 2 GMT, 3 HRM), `ORD_SOL_P` (n° de portée), `ORD_SOL_AXE` (1 devant, 2 gauche, 3 droite), `ORD_SOL_W` (1 à 3, largeur du balayage), `ORD_SOL_AZ` (son milieu, degrés depuis l'axe), `SOL_PATCH` (0 éventail, 1 image carrée), `ORD_SOL_ORI` (1 nez en haut, 2 côté en haut), `ORD_SOL_FRZ` (1 = gelé) : écrits par OPERATEURS.
@@ -42,6 +44,13 @@ Une seule image pour tout l'avion. Publié par MISSION à la prise de vue : `SOL
 `PST_MX`, `PST_MZ` : place de l'avion quand les pistes ont été écrites ; chaque écran recalcule entre deux relevés.
 Par place, jamais partagés : `EOP_SOLPX`, `EOP_SOLPZ`, `EOP_SOLPCAP` (avion au départ du passage), `EOP_SOLPOSE` (1 quand ils valent), `EOP_SOLK` (rang de l'arc de balayage).
 Chaque place calcule ensuite le terrain chez elle (`EOP_SOL<ligne>` éventail, `EOP_SOI<ligne>` image, jamais partagés).
+
+## Transpondeur et IFF
+- Notre transpondeur : `Systems/transpondeur.lua` (paramètres `XPDR_*`, liste en tête du fichier). `mod/SRS/autoload.lua` le donne à SRS avec COM 1, COM 2 et l'interphone.
+- Réponse des autres : `outils/passerelle/GlobalEyeIFF.lua` (posé avec la passerelle) envoie au poste `GIF1|envoi|partie|parties|id,x,z,altitude,ami,source,état,m1,m2,m3,m4,mc;...` ; le poste envoie `GIX1|état|m1|m2|m3|m4|mc` (port 10320).
+- Ami = mode 4 valide (ou Liaison 16). Pas de réponse = inconnu, jamais hostile. Trois silences de suite : un ami redevient inconnu.
+- Sans code connu (avions de l'ordinateur, joueurs sans SRS), le jeu ne donne que le camp : la fiche écrit « BY GAME: SIDE ONLY ». Codes d'un avion de mission : les mettre dans le nom de l'unité, écriture de LotATC, `Viper @IFF:(12)[7384]7512FR`.
+- Essai : `luae outils/essai_iff.lua`.
 
 ## Passerelle : véhicules et navires de la mission
 Le poste n'a pas accès aux objets du jeu. `outils/passerelle/GlobalEyePasserelle.lua`, posé dans `Saved Games\DCS\Scripts\Hooks` par `node outils/installer_passerelle.mjs` (l'enlever : `... retirer`), les envoie une fois par seconde à ce PC seulement (UDP 127.0.0.1:10318).

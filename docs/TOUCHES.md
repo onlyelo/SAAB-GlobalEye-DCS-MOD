@@ -91,7 +91,7 @@ Taper le nom avec les touches du clavier du poste (souris), puis presser une tou
 | EXEC | Aller droit au point (ajouté à la route s'il est nouveau) |
 | LEGS | L'ajouter à la fin de la route |
 | VNAV | Altitude du point actif, en pieds (taper `8000` avant) |
-| DEP/ARR | Approche ILS du terrain saisi, ou de la piste la plus proche si rien n'est saisi |
+| DEP/ARR | Liste des terrains, puis EXEC (pistes), puis EXEC (ILS réglé tout seul). Suivre ensuite « WHAT TO DO NOW » : NAV, puis APPR. NAV DATA dans cette liste : stations TACAN ; EXEC règle, EXEC encore va droit dessus. Raccourcis : KUTAISI puis DEP/ARR, 53X puis EXEC |
 | NAVDATA | Terrain le plus proche ; rappuyer = le suivant |
 | `DEL` puis EXEC | Supprimer le point actif |
 | CLR | Effacer |

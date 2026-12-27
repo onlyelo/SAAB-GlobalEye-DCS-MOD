@@ -47,5 +47,5 @@ def zones(col, oeil):
     faits = []
     for c, m, h, l in ZONES:
         e = bpy.data.objects.new('PTR_TAB_' + c, None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
-        e.matrix_world = Matrix.Translation(-Vector(oeil)) @ m @ Matrix.Diagonal((h * 1.8, l * 1.8, 0.02, 1)); faits.append(e)
+        e.matrix_world = Matrix.Translation(-Vector(oeil)) @ m @ Matrix.Diagonal((h * 0.9, l * 0.9, 0.01, 1)); faits.append(e)
     return faits

@@ -40,7 +40,7 @@ local function court(n) n = texte(n):gsub("(%w)_.*$", "%1"):gsub("%s*[#*].*$", "
 
 -- ---------------------------------------------------------------- pistes et émetteurs reçus des capteurs
 local pistes, emetteurs, cap_vrai, ecart = {}, {}, 0, 0
-local CHAMPS = {"NUM", "IDENT", "CAT", "X", "Y", "ALT", "VIT", "RTE", "AGE", "SRC"}
+local CHAMPS = {"NUM", "IDENT", "CAT", "X", "Y", "ALT", "VIT", "RTE", "AGE", "SRC", "IFF", "M12", "M3"}
 -- Les capteurs ne parlent que cinq fois par seconde : entre deux, on tient compte du chemin fait par l'avion (mètres, est et nord vrais) et de son cap.
 local capteurs = get_base_data and get_base_data()
 local fait_e, fait_n = 0, 0
@@ -144,7 +144,7 @@ local function interroger(i)
 	local p = piste_choisie(i)
 	if not p then return end
 	h("ORD_IFF_PISTE"):set(p.NUM) monter("ORD_IFF")
-	dire(i, "IFF SENT TO TRK "..p.NUM)
+	dire(i, lire_param("CDE_RADAR_MISSION") < 0.5 and "MAIN RADAR OFF - NO IFF" or "IFF SENT TO TRK "..p.NUM)
 end
 -- Une caméra pour cinq postes. ORD_CAM : le poste qui l'a (0 : personne) ; OPSi_ATT : rang dans l'attente (0 : ne la demande pas) ; OPSi_VUE : son image à côté du radar, permise à tous.
 -- Touche CAM : libre, je la prends ; à moi, je la rends (au premier qui attend) ; prise, je la demande (voyant orange), puis deux appuis rapprochés la prennent de force.
@@ -632,9 +632,26 @@ local function valider_saisie(i)
 	end end
 	viser_point(i, p.x, p.z, "CAMERA TO POINT - 9 MARKS MAX")
 end
+-- toutes les pistes d'un secteur : autour du curseur s'il est montré, sinon de la piste choisie, sinon du côté regardé, sinon partout
+local iff_poste, iff_rep = nil, nil -- poste qui attend le compte rendu
+local function interroger_secteur(i)
+	local az, demi, p = cap_vrai, 180, trouver(lire_param("OPS"..i.."_SEL"))
+	if lire_param("OPS"..i.."_CUR") > 0.5 and page[i] ~= 3 and page[i] ~= 4 then
+		local e, n = vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY"))
+		az, demi = math.deg(math.atan2(e, n)), OP.secteur_iff
+	elseif p then az, demi = p.rel + cap_vrai, OP.secteur_iff
+	elseif lire_param("OPS"..i.."_DCLT") > 0 then az, demi = cap_vrai + (lire_param("OPS"..i.."_DCLT") == 1 and -90 or 90), 90 end
+	iff_poste, iff_rep = i, lire_param("IFF_S_REP")
+	h("ORD_IFF_AZ"):set(az % 360) h("ORD_IFF_DEMI"):set(demi) monter("ORD_IFF_SECT")
+	dire(i, demi == 180 and "IFF SENT ALL AROUND" or string.format("IFF SECTOR %03d +/-%d", cap360(az + ecart), demi))
+end
+local function iff_automatique(i)
+	h("ORD_IFF_COUPE"):set(1 - lire_param("ORD_IFF_COUPE"))
+	dire(i, lire_param("ORD_IFF_COUPE") > 0.5 and "IFF ON REQUEST ONLY" or "IFF AUTOMATIC")
+end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
 local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander,
-	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque}
+	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique}
 -- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
 local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
@@ -730,6 +747,11 @@ function sur_temps(dt)
 	local heure = (get_absolute_model_time() / 3600) % 24
 	local jour = heure > 6.5 and heure < 20
 	local courant = math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5
+	if iff_poste and lire_param("IFF_S_REP") ~= iff_rep then
+		local n = lire_param("IFF_S_N")
+		dire(iff_poste, n < 0 and "MAIN RADAR OFF - NO IFF" or string.format("IFF: %d ASKED, %d MODE 4 VALID", n, lire_param("IFF_S_AMIS")))
+		iff_poste = nil
+	end
 	h("LUM_CABINE"):set(courant and (jour and 1 or 0.12) or 0) -- plafonnier de la salle de mission, baissé la nuit
 	local az, site = 0, 0
 	for i = 1, 5 do
@@ -977,6 +999,16 @@ local function situer()
 	if m < 1 then x, y = x * m, y * m end -- hors de l'image : ramené au bord
 	mettre("EOP_SOLX", x) mettre("EOP_SOLY", y) mettre("EOP_SOLN", -math.rad(cap_vrai - haut_image()))
 end
+-- réponse IFF d'une piste (nombres publiés par Systems/mission.lua) : texte des modes, mode 4 (0 rien, 1 valide, 2 pas de réponse, 3 mauvaise réponse, 4 notre clé manque, 5 trop loin, 6 angle mort, 7 masquée), source
+local function iff(p)
+	local etat, mc, m4, via = p.IFF % 10, math.floor(p.IFF / 10) % 10, math.floor(p.IFF / 100) % 10, math.floor(p.IFF / 1000)
+	if etat == 0 then return "NOT ASKED YET", 0, 0 end
+	if etat >= 2 and etat <= 4 then m4 = etat + 3 end
+	local function mode(n, f) return n == 0 and "?" or n == 1 and "--" or string.format(f, n - 2) end
+	local m1, m2, m3 = math.floor(p.M12 / 10000), p.M12 % 10000, p.M3
+	if m1 + m2 + m3 + mc == 0 then return via == 1 and "MODES 1 2 3 C UNKNOWN" or "NO DATA", m4, via end
+	return string.format("1:%s 2:%s 3:%s C:%s%s", mode(m1, "%02d"), mode(m2, "%04d"), mode(m3, "%04d"), ({[0] = "?", "--", "ON"})[mc], m3 == 7702 and " EMER" or etat == 5 and " IDENT" or ""), m4, via
+end
 local function ecran(i)
 	local E, O = "EOP"..i.."_", "OPS"..i.."_"
 	local avant = i == 6 -- répétiteur des pilotes : suit la portée de leur carte et montre la piste hostile la plus proche, sinon la plus proche
@@ -1078,6 +1110,8 @@ local function ecran(i)
 	if p then
 		mettre(E.."DNUM", p.NUM) mettre(E.."DNOM", p.nom) mettre(E.."DBRG", cap360(p.rel + cap_vrai + ecart)) mettre(E.."DDIST", p.dist) mettre(E.."DALT", altitude(p))
 		mettre(E.."DVIT", p.VIT) mettre(E.."DRTE", cap360(p.RTE + ecart)) mettre(E.."DAGE", math.floor(p.AGE)) mettre(E.."DSRC", source(p.SRC))
+		local modes, m4, via = iff(p)
+		mettre(E.."DIFF", modes) mettre(E.."DM4", m4) mettre(E.."DVIA", via)
 	end
 	-- liste : pistes de la page, ou émetteurs ; elle défile avec le choix
 	local l, cle, choix = pg == 3 and emetteurs or montrees, pg == 3 and "k" or "NUM", pg == 3 and lire_param(O.."EMET") or sel
@@ -1143,7 +1177,7 @@ end
 -- valeurs de départ, avant le premier dessin
 for i = 1, 6 do
 	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, ATT = 0, VUE = 0, EMET = 0, MENU = 3, ACTION = 1, SOL = 0, CUR = 0, CX = 0, CY = -60, RADIO = 1, EMIS = 1, DCLT = 0, ORI = 1, FOND = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
-	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "AVEC", "CURT", "ZT", "ZC"}) do mettre("EOP"..i.."_"..k, "---") end
+	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "DIFF", "AVEC", "CURT", "ZT", "ZC"}) do mettre("EOP"..i.."_"..k, "---") end
 	mettre("EOP"..i.."_CHRONO", "00:00:00") mettre("EOP"..i.."_CAMT", "CAM: FREE")
 	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
 end
@@ -1158,7 +1192,7 @@ local heure = (get_absolute_model_time() / 3600) % 24
 local nuit = heure >= 21 or heure < 5 -- départ de nuit : voie verte amplifiée d'office
 h("TUR_VOIE"):set(nuit and 2 or 1) h("TUR_PIP"):set(0) h("TUR_PETIT"):set(0) h("TUR_FORCE"):set(1)
 h("TUR_CONTRASTE"):set(nuit and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) h("TUR_LUM"):set(nuit and 3 or 0)
-for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_ZOOMER", "ORD_TUR_PISTE", "ORD_TUR_POINT", "ORD_TUR_PX", "ORD_TUR_PY", "ORD_TUR_VERROU", "ORD_CAM", "ORD_TUR_SUIVI", "ORD_TUR_MAIN", "ORD_TUR_LARGE", "ORD_SOL", "ORD_SOL_PX", "ORD_SOL_PY", "ORD_IFF", "ORD_IFF_PISTE", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
+for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_ZOOMER", "ORD_TUR_PISTE", "ORD_TUR_POINT", "ORD_TUR_PX", "ORD_TUR_PY", "ORD_TUR_VERROU", "ORD_CAM", "ORD_TUR_SUIVI", "ORD_TUR_MAIN", "ORD_TUR_LARGE", "ORD_SOL", "ORD_SOL_PX", "ORD_SOL_PY", "ORD_IFF", "ORD_IFF_PISTE", "ORD_IFF_SECT", "ORD_IFF_AZ", "ORD_IFF_DEMI", "ORD_IFF_COUPE", "IFF_S_REP", "IFF_S_N", "IFF_S_AMIS", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
 
 function apres_depart() for i = 1, 5 do geste("OP"..i.."_RAD_DATA", 1) end end -- molette sur les pistes dès le départ
 dofile(LockOn_Options.script_path.."Systems/commun.lua")

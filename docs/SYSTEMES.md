@@ -308,7 +308,8 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - Radar météo : mode, site et gain affichés, aucun écho dessiné.
 - Tourelle : horizon penché en virage vers l'avant, pas d'infrarouge. Audio des opérateurs : affiché, sans son. 28 symboles au plus par écran.
 - Radios : COM 1 et COM 2 reliées à DCS (`Radios/`, classe `avDefaultLuaRadio`, réglées par `Systems/radio.lua`). Le menu de la tour s'ouvre en jeu ; voix entre joueurs jamais essayée. En cas de plantage au chargement : `RADIOS_DU_JEU = false` dans `Radios/reglages_radio.lua`.
-- VHF 3, HF, SATCOM, DME, MKR, ADF, haut-parleur, masque, transpondeur : choix publiés et affichés, sans effet dans DCS.
+- VHF 3, HF, SATCOM, DME, MKR, ADF, haut-parleur, masque : choix publiés et affichés, sans effet dans DCS.
+- Transpondeur et IFF : pas encore essayés en jeu. DCS n'a pas de transpondeur : les autres voient le nôtre par SRS (et LotATC) ; nous voyons le leur si le serveur du jeu a notre fichier et le fichier de clients de SRS (`docs/CONTRAT_CAPTEURS.md`).
 - Laser et passerelle : essayés en solo seulement. Page TERRAIN : hauteur seulement, pas de carte du relief.
 - Boutons « ALARME / ATTENTION » du bandeau : écrits en français dans la texture 3D.
 

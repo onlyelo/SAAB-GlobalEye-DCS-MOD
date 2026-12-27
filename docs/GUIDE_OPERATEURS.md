@@ -186,7 +186,9 @@ Les coordonnées se tapent sans espace, en degrés, minutes et centièmes de min
 
 Page écoute radar : la molette choisit un émetteur, l'appui choisit la piste placée dans sa direction.
 
-**Exemple** : touche DATA, tourner jusqu'à la piste jaune voulue (cadre blanc), appuyer pour l'IFF. Elle devient bleue ? C'est un ami. Elle reste jaune ? Elle n'a pas répondu : regarde son type, sa vitesse et sa route, puis touche MENU, SET HOSTILE ou SET NEUTRAL, appuyer.
+**Exemple** : touche DATA, tourner jusqu'à la piste jaune voulue (cadre blanc), appuyer pour l'IFF. Elle devient bleue ? C'est un ami. Elle reste jaune ? Elle n'a pas répondu, ce n'est pas forcément un ennemi : regarde son type, sa vitesse et sa route, puis touche MENU, SET HOSTILE ou SET NEUTRAL, appuyer.
+
+Dans la fiche de la piste, la ligne IFF donne les codes répondus (1, 2, 3, C) puis le mode 4 : VALID (ami), NO REPLY (pas de réponse), BAD REPLY (mauvaise clé), NO KEY (c'est notre clé qui manque). À droite, d'où vient la réponse ; « BY GAME: SIDE ONLY » : le jeu ne connaît que le camp, pas les codes. MENU, IFF SECTOR : interroger tout un côté. MENU, IFF AUTO ON / OFF : garder ou couper l'interrogation automatique.
 
 « NOTHING RECEIVED » : aucune piste sur cette page. « NOT DRAWN » : trop de pistes d'une même couleur, seules les plus proches sont dessinées ; la liste les garde toutes.
 

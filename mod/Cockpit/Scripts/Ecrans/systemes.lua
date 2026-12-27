@@ -346,12 +346,13 @@ PAGE(function()
 	end)
 	-- pages 19 et 22 à 26 : dessinées par operateur.lua
 	for i, t in pairs({[19] = "TRAFFIC", [22] = "ERIEYE RADAR", [23] = "ELECTRO-OPTICAL", [24] = "ESM", [25] = "LINK 16", [26] = "SELF PROTECTION"}) do TITRES[i] = t end
+	page(27, "XPDR / IFF", dofile(LockOn_Options.script_path.."Ecrans/page_iff.lua"))
 	-- menu des pages, par-dessus tout : curseurs du pylône
 	SI("MENU_BAS", 0.5, 1.5, function()
 		BOITE("pan", "cyan", 210, 130, 940, 760, 4) RECT("pan2", 214, 134, 932, 56) TEXTE("blanc", 680, 163, 34, "m", "PAGE SELECT")
-		for i = 1, 26 do
-			local x, y = i <= 13 and 230 or 700, 226 + (i - 1) % 13 * 48
-			SI("MENU_CHOIX", i - 0.5, i + 0.5, function() BOITE("choix", "cyan", x, y - 22, 430, 44, 3) end)
+		for i = 1, 27 do
+			local x, y = i <= 14 and 230 or 700, 220 + (i - 1) % 14 * 45
+			SI("MENU_CHOIX", i - 0.5, i + 0.5, function() BOITE("choix", "cyan", x, y - 21, 430, 42, 3) end)
 			TEXTE("gris", x + 44, y, 24, "d", tostring(i).." ") TEXTE("blanc", x + 60, y, 26, "g", TITRES[i])
 		end
 		TEXTE("gris", 680, 860, 24, "m", "DISPLAY NEXT   ENTER SELECT   BACK CLOSE")

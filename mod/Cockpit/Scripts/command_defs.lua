@@ -840,3 +840,7 @@ device_commands["T_EO_LENT_B"] = 3817
 device_commands["T_EO_AXE_AZ"] = 3818
 device_commands["T_EO_AXE_SITE"] = 3819
 device_commands["T_EO_AXE_ZOOM"] = 3820
+device_commands["T_XPDR_IDENT"] = 3821
+device_commands["T_XPDR_M4"] = 3822
+device_commands["T_XPDR_URGENCE"] = 3823
+device_commands["T_XPDR_PAGE"] = 3824

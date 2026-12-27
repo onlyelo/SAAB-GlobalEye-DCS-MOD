@@ -33,6 +33,50 @@ local function en_avion(a, d, h, q, r) -- avant, droite, haut : de l'horizon ver
 	return a, d * cos(r) - h * sin(r), h * cos(r) + d * sin(r)
 end
 
+-- Soleil dans l'image : le jeu le rend si fort qu'il déborde de l'écran sur tout le poste. L'écran pose donc un disque blanc dessus, comme une caméra saturée
+-- (Ecrans/operateur.lua) : MB_SOLEIL_X, MB_SOLEIL_Y en pixels depuis le centre de l'image, MB_SOLEIL = taille du disque (0 : hors de l'image).
+dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
+local bon_terrain, Terrain = pcall(require, "terrain")
+local soleil, soleil_t = nil, 0 -- azimut (quadrillage du jeu) et site, en radians
+local function calculer_soleil()
+	local D = LockOn_Options.date
+	if not D or not D.year then return end
+	local bon, fuseau = pcall(function() return Terrain.GetTerrainConfig("SummerTimeDelta") end)
+	local x, _, z = capteurs.getSelfCoordinates()
+	local ici, nord = lo_to_geo_coords(x, z), lo_to_geo_coords(x + 10000, z)
+	fuseau = bon_terrain and bon and tonumber(fuseau) or math.floor(ici.lon / 15 + 0.5)
+	local a, m = D.year, D.month
+	local j = 367 * a - math.floor(7 * (a + math.floor((m + 9) / 12)) / 4) + math.floor(275 * m / 9) + D.day - 730531.5 + get_absolute_model_time() / 86400 - fuseau / 24
+	local g = rad((357.529 + 0.98560028 * j) % 360)
+	local l, o = rad((280.459 + 0.98564736 * j + 1.915 * sin(g) + 0.020 * sin(2 * g)) % 360), rad(23.439)
+	local ascension, dec = math.atan2(cos(o) * sin(l), cos(l)), math.asin(sin(o) * sin(l))
+	local h, f = rad((280.46062 + 360.98564737 * j + ici.lon) % 360) - ascension, rad(ici.lat)
+	local site = math.asin(sin(f) * sin(dec) + cos(f) * cos(dec) * cos(h))
+	local az = math.atan2(-cos(dec) * sin(h), (sin(dec) - sin(site) * sin(f)) / cos(f))
+	return {az = az - math.atan2((nord.lon - ici.lon) * cos(f), nord.lat - ici.lat), site = site}
+end
+local DISQUES = OP.soleil
+local function cacher_soleil(g, v) -- g : azimut de la visée depuis le nord du quadrillage, v : son site
+	soleil_t = soleil_t - dt
+	if soleil_t <= 0 then local bon, s = pcall(calculer_soleil) soleil, soleil_t = bon and s or nil, 20 end
+	local taille = 0
+	if soleil and soleil.site > -0.03 then
+		local a, s = soleil.az - g, soleil.site
+		local devant = cos(s) * cos(a) * cos(v) + sin(s) * sin(v)
+		if devant > 0.1 then
+			local I, r = OP.image, math.pi * lire("MB_ROULIS")
+			local k = I.l / math.tan(rad(champ / 2))
+			local x, y = cos(s) * sin(a) * k / devant, -(sin(s) * cos(v) - cos(s) * cos(a) * sin(v)) * k / devant
+			x, y = x * cos(r) - y * sin(r), x * sin(r) + y * cos(r)
+			taille = #DISQUES
+			for n = #DISQUES, 1, -1 do if DISQUES[n] >= 0.07 * k then taille = n end end
+			local bord = DISQUES[taille] * 1.35
+			if math.abs(x) > I.l + bord or math.abs(y) > I.h + bord then taille = 0 else P.MB_SOLEIL_X:set(x) P.MB_SOLEIL_Y:set(y) end
+		end
+	end
+	P.MB_SOLEIL:set(taille)
+end
+
 function update()
 	local c, s = lire("TUR_CAP"), lire("TUR_SITE_FIN")
 	if lire("TUR_MODE") < 1.5 then c, s = 360 - deg(capteurs.getHeading()), 0 end -- arrêtée : droit devant
@@ -81,6 +125,7 @@ function update()
 	local ha, hd, hh = en_avion(-sin(e) * cos(g), -sin(e) * sin(g), cos(e), q, r)
 	local A, E = rad(az), rad(el)
 	P.MB_ROULIS:set(math.atan2(hd * cos(A) - ha * sin(A), hh * cos(E) - sin(E) * (ha * cos(A) + hd * sin(A))) / math.pi)
+	cacher_soleil(g, e)
 	allumer(get_player_crew_index())
 end
 function post_initialize() end

@@ -48,7 +48,7 @@
 | RADIO | `AUDIO_G/D_03`, `AUDIO_G/D_05`, `AUDIO_G/D_06`, `AUDIO_G/D_07`, `AUDIO_G/D_08`, `AUDIO_G/D_09`, `AUDIO_G/D_10`, `AUDIO_G/D_11`, `AUDIO_G/D_12` | Écoute de VHF 3, HF, SATCOM, interphone, NAV, DME, MKR, ADF : le voyant du bouton change, aucun son derrière. |
 | RADIO | `AUDIO_G/D_17`, `AUDIO_G/D_19`, `AUDIO_G/D_20`, `AUDIO_G/D_21` | Émission sur VHF 3, HF, SATCOM, cabine : la sélection s'affiche et coupe l'émission sur COM 1 et COM 2, mais rien ne part. |
 | RADIO | `LAT_G/D_MICRO_MASQUE`, `LAT_G/D_HAUT_PARLEUR`, `AUDIO_G/D_13`, `AUDIO_G/D_14` | Haut-parleur et micro du masque : mots SPKR et MASK à l'écran. |
-| RADIO | `RADIO_G/D_ATC`, `RADIO_G/D_ATC2`, `TCAS` | Transpondeur et TCAS : page, code et mode affichés ; DCS ne les transmet pas. |
+| RADIO | `RADIO_G/D_ATC`, `RADIO_G/D_ATC2`, `TCAS` | Transpondeur et TCAS : page, code et mode ; transmis aux autres joueurs par SRS (mod/SRS/autoload.lua), ATC2 : modes militaires. |
 | RADIO | `APPEL_CABINE` | Appel de la cabine : carillon et voyant ; personne ne répond. |
 | RADIO | `SATCOM_VOL` | Volume SATCOM : barre à l'écran RADIOS ; DCS n'a pas de SATCOM. |
 | ALARMES | `ESSAI_ALARMES`, `ESSAI_GPWS` | Boutons d'essai : ils allument les voyants ou font parler la voix, c'est leur rôle. |

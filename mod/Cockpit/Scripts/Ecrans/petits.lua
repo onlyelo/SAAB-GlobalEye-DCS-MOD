@@ -13,7 +13,8 @@ PAGE(function()
 		-- six pages choisies par les touches du poste (Systems/radio.lua) ; "TX" : ce côté émet sur cette radio, ambre quand l'alternat est tenu
 		local c = ECRAN == "AFF_RADIO_G" and "G" or "D"
 		local function feuille(p, dessin) SI("RADIO_"..c.."_PAGE", p - 0.5, p + 0.5, dessin) end
-		RECT("trait", 0, 225, 520, 4) TEXTE("gris", 20, 262, 40, "g", "STBY")
+		SI("RADIO_"..c.."_PAGE", 0.5, 5.5, function() RECT("trait", 0, 225, 520, 4) TEXTE("gris", 20, 262, 40, "g", "STBY") end)
+		SI("RADIO_"..c.."_PAGE", 0.5, 5.5, function() SI("XPDR_ALERTE", 0.5, 2.5, function() TEXTE("ambre", 250, 40, 40, "m", "M4") end) end) -- mode 4 pas prêt : le détail est page IFF (touche ATC2)
 		for k = 1, 2 do
 			local r, n, a = "RADIO"..k, "NAV"..k, "ATC"..k
 			feuille(k, function()
@@ -32,15 +33,42 @@ PAGE(function()
 					SI("ILS_VU", 0.5, 1.5, function() VAL("vert", 500, 145, 112, "d", "%.2f", "ILS_FREQ") end) SI("ILS_VU", -0.5, 0.5, function() TEXTE("gris", 500, 145, 112, "d", "---.--") end) end)
 				SI("ILS_VU", 0.5, 1.5, function() SI("ILS_POSTE", k - 0.5, k + 0.5, function() VAL("vert", 500, 262, 40, "d", "%s", "ILS_INDICATIF") end) end)
 			end)
-			feuille(k + 4, function()
-				TEXTE("gris", 20, 40, 46, "g", "XPDR "..k) VAL("vert", 500, 145, 112, "d", "%04.0f", a.."_ACTIF") VAL("cyan", 500, 355, 104, "d", "%04.0f", a.."_ATTENTE")
-				SI("ATC_CHOIX", 2.5 - k, 3.5 - k, function() TEXTE("gris", 500, 40, 40, "d", "STBY") end)
+			if k == 1 then feuille(5, function()
+				TEXTE("gris", 20, 40, 46, "g", "XPDR") VAL("vert", 500, 145, 112, "d", "%04.0f", a.."_ACTIF") VAL("cyan", 500, 355, 104, "d", "%04.0f", a.."_ATTENTE")
 				SI("ATC_CHOIX", k - 0.5, k + 0.5, function()
 					for m, t in ipairs({"STBY", "XPDR", "ALT", "TA ONLY", "TA/RA"}) do SI("ATC_MODE", m - 1.5, m - 0.5, function() TEXTE(m == 1 and "gris" or "vert", 500, 40, 40, "d", t) end) end
 					SI("ATC_IDENT", 0.5, 1.5, function() TEXTE("ambre", 500, 262, 40, "d", "IDENT") end)
 				end)
-			end)
+			end) end
 		end
+		-- page IFF militaire (touche ATC2) : à gauche ce qui est émis, à droite en bleu ce que l'appui de la molette va envoyer
+		feuille(6, function()
+			TEXTE("gris", 20, 34, 44, "g", "IFF")
+			SI("XPDR_URG", -0.5, 0.5, function() ETAT(500, 34, 40, "d", "XPDR_ETAT", {{"STBY", "gris", -0.5, 0.5}, {"ON", "vert", 0.5, 1.5}, {"IDENT", "ambre", 1.5, 2.5}}) end)
+			SI("XPDR_URG", 0.5, 1.5, function() TEXTE("rouge", 500, 34, 40, "d", "EMERGENCY") end)
+			SI("XPDR_CLE", -0.5, 0.5, function() TEXTE("ambre", 190, 34, 40, "m", "NO KEY") end)
+			RECT("trait", 0, 62, 520, 4)
+			for i, t in ipairs({"M4", "M1", "M2", "M3", "C", "EMER"}) do
+				local y = 98 + (i - 1) * 62
+				SI("XPDR_LIGNE", i - 0.5, i + 0.5, function() RECT("choix", 4, y - 30, 512, 60) end)
+				TEXTE("gris", 20, y, 44, "g", t)
+			end
+			local function y(i) return 98 + (i - 1) * 62 end
+			local SEL = {"OFF", "ON", "HOLD", "ZERO"}
+			for v, t in ipairs(SEL) do
+				SI("XPDR_SEL4", v - 0.5, v + 0.5, function() TEXTE(v == 2 and "vert" or "ambre", 300, y(1), 46, "d", t) end)
+				SI("XPDR_ATT4", v - 0.5, v + 0.5, function() TEXTE("cyan", 500, y(1), 46, "d", t) end)
+			end
+			for k = 1, 3 do
+				local f, act, att = k == 1 and "%02.0f" or "%04.0f", k == 3 and "ATC1_ACTIF" or "XPDR_ACT"..k, k == 3 and "ATC1_ATTENTE" or "XPDR_ATT"..k
+				VALC({{"vert", 0.5, 1.5}, {"gris", -0.5, 0.5}}, 300, y(k + 1), 46, "d", f, act, "XPDR_ON"..k)
+				if k < 3 then VAL("cyan", 500, y(k + 1), 46, "d", f, att) end
+				SI("XPDR_ON"..k, -0.5, 0.5, function() TEXTE("gris", 110, y(k + 1), 34, "g", "OFF") end)
+			end
+			ETAT(300, y(5), 46, "d", "XPDR_ONC", {{"ON", "vert", 0.5, 1.5}, {"OFF", "gris", -0.5, 0.5}})
+			SI("XPDR_ONC", 0.5, 1.5, function() SI("XPDR_MC", -0.5, 0.5, function() TEXTE("ambre", 500, y(5), 34, "d", "TCAS: ALT") end) end) -- le bouton TCAS doit être sur ALT ou plus
+			ETAT(300, y(6), 46, "d", "XPDR_URG", {{"7700", "rouge", 0.5, 1.5}, {"OFF", "gris", -0.5, 0.5}})
+		end)
 	else
 		local P = "PAGE_LAT_"..ECRAN:match("[GD]$") -- 0 : résumé ; 1 à 4 : boutons à côté de l'écran
 		VAL("vert", 870, 60, 72, "d", "%s", "NAV_HEURE") RECT("trait", 0, 105, 900, 4)

@@ -39,7 +39,7 @@ const INDICATEUR = [
 	[/^AUDIO_[GD]_(03|0[5-9]|1[0-2])$/, 'Écoute de VHF 3, HF, SATCOM, interphone, NAV, DME, MKR, ADF : le voyant du bouton change, aucun son derrière.'],
 	[/^AUDIO_[GD]_(17|19|20|21)$/, 'Émission sur VHF 3, HF, SATCOM, cabine : la sélection s\'affiche et coupe l\'émission sur COM 1 et COM 2, mais rien ne part.'],
 	[/^AUDIO_[GD]_1[34]$|^LAT_[GD]_(MICRO_MASQUE|HAUT_PARLEUR)$/, 'Haut-parleur et micro du masque : mots SPKR et MASK à l\'écran.'],
-	[/^RADIO_[GD]_ATC2?$|^TCAS$/, 'Transpondeur et TCAS : page, code et mode affichés ; DCS ne les transmet pas.'],
+	[/^RADIO_[GD]_ATC2?$|^TCAS$/, 'Transpondeur et TCAS : page, code et mode ; transmis aux autres joueurs par SRS (mod/SRS/autoload.lua), ATC2 : modes militaires.'],
 	[/^APPEL_CABINE$/, 'Appel de la cabine : carillon et voyant ; personne ne répond.'],
 	[/^RADAR_METEO_/, 'Radar météo : réglages affichés, aucune image de pluie.'],
 	[/^SIGNE_|^ISSUES_SECOURS$/, 'Signaux passagers et issues de secours : ligne sur la liste d\'alertes.'],

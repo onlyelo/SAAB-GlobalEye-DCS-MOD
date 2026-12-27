@@ -7,8 +7,9 @@ local function monde(siege, reglages)
 	E.LockOn_Options = {script_path = S, common_script_path = "G:/DCS World/Scripts/Aircrafts/_Common/Cockpit/"}
 	E.dofile = function(f)
 		if f:find("KNEEBOARD") or f:find("_Common") then return end
-		local c = assert(loadfile(f)) setfenv(c, E) c()
+		local c = assert(loadfile(f)) setfenv(c, E) local r = {c()}
 		if f:find("reglages_reseau") then for k, v in pairs(reglages) do E.RESEAU[k] = v end end
+		return unpack(r)
 	end
 	E.get_param_handle = function(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = v end, get = function(s) return s.v end} return P[n] end
 	E.make_default_activity = function() end

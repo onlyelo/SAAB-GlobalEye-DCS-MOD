@@ -41,7 +41,7 @@ local function monde(o) -- o : objets, montage ("direct", "jeu", "essai"), monta
 		end}
 	end
 	E.dofile(S.."Systems/mission.lua")
-	E.get_param_handle("MISSION_ALIM"):set(1) E.get_param_handle("ALIM_BARRE_SEC"):set(1)
+	E.get_param_handle("MISSION_ALIM"):set(1) E.get_param_handle("ALIM_BARRE_SEC"):set(1) E.get_param_handle("XPDR_CLE"):set(1) -- clé du mode 4, tenue par Systems/transpondeur.lua
 	E.post_initialize()
 	local N = {} for i, c in pairs(E.COMMANDES) do N[c.nom] = i end
 	function E.bouton(n, v) E.SetCommand(N[n], v) end
