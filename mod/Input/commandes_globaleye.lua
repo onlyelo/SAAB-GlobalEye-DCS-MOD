@@ -120,11 +120,24 @@ return function(folder, _, clavier, env, res, arriere)
 	ordre("T_TABLETTE_SUIV", "Tablette du pilote : page suivante", 'Kneeboard', "]", {"RAlt"})
 	ordre("T_TABLETTE_PREC", "Tablette du pilote : page précédente", 'Kneeboard', "[", {"RAlt"})
 	ordre("T_EO_FOND", "Fond de carte : éteint, doux, clair", 'Navigation', "N", nil, 1, 0)
-	else
+	end
+	-- Places de l'équipage : 1 à 7
+	for i, titre in ipairs({"pilote", "copilote", "opérateur 1", "opérateur 2", "opérateur 3", "opérateur 4", "opérateur 5"}) do
+		ajouter({combos = combo(tostring(i)), down = env.iCommandViewCockpitChangeSeat, value_down = i, name = _("Aller à la place : "..titre), category = _('View Cockpit')})
+	end
+	ordre("T_PLACE", "Aller à la place suivante", 'View Cockpit', "P", {"LAlt"})
+	-- Le profil de l'avant porte aussi ces ordres : sans GlobalEyePasserelle.lua, DCS garde le profil de l'avant à toutes les places. Une touche déjà prise par le pilote
+	-- n'y est pas remise : Systems/touches.lua la dirige vers le poste arrière quand on y est assis.
+	local occupees = {}
+	if not arriere then for k in pairs(prises) do occupees[k] = true end for i = 1, base do for _, c in ipairs(garde[i].combos or {}) do if c.key then occupees[cle(c)] = true end end end end
+	local function poser(nom, titre, categorie, touche, avec)
+		if occupees[cle({key = touche, reformers = avec})] then touche = nil end
+		ordre(nom, arriere and titre or "Poste arrière : "..titre, arriere and categorie or 'Postes arrière', touche, avec, 1, 0)
+	end
 	-- Postes arrière : touches seules, sans rien de l'avion. Noms du clavier américain (W A S D = Z Q S D en français).
 	local function op(categorie, l) for _, t in ipairs(l) do
-		ordre(t[1], t[2], categorie, t[3], t[4], 1, 0)
-		if clavier and t[5] then local c = garde[#garde].combos c[#c + 1] = {key = t[5]} prises[cle(c[#c])] = true end
+		poser(t[1], t[2], categorie, t[3], t[4])
+		if arriere and clavier and t[5] then local c = garde[#garde].combos c[#c + 1] = {key = t[5]} prises[cle(c[#c])] = true end
 	end end
 	op('Caméra et curseur', {{"T_EO_HAUT", "Curseur ou caméra : vers le haut", "W", nil, "Up"}, {"T_EO_BAS", "Curseur ou caméra : vers le bas", "S", nil, "Down"}, {"T_EO_GAUCHE", "Curseur ou caméra : à gauche", "A", nil, "Left"}, {"T_EO_DROITE", "Curseur ou caméra : à droite", "D", nil, "Right"},
 		{"T_EO_LENT_H", "Curseur ou caméra, lentement : vers le haut", "W", {"LShift"}}, {"T_EO_LENT_B", "Curseur ou caméra, lentement : vers le bas", "S", {"LShift"}}, {"T_EO_LENT_G", "Curseur ou caméra, lentement : à gauche", "A", {"LShift"}}, {"T_EO_LENT_D", "Curseur ou caméra, lentement : à droite", "D", {"LShift"}},
@@ -138,13 +151,7 @@ return function(folder, _, clavier, env, res, arriere)
 	op('Cartes et radar du sol', {{"T_EO_DCLT", "Alléger l'écran, ou côté du radar du sol", "X"}, {"T_EO_SENS", "Sens de l'écran (nord ou avion en haut)", "Z"}, {"T_EO_MARQUER", "Marquer le point", "B"}, {"T_EO_GELER", "Radar du sol : geler l'image", "G"}, {"T_EO_FOND", "Fond de carte : éteint, doux, clair", "N"},
 		{"T_EO_CAMERA", "Radar du sol : caméra à côté, qui suit ce que l'on désigne", "P"}, {"T_EO_CHAMP", "Radar du sol : largeur de sol montrée par la caméra", "O"}, {"T_EO_MAIN", "Radar du sol : prendre la caméra en main / rendre la main au curseur", "Space"}})
 	op('Laser et saisie', {{"T_OP_LASER_ARMER", "Laser : armer / sécurité", "L", {"RAlt"}}, {"T_EO_LASER", "Laser : tir / arrêt", "L"}, {"T_OP_SAISIE_EFFACER", "Saisie : effacer le dernier chiffre", "Back", {"RShift"}}, {"T_OP_SAISIE_VALIDER", "Saisie : valider", "Enter", {"RShift"}}})
-	for n = 0, 9 do ordre("T_OP_N"..n, "Saisie (code laser, coordonnées) : "..n, 'Laser et saisie', tostring(n), {"RShift"}, 1, 0) end
-	end
-	-- Places de l'équipage : 1 à 7
-	for i, titre in ipairs({"pilote", "copilote", "opérateur 1", "opérateur 2", "opérateur 3", "opérateur 4", "opérateur 5"}) do
-		ajouter({combos = combo(tostring(i)), down = env.iCommandViewCockpitChangeSeat, value_down = i, name = _("Aller à la place : "..titre), category = _('View Cockpit')})
-	end
-	ordre("T_PLACE", "Aller à la place suivante", 'View Cockpit', "P", {"LAlt"})
+	for n = 0, 9 do poser("T_OP_N"..n, "Saisie (code laser, coordonnées) : "..n, 'Laser et saisie', tostring(n), {"RShift"}) end
 	sans_doublon()
 	if not clavier and arriere then
 		-- la caméra au manche : à assigner soi-même, aucun axe par défaut (une manette des gaz la ferait dériver)

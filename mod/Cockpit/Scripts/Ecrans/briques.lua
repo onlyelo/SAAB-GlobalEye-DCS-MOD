@@ -21,7 +21,9 @@ for k, c in pairs(TEINTES) do
 	COUL[k] = v
 	M[k] = MakeMaterial("arcade.tga", v)
 end
-local function police(k) F[k] = F[k] or MakeFont({used_DXUnicodeFontData = "font_cockpit_usa"}, COUL[k]) return F[k] end
+-- viseur : notre police fine (outils/vth/police.mjs) ; celle du jeu n'a que 13 x 20 points par lettre, elle bave sur la glace
+if HUD then fontdescription = fontdescription or {} fontdescription["font_vth"] = dofile(LockOn_Options.script_path.."Ecrans/police_vth.lua") end
+local function police(k) F[k] = F[k] or MakeFont(HUD and fontdescription["font_vth"] or {used_DXUnicodeFontData = "font_cockpit_usa"}, COUL[k]) return F[k] end
 local n, NIVEAU, CONDITIONS, GROUPE, ATTENTE = 0, 8, VUE and {VUE} or {}, nil, nil -- VUE : condition de toute la page quand un écran en a plusieurs (commun_page.lua)
 local PREFIXE = ECRAN..(VUE and "_V"..VUE.n or "").."_"
 
@@ -31,7 +33,7 @@ local function finir(e, o)
 	e.name = o.nom or (PREFIXE..n)
 	e.h_clip_relation = o.decoupe or h_clip_relations.COMPARE
 	e.level = NIVEAU
-	e.use_mipfilter = not o.net and not (HUD and o.lettres) -- viseur : lettres nettes
+	e.use_mipfilter = not o.net -- la police du viseur a ses propres tailles réduites, dessinées une à une
 	e.additive_alpha = false
 	e.collimated = HUD
 	local g = o.dans or GROUPE
@@ -136,10 +138,10 @@ function TEXTE(coul, x, y, h, a, v, o)
 	o = o or {}
 	local e = CreateElement "ceStringPoly"
 	e.material = police(coul)
-	local t = h * 0.78 * (HUD and 0.00058 * K or K)
-	e.stringdefs = {t, t * (HUD and 0.74 or 0.80), 0, 0}
+	local t = h * (HUD and 0.000505 or 0.78) * K -- viseur : majuscules hautes de 0,9 h, comme avant ; une case de la police (64 unités) = 3000 x t
+	e.stringdefs = {t, t * (HUD and 1 or 0.80), 0, 0}
 	e.alignment = ANCRE[a or "g"].."Center"
-	local q = {lettres = true, x = x, y = y, rot = o.rot, dans = o.dans, si = o.si, p = o.p, c = o.c}
+	local q = {x = x, y = y, rot = o.rot, dans = o.dans, si = o.si, p = o.p, c = o.c}
 	if o.f then
 		e.formats = {o.f}
 		q.c = {{"text_using_parameter", 0, 0}}

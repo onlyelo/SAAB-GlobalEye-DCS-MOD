@@ -352,6 +352,8 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - `avSimpleRadar` ajoute une case `RADAR_CONTACT_xx` à chaque passage du faisceau, sans dire quel avion c'est ; `TIME` est l'âge de l'écho. Les gisements de `avSimpleRWR` sont inversés (`ECOUTE_JEU.sens = -1`).
 - `Terrain` n'est pas une variable du jeu : `require("terrain")` dans chaque fichier.
 - Police maison (`fonts`, image TGA) : la hauteur dessinée vaut 0,25 x le premier nombre de `stringdefs`. Prévoir dans l'image une marge qui prolonge chaque dessin, sinon les lettres voisines bavent. L'accolade `{` ne s'affiche pas.
+- Police de la VTH : `node outils/vth/police.mjs` (lettres tracées au trait, image DDS de 1024 points, tailles réduites redessinées). `resolution` donne l'échelle, pas la taille de l'image. Viseur : 1 case = 3000 x `stringdefs` (déduit du gain mesuré, à confirmer en jeu).
+- Captures d'écran de l'outil : JPEG, avec des carrés de 8 ou 16 points autour des couleurs vives. Ne pas les prendre pour un défaut du jeu.
 - Matière de l'EDM sans image de couleur : elle sort beige en jeu. Toujours donner une image (`INT_NOIR_col` pour du noir).
 - Maj+R ne recharge pas l'EDM : redémarrer le jeu.
 - `outils/essai_dcs.lua` contrôle ces points, sauf la ligne et les couleurs : le lancer avant chaque essai.

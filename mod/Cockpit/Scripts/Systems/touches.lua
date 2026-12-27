@@ -246,11 +246,24 @@ local function axe(k, v, poste)
 	axe_vu[k] = v
 	geste("OP"..poste.."_RAD_CANAL_APPUI", -(k * 0.1 + (v + 1) * 0.045))
 end
+-- Profil de l'avant gardé à l'arrière (GlobalEyePasserelle.lua absent) : ces touches du pilote servent aussi au poste, les autres ordres de vol sont coupés.
+local FLECHES = {[device_commands.T_TANGAGE] = {{"T_EO_HAUT", EO.T_EO_HAUT}, {"T_EO_BAS", EO.T_EO_BAS}}, [device_commands.T_ROULIS] = {{"T_EO_GAUCHE", EO.T_EO_GAUCHE}, {"T_EO_DROITE", EO.T_EO_DROITE}}}
+local LENTES = {[device_commands.T_AUTOMANETTE] = {"T_EO_LENT_G", EO.T_EO_LENT_G}, [device_commands.T_FREIN_PARC] = {"T_EO_LENT_H", EO.T_EO_LENT_H}}
+local VOL = {}
+for nom, id in pairs(device_commands) do for _, m in ipairs({"TANGAGE", "ROULIS", "LACET", "GAZ", "TRIM", "FREIN", "VOLETS", "TRAIN", "AEROFREINS", "INVERSEURS", "PA$", "PA_COUPURE", "AUTOMANETTE", "TOGA", "MOTEUR", "BATTERIES", "DEMARRAGE_AUTO", "ARRET_AUTO"}) do
+	if type(nom) == "string" and nom:find("^T_"..m) then VOL[id] = true end
+end end
 local ordre_commun = SetCommand
 function SetCommand(id, v)
 	if AXES[id] then return axe(AXES[id], v) end
 	if id == device_commands.T_LACET and v < -0.5 and camera({"T_LACET_G", 30}, 1) then return end -- W, gouverne gauche
+	local arriere = get_player_crew_index() >= 2
+	if arriere and FLECHES[id] then local f = FLECHES[id] -- flèches : un seul ordre de vol par axe, dont le signe donne le sens
+		if math.abs(v) > 0.5 then camera(v < 0 and f[1] or f[2], 1) else camera(f[1], 0) camera(f[2], 0) end return
+	end
+	if arriere and LENTES[id] then return camera(LENTES[id], v) end
 	if EO_ID[id] and camera(EO_ID[id], v) then return end
+	if arriere and VOL[id] then return end -- depuis l'arrière, aucune touche de pilotage
 	local k = OPERATEUR[id]
 	if not k then return ordre_commun(id, v) end
 	if v > 0.5 then

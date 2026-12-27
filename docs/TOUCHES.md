@@ -3,7 +3,7 @@
 **Clavier français :** DCS nomme les touches comme sur un clavier américain. Ce tableau donne la touche **à presser sur ton clavier AZERTY** ; le nom vu dans les réglages DCS est entre parenthèses quand il diffère.
 
 ## Deux jeux de touches
-À l'avant (pilote, copilote), les touches pilotent l'avion. À l'arrière (postes 1 à 5), elles commandent la caméra, la carte et le radar : une même touche peut donc servir deux fois. Le mod change de jeu tout seul quand tu changes de place, en une demi-seconde ; il lui faut le fichier « passerelle » (posé sur ce PC).
+À l'avant (pilote, copilote), les touches pilotent l'avion. À l'arrière (postes 1 à 5), elles commandent la caméra, la carte et le radar : une même touche peut donc servir deux fois. Le mod change de jeu tout seul quand tu changes de place, en une demi-seconde ; il lui faut le fichier « passerelle » (posé sur ce PC). Sans ce fichier, les touches du poste marchent quand même (Z Q S D, flèches, A, E…) : elles se règlent alors dans la catégorie « Postes arrière » du profil normal.
 
 Dans les réglages DCS, ce sont deux avions : « GlobalEye France » et « GlobalEye France : postes arrière ». Les réglages de l'un ne changent pas l'autre.
 
@@ -120,6 +120,6 @@ Les axes du manche, du palonnier et des **deux manettes de gaz séparées** s'as
 ## Voler à plusieurs
 DCS partage la position de l'avion, pas les boutons ni les écrans d'un mod : c'est le mod qui s'en charge, **sans adresse, sans port et sans serveur à part**. Les messages passent par DCS lui-même. Il faut chez chaque joueur :
 - la même version du mod ;
-- le fichier `GlobalEyePasserelle.lua` dans `Saved Games\DCS\Scripts\Hooks`, puis relancer DCS. Il change aussi les touches selon la place.
+- le fichier `GlobalEyePasserelle.lua` dans `Saved Games\DCS\Scripts\Hooks`, puis relancer DCS. Il change aussi le profil de touches selon la place ; sans lui les touches arrière marchent, mais pas le partage des écrans.
 
 Un message « relié au pilote » ou « équipier relié » s'affiche quelques secondes après s'être assis. Le plus sûr est que celui qui héberge la partie ait aussi le fichier. Les boutons et les pages suivent en moins d'une seconde ; les aiguilles des équipiers sont moins fluides que chez le pilote. **Pas encore essayé entre deux vrais joueurs.** Secours : `voie = "direct"` dans `reglages_reseau.lua` (réseau local ou VPN de jeu).

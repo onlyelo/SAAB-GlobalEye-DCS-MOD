@@ -117,7 +117,8 @@ TOU.SetCommand(cmd.T_EO_VOIE, 1) TOU.SetCommand(cmd.T_EO_VOIE, 0) voir("voie sui
 local function appui(n) TOU.SetCommand(cmd["T_EO_"..n], 1) TOU.SetCommand(cmd["T_EO_"..n], 0) end
 appui("INCRUSTER") voir("petite image : TV sous le vert", v("TUR_PETIT"), 1) appui("ECHANGER") voir("échange", v("TUR_VOIE") * 10 + v("TUR_PETIT"), 12) appui("VOIE")
 appui("INCRUSTER") voir("petite image fermée", v("TUR_PETIT"), 0)
-place = 4 TOU.SetCommand(cmd.T_EO_VOIE, 1) TOU.SetCommand(cmd.T_EO_VOIE, 0) voir("autre page : rien", v("TUR_VOIE"), 2) TOU.SetCommand(cmd.T_PA, 1) TOU.SetCommand(cmd.T_PA, 0) voir("autre page : pilote auto", v("NB_ENT_AP"), vol + 1)
+place = 4 TOU.SetCommand(cmd.T_EO_VOIE, 1) TOU.SetCommand(cmd.T_EO_VOIE, 0) voir("autre page : rien", v("TUR_VOIE"), 2) TOU.SetCommand(cmd.T_PA, 1) TOU.SetCommand(cmd.T_PA, 0) voir("autre page : pilote auto intouchable depuis l'arrière", v("NB_ENT_AP") or 0, vol)
+place = 4
 place = 6 touche("PORTEE_PLUS") voir("poste 5", v("OPS5_PORTEE"), 240) place = 0 touche("PORTEE_PLUS") voir("pilote : rien", v("OPS1_PORTEE"), 160)
 
 poser("PST2_ID", 0) passer(0.5) voir("piste perdue", v("EOP1_D"), 0) voir("repère effacé", v("EOP1_SELV"), 0)
@@ -279,4 +280,13 @@ do
 		t3("CAMERA_ROUTE") voir("route : le point visé par l'avion", v("OPS2_MSG"), "CAMERA TO WP02") t3("CAMERA_ROUTE") voir("route : le suivant", v("OPS2_MSG"), "CAMERA TO WP01") voler(3) voir("route : elle y regarde", math.abs(v("TUR_GX") - avion.x - 9000) < 60, true) t2("T_EO_PRENDRE")
 	end
 end
+-- passerelle absente : l'arrière garde le profil de touches de l'avant
+place = 5 voler = nil PAGE = nil poser("PAGE_OP4", 4) passer(0.3) local function tenir(n, x) TOU.SetCommand(cmd[n], x or 1) passer(1.7) local a, b = v("ORD_TUR_AZ"), v("ORD_TUR_SITE") TOU.SetCommand(cmd[n], 0) passer(0.3) return a * 10 + b, v("ORD_TUR_AZ") + v("ORD_TUR_SITE") end
+for _, q in ipairs({{"T_EO_BAS", 1, -1}, {"T_EO_DROITE", 1, 10}, {"T_FREIN", 1, 1}, {"T_PA", 1, -10}, {"T_TANGAGE", -1, 1}, {"T_TANGAGE", 1, -1}, {"T_ROULIS", -1, -10}, {"T_ROULIS", 1, 10}}) do
+	local a, b = tenir(q[1], q[2]) voir("profil de l'avant, "..q[1].." "..q[2], math.abs(a - q[3]) < 0.01, true) voir("profil de l'avant, "..q[1].." relâché", b, 0)
+end
+voir("arrière : manche et freins de l'avion au repos", math.abs(v("ENT_TANGAGE") or 0) + math.abs(v("ENT_ROULIS") or 0) + math.abs(v("ENT_FREIN") or 0), 0)
+do local a = tenir("T_AUTOMANETTE") voir("Maj + Q : lent à gauche", a < -0.5 and a > -1.5, true) end
+TOU.SetCommand(cmd.T_GAZ, 0.7) TOU.SetCommand(cmd.T_VOLETS_MOINS, 1) passer(0.2) voir("arrière : gaz coupés", v("ENT_GAZ") or 0, 0)
+place = 0 TOU.SetCommand(cmd.T_TANGAGE, 1) TOU.SetCommand(cmd.T_FREIN, 1) passer(0.1) voir("pilote : manche et freins", v("ENT_TANGAGE") + v("ENT_FREIN"), 2) TOU.SetCommand(cmd.T_TANGAGE, 0) TOU.SetCommand(cmd.T_FREIN, 0) passer(0.1)
 print(essais.." essais, "..fautes.." faute(s)")
