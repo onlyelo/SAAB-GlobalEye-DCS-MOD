@@ -42,9 +42,11 @@ end
 -- Boule optronique : le modèle suit la visée des postes arrière
 creators[devices["BOULE"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/boule.lua"}
 indicators = {}
-local function ecran(nom)
+-- Le jeu écrit à l'envers les écrans posés à plus d'un demi-mètre à droite de l'axe : demi-tour (tour = 180) ; la VTH du copilote est posée depuis le repère du pilote, décalée de 1,06 m.
+local function ecran(nom, tour, repere, droite)
+	repere = repere or nom
 	indicators[#indicators + 1] = {"ccIndicator", LockOn_Options.script_path.."Ecrans/"..nom.."/init.lua", nil,
-		{{nom.."_CENTER", nom.."_DOWN", nom.."_RIGHT"}, {sx_l = 0, sy_l = 0, sz_l = 0, sh_l = 0, sw_l = 0, rz_l = 0, rx_l = 0, ry_l = 0}}}
+		{{repere.."_CENTER", repere.."_DOWN", repere.."_RIGHT"}, {sx_l = 0, sy_l = 0, sz_l = droite or 0, sh_l = 0, sw_l = 0, rz_l = 0, rx_l = 0, ry_l = tour or 0}}}
 end
 -- Les écrans en attente de leur page gardent l'image fixe du modèle.
 ecran("ECRAN_1") -- 0.307 x 0.23 m
@@ -53,7 +55,7 @@ ecran("ECRAN_3") -- 0.307 x 0.23 m
 ecran("ECRAN_4") -- 0.307 x 0.23 m
 ecran("ECRAN_SECOURS") -- 0.058 x 0.058 m
 ecran("ECRAN_LAT_G") -- 0.09 x 0.055 m
-ecran("ECRAN_LAT_D") -- 0.09 x 0.055 m
+ecran("ECRAN_LAT_D", 180) -- 0.09 x 0.055 m
 ecran("AFF_PA_1") -- 0.046 x 0.013 m
 ecran("AFF_PA_2") -- 0.046 x 0.013 m
 ecran("AFF_PA_3") -- 0.046 x 0.013 m
@@ -62,13 +64,13 @@ ecran("AFF_RADIO_G") -- 0.052 x 0.044 m
 ecran("AFF_RADIO_D") -- 0.052 x 0.044 m
 ecran("VERRE_VISEUR") -- 0.2422 x 0.162 m
 ecran("ECRAN_TABLETTE_G") -- 0.236 x 0.174 m
-ecran("ECRAN_TABLETTE_D") -- 0.236 x 0.174 m
+ecran("ECRAN_TABLETTE_D", 180) -- 0.236 x 0.174 m
 ecran("ECRAN_OP_1") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_2") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_3") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_4") -- 0.64 x 0.42 m
 ecran("ECRAN_OP_5") -- 0.64 x 0.42 m
-ecran("VERRE_VISEUR_D") -- 0.2422 x 0.162 m
+ecran("VERRE_VISEUR_D", 0, "VERRE_VISEUR", 1.06) -- 0.2422 x 0.162 m
 ecran("AFF_OP_HAUT_1") -- 0.098 x 0.043 m
 ecran("AFF_OP_HAUT_2") -- 0.098 x 0.043 m
 ecran("AFF_OP_HAUT_3") -- 0.098 x 0.043 m

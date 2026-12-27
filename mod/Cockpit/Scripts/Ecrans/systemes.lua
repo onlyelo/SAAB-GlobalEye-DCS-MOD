@@ -268,19 +268,19 @@ PAGE(function()
 			SI("NAV_POINT", -0.5, 0.5, function() TEXTE("gris", 680, 420, 44, "m", "NO FLIGHT PLAN") TEXTE("cyan", 680, 490, 32, "m", "PRESS EXEC TO ADD A WAYPOINT") end)
 			RECT("pan", 24, 770, 1312, 48) VAL("blanc", 48, 795, 30, "g", "%s", "FPL_POS") VAL("gris", 1312, 795, 26, "d", "%s", "FPL_RANG")
 			BOITE("fond", "cyan", 24, 826, 1312, 56, 3) VAL("cyan", 48, 855, 36, "g", "%s", "FMS_SAISIE") VAL("ambre", 1312, 855, 32, "d", "%s", "FMS_MSG")
-			touche(48, 904, "PREV / NEXT PAGE", "CHOOSE A LINE") touche(560, 904, "EXEC", "ACTIONS ON IT") touche(920, 904, "LEGS", "NEW POINT AT END")
+			touche(48, 904, "PREV / NEXT WPT", "CHOOSE A LINE") touche(560, 904, "EXEC", "ACTIONS ON IT") touche(920, 904, "LEGS", "NEW POINT AT END")
 			TEXTE("gris", 48, 937, 26, "g", "OR TYPE A NAME, THEN") touche(560, 937, "EXEC", "DIRECT TO IT") touche(920, 937, "LEGS", "ADD IT AT END")
 			TEXTE("gris", 48, 970, 26, "g", "OR TYPE FEET, THEN") touche(560, 970, "VNAV", "SET ITS ALTITUDE") touche(920, 970, "NAV DATA", "NEAREST AIRPORT")
 			TEXTE("gris", 48, 1003, 26, "g", "TO LAND OR TO USE A TACAN") touche(560, 1003, "DEP / ARR", "LIST OF AIRPORTS, ILS AND TACAN")
 		end
 		SI("FMS_VUE", -0.5, 1.5, liste) SI("FMS_VUE", 2.5, 3.5, liste)
 		SI("FMS_VUE", 0.5, 1.5, function()
-			BOITE("pan", "cyan", 700, 168, 610, 480, 4) RECT("pan2", 704, 172, 602, 54) TEXTE("blanc", 1005, 200, 32, "m", "ACTIONS ON THIS LINE")
-			for i, t in ipairs({"NEW POINT AFTER", "NEW POINT BEFORE", "EDIT: NAME, POSITION, ALT", "DELETE", "DIRECT TO"}) do TEXTE("cyan", 730, 258 + (i - 1) * 56, 32, "g", tostring(i).." ") TEXTE("blanc", 780, 258 + (i - 1) * 56, 30, "g", t) end
-			TEXTE("cyan", 730, 538, 32, "g", "6 ")
-			SI("FMS_FORMAT", -0.5, 0.5, function() TEXTE("blanc", 780, 538, 30, "g", "POSITIONS IN MGRS") end) SI("FMS_FORMAT", 0.5, 1.5, function() TEXTE("blanc", 780, 538, 30, "g", "POSITIONS IN LAT / LON") end)
-			for i = 1, 6 do SI("FMS_CHOIX", i - 0.5, i + 0.5, function() CADRE("cyan", 714, 232 + (i - 1) * 56, 582, 52, 3) end) end
-			TEXTE("gris", 1005, 612, 24, "m", "PRESS THE NUMBER, OR EXEC.   CLR CLOSES")
+			BOITE("pan", "cyan", 700, 122, 610, 634, 4) RECT("pan2", 704, 126, 602, 54) TEXTE("blanc", 1005, 154, 32, "m", "ACTIONS ON THIS LINE")
+			for i, t in ipairs({"NEW POINT AFTER", "NEW POINT BEFORE", "EDIT: NAME, POSITION, ALT", "DELETE", "DIRECT TO", "FOLLOW ROUTE FROM HERE", "MOVE UP", "MOVE DOWN"}) do TEXTE("cyan", 730, 212 + (i - 1) * 56, 32, "g", tostring(i).." ") TEXTE("blanc", 780, 212 + (i - 1) * 56, 30, "g", t) end
+			TEXTE("cyan", 730, 660, 32, "g", "9 ")
+			SI("FMS_FORMAT", -0.5, 0.5, function() TEXTE("blanc", 780, 660, 30, "g", "POSITIONS IN MGRS") end) SI("FMS_FORMAT", 0.5, 1.5, function() TEXTE("blanc", 780, 660, 30, "g", "POSITIONS IN LAT / LON") end)
+			for i = 1, 9 do SI("FMS_CHOIX", i - 0.5, i + 0.5, function() CADRE("cyan", 714, 186 + (i - 1) * 56, 582, 52, 3) end) end
+			TEXTE("gris", 1005, 726, 24, "m", "PRESS THE NUMBER, OR EXEC.   CLR CLOSES")
 		end)
 		-- ILS et TACAN (Systems/fms_approche.lua) : 4 terrains, 5 pistes, 7 stations ; 6 ILS réglé, 8 TACAN réglé
 		local function choix()
@@ -301,7 +301,7 @@ PAGE(function()
 			end
 			VAL("gris", 48, 766, 28, "g", "%s", "FMS_L_AIDE") VAL("ambre", 1312, 766, 30, "d", "%s", "FMS_MSG")
 			BLOC(24, 800, 1312, 190, "KEYS")
-			touche(60, 872, "PREV / NEXT PAGE", "CHOOSE A LINE")
+			touche(60, 872, "PREV / NEXT WPT", "CHOOSE A LINE")
 			SI("FMS_VUE", 3.5, 4.5, function() touche(60, 922, "EXEC", "SHOW ITS RUNWAYS", "vert") end) SI("FMS_VUE", 4.5, 5.5, function() touche(60, 922, "EXEC", "SET EVERYTHING FOR THIS RUNWAY", "vert") end) SI("FMS_VUE", 6.5, 7.5, function() touche(60, 922, "EXEC", "TUNE THIS STATION", "vert") end)
 			touche(60, 966, "CLR", "BACK")
 			SI("FMS_VUE", 3.5, 5.5, function() touche(760, 872, "NAV DATA", "TACAN") end) SI("FMS_VUE", 6.5, 7.5, function() touche(760, 872, "DEP / ARR", "AIRPORTS AND ILS") end)

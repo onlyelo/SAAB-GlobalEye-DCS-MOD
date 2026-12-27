@@ -337,6 +337,10 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - Le modèle de collision doit porter les palpeurs `FRONT_WHEEL`, `LEFT_WHEEL`, `RIGHT_WHEEL`, sinon l'avion traverse le sol.
 - Une seule page de dessin par écran ; chaque page est lue à part et repose ses propres réglages.
 - VTH en milliradians : gains des mouvements = unités / 3000.
+- **Écran écrit à l'envers** : constaté en jeu sur les trois écrans posés à plus d'un demi-mètre à droite de l'axe (cause interne au jeu inconnue, les repères du modèle sont bons). Panneau latéral et tablette du copilote : `ecran(nom, 180)` dans `device_init.lua` (demi-tour, `ry_l`). VTH : le demi-tour l'efface, celle du copilote est donc posée depuis le repère du pilote, décalée de 1,06 m (`sz_l`) ; ces repères sont fixes au poste (`exporter.py`), pas au bras.
+- **Lettres coupées dans la VTH** : le jeu pose la boîte d'une lettre en bas de sa case. Boîte de toute la hauteur de la case, dessin au milieu (`outils/vth/police.mjs`).
+- **Protections du pilote auto** (`efm/src/pilote.h`) : nez seulement, jamais les gaz. `S_PROT` : 1 = montée limitée, 2 = nez baissé, 3 = nez baissé gaz à fond ; bandeau du PFD et de la VTH à partir de 2.
+- **FMS, actions EXEC** : neuf, dont suivre la route depuis un point (prépare seulement, NAV reste à presser) et monter ou descendre un point. Touches PREV WPT et NEXT WPT au bas des deux claviers (`scripts/edm/boutons.py`).
 - Éclairage de la salle arrière : argument 7900 (1710 était déjà pris).
 - Équipage : une entrée par siège dans `Views.lua` ; le jeu compte les sièges à partir de 0, la commande 1602 à partir de 1.
 - `require("socket")` échoue dans le poste ; charger `bin-mt/lua-socket.dll` par `package.loadlib`.

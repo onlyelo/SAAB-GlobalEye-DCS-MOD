@@ -716,3 +716,7 @@ COMMANDES[device_commands["VTH_D_ST_LUM"]] = {nom = "VTH_D_ST_LUM", systeme = "E
 COMMANDES[device_commands["VTH_D_ST_CTR"]] = {nom = "VTH_D_ST_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.5}
 COMMANDES[device_commands["VTH_D_ST_ON"]] = {nom = "VTH_D_ST_ON", systeme = "ECLAIRAGE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["VISEUR_BRAS_D"]] = {nom = "VISEUR_BRAS_D", systeme = "ECRANS", typ = "LEVIER", defaut = 0}
+COMMANDES[device_commands["CLAVIER_G_PREV"]] = {nom = "CLAVIER_G_PREV", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["CLAVIER_G_NEXT"]] = {nom = "CLAVIER_G_NEXT", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["CLAVIER_D_PREV"]] = {nom = "CLAVIER_D_PREV", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["CLAVIER_D_NEXT"]] = {nom = "CLAVIER_D_NEXT", systeme = "ECRANS", typ = "BOUTON", defaut = 0}

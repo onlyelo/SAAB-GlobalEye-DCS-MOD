@@ -116,8 +116,8 @@ local function oublier(a) -- parti : ce qu'il tenait encore est relâché
 	clients[a] = nil
 	annoncer("un équipier n'est plus relié") dit = nil
 end
-local function rappel(id) -- commande qui revient seule à zéro quand on la lâche
-	if gestes[id] then return gestes[id].typ == "BOUTON" or gestes[id].typ == "POUSSOIR" end
+local function rappel(id) -- commande qui revient seule à zéro quand on la lâche ; un POUSSOIR reste enfoncé (batteries, générateurs, radar…) : il ne se relâche pas au départ de l'équipier
+	if gestes[id] then return gestes[id].typ == "BOUTON" end
 	return not numero_t[id]:find("^T_GAZ")
 end
 local function ecouter_equipier(a, genre, reste)

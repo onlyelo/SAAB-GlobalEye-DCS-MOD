@@ -173,6 +173,7 @@ PAGE(function()
 	SI("S_YD", -0.5, 0.5, function() TEXTE("ambre", 672, 74, 26, "m", "YD") end)
 	SI("E_VS_MODE", 0.5, 1.5, function() VAL("mag", 870, 74, 25, "m", "%.0f", "S_SEL_VS") end)
 
+	SI("S_PROT", 1.5, 3.5, function() BOITE("fond", "ambre", 200, 106, 820, 44, 2) TEXTE("ambre", 610, 128, 30, "m", "LOW SPEED - ADD THRUST") end) -- le pilote auto baisse le nez : à toi de pousser
 	-- ------------------------------------------------ ILS, radiosonde, minima
 	SI("E_ILS", 0.5, 1.5, function()
 		RECT("fond", CX - 170, 594, 340, 34)

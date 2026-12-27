@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-699 commandes, 42 écrans, 239 voyants.
+703 commandes, 42 écrans, 239 voyants.
 
 ## AIR
 
@@ -314,6 +314,10 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1501 | Page EFFACER ALARMES (`PTR_SYSTEME_32`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1802 | Viseur bras (`PTR_VISEUR_BRAS`) | levier à crans | DEPLOYE = 0, RELEVE = 1 |  | 0 |
 | 9130 | Viseur bras copilote (`PTR_VISEUR_BRAS_D`) | levier à crans | DEPLOYE = 0, RELEVE = 1 |  | 0 |
+| 5564 | Clavier gauche : point précédent (`PTR_CLAVIER_G_PREV`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 5565 | Clavier gauche : point suivant (`PTR_CLAVIER_G_NEXT`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 5566 | Clavier droit : point précédent (`PTR_CLAVIER_D_PREV`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 5567 | Clavier droit : point suivant (`PTR_CLAVIER_D_NEXT`) | poussoir à impulsion | 0 à 1 |  | 0 |
 
 ## ELECTRIQUE
 

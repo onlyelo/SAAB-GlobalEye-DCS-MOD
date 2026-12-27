@@ -238,16 +238,18 @@ elif QUOI == 'cockpit':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import boutons, cabine, essuie, tablettes; tablettes.en_portrait(); garde += cabine.completer(garde); cabine.porte_arriere(7904); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
     garde += cabine.equipage(RACINE, C['Export'], (7905, 7906))   # le voisin, montre si sa place est occupee (MB_PILOTE_G, MB_PILOTE_D)
-    garde += boutons.irs(C['Export']) + boutons.toga(C['Export'])
+    garde += boutons.irs(C['Export']) + boutons.toga(C['Export']) + boutons.fms(C['Export'])
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile
     ancre = bpy.data.objects.new('POSTE', None); C['Export'].objects.link(ancre)
     ancre.location = [-v for v in OEIL]
     # Viseur : son repere est mis d'aplomb (perpendiculaire a l'axe de l'avion), pour que les milliradians du dessin soient ceux du monde.
     bpy.context.view_layer.update()
-    for v in ('VERRE_VISEUR', 'VERRE_VISEUR_D'):
-        bas, milieu = bpy.data.objects[v + '_DOWN'], bpy.data.objects[v + '_CENTER']
-        m = bas.matrix_world.copy(); m.translation.x = milieu.matrix_world.translation.x; bas.matrix_world = m
+    bas, milieu = bpy.data.objects['VERRE_VISEUR_DOWN'], bpy.data.objects['VERRE_VISEUR_CENTER']
+    m = bas.matrix_world.copy(); m.translation.x = milieu.matrix_world.translation.x; bas.matrix_world = m
+    # Ces reperes servent aux deux viseurs (device_init.lua : celui du copilote est decale de 1,06 m) : fixes au poste, pas au bras du pilote.
+    for s in ('_CENTER', '_DOWN', '_RIGHT'): o = bpy.data.objects['VERRE_VISEUR' + s]; m = o.matrix_world.copy(); o.parent = None; o.matrix_world = m
+    bpy.context.view_layer.update()
     noir = bpy.data.materials.new('ECRAN_ACTIF'); noir.use_nodes = True
     p = next(n for n in noir.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value = (0.002, 0.002, 0.003, 1)
     ZONES = json.load(open(os.path.join(RACINE, 'cockpit', 'zones_clic.json')))

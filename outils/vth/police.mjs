@@ -1,10 +1,11 @@
 // Police de la VTH : nos propres lettres, tracées au trait (aucune image du jeu), fond totalement transparent.
-//   node outils/vth/police.mjs   -> mod/Cockpit/Textures/police_vth.dds + mod/Cockpit/Scripts/Ecrans/police_vth.lua
+//   node outils/vth/police.mjs   -> mod/Cockpit/Textures/police_vth2.dds + mod/Cockpit/Scripts/Ecrans/police_vth.lua
 // Chaque taille réduite de l'image est redessinée, pas rétrécie : le trait garde au moins 1,4 point, 6 et 8 restent lisibles de loin.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TAILLE = 1024, CASES = 8, U = 64; // image, cases par côté, unités par case (l'échelle déclarée au jeu, mesurée avec la police du radar du sol)
-const BOITE = [31, 46], MARGE_X = 4.5, MARGE_Y = 4, TRAIT = 4.2; // boîte d'une lettre ; dessin de 22 x 38 au milieu
+// Le jeu cale la boîte d'une lettre à gauche et en BAS de sa case : une boîte moins haute que la case coupe le haut des lettres (vu en jeu). Boîte de toute la hauteur, dessin de 22 x 38 au milieu.
+const BOITE = [31, U], MARGE_X = 4.5, MARGE_Y = (U - 38) / 2, TRAIT = 5; 
 // M, L droites ; Q courbe (point de tirage, point d'arrivée). x 0..22, y 0..38 vers le bas.
 const O = 'M 7 0 L 15 0 Q 22 0 22 7 L 22 31 Q 22 38 15 38 L 7 38 Q 0 38 0 31 L 0 7 Q 0 0 7 0';
 const L = {
@@ -53,11 +54,11 @@ function image(N) { // une taille de l'image : opacité = part du point couverte
 const tailles = []; for (let n = TAILLE; n >= 1; n >>= 1) tailles.push(image(n));
 const t = Buffer.alloc(128); t.write('DDS ', 0, 'latin1');
 [[4, 124], [8, 0x2100f], [12, TAILLE], [16, TAILLE], [20, TAILLE * 4], [28, tailles.length], [76, 32], [80, 0x41], [88, 32], [92, 0xff0000], [96, 0xff00], [100, 0xff], [104, 0xff000000], [108, 0x401008]].forEach(([p, v]) => t.writeUInt32LE(v >>> 0, p));
-fs.writeFileSync(path.join(R, 'mod/Cockpit/Textures/police_vth.dds'), Buffer.concat([t, ...tailles]));
+fs.writeFileSync(path.join(R, 'mod/Cockpit/Textures/police_vth2.dds'), Buffer.concat([t, ...tailles]));
 fs.writeFileSync(path.join(R, 'mod/Cockpit/Scripts/Ecrans/police_vth.lua'), `-- Fichier fabriqué par outils/vth/police.mjs : ne pas modifier à la main.
 -- resolution et size sont l'échelle des lettres (${U} unités par case), pas la taille de l'image (${TAILLE} points) : plus de finesse sans changer la taille à l'écran.
 local chars = {}
 for k, c in ipairs({${lettres.map(c => c.charCodeAt(0)).join(', ')}}) do chars[k] = {c, ${BOITE.join(', ')}} end
-return {texture = LockOn_Options.script_path.."../Textures/police_vth.dds", size = {${CASES}, ${CASES}}, resolution = {${U * CASES}, ${U * CASES}}, default = {${BOITE.join(', ')}}, chars = chars}
+return {texture = LockOn_Options.script_path.."../Textures/police_vth2.dds", size = {${CASES}, ${CASES}}, resolution = {${U * CASES}, ${U * CASES}}, default = {${BOITE.join(', ')}}, chars = chars}
 `);
 console.log(`${lettres.length} lettres, ${tailles.length} tailles`);

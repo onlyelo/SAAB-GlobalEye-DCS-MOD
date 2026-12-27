@@ -12,7 +12,7 @@ local TEINTES = {fond = {5, 9, 13}, pan = {12, 21, 28}, pan2 = {23, 39, 51}, tra
 	cyan = {65, 205, 245}, mag = {242, 112, 232}, ambre = {255, 178, 46}, rouge = {255, 74, 61}, ciel = {37, 115, 196}, terre = {116, 72, 31}, noir = {0, 0, 0}, choix = {31, 86, 115},
 	piste = {85, 96, 106}, vtf = {18, 61, 36}, rgf = {74, 20, 16}, ruban = {11, 24, 34}, jaune = {255, 225, 90}, bleu = {92, 200, 255}, voile = {0, 0, 0, 70}, eclat = {255, 253, 245}, halo = {255, 253, 245, 120}, eclat_v = {150, 255, 160}, halo_v = {150, 255, 160, 120}}
 COTE_VTH = HUD and ECRAN:find("_D$") and "_D" or "" -- viseur du copilote : ses propres réglages
-if HUD then TEINTES.vert = {50, 255, 116, 221} end
+if HUD then TEINTES.vert = {50, 255, 116, 255} end
 local M, F, COUL = {}, {}, {}
 for k, c in pairs(TEINTES) do
 	local v = {}
@@ -91,9 +91,9 @@ function POLY(coul, points, o)
 	if o.p then vider() end
 end
 function RECT(coul, x, y, w, h, o)
-	if HUD and coul == "vert" then -- viseur : traits un peu affinés, sans bouger leur milieu
-		if w <= 2 then x, w = x + w * 0.09, w * 0.82 end
-		if h <= 2 then y, h = y + h * 0.09, h * 0.82 end
+	if HUD and coul == "vert" then -- viseur : traits un peu épaissis pour tenir sur un ciel clair, sans bouger leur milieu
+		if w <= 2 then x, w = x - w * 0.075, w * 1.15 end
+		if h <= 2 then y, h = y - h * 0.075, h * 1.15 end
 	end
 	POLY(coul, {{x, y}, {x + w, y}, {x + w, y + h}, {x, y + h}}, o)
 end

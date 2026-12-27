@@ -198,6 +198,7 @@ page('Le pilote automatique',
 	s(['Tourner la molette **ALTITUDE** (elle s’affiche en rose en haut de l’écran de vol).', 'Presser [[Alt gauche]] [[6]]. L’avion y va, puis s’y arrête tout seul.']),
 	h('Qui choisit la vitesse ?'),
 	p('Le bouton **SPD** change de main. Sous le chiffre en haut à gauche de l’écran de vol : `MAN`, c’est toi avec la molette SPEED ; `FMS`, c’est l’avion : 250 nœuds sous 10 000 pieds, puis 300 nœuds et Mach 0,76, puis la vitesse d’approche quand les volets sortent. Tourner la molette te rend la main.'),
+	w('**Trop lent pour monter ?** Le pilote auto baisse le nez pour garder la vitesse, mais il ne touche pas aux gaz. `LOW SPEED - ADD THRUST` s’affiche dans l’écran de vol et dans la VTH : pousse les gaz, ou mets l’automanette avec [[Maj gauche]] [[Q]].'),
 	n('VNAV ne dépasse jamais l’altitude choisie à la molette. Pour descendre avec lui, baisse d’abord cette altitude.'),
 );
 
@@ -280,7 +281,7 @@ page('Les pages de navigation et de mission',
 chapitre('Naviguer et communiquer', 'vues/v03_mer.jpg', 'Le FMS, c’est le calculateur de vol : on lui donne une route, il la suit et prépare l’atterrissage.');
 
 page('Le FMS en cinq minutes',
-	g('96mm 1fr', [i('poste/clavier_fms.jpg', 'Le clavier du pilote, en haut à gauche du pylône.'),
+	g('96mm 1fr', [i('poste/clavier_fms.jpg', 'Le clavier du pilote, en haut à gauche du pylône. En bas, les deux touches pour choisir une ligne.'),
 		p('On clique les touches à la souris. Ce que tu tapes s’affiche en bas de l’écran. Les deux claviers font la même chose.') +
 		h('Aller quelque part, tout de suite') +
 		s(['Taper `KUTAISI` (le début du nom suffit).', '**EXEC** : l’avion a sa destination.', '[[Alt gauche]] [[2]] : le pilote auto y va.']) +
@@ -296,7 +297,7 @@ page('Le FMS en cinq minutes',
 		['CLR', 'Effacer un caractère, puis revenir en arrière'],
 		['MSG', 'Relire le dernier message, puis l’effacer'],
 		['PERF, MENU', 'Page STATUS, retour à la carte'],
-		['PREV PAGE, NEXT PAGE', 'Choisir une ligne. Ces deux boutons sont dans SYSTEM PAGES, plus bas à gauche'],
+		['PREV WPT, NEXT WPT', 'Choisir une ligne : point d’avant, point d’après'],
 	], [25, 75]),
 	h('Lire la page FLIGHT PLAN'),
 	p('Bouton `FLT PLAN` ou touche FPL. En rose, le point vers lequel vole l’avion. Colonnes : `COURSE` cap de la branche, `LEG NM` sa longueur, `TOTAL NM` la distance depuis l’avion, `ALT FT` l’altitude demandée. Sous la liste, la position du point choisi.'),
@@ -313,15 +314,18 @@ page('Créer un point avec le formulaire',
 );
 
 page('Modifier la route',
-	g('1fr 78mm', [s(['**FPL** pour ouvrir la page.', '**PREV PAGE** ou **NEXT PAGE** pour choisir une ligne (rien ne doit être tapé en bas).', '**EXEC** ouvre les actions sur cette ligne.', 'Presser le **chiffre** de l’action, ou la choisir puis EXEC.', '**CLR** referme sans rien faire.']) +
-		w('**DELETE** demande confirmation : EXEC supprime, CLR annule.'), E('fms_actions', 'Les six actions.')], 5),
+	g('1fr 78mm', [s(['**FPL** pour ouvrir la page.', '**PREV WPT** ou **NEXT WPT** pour choisir une ligne (rien ne doit être tapé en bas).', '**EXEC** ouvre les actions sur cette ligne.', 'Presser le **chiffre** de l’action, ou la choisir puis EXEC.', '**CLR** referme sans rien faire.']) +
+		w('**DELETE** demande confirmation : EXEC supprime, CLR annule.'), E('fms_actions', 'Les neuf actions.')], 5),
 	t(['N°', 'Action', 'Effet'], [
 		['1', 'NEW POINT AFTER', 'Insère un point juste après la ligne'],
 		['2', 'NEW POINT BEFORE', 'Insère un point juste avant'],
 		['3', 'EDIT: NAME, POSITION, ALT', 'Rouvre le formulaire, déjà rempli'],
 		['4', 'DELETE', 'Supprime le point'],
 		['5', 'DIRECT TO', 'L’avion va droit dessus, le reste de la route suit'],
-		['6', 'POSITIONS IN MGRS ou LAT / LON', 'Change l’écriture des positions de la page'],
+		['6', 'FOLLOW ROUTE FROM HERE', 'Prépare la route à partir d’ici ; **NAV** pour la suivre'],
+		['7', 'MOVE UP', 'Monte le point d’un rang (EXEC encore : un de plus)'],
+		['8', 'MOVE DOWN', 'Descend le point d’un rang'],
+		['9', 'POSITIONS IN MGRS ou LAT / LON', 'Change l’écriture des positions de la page'],
 	], [8, 40, 52]),
 	h('Les saisies rapides, pour ceux qui connaissent'),
 	t(['Ce qu’on tape', 'Ce que ça veut dire'], [
@@ -334,12 +338,12 @@ page('Modifier la route',
 		['`DEL` puis EXEC', 'Supprimer le point actif'],
 	], [36, 64]),
 	p('Ensuite : **EXEC** pour y aller droit, **LEGS** pour l’ajouter en fin de route.'),
-	g('58mm 1fr', [E('fms_inconnu'), n('**Nom inconnu.** Rien n’est créé par surprise : l’écran demande un second appui, `EXEC AGAIN TO CREATE`. Il ouvre alors le formulaire avec ce nom.') + p('Le pilote auto en mode NAV suit aussitôt la nouvelle route. Avec VNAV, il respecte aussi les altitudes écrites dans la colonne `ALT FT`.')], 5),
+	g('44mm 1fr', [E('fms_inconnu'), n('**Nom inconnu.** Rien n’est créé par surprise : l’écran demande un second appui, `EXEC AGAIN TO CREATE`. Il ouvre alors le formulaire avec ce nom.') + p('Le pilote auto en mode NAV suit aussitôt la nouvelle route. Avec VNAV, il respecte aussi les altitudes écrites dans la colonne `ALT FT`.')], 5),
 );
 
 page('Se poser à l’ILS : préparer',
 	p('L’ILS guide l’avion dans l’axe de la piste et sur la bonne pente. Le FMS règle tout : fréquence, axe, points de la route. Il reste deux boutons à presser.'),
-	s(['**DEP / ARR** : la liste des terrains, du plus proche au plus loin. Choisir avec PREV PAGE et NEXT PAGE, puis **EXEC**.', 'La liste des pistes. `SUGGESTED` est la meilleure selon le vent. **EXEC** : tout est réglé.', 'Suivre la ligne **WHAT TO DO NOW** : elle change toute seule au fil du vol.']),
+	s(['**DEP / ARR** : la liste des terrains, du plus proche au plus loin. Choisir avec PREV WPT et NEXT WPT, puis **EXEC**.', 'La liste des pistes. `SUGGESTED` est la meilleure selon le vent. **EXEC** : tout est réglé.', 'Suivre la ligne **WHAT TO DO NOW** : elle change toute seule au fil du vol.']),
 	g(2, [E('fms_terrains', '1. Terrains, avec leur nombre d’ILS.'), E('fms_pistes', '2. Pistes. HEADWIND : vent de face. CROSSWIND : vent de travers.'),
 		E('fms_ils_loin', '3. Encore trop loin : presser NAV, [[Alt gauche]] [[2]].'), E('fms_ils_recu', '4. Signal reçu : presser APPR, [[Alt gauche]] [[3]].')]),
 	t(['Ce que le FMS a réglé', 'Détail'], [['NAV 1 et la course', 'Fréquence et axe de l’ILS'], ['Point `FA`', 'À 9 NM de la piste, 2500 pieds au-dessus d’elle. Absent si tu es déjà en finale'], ['Point `RW`', 'Le seuil de piste']], [32, 68]),
@@ -369,7 +373,7 @@ page('Se poser à l’ILS : voler',
 
 page('Le TACAN',
 	p('Une balise militaire : elle donne une direction et une distance. Utile pour rejoindre une base ou attendre à un endroit précis.'),
-	s(['**DEP / ARR**, puis **NAV DATA** : la liste des stations.', 'Choisir avec PREV PAGE et NEXT PAGE. **EXEC** règle la station.', '**EXEC** encore : l’avion va droit dessus. Puis NAV, [[Alt gauche]] [[2]].']),
+	s(['**DEP / ARR**, puis **NAV DATA** : la liste des stations.', 'Choisir avec PREV WPT et NEXT WPT. **EXEC** règle la station.', '**EXEC** encore : l’avion va droit dessus. Puis NAV, [[Alt gauche]] [[2]].']),
 	g(2, [E('fms_stations', 'Les stations, de la plus proche à la plus loin.'), E('fms_tacan', 'Station reçue. FLY RIGHT 10 DEG : tourner de 10° à droite pour rejoindre l’axe choisi.')]),
 	t(['Ligne', 'Sens'], [['BEARING', 'Direction de la station'], ['DISTANCE', 'En milles nautiques'], ['COURSE TO / FROM', 'L’axe choisi, vers la station ou en s’en éloignant'], ['FLY LEFT / RIGHT', 'De quel côté tourner, et de combien']], [28, 72]),
 	l(['**Raccourci** : taper le canal, `53X`, puis EXEC.', 'La portée dépend de l’altitude : très loin en croisière, 200 NM au plus, presque rien au ras du sol.', 'Les TACAN des navires et des ravitailleurs ne sont pas disponibles.']),
@@ -381,7 +385,7 @@ page('Le TACAN',
 page('La VTH et la caméra avant',
 	g('1fr 84mm', [p('La VTH est la vitre devant tes yeux. Elle s’allume une vingtaine de secondes après les centrales à inertie. Il y en a **une pour chaque pilote**, avec ses propres boutons.') +
 		t(['Commande, sur le côté de la VTH', 'Effet'], [['Luminosité, contraste des symboles', 'Les chiffres et les traits verts'], ['Luminosité, contraste de l’image', 'La caméra seulement'], ['Bouton image caméra', 'Allume ou coupe la caméra']], [52, 48]) +
-		p('Au clavier : [[Alt gauche]] [[,]] allume ou coupe la caméra **de ta place**.'), i('ecrans/vth_croisiere.jpg', 'En croisière : vitesse à gauche, altitude à droite, cap en haut.')], 5),
+		p('Au clavier : [[Alt gauche]] [[,]] allume ou coupe la caméra **de ta place**.'), i('ecrans/vth_croisiere.jpg', 'En croisière : vitesse à gauche, altitude à droite, cap et modes en haut. Les petits repères posés sur les échelles sont la vitesse et l’altitude choisies.')], 5),
 	h('Ce que montre la caméra'),
 	l(['L’image du devant de l’avion, en vert, collée sur le paysage.', 'La piste dessinée apparaît toute seule près d’un terrain, même sans caméra.', 'C’est l’image normale du jeu : elle reste sombre la nuit. Ce n’est pas une caméra thermique.', 'Elle coûte des images par seconde : l’éteindre quand elle ne sert pas.', 'Sa netteté suit le réglage DCS « résolution des miroirs ».']),
 	r('jeu/poste_vol.jpg', 88, 'La VTH en vol, au-dessus de la planche de bord.', '50% 20%'),

@@ -10,7 +10,7 @@ local TOUCHES = {"MENU", "FPL", "LEGS", "DEP", "PERF", "VNAV", "NAVDATA", "MSG",
 local NM, FT = 1852, 3.28084
 local LISTE, ACTIONS, FORMULAIRE, EFFACER, APPROCHE = 0, 1, 2, 3, 4 -- FMS_VUE : ce que montre la page 17 ; 4 et plus : ILS et TACAN
 local C = dofile(LockOn_Options.script_path.."Systems/fms_coord.lua")
--- o : route(), actif(), aller(k) : droit vers k, suivre(k, direct) : le point suivi a changé de numéro, position(), ecart(), balises(), points(), angle(a), nom(s, n), regler(ils), etat_ils()
+-- o : route(), actif(), aller(k) : droit vers k, reprendre(k) : rejoindre la route qui mène à k, suivre(k, direct) : le point suivi a changé de numéro, position(), ecart(), balises(), points(), angle(a), nom(s, n), regler(ils), etat_ils()
 return function(o)
 	local saisie, tour, lu, inconnu = "", 0, nil, nil
 	local ligne = nil -- ligne choisie sur la page 17 ; rien : le point actif
@@ -35,6 +35,15 @@ return function(o)
 		if ligne then ligne = #r > 0 and math.min(k < ligne and ligne - 1 or ligne, #r) or nil end
 		if #r == 0 then o.aller(0) elseif k == a then o.aller(math.min(a, #r)) elseif k < a then o.suivre(a - 1, k == a - 1) end
 		return nom
+	end
+	local function deplacer(k, sens) -- la ligne monte ou descend d'un rang ; le point suivi reste le même
+		local r, a, v = o.route(), o.actif(), k + sens
+		if v < 1 or v > #r then return dire(r[k].nom..(sens < 0 and " IS ALREADY FIRST" or " IS ALREADY LAST")) end
+		local cible, avant = r[a], r[a - 1]
+		r[k], r[v] = r[v], r[k]
+		ligne = v
+		for i, w in ipairs(r) do if w == cible then o.suivre(i, r[i - 1] ~= avant) end end -- branche changée : droit vers le point suivi, sans crochet
+		dire(r[v].nom..(sens < 0 and " MOVED UP" or " MOVED DOWN"))
 	end
 	local function retirer(k) dire(oter(k).." DELETED") end
 	local function nom_libre(base)
@@ -132,6 +141,12 @@ return function(o)
 		elseif n == 3 then dire() vue:set(FORMULAIRE) form.ouvrir({k = k, titre = "EDIT "..w.nom, w = w})
 		elseif n == 4 then vue:set(EFFACER)
 		elseif n == 5 then direct(w, k)
+		elseif n == 6 then -- le pilote engage lui-même NAV
+			local branche = o.reprendre(k)
+			ligne = nil
+			local engage = get_param_handle("S_FMA_LAT"):get() == "FMS"
+			dire((branche and "ROUTE TO " or "DIRECT ")..w.nom..(branche and "" or ", THEN ROUTE")..(engage and "" or ": PRESS NAV"))
+		elseif n == 7 or n == 8 then deplacer(k, n == 7 and -1 or 1) vue:set(ACTIONS) -- le menu reste ouvert : EXEC encore pour un rang de plus
 		else format:set(1 - format:get()) dire(format:get() > 0.5 and "POSITIONS IN MGRS" or "POSITIONS IN DEGREES, MINUTES") end
 	end
 	local function touche(t)
@@ -142,7 +157,7 @@ return function(o)
 			return form.touche(t)
 		elseif v == ACTIONS then
 			local n = tonumber(t)
-			if n and n >= 1 and n <= 6 then return agir(n) elseif t == "EXEC" then return agir(choix:get()) end
+			if n and n >= 1 and n <= 9 then choix:set(n) return agir(n) elseif t == "EXEC" then return agir(choix:get()) end
 			vue:set(LISTE)
 			if t == "CLR" or t == "FPL" or n then return end
 		elseif v == EFFACER then
@@ -209,7 +224,7 @@ return function(o)
 	function M.cran(k)
 		if page:get() ~= 17 then return false end
 		local v, n = vue:get(), #o.route()
-		if v == ACTIONS then choix:set((choix:get() - 1 + k) % 6 + 1)
+		if v == ACTIONS then choix:set((choix:get() - 1 + k) % 9 + 1)
 		elseif v >= APPROCHE then app.cran(k)
 		elseif v == LISTE and n > 0 then ligne = (choisie() - 1 + k) % n + 1 end
 		return true

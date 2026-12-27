@@ -71,6 +71,8 @@ function sur_commande(nom, v)
 		touches_fms:set(k)
 		return
 	end
+	local sens = nom:match("^CLAVIER_[GD]_(%a+)$") -- touches larges du clavier : point précédent ou suivant, menu des pages ouvert ou non
+	if sens then voulu:set(sens == "NEXT" and 1 or -1) return end
 	if nom == "CURSEUR_D_MENU" then fond:set((fond:get() + 1) % 3) force:set(FONDS_NAV[fond:get()]) return end -- carte aéronautique derrière la page de navigation
 	if nom:find("^CURSEUR_") then curseur(nom:match("(%a+)$")) return end
 	local cote, k = nom:match("^LAT_([GD])_(%d)$") -- écrans latéraux : quatre pages, même bouton pour revenir au résumé

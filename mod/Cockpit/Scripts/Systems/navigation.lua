@@ -175,9 +175,25 @@ end
 
 local pistes = dofile(LockOn_Options.script_path.."Systems/pistes.lua") -- piste synthétique de la VTH
 local ecart_mag = 0
+-- avancement sur la branche qui mène au point k : chemin fait, longueur, écart de côté (mètres) ; rien si elle n'existe pas
+local function le_long(k, x, z)
+	local q, w = route[k - 1], route[k]
+	if not q or not w then return end
+	local dx, dz = w.x - q.x, w.z - q.z
+	local l = math.sqrt(dx * dx + dz * dz)
+	if l < 500 then return end
+	return ((x - q.x) * dx + (z - q.z) * dz) / l, l, (-(x - q.x) * dz + (z - q.z) * dx) / l
+end
 local fms = dofile(LockOn_Options.script_path.."Systems/fms.lua")({
 	route = function() return route end, actif = function() return P.ACTIF:get() end,
 	aller = function(k) P.ACTIF:set(k) P.ACTIF_VOULU:set(0) P.DIRECT:set(k) end,
+	reprendre = function(k) -- suivre la route qui mène au point k ; vrai s'il reste une branche devant l'avion, sinon on y va tout droit
+		local x, _, z = capteurs.getSelfCoordinates()
+		local d, l = le_long(k, x, z)
+		local oui = d ~= nil and d < l
+		P.ACTIF:set(k) P.ACTIF_VOULU:set(0) P.DIRECT:set(oui and 0 or k)
+		return oui
+	end,
 	suivre = function(k, direct) if direct or P.DIRECT:get() == P.ACTIF:get() then P.DIRECT:set(k) else P.DIRECT:set(0) end P.ACTIF:set(k) end, -- même point, nouveau numéro
 	position = function() local x, y, z = capteurs.getSelfCoordinates() return x, z, y end,
 	ecart = function() return ecart_mag end, angle = angle,
@@ -246,7 +262,9 @@ function sur_temps(dt)
 	if voulu ~= 0 and n > 0 then actif = (actif - 1 + voulu) % n + 1 P.ACTIF_VOULU:set(0) P.DIRECT:set(actif) end
 	local w = route[actif]
 	local d = w and math.sqrt((w.x - x) ^ 2 + (w.z - z) ^ 2) or 0
-	if w and d < 1.5 * NM and actif < n and not w.piste and vs > 40 and voulu == 0 then
+	local fait, long_b, cote = le_long(actif, x, z)
+	local travers = fait and P.DIRECT:get() ~= actif and fait > long_b and math.abs(cote) < 10 * NM -- dépassé par le travers en suivant la route
+	if w and (d < 1.5 * NM or travers) and actif < n and not w.piste and vs > 40 and voulu == 0 then
 		actif = actif + 1
 		w = route[actif]
 		d = math.sqrt((w.x - x) ^ 2 + (w.z - z) ^ 2)

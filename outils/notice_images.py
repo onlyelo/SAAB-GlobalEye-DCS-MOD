@@ -22,11 +22,10 @@ for f in 'p1_courant p2_moteurs p3_fin p4_roulage p5_mission plan_plafond plan_p
 for f in glob.glob(RAC + '/rendus/belles/essais/v*.png'):
     n = os.path.basename(f)[:-4]
     if n[:3] not in ('v06', 'v07'): ecrire(Image.open(f), 'vues/' + n, 1400, 92)
-for n in ('croisiere', 'approche'): ecrire(Image.open(f'{SORT}ecrans/vth_{n}.png').crop((490, 90, 1730, 1000)), 'ecrans/vth_' + n, 1240, 92)  # symboles petits au milieu de l'image
+for n in ('croisiere', 'approche'): ecrire(Image.open(f'{SORT}ecrans/vth_{n}.png').crop((490, 60, 1730, 1000)), 'ecrans/vth_' + n, 1240, 92)  # symboles petits au milieu de l'image
 if liste != '-':
     L = {l.split(' ', 1)[0]: l.split(' ', 1)[1].strip() for l in open(liste, encoding='utf8') if ' ' in l}
     for a in sys.argv[3:]:  # <numéro ou fichier>=<nom>=<gauche,haut,droite,bas en parts>
         f, nom, c = a.split('=') if a.count('=') == 2 else (*a.split('='), '0,0,1,1'); im = Image.open(L.get(f, f)); c = [float(v) for v in c.split(',')]
         ecrire(im.crop((round(c[0] * im.width), round(c[1] * im.height), round(c[2] * im.width), round(c[3] * im.height))), 'jeu/' + nom, 1600, 90)
-# clavier du FMS, coin haut gauche du plan du pylône
-Image.open(SORT + 'poste/plan_pylone.jpg').crop((36, 36, 520, 376)).save(SORT + 'poste/clavier_fms.jpg', quality=93)
+# poste/clavier_fms.jpg : vue de près du clavier (rendu Blender du poste), refaite à la main quand les touches changent

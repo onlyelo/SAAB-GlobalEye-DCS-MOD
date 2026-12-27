@@ -57,57 +57,70 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	-- le reste n'est pas posé sur le monde : centré sur l'axe de l'avion
 	REPERE(0, 0, {}, function() K = 1.5
 	-- gîte
-	ARC(V, 0, 0, 104, -30, 30, 1.2)
-	for _, a in ipairs({-30, -20, -10, 0, 10, 20, 30}) do local x1, y1 = POL(0, 0, 104, a) local x2, y2 = POL(0, 0, a % 30 == 0 and 111 or 108, a) TRAIT(V, x1, y1, x2, y2, 1.2) end
-	FENETRE(BORDS(-80, -112, 160, 60), function() REPERE(0, 0, {rot = {"S_ROULIS", 1}}, function() LIGNES(V, {{0, -103}, {-5, -95}, {5, -95}}, 1.2, true) end) end)
+	ARC(V, 0, 0, 104, -30, 30, 1.6)
+	for _, a in ipairs({-30, -20, -10, 0, 10, 20, 30}) do local x1, y1 = POL(0, 0, 104, a) local x2, y2 = POL(0, 0, a % 30 == 0 and 111 or 108, a) TRAIT(V, x1, y1, x2, y2, 1.6) end
+	FENETRE(BORDS(-80, -112, 160, 60), function() REPERE(0, 0, {rot = {"S_ROULIS", 1}}, function() LIGNES(V, {{0, -103}, {-5, -95}, {5, -95}}, 1.6, true) end) end)
 	-- ruban de cap
 	FENETRE(BORDS(-113, -146, 226, 26), function() REPERE(0, 0, {dx = {"H_CAP_RESTE10", 0.32}}, function()
 		for i = -5, 5 do
 			local x = i * 10 * DEG * 0.32
 			RECT(V, x - 0.6, -128, 1.2, 7) RECT(V, x + 5 * DEG * 0.32 - 0.6, -125, 1.2, 4)
-			VAL(V, x, -136, 11, "m", "%02.0f", "H_CAP_"..(i + 6))
+			VAL(V, x, -136, 12, "m", "%02.0f", "H_CAP_"..(i + 6))
 		end
 	end) end)
-	LIGNES(V, {{0, -120}, {-4, -114}, {4, -114}}, 1.2, true)
+	LIGNES(V, {{0, -120}, {-4, -114}, {4, -114}}, 1.6, true)
 	-- vitesse
-	for _, z in ipairs({{-70, 59}, {11, 63}}) do FENETRE(BORDS(-206, z[1], 62, z[2]), function() REPERE(-150, 0, {dy = {"E_CAS", 1.6}}, function()
+	for _, z in ipairs({{-74, 61}, {13, 61}}) do FENETRE(BORDS(-206, z[1], 62, z[2]), function() REPERE(-150, 0, {dy = {"E_CAS", 1.6}}, function()
 		for v = 40, 420, 10 do RECT(V, v % 20 == 0 and -8 or -5, -v * 1.6 - 0.6, v % 20 == 0 and 8 or 5, 1.2) end
-		for v = 40, 420, 20 do TEXTE(V, -12, -v * 1.6, 11, "d", tostring(v)) end
+		for v = 40, 420, 20 do TEXTE(V, -12, -v * 1.6, 12, "d", tostring(v)) end
 	end) end) end
 	RECT(V, -150.6, -74, 1.2, 148)
-	CADRE(V, -200, -10, 46, 20, 1.2) VAL(V, -157, 0, 14, "d", "%.0f", "S_CAS")
+	CADRE(V, -204, -11, 48, 22, 1.4) LIGNES(V, {{-156, -5}, {-151, 0}, {-156, 5}}, 1.4) VAL(V, -159, 0, 16, "d", "%.0f", "S_CAS")
+	-- mêmes repères que le PFD : vitesse choisie, vitesse mini (bande pleine), décrochage (pointillé), tendance à dix secondes
+	FENETRE(BORDS(-151, -74, 16, 148), function()
+		REPERE(-149, 0, {dy = {"E_SEL_VIT_Y", 0.32}}, function() LIGNES(V, {{0, 0}, {6, -5}, {11, -5}, {11, 5}, {6, 5}}, 1.4, true) end)
+		SI("S_SOL_VOL", -0.5, 0.5, function()
+			REPERE(-149, 0, {dy = {"E_VLS_Y", 0.32}}, function() RECT(V, 0, 0, 1.4, 200) RECT(V, 3.6, 0, 1.4, 200) RECT(V, 0, 0, 5, 1.4) end)
+			REPERE(-149, 0, {dy = {"E_VSW_Y", 0.32}}, function() for i = 0, 24 do RECT(V, 0, 8 * i, 5, 4) end end)
+		end)
+	end)
+	SI("E_TEND_HAUT", 0.5, 1.5, function() FENETRE(BORDS(-156, -74, 6, 62), function() REPERE(-153.5, 0, {dy = {"S_TEND", -1.6}}, function() RECT(V, -1, 0, 2, 200) end) end) end)
+	SI("E_TEND_BAS", 0.5, 1.5, function() FENETRE(BORDS(-156, 12, 6, 62), function() REPERE(-153.5, 0, {dy = {"S_TEND", -1.6}}, function() RECT(V, -1, -200, 2, 200) end) end) end)
 	SI("S_EN_MACH", -0.5, 0.5, function() VAL(V, -172, -89, 12, "m", "%.0f", "S_SEL_IAS") end) SI("S_EN_MACH", 0.5, 1.5, function() VAL(V, -172, -89, 12, "m", "M%.2f", "S_SEL_MACH") end)
 	SI("S_MACH", 0.4, 2, function() VAL(V, -172, 84, 12, "m", "M %.2f", "S_MACH") end)
-	VAL(V, -172, 102, 12, "m", "GS %.0f", "S_SOL") VAL(V, -172, 120, 12, "m", "TAS %.0f", "S_TAS")
+	VAL(V, -146, 99, 12, "g", "GS %.0f", "S_SOL") VAL(V, -146, 114, 12, "g", "TAS %.0f", "S_TAS") -- rentrés vers l'axe : le bas du verre est arrondi
 	-- altitude
-	for _, z in ipairs({{-70, 59}, {11, 63}}) do FENETRE(BORDS(144, z[1], 72, z[2]), function() REPERE(150, 0, {dy = {"E_ALT_RESTE", 0.16}}, function()
+	for _, z in ipairs({{-74, 61}, {13, 61}}) do FENETRE(BORDS(144, z[1], 72, z[2]), function() REPERE(150, 0, {dy = {"E_ALT_RESTE", 0.16}}, function()
 		for i = -8, 9 do RECT(V, 0, -i * 16 - 0.6, i % 2 == 0 and 8 or 5, 1.2) end
-		for i = -3, 4 do VAL(V, 12, -i * 32, 11, "g", "%.0f", "E_ALT_"..(i + 4)) end
+		for i = -3, 4 do VAL(V, 12, -i * 32, 12, "g", "%.0f", "E_ALT_"..(i + 4)) end
 	end) end) end
 	RECT(V, 149.4, -74, 1.2, 148)
-	CADRE(V, 154, -10, 56, 20, 1.2) VAL(V, 207, 0, 14, "d", "%.0f", "E_ALT_10")
+	CADRE(V, 156, -11, 64, 22, 1.4) LIGNES(V, {{156, -5}, {151, 0}, {156, 5}}, 1.4) VAL(V, 217, 0, 16, "d", "%.0f", "E_ALT_10")
+	FENETRE(BORDS(135, -74, 16, 148), function() REPERE(149, 0, {dy = {"E_SEL_ALT_Y", 0.381}}, function() LIGNES(V, {{0, 0}, {-6, -5}, {-11, -5}, {-11, 5}, {-6, 5}}, 1.4, true) end) end)
 	VAL(V, 178, -89, 12, "m", "%.0f", "S_SEL_ALT")
-	VAL(V, 131, 79, 11, "m", "VS %.0f", "E_VS_SIGNE")
-	SI("S_STD", 0.5, 1.5, function() TEXTE(V, 131, 94, 11, "m", "STD") end) SI("S_STD", -0.5, 0.5, function() VAL(V, 131, 94, 11, "m", "%.0f hPa", "S_QNH") end)
+	VAL(V, 131, 84, 12, "m", "VS %.0f", "E_VS_SIGNE")
+	SI("S_STD", 0.5, 1.5, function() TEXTE(V, 131, 99, 12, "m", "STD") end) SI("S_STD", -0.5, 0.5, function() VAL(V, 131, 99, 12, "m", "%.0f hPa", "S_QNH") end)
 	SI("S_RA_VU", 0.5, 1.5, function() VAL(V, 0, 143, 15, "m", "%.0f", "E_RA") end)
 	SI("S_MINIMA_VU", 0.5, 1.5, function() TEXTE(V, 0, 109, 12, "m", "MINIMUMS") end)
-	-- modes
-	VAL(V, -70, -151, 10, "m", "%s", "S_FMA_AT") VAL(V, 0, -151, 10, "m", "%s", "S_FMA_LAT") VAL(V, 70, -151, 10, "m", "%s", "S_FMA_VER")
-	SI("S_AP", 0.5, 1.5, function() TEXTE(V, 120, -151, 10, "m", "AP") end)
+	-- modes : même ordre que le PFD (gaz, latéral, pilote auto, vertical), centrés ; dessous, plus petits, les modes armés
+	for i, p in ipairs({"S_FMA_AT", "S_FMA_LAT", false, "S_FMA_VER"}) do if p then VAL(V, i * 56 - 140, -158, 11, "m", "%s", p) end end
+	SI("S_AP", 0.5, 1.5, function() TEXTE(V, 28, -158, 11, "m", "AP") end)
+	VAL(V, -28, -147.5, 8, "m", "%s", "S_FMA_LAT_ARME") VAL(V, 84, -147.5, 8, "m", "%s", "S_FMA_VER_ARME")
 	-- ILS
 	SI("E_ILS", 0.5, 1.5, function()
-		for _, d in ipairs({-46, -23, 23, 46}) do CERCLE(V, d, 126, 2, 1) CERCLE(V, 134, d, 2, 1) end
-		RECT(V, -0.6, 121, 1.2, 10) RECT(V, 129, -0.6, 10, 1.2)
-		REPERE(0, 126, {dx = {"E_LOC", 46}}, function() LIGNES(V, {{0, -5}, {5, 0}, {0, 5}, {-5, 0}}, 1.2, true) end)
-		REPERE(134, 0, {dy = {"E_GS", 46}}, function() LIGNES(V, {{0, -5}, {5, 0}, {0, 5}, {-5, 0}}, 1.2, true) end)
+		for _, d in ipairs({-46, -23, 23, 46}) do CERCLE(V, d, 126, 2.4, 1.3) CERCLE(V, 126, d, 2.4, 1.3) end
+		RECT(V, -0.6, 121, 1.2, 10) RECT(V, 121, -0.6, 10, 1.2)
+		REPERE(0, 126, {dx = {"E_LOC", 46}}, function() LIGNES(V, {{0, -5}, {5, 0}, {0, 5}, {-5, 0}}, 1.6, true) end)
+		REPERE(126, 0, {dy = {"E_GS", 46}}, function() LIGNES(V, {{0, -5}, {5, 0}, {0, 5}, {-5, 0}}, 1.6, true) end)
 	end)
 	-- point suivant hors approche
-	SI("E_ILS", -0.5, 0.5, function() SI("NAV_POINT", 0.5, 999, function() VAL(V, -140, 126, 12, "g", "%s", "NAV_NOM") VAL(V, 140, 126, 12, "d", "%.1f NM", "NAV_DIST") end) end)
+	SI("E_ILS", -0.5, 0.5, function() SI("NAV_POINT", 0.5, 999, function() VAL(V, -100, 130, 12, "g", "%s", "NAV_NOM") VAL(V, 100, 130, 12, "d", "%.1f NM", "NAV_DIST") end) end)
 	-- décollage
-	SI("S_VVUES", 0.5, 1.5, function() VAL(V, -204, 84, 11, "g", "V1 %.0f", "S_V1") VAL(V, -116, 84, 11, "g", "VR %.0f", "S_VR") VAL(V, -116, 102, 11, "g", "V2 %.0f", "S_V2") end)
+	SI("S_VVUES", 0.5, 1.5, function() VAL(V, -84, 84, 11, "g", "V1 %.0f", "S_V1") VAL(V, -84, 99, 11, "g", "VR %.0f", "S_VR") VAL(V, -84, 114, 11, "g", "V2 %.0f", "S_V2") end)
 	-- alarmes
 	SI("E_DECRO", 0.5, 1.5, function() TEXTE(V, 0, 40, 24, "m", "STALL") end)
-	SI("S_AP_ALERTE", 0.5, 1.5, function() TEXTE(V, 0, -80, 16, "m", "AP OFF") end)
+	SI("S_AP_ALERTE", 0.5, 1.5, function() CADRE(V, -36, -91, 72, 22, 1.4) TEXTE(V, 0, -80, 15, "m", "AP OFF") end)
+	SI("S_PROT", 1.5, 3.5, function() CADRE(V, -103, 57, 206, 20, 1.4) TEXTE(V, 0, 67, 12, "m", "LOW SPEED - ADD THRUST") end) -- le pilote auto baisse le nez : à toi de pousser
 	SI("S_ALARME_ROUGE", 0.5, 1.5, function() TEXTE(V, 0, 84, 16, "m", "WARNING") end)
 	vider() K = 1 end)
 end) end)

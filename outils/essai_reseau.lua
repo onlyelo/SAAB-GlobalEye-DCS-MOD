@@ -152,7 +152,28 @@ partir(2) passer(10)
 verifier("copilote parti : son personnage disparaît", A.E.P.MB_PILOTE_G.v == 0 and A.E.P.MB_PILOTE_D.v == 0)
 verifier("copilote parti : le manche qu'il tenait est relâché, le pilote est prévenu", A.E.gestes[#A.E.gestes][2] == 0 and recu(A, "n'est plus relié") == 1)
 
+print("-- interrupteurs allumés par un équipier")
+vider() A = joueur(1, "4") remplir(A) B = joueur(2, "4_2") passer(8)
+local restent = {} for _, nom in ipairs({"GENERATEUR_1", "BATTERIE_AV", "BUS_LIAISON", "RADAR_MISSION", "LIAISON_16", "SERVITUDE_MISSION", "REFROIDISSEMENT_MISSION"}) do
+	local id = A.E.device_commands[nom] A.E.P["CDE_"..nom]:set(0) passer(0.5) B.E.SetCommand(id, 1) restent[nom] = id passer(0.5)
+end
+local tenu = A.E.device_commands.PA_AP B.E.SetCommand(tenu, 1) passer(1)
+local function allumes(j) for nom in pairs(restent) do if j.E.P["CDE_"..nom].v ~= 1 then return false end end return true end
+verifier("allumés chez les deux", allumes(A) and allumes(B) and A.E.P.CDE_PA_AP.v == 1)
+partir(2) passer(12)
+verifier("équipier parti : tout reste allumé, seul le bouton tenu au doigt est relâché", allumes(A) and A.E.P.CDE_PA_AP.v == 0)
+B = joueur(2, "4_4") for nom in pairs(restent) do B.E.P["CDE_"..nom]:set(0) end passer(10)
+verifier("revenu à une place arrière : il voit tout allumé, rien ne s'éteint", relie(B) and allumes(A) and allumes(B))
+B.E.SetCommand(restent.RADAR_MISSION, 0) passer(1)
+verifier("il éteint le radar", A.E.P.CDE_RADAR_MISSION.v == 0)
+B.E.SetCommand(restent.RADAR_MISSION, 1) passer(1) verifier("et le rallume", allumes(A) and allumes(B))
+partir(2) passer(3) B = joueur(2, "4_3") passer(20)
+verifier("changement de place rapide : rien ne s'éteint", relie(B) and allumes(A) and allumes(B))
+A.E.P.CDE_LIAISON_16:set(0) passer(1) A.E.P.CDE_LIAISON_16:set(1) passer(1)
+verifier("le pilote éteint et rallume : suivi", allumes(A) and allumes(B))
+
 print("-- arrivée en vol, pilote qui revient")
+vider() A = joueur(1, "4") remplir(A) C = joueur(3, "4_4") passer(8)
 local D = joueur(5, "4_7") passer(8)
 verifier("équipier arrivé en cours de vol : poste complet", relie(D) and egaux(A, D))
 partir(1) passer(12)
@@ -174,7 +195,7 @@ for k = 1, 60 do v = k % 2 B.E.SetCommand(train, v) attendu[k] = v passer(0.3) e
 passer(5)
 local bons = #A.E.gestes == 60 for k = 1, 60 do bons = bons and A.E.gestes[k] and A.E.gestes[k][2] == attendu[k] end
 verifier("60 gestes : tous faits, une fois chacun, dans l'ordre ("..#A.E.gestes..")", bons)
-for k = 1, 200 do A.E.P.S_ALT:set(k) A.E.P.S_CAS:set(k * 2) passer(0.05) end A.E.P.S_ALT:set(4242) passer(15)
+for k = 1, 200 do A.E.P.S_ALT:set(k) A.E.P.S_CAS:set(k * 2) passer(0.05) end A.E.P.S_ALT:set(4242) passer(30) -- dernière valeur perdue en route : elle repasse avec le renvoi régulier, une vingtaine de secondes
 verifier("après la tempête, tout est à jour", B.E.P.S_ALT.v == 4242 and egaux(A, B))
 A.E.gestes = {} regles.coupure = true passer(1) B.E.SetCommand(train, 1) passer(20)
 verifier("coupure : l'équipier est prévenu une fois, écrans figés", recu(B, "liaison perdue") == 1 and relie(B))

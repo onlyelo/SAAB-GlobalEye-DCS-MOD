@@ -151,7 +151,25 @@ touche("EXEC") touche("3") taper("CARLO", "EXEC") touche("EXEC") touche("CLR") t
 touche("EXEC") touche("3") taper("ALPHA", "EXEC") voir("nom déjà pris", "NAME ALREADY USED ON LINE 1", P.FMS_ERREUR.v) touche("FPL") voir("FPL abandonne", "ALPHA CARLO BRAVO", noms()) voir("message", "CANCELLED", P.FMS_MSG.v)
 taper("7000", "VNAV") voir("VNAV sur la ligne choisie", 7000, P.FPL_ALT2.v) taper("0", "VNAV") voir("0 : plus d'altitude", "CARLO NO ALTITUDE", P.FMS_MSG.v)
 touche("EXEC") touche("5") voir("DIRECT TO", "CARLO", P.NAV_NOM.v)
-touche("EXEC") touche("6") voir("format changé", 0, P.FMS_FORMAT.v) voir("position en degrés", "N", P.NAV_LAT.v:sub(1, 1))
+touche("EXEC") touche("9") voir("format changé", 0, P.FMS_FORMAT.v) voir("position en degrés", "N", P.NAV_LAT.v:sub(1, 1))
+-- monter et descendre une ligne, suivre la route
+taper("CARLO", "EXEC") voir("route de départ", "ALPHA CARLO BRAVO", noms()) voir("point suivi", "CARLO", P.NAV_NOM.v) cran(1) voir("ligne BRAVO", 3, P.FPL_SEL.v)
+touche("EXEC") touche("7") voir("MOVE UP", "ALPHA BRAVO CARLO", noms()) voir("message", "BRAVO MOVED UP", P.FMS_MSG.v) voir("suit toujours CARLO", "CARLO", P.NAV_NOM.v) voir("menu resté ouvert", 1, P.FMS_VUE.v) voir("la ligne suit", 2, P.FPL_SEL.v) voir("sans crochet", 0, P.NAV_XTK.v) etat("deplacer")
+touche("EXEC") voir("EXEC : encore un rang", "BRAVO ALPHA CARLO", noms()) touche("EXEC") voir("butée en haut", "BRAVO IS ALREADY FIRST", P.FMS_MSG.v)
+touche("8") touche("8") voir("MOVE DOWN deux fois", "ALPHA CARLO BRAVO", noms()) touche("8") voir("butée en bas", "BRAVO IS ALREADY LAST", P.FMS_MSG.v) voir("CARLO", "CARLO", P.NAV_NOM.v) voir("son numéro", 2, P.NAV_ACTIF.v) touche("CLR") voir("CLR ferme", 0, P.FMS_VUE.v)
+do -- avion 20 km à droite du début de la branche ALPHA - CARLO
+	local ax, az = A.x, A.z
+	local function ici(nom) for i = 1, 40 do if get_param_handle("EOP_RTE"..i.."_NOM"):get() == nom then return {x = P["EOP_RTE"..i.."_X"].v, z = P["EOP_RTE"..i.."_Z"].v} end end end
+	local q, w = ici("ALPHA"), ici("CARLO")
+	local l = math.sqrt((w.x - q.x) ^ 2 + (w.z - q.z) ^ 2) local ux, uz = (w.x - q.x) / l, (w.z - q.z) / l
+	A.x, A.z = q.x + ux * l * 0.3 - uz * 20000, q.z + uz * l * 0.3 + ux * 20000 sur_temps(0.05)
+	touche("EXEC") touche("6") voir("FOLLOW ROUTE", "BRAVO", P.NAV_NOM.v) voir("NAV à engager soi-même", "PRESS NAV", P.FMS_MSG.v:sub(-9))
+	cran(-1) touche("EXEC") cran(1) cran(1) cran(1) cran(1) cran(1) voir("choix 6", 6, P.FMS_CHOIX.v) touche("EXEC") voir("vers CARLO par la branche", "ROUTE TO CARLO: PRESS NAV", P.FMS_MSG.v) voir("axe de la branche", math.deg(math.atan2(uz, ux)) % 360, P.NAV_AXE.v) voir("écart à droite, km", 20, P.NAV_XTK.v / 1000)
+	get_param_handle("S_FMA_LAT"):set("FMS") cran(0) touche("EXEC") touche("6") voir("NAV déjà engagé", "ROUTE TO CARLO", P.FMS_MSG.v) P.S_FMA_LAT:set("HDG")
+	A.x, A.z = w.x + ux * 9000, w.z + uz * 9000 touche("EXEC") sur_temps(0.05) voir("dépassé par le travers : point suivant", "BRAVO", P.NAV_NOM.v) touche("CLR")
+	cran(-1) touche("EXEC") touche("6") voir("branche derrière : tout droit", "DIRECT CARLO, THEN ROUTE: PRESS NAV", P.FMS_MSG.v) voir("va à CARLO", "CARLO", P.NAV_NOM.v) voir("écart nul", 0, P.NAV_XTK.v)
+	A.x, A.z = ax, az sur_temps(0.05)
+end
 -- nom inconnu : second appui
 taper("DELTA", "EXEC") voir("nom inconnu", "UNKNOWN: EXEC AGAIN TO CREATE", P.FMS_MSG.v) etat("inconnu") touche("EXEC") voir("formulaire ouvert, nom déjà rempli", "DELTA", P.FMS_V_NOM.v) voir("case LAT", 2, P.FMS_CASE.v)
 taper("N42 30.00 E042 10.00", "EXEC") voir("position entière dans une case", 5, P.FMS_CASE.v) taper("12000", "EXEC") voir("on y va", "DELTA", P.NAV_NOM.v)

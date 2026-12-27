@@ -1,5 +1,5 @@
 """Pieces ajoutees a l'export (rien dans le .blend) : fenetres NAV (bleue) et ATT (verte) des boutons IRS, boutons TO/GA des manettes de gaz et leurs zones de clic.
-Voyants : NAV 3721 a 3723, ATT 8721 a 8723. Enfoncement des boutons TO/GA : 5560 (gauche) et 5561 (droite)."""
+Voyants : NAV 3721 a 3723, ATT 8721 a 8723. Enfoncement des boutons TO/GA : 5560 (gauche) et 5561 (droite). Touches PREV WPT et NEXT WPT des claviers du FMS : 5564 a 5567."""
 import bpy, bmesh, math
 from mathutils import Matrix, Vector
 
@@ -79,6 +79,30 @@ def toga(col):
         bouton.location = depart
     return faits
 
+# Claviers du FMS : deux touches larges sous la derniere rangee (point precedent, point suivant). Legendes : INT_TOUCHES, ligne 9 (outils/textures/touches.mjs).
+TOUCHES_FMS = [(f'{c}_{m}', y - 0.0195 * k, 5564 + 2 * i + j) for i, (c, y) in enumerate((('G', 0.158), ('D', -0.158))) for j, (m, k) in enumerate((('PREV', -1), ('NEXT', 1)))]
+def repere_clavier(y, h=0):
+    n = Vector((-0.11494, 0, 0.99337)).normalized(); d = Vector((0, -1, 0)); u = n.cross(d)
+    return Matrix.Translation(Vector((11.6203, y, -0.2428)) + n * h) @ Matrix((d, u, n)).transposed().to_4x4()
+
+def fms(col):
+    faits = []; M = bpy.data.materials; ancre = bpy.data.objects['PYLONE_CENTRAL']; L, H, B = 0.0360, 0.0098, 0.0009      # largeur, hauteur, chanfrein (m)
+    for nom, y, arg in TOUCHES_FMS:
+        r = repere_clavier(y); bm = bmesh.new()
+        t = [[bm.verts.new((a * (L / 2 - e), b * (H / 2 - e), z)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for e, z in ((0, -0.0015), (0, 0.0012), (B, 0.0019))]
+        for s, q in zip(t, t[1:]):
+            for i in range(4): j = (i + 1) % 4; bm.faces.new((s[i], s[j], q[j], q[i]))
+        corps = poser(col, 'FMS_' + nom, bm, M['INT_BOUTON'], ancre, r); corps.parent = None; corps.matrix_world = r; bpy.context.view_layer.update()   # sans parent, comme les autres touches
+        bm = bmesh.new(); l, h = L / 2 - B, H / 2 - B; bm.faces.new([bm.verts.new((a * l, b * h, 0.0019)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        dessus = poser(col, 'FMS_' + nom + '_DESSUS', bm, M['INT_TOUCHES'], corps, r); dessus['retro'] = 8005
+        u0 = (4 if nom.endswith('PREV') else 7) * 256; k = 750 / (2 * l)      # points de l'image par metre
+        for b in dessus.data.loops:
+            p = dessus.data.vertices[b.vertex_index].co; dessus.data.uv_layers.active.data[b.index].uv = ((u0 + 384 + p.x * k) / 4096, 1 - (9.5 * 256 - p.y * k) / 4096)
+        a = corps.animation_data_create(); a.action = bpy.data.actions.new(f'{arg}_FMS_{nom}'); depart = corps.location.copy(); axe = (corps.matrix_basis.to_3x3() @ Vector((0, 0, 1))).normalized()
+        for f, k in ((100, 0), (200, 0.0010)): corps.location = depart - axe * k; corps.keyframe_insert('location', frame=f)
+        corps.location = depart; faits += [corps, dessus]
+    return faits
+
 def zones(col, oeil):
     """PTR_TOGA_x et PTR_AT_x : suivent la manette. Echelle = demi-taille."""
     faits = []; recul = Matrix.Translation(-Vector(oeil)); bpy.context.view_layer.update()
@@ -87,4 +111,7 @@ def zones(col, oeil):
         for nom, m, k in (('PTR_TOGA_' + c, repere_poignee(y, Vector((-0.966, 0, 0.259)), 0.0135), 0.0047), ('PTR_AT_' + c, repere_poignee(rouge, dr, 0.0140), 0.0042)):
             e = bpy.data.objects.new(nom, None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
             e.parent = g; e.matrix_parent_inverse = g.matrix_world.inverted(); e.matrix_world = recul @ m @ Matrix.Diagonal((k, k, 0.003, 1)); faits.append(e)
+    for nom, y, _ in TOUCHES_FMS:
+        e = bpy.data.objects.new('PTR_CLAVIER_' + nom, None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
+        e.parent = bpy.data.objects['POSTE']; e.matrix_world = recul @ repere_clavier(y, 0.0015) @ Matrix.Diagonal((0.0185, 0.0052, 0.004, 1)); faits.append(e)
     return faits

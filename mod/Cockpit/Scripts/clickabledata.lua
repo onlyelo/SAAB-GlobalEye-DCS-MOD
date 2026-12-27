@@ -704,6 +704,10 @@ elements["PTR_VTH_D_ST_LUM"] = axe(_("VTH copilote : luminosité de l'image cam�
 elements["PTR_VTH_D_ST_CTR"] = axe(_("VTH copilote : contraste de l'image caméra"), devices["ECLAIRAGE"], device_commands["VTH_D_ST_CTR"], 9128, 0, 1)
 elements["PTR_VTH_D_ST_ON"] = deux_positions(_("VTH copilote : image caméra (see through) : ARRET / MARCHE"), devices["ECLAIRAGE"], device_commands["VTH_D_ST_ON"], 9129)
 elements["PTR_VISEUR_BRAS_D"] = deux_positions(_("Viseur bras copilote : DEPLOYE / RELEVE"), devices["ECRANS"], device_commands["VISEUR_BRAS_D"], 9130, 3)
+elements["PTR_CLAVIER_G_PREV"] = bouton(_("Clavier gauche : point précédent"), devices["ECRANS"], device_commands["CLAVIER_G_PREV"], 5564)
+elements["PTR_CLAVIER_G_NEXT"] = bouton(_("Clavier gauche : point suivant"), devices["ECRANS"], device_commands["CLAVIER_G_NEXT"], 5565)
+elements["PTR_CLAVIER_D_PREV"] = bouton(_("Clavier droit : point précédent"), devices["ECRANS"], device_commands["CLAVIER_D_PREV"], 5566)
+elements["PTR_CLAVIER_D_NEXT"] = bouton(_("Clavier droit : point suivant"), devices["ECRANS"], device_commands["CLAVIER_D_NEXT"], 5567)
 -- Tablettes des pilotes : clic gauche = page suivante, clic droit = page précédente (Systems/touches.lua)
 for c, n in pairs({G = "gauche", D = "droite"}) do
 	elements["PTR_TAB_"..c] = {class = {class_type.BTN, class_type.BTN}, hint = _("Tablette "..n.." : page suivante / précédente"), device = devices["TOUCHES"], action = {device_commands["T_TAB_"..c.."_SUIV"], device_commands["T_TAB_"..c.."_PREC"]}, arg = {c == "G" and 5558 or 5559, c == "G" and 5558 or 5559}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}}, use_OBB = true}

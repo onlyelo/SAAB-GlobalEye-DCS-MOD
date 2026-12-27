@@ -11,6 +11,7 @@ struct Pilote {
 	double assiette = 0, gite = 0, i_prof = 0, i_gau = 0, tang_cde = 0, gite_cde = 0, pente_cde = 0, fd_t = 0, fd_r = 0;
 	double pot = 0, vdot = 0, v_av = -1, alt_tenue = 0; bool at_poussee = false; int ver_avant = 0; double pente_avant = 0; bool pris = false; int vn = VN_TIENT; double vn_but = 0; bool vn_palier = false; double qnh = 1013.25, qnh_mer = 1013.25; bool std = false; double minima = 200, mda = 500; bool minima_baro = false;
 	double cap_mag = 0, alt_baro = 0, vs_f = 0; double coupure_t = -9;
+	double v_basse = 0, alpha = 0; bool depart = false, trop_vite = false; int prot = 0; double prot_t = 0;   // vitesse plancher, incidence ; phase de montée volets sortis ; prot : 1 pousser les gaz, 2 nez baissé et pousser, 3 nez baissé, gaz déjà à fond
 	bool to() const { return ver == VER_TO || ver == VER_GA; }
 	bool plein() const { return to() || (ver == VER_FLC && alt - alt_baro > 200) || (ver == VER_VNAV && vn == VN_MONTE && vn_but - alt_baro > 200); }   // automanette : poussée de montée
 	bool mini() const { return ver == VER_FLC && alt - alt_baro < -200; }                                                                             // automanette : ralenti
@@ -27,11 +28,17 @@ inline double consigne_cas() {                    // vitesse demandée, en nœud
 	double qc = A.e.p * (pow(1 + 0.2 * P.mach * P.mach, 3.5) - 1);
 	return 340.294 * sqrt(5 * (pow(qc / 101325 + 1, 2 / 7.0) - 1)) * KT;
 }
-// SPD MAN éteint : le calculateur choisit la vitesse. Volets sortis : vitesse d'approche plus une marge ; sous 10 000 ft : 250 kt ; au-dessus : 300 kt puis Mach 0,80.
+// Vitesse que le pilote auto s'autorise à viser : au-dessus du plancher, sous la limite (volets, train, vitesse maximale).
+inline double consigne_sure() { return std::max(std::min(consigne_cas(), vmo() - 8), P.v_basse + 5); }
+// SPD MAN éteint : le calculateur choisit la vitesse. Volets sortis : après le décollage V2 + 15, puis dès 1000 ft du sol 195 kt au plus pour rentrer les volets ; en approche, vitesse d'approche plus une marge ; sous 10 000 ft : 250 kt ; au-dessus : 300 kt puis Mach 0,80.
 inline void vitesse_fms() {
 	if (P.vit_man || A.sol || !bord.air()) return;
 	Etat& e = A.e; const double marge[4] = {40, 35, 15, 5};
-	if (A.cran > 0 || A.volets > 2) { P.en_mach = false; P.vit = round(LIRE("S_VREF") + marge[std::min(std::max(A.cran, 0), 3)]); return; }
+	bool sortis = A.cran > 0 || A.volets > 2;
+	if (!sortis || P.ver == VER_GS || P.arme_gs || P.alt < P.alt_baro - 300) P.depart = false;
+	else if (P.to() || ((P.ver == VER_FLC || P.ver == VER_VNAV) && P.alt > P.alt_baro + 300)) P.depart = true;
+	if (sortis && P.depart) { P.en_mach = false; P.vit = round(std::max(e.hsol < 305 ? LIRE("S_V2") + 15 : std::min(195.0, vmo() - 12), P.v_basse + 10)); return; }
+	if (sortis) { P.en_mach = false; P.vit = round(LIRE("S_VREF") + marge[std::min(std::max(A.cran, 0), 3)]); return; }
 	if (P.alt_baro < 10000 || (P.alt_baro < 11500 && P.vs_f < -300)) { P.en_mach = false; P.vit = 250; return; }
 	double m = 300 / KT / 340.294, qc = 101325 * (pow(1 + 0.2 * m * m, 3.5) - 1), mach = sqrt(5 * (pow(qc / e.p + 1, 2 / 7.0) - 1));   // Mach que feraient 300 kt ici
 	P.en_mach = mach > (P.en_mach ? 0.75 : 0.76); if (P.en_mach) P.mach = 0.76; else P.vit = 300;
@@ -125,6 +132,7 @@ inline void pilote(double dt) {
 	double pot = borner(e.pente + P.vdot / G0 * DEG, -20, 25); P.pot = filtre(P.pot, pot, 1.2, dt);
 	if (P.arme_gs && P.lat == LAT_LOC && ils && gs < 0.15 && gs > -0.7) { P.ver = VER_GS; P.arme_gs = false; }
 	auto flc = [&](double vc) { double a = borner((vc - cas) / KT * 0.09, -0.9, 0.9); return borner(P.pot - a / G0 * DEG, -9, 18); };
+	P.v_basse = A.sol ? 0 : filtre(P.v_basse > 0 ? P.v_basse : LIRE("S_VLS"), LIRE("S_VLS"), 1.5, dt); double vc = consigne_sure(), bas = cas < vc - 5 ? 0 : 0.3;   // trop lent : palier pour accélérer, plutôt que monter quand même
 	double vs_pente = DEG / (V * FT);                // pieds/s vers degrés
 	bool capture = (P.ver == VER_FLC || P.ver == VER_VS || P.ver == VER_PIT || P.to());
 	if (capture && !A.sol && e.hsol > 120 && vsf * err_alt > 0 && fabs(err_alt) < std::max(80.0, fabs(vsf) * 11)) { P.ver_avant = P.ver; P.pente_avant = P.pente_cde; P.pris = false; P.ver = VER_ALTS; P.alt_tenue = P.alt; }
@@ -147,12 +155,25 @@ inline void pilote(double dt) {
 			if (vn == VN_PENTE || vn == VN_DESCEND) { double trop = cas - (vmo() - 8); if (trop > 0) pente = std::min(0.0, pente + trop * 0.2); }   // jamais au-delà de la vitesse maximale
 			if (palier) { if (!P.vn_palier) P.alt_tenue = h + vsf * 3.6; P.vn_but = P.alt_tenue; } P.vn_palier = palier;
 			if (vn != VN_TIENT && fabs(P.vn_but - h) < 200) vn = VN_TIENT; P.vn = vn;
-			g = vn == VN_MONTE ? std::min(std::max(flc(consigne_cas()), 0.3), rejoindre(P.vn_but)) : vn == VN_TIENT ? borner(rejoindre(P.vn_but), -28 * vs_pente, 28 * vs_pente) : std::max(pente, rejoindre(P.vn_but)); break; }
-		case VER_FLC: g = flc(consigne_cas()); if (err_alt > 0) g = std::max(g, 0.3); else g = std::min(g, -0.3); break;
+			g = vn == VN_MONTE ? std::min(std::max(flc(vc), bas), rejoindre(P.vn_but)) : vn == VN_TIENT ? borner(rejoindre(P.vn_but), -28 * vs_pente, 28 * vs_pente) : std::max(pente, rejoindre(P.vn_but)); break; }
+		case VER_FLC: g = flc(vc); if (err_alt > 0) g = std::max(g, bas); else g = std::min(g, -0.3); break;
 		case VER_GS: if (!ils) { P.ver = VER_PIT; P.pente_cde = -3; } else g = borner(-3 - gs * 4.5 * borner(dist / 3000, 0.15, 1), -6, 0.5); break; // gs positif : avion au-dessus
 		case VER_TO: case VER_GA: g = A.sol ? 8 : flc(std::max(P.vit, 140.0)); g = borner(g, 1.5, 12); break;
 	}
-	P.pente_cde = P.ver == VER_PIT ? g : g;
+	// ---- protections, dans tous les modes, par le nez seulement : les gaz restent au pilote (ou à l'automanette)
+	P.alpha = filtre(P.alpha, e.assiette - e.pente, 0.8, dt);
+	double cabre = (P.ver == VER_PIT || P.ver == VER_VS ? 20 : 17.5) - P.alpha; bool limite = !A.sol && g > cabre; if (limite) g = cabre;
+	P.trop_vite = limite && cas > vc + 6 ? true : cas < vc ? false : P.trop_vite;
+	int prot = 0; double gaz = std::max(A.levier[0], A.levier[1]);
+	if (!A.sol && P.v_basse > 0 && P.ver && !(P.ver == VER_GS && e.hsol < 60)) {
+		double sur = flc(P.v_basse); if (e.hsol < 120) sur = std::max(sur, 0.0);          // près du sol : jamais de descente
+		if (g > sur + 0.05) { g = sur; if (cas < P.v_basse + 8) prot = gaz > 0.9 ? 3 : 2; }
+		if (!prot && cas < P.v_basse + 1) prot = gaz > 0.9 ? 3 : 2;
+	}
+	bool monte = (P.ver == VER_FLC && err_alt > 300) || (P.ver == VER_VNAV && P.vn == VN_MONTE); if (!prot && monte && g < 0.8 && cas < vc - 8 && gaz < 0.85 && !P.at) prot = 1;   // pas assez de poussée pour monter
+	P.prot_t = prot ? P.prot_t + dt : 0; if (prot && P.prot_t > 1) P.prot = prot; else if (!prot) P.prot = 0;
+	ECRIRE("S_PROT", (P.ap || P.fd1 || P.fd2) ? P.prot : 0);
+	P.pente_cde = g;
 
 	// ---- barres du directeur de vol : écarts à annuler
 	bool fd = P.fd1 || P.fd2 || P.ap; P.fd_r = filtre(P.fd_r, fd ? borner(P.gite_cde - e.gite, -30, 30) : 0, 0.2, dt);
@@ -179,11 +200,11 @@ inline void pilote(double dt) {
 	if (P.at && (!A.dc_sec || !bord.air() || (A.gaz_bouge[0] && A.gaz_bouge[1] && !P.to()))) P.at = false;
 	if (!P.at) A.gaz_bouge[0] = A.gaz_bouge[1] = false;
 	if (P.at) {
-		static double lent = 0; double L = (A.levier[0] + A.levier[1]) / 2, but_l = L; bool plein = P.plein(), mini = P.mini();
+		static double lent = 0; double L = (A.levier[0] + A.levier[1]) / 2, but_l = L; bool plein = P.plein() && !P.trop_vite, mini = P.mini();
 		if (P.ver == VER_ALTS || P.ver == VER_ALT || P.ver == VER_GS || P.ver == VER_VS || P.ver == VER_PIT) P.at_poussee = false;
 		if (P.to()) but_l = 1; else if (plein) but_l = 0.92; else if (mini) but_l = cas < consigne_cas() - 8 ? 0.3 : 0.0;
 		else {                                       // poussée qu'il faut pour rejoindre la vitesse en douceur, puis manette qui la donne
-			double a = borner((consigne_cas() - cas) / KT * 0.10, -0.7, 0.7); lent = filtre(lent, a - P.vdot, 0.5, dt);
+			double a = borner((vc - cas) / KT * 0.10, -0.7, 0.7); lent = filtre(lent, a - P.vdot, 0.5, dt);
 			double T = A.m[0].brute + A.m[1].brute + e.masse * lent * 0.8, nm = (A.m[0].tourne ? 1 : 0) + (A.m[1].tourne ? 1 : 0), part = borner(T / std::max(1.0, nm * poussee_max()), 0.0, 1);
 			double n1 = N1_RAL + (100 - N1_RAL) * pow(std::max(0.0, (part - 0.04) / 0.96), 1 / 1.9), ral = N1_RAL + borner(e.alt / 12000 * 22, 0, 26), maxi = borner(98 + (288 - e.temp) * 0.06, 90, 101);
 			but_l = borner(pow(borner((n1 - ral) / (maxi - ral), 0, 1), 1.25), 0, 0.97); }
