@@ -7,7 +7,7 @@
 --   EOPi_* : tout ce que dessine l'écran, en pixels ; calculé à chaque place, jamais partagé.
 --   OPSi_SOL (1 : page SURFACE sur l'écran du radar du sol, OPSi_CX et CY comptent alors depuis le centre de cet écran).
 --   Écran du radar : SOL_PATCH = 0, éventail RBM, GMT ou HRM (ORD_SOL_MODE) ; 1, image carrée d'une zone.
---   OPSi_DCLT (0 tout autour, 1 côté gauche seul, 2 côté droit seul), OPSi_ORI (1 nez en haut, 2 côté regardé en haut), OPSi_FOND (carte derrière : 0, 1, 2). Écran du radar du sol : ORD_SOL_AXE, ORD_SOL_ORI, ORD_SOL_FRZ, communs aux postes.
+--   OPSi_DCLT (0 tout autour, 1 côté gauche seul, 2 côté droit seul), OPSi_ORI (1 nez en haut, 2 côté regardé en haut), OPSi_FOND (carte derrière : 0, 1, 2), OPSi_SURF (page SURF : 1 MIX, 2 SEA, 3 GROUND). Écran du radar du sol : ORD_SOL_AXE, ORD_SOL_ORI, ORD_SOL_FRZ, communs aux postes.
 --   MRQk (1 : point marqué), MRQk_X, MRQk_Z : sa place dans la grille du jeu (x nord, z est, mètres).
 --   ALERTE_OP : poste qui a lancé l'alerte générale (0 = aucun).
 SYSTEME = "OPERATEURS"
@@ -91,11 +91,14 @@ local function montree(p, pg)
 	if pg == 1 then return p.CAT == 1 elseif pg == 2 then return p.CAT >= 2 elseif pg == 5 then return math.floor(p.SRC / 8) % 2 == 1 end
 	return true
 end
+-- page SURF, choix du poste : 1 MIX (tout), 2 SEA (navires), 3 GROUND (véhicules)
+local SURF = {"MIX", "SEA", "GROUND"}
+local function de_surface(p, pg, i) local s = pg == 2 and i and i < 6 and lire_param("OPS"..i.."_SURF") or 1 return s < 2 or p.CAT == s end
 -- DCLT : un seul côté de l'avion. Rend 0 (tout), 1 gauche, 2 droite ; i absent ou 6 : pilotes, toujours tout.
 local function decluttee(i, pg) return i and i < 6 and pg ~= 3 and pg ~= 4 and not (pg == 2 and lire_param("OPS"..i.."_SOL") > 0.5) and lire_param("OPS"..i.."_DCLT") or 0 end
 local function de_page(pg, i)
 	local l, d = {}, decluttee(i, pg)
-	for _, p in ipairs(pistes) do if montree(p, pg) and (d == 0 or d == 1 and p.rel < 0 or d == 2 and p.rel >= 0) then l[#l + 1] = p end end
+	for _, p in ipairs(pistes) do if montree(p, pg) and de_surface(p, pg, i) and (d == 0 or d == 1 and p.rel < 0 or d == 2 and p.rel >= 0) then l[#l + 1] = p end end
 	return l
 end
 local function trouver(num) for _, p in ipairs(pistes) do if p.NUM == num then return p end end end
@@ -452,7 +455,7 @@ local function changer_vue(i, faire)
 	if x then h("OPS"..i.."_CX"):set(x) h("OPS"..i.."_CY"):set(y) else h("OPS"..i.."_CUR"):set(0) end
 end
 local NOMS_MODES = {"REAL BEAM MAP", "GROUND MOVING TARGETS", "HIGH RESOLUTION MAP"}
-local function annoncer_mode(i) dire(i, lire_param("SOL_MARCHE") > 0.5 and (lire_param("SOL_PATCH") > 0.5 and "HRM IMAGE" or NOMS_MODES[lire_param("ORD_SOL_MODE")]) or "SEA RADAR OFF") end
+local function annoncer_mode(i) dire(i, lire_param("SOL_MARCHE") > 0.5 and (lire_param("SOL_PATCH") > 0.5 and "HRM IMAGE" or NOMS_MODES[lire_param("ORD_SOL_MODE")]) or "SURF RADAR OFF") end
 local function demander_sol(i, e, n)
 	h("ORD_SOL_PX"):set(e) h("ORD_SOL_PY"):set(n) monter("ORD_SOL")
 	sol_t[i] = {t = 1.2, rep = lire_param("SOL_REP")} dire(i, "RADAR MAPPING")
@@ -553,7 +556,13 @@ end end
 local function mode_radar(i)
 	local m = tourner(borner(lire_param("ORD_RADAR_MODE"), 1, 3), 1, 3)
 	h("ORD_RADAR_MODE"):set(m)
-	dire(i, "RADAR MODE "..({"AIR", "SEA", "MIXED"})[m])
+	dire(i, "RADAR MODE "..({"AIR", "SURF", "MIXED"})[m])
+end
+-- J, ou un nouvel appui sur la touche SURF : tout, navires, véhicules
+local function choisir_surface(i)
+	if page[i] ~= 2 then return dire(i, "SURFACE PAGE ONLY") end
+	local s = tourner(borner(lire_param("OPS"..i.."_SURF"), 1, 3), 1, 3)
+	h("OPS"..i.."_SURF"):set(s) dire(i, "SURFACE TRACKS "..SURF[s])
 end
 -- image de la boule : voie, contraste, luminosité (-3 à 3). TUR_FORCE : part de l'image devant un fond noir (plus sombre) ou blanc (plus claire).
 local function mettre_voie(i, n) -- petite image : l'autre voie (TV si la grande est en vert)
@@ -669,7 +678,7 @@ local function iff_automatique(i)
 end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
 local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander,
-	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique, taille_directe(1), taille_directe(-1)}
+	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique, taille_directe(1), taille_directe(-1), choisir_surface}
 -- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
 local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
@@ -681,6 +690,7 @@ local DIRECTS = {portee_ou_zoom(1), portee_ou_zoom(-1), function(i) piste_suivan
 -- 55 à 62 : mêmes directions, vitesse lente et constante
 for _, d in ipairs({{-1, 0}, {1, 0}, {0, 1}, {0, -1}, {-1, 1}, {1, 1}, {-1, -1}, {1, -1}}) do local f = diriger(d[1], d[2]) DIRECTS[#DIRECTS + 1] = function(i) return f(i, "lent") end end
 DIRECTS[63], DIRECTS[64] = taille_directe(1), taille_directe(-1) -- U, Y : zone fine plus petite, plus grande
+DIRECTS[65] = choisir_surface
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)
@@ -732,7 +742,7 @@ function sur_commande(nom, v)
 		if v > 0.5 then
 			if c.page then page[i] = c.page end
 			for k, m in ipairs({"RAD_COM", "RAD_NAV", "RAD_DATA", "RAD_MENU"}) do if suf == m then h("OPS"..i.."_MENU"):set(k) end end
-		elseif not autre then moi:performClickableAction(c.id, 1, true) end
+		elseif not autre then moi:performClickableAction(c.id, 1, true) if c.page == 2 and page[i] == 2 then choisir_surface(i) end end
 	elseif suf == "APPEL" and v > 0.5 then
 		appel[i] = not appel[i]
 		voyant(nom, appel[i])
@@ -799,8 +809,8 @@ function sur_temps(dt)
 				local e = lire_param("SOL_ETAT")
 				if e ~= 1 and lire_param("SOL_L") > 0 then for k, l in ipairs(RADAR_IMAGE.largeurs) do if math.abs(l * 1852 - lire_param("SOL_L")) < 50 then h("ORD_SOL_L"):set(k) end end end -- refusée : on garde la taille de l'image affichée
 				if e == 1 then h("OPS"..i.."_SOL"):set(1) h("SOL_PATCH"):set(1) h("OPS"..i.."_CX"):set(0) h("OPS"..i.."_CY"):set(0) end
-				dire(i, ({[1] = "RADAR MAPPING", [-1] = "SEA RADAR OFF", [-2] = "TOO CLOSE TO TRACK LINE", [-3] = "AREA TOO FAR", [-4] = "AREA TOO CLOSE"})[e] or "NO MAP")
-			elseif q.t <= 0 then sol_t[i] = nil dire(i, "SEA RADAR OFF") end
+				dire(i, ({[1] = "RADAR MAPPING", [-1] = "SURF RADAR OFF", [-2] = "TOO CLOSE TO TRACK LINE", [-3] = "AREA TOO FAR", [-4] = "AREA TOO CLOSE"})[e] or "NO MAP")
+			elseif q.t <= 0 then sol_t[i] = nil dire(i, "SURF RADAR OFF") end
 		end
 		if verrou_t[i] then
 			verrou_t[i] = verrou_t[i] - dt
@@ -956,7 +966,7 @@ local function cote(rel) -- côté regardé, compté depuis le nez
 	rel = (rel + 180) % 360 - 180
 	return string.format("%s %03.0f", rel < 0 and "LEFT" or "RIGHT", math.abs(rel))
 end
-local REFUS = {[-1] = "SEA RADAR OFF", [-2] = "BLIND ZONE", [-3] = "TOO FAR", [-4] = "TOO CLOSE"}
+local REFUS = {[-1] = "SURF RADAR OFF", [-2] = "BLIND ZONE", [-3] = "TOO FAR", [-4] = "TOO CLOSE"}
 -- page SURFACE : cadre de la prochaine image (ce que fera R) et cadre de la dernière
 local function zones(i, pg, por)
 	local E, O = "EOP"..i.."_", "OPS"..i.."_"
@@ -1102,7 +1112,7 @@ local function ecran(i)
 			else caches = caches + 1 end
 		end
 	end
-	if decluttee(i, pg) > 0 then caches = caches + #de_page(pg) - #montrees end -- l'autre côté : compté, pas dessiné
+	if decluttee(i, pg) > 0 or pg == 2 and lire_param(O.."SURF") > 1 then caches = caches + #de_page(pg) - #montrees end -- l'autre côté, ou l'autre sorte (SURF) : compté, pas dessiné
 	for id = 1, 4 do for k = pris[id] + 1, OP.places[id] do mettre(E.."S"..(base[id] + k), 0) mettre(E.."S"..(base[id] + k).."V", 0) end end
 	if pg == 3 then for _, e in ipairs(emetteurs) do if e.k == lire_param(O.."EMET") then sx, sy = lire_param("EOP_E"..e.k.."X"), lire_param("EOP_E"..e.k.."Y") end end end
 	mettre(E.."SELV", sx and 1 or 0)
@@ -1195,7 +1205,7 @@ end
 
 -- valeurs de départ, avant le premier dessin
 for i = 1, 6 do
-	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, ATT = 0, VUE = 0, EMET = 0, MENU = 3, ACTION = 1, SOL = 0, CUR = 0, CX = 0, CY = -60, RADIO = 1, EMIS = 1, DCLT = 0, ORI = 1, FOND = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
+	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, ATT = 0, VUE = 0, EMET = 0, MENU = 3, ACTION = 1, SOL = 0, CUR = 0, CX = 0, CY = -60, RADIO = 1, EMIS = 1, DCLT = 0, SURF = 1, ORI = 1, FOND = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
 	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "DIFF", "AVEC", "CURT", "ZT", "ZC"}) do mettre("EOP"..i.."_"..k, "---") end
 	mettre("EOP"..i.."_CHRONO", "00:00:00") mettre("EOP"..i.."_CAMT", "CAM: FREE")
 	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end

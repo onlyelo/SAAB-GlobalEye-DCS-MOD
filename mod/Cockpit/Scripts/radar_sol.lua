@@ -3,7 +3,7 @@
 -- L'image est écrite comme un texte : chaque lettre = deux points de 8 nuances (outils/radar_sol/police.mjs fabrique la police).
 RADAR_IMAGE = {
 	points = 480, apercu = 120, lignes = 240, colonnes = 298, niveaux = 8, -- image carrée : points par côté, comme le F-15E, et premier jet grossier ; éventail : cases en hauteur et en largeur (nombre pair) ; nuances
-	repos = 3,                             -- secondes entre deux images de la même zone, tant que rien n'est gelé
+	repos = 10,                            -- secondes d'une image à la suivante de la même zone (calcul compris), tant que rien n'est gelé
 	pas = 0.025,                           -- secondes entre deux calculs
 	budget = 0.004, budget_vif = 0.008, budget_loin = 0.001, -- secondes de calcul au plus à chaque pas : entretien ; première image ; personne au poste sur ce PC
 	modes = {"RBM", "GMT", "HRM"},

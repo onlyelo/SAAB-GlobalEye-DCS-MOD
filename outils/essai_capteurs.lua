@@ -292,6 +292,11 @@ do
 		E.ordre("ORD_SOL_PX", 0) E.ordre("ORD_SOL_PY", 30000) E.ordre("ORD_SOL", 2) voler(1) voir("image refusée droit devant", E.val("SOL_ETAT") == -2 and E.val("SOL_N") == 1, E.val("SOL_ETAT"))
 		E.ordre("ORD_SOL_PX", 200000) E.ordre("ORD_SOL", 3) voler(1) voir("image refusée : trop loin", E.val("SOL_ETAT") == -3, E.val("SOL_ETAT"))
 		E.ordre("ORD_SOL_PX", 3000) E.ordre("ORD_SOL_PY", 0) E.ordre("ORD_SOL", 4) voler(1) voir("image refusée : trop près", E.val("SOL_ETAT") == -4, E.val("SOL_ETAT"))
+		-- même zone reprise toutes les 10 secondes, calcul compris, tant qu'un poste la regarde
+		E.ordre("OPS2_SOL", 1) E.ordre("SOL_PATCH", 1) E.ordre("EOP_SOLFAIT", 1) local n0 = E.val("SOL_N") for _ = 1, 15 do if E.val("SOL_N") == n0 then voler(1) end end n0 = E.val("SOL_N") E.ordre("EOP_SOLFAIT", n0)
+		voler(8) voir("image : pas de nouvelle avant 10 s", E.val("SOL_N") == n0, E.val("SOL_N")) voler(3) voir("image : nouvelle après 10 s", E.val("SOL_N") == n0 + 1, E.val("SOL_N"))
+		voler(12) voir("image : pas de nouvelle tant que la dernière se calcule", E.val("SOL_N") == n0 + 1, E.val("SOL_N"))
+		E.ordre("OPS2_SOL", 0) E.ordre("SOL_PATCH", 0)
 		-- éventail : rien tant qu'aucun poste ne le regarde, puis position de l'avion et véhicules qui roulent
 		local function mobiles() local nb = 0 for k = 1, 30 do if E.val("SOL_G"..k) > 0 then nb = nb + 1 end end return nb end
 		voir("éventail au repos", mobiles() == 0) voir("radar du sol en marche", E.val("SOL_MARCHE") == 1)

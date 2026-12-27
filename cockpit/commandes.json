@@ -7430,7 +7430,7 @@
     "ARRET",
     "MARCHE"
    ],
-   "titre": "Poste 1 page situation maritime",
+   "titre": "Poste 1 page SURF, encore un appui : MIX, SEA, GROUND",
    "lampe": 7127,
    "groupe": "OP1_PAGE",
    "page": 2,
@@ -8364,7 +8364,7 @@
     "ARRET",
     "MARCHE"
    ],
-   "titre": "Poste 2 page situation maritime",
+   "titre": "Poste 2 page SURF, encore un appui : MIX, SEA, GROUND",
    "lampe": 7227,
    "groupe": "OP2_PAGE",
    "page": 2,
@@ -9298,7 +9298,7 @@
     "ARRET",
     "MARCHE"
    ],
-   "titre": "Poste 3 page situation maritime",
+   "titre": "Poste 3 page SURF, encore un appui : MIX, SEA, GROUND",
    "lampe": 7327,
    "groupe": "OP3_PAGE",
    "page": 2,
@@ -10232,7 +10232,7 @@
     "ARRET",
     "MARCHE"
    ],
-   "titre": "Poste 4 page situation maritime",
+   "titre": "Poste 4 page SURF, encore un appui : MIX, SEA, GROUND",
    "lampe": 7427,
    "groupe": "OP4_PAGE",
    "page": 2,
@@ -11166,7 +11166,7 @@
     "ARRET",
     "MARCHE"
    ],
-   "titre": "Poste 5 page situation maritime",
+   "titre": "Poste 5 page SURF, encore un appui : MIX, SEA, GROUND",
    "lampe": 7527,
    "groupe": "OP5_PAGE",
    "page": 2,

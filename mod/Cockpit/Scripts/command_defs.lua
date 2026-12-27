@@ -850,3 +850,4 @@ device_commands["T_XPDR_URGENCE"] = 3823
 device_commands["T_XPDR_PAGE"] = 3824
 device_commands["T_EO_TAILLE_MOINS"] = 3825
 device_commands["T_EO_TAILLE_PLUS"] = 3826
+device_commands["T_EO_SURF"] = 3827

@@ -69,6 +69,13 @@ voir("sa vitesse vient vers nous", v("EOP1_S1VY2") < 0, true)
 voir("ami à droite : place 9", v("EOP1_S9N"), 102) voir("ami à droite : x", v("EOP1_S9X"), 165) voir("ami à droite : y", v("EOP1_S9Y"), 0)
 voir("hors portée effacée", v("EOP1_S10"), 0) voir("nom en chiffres reste un texte", type(v("EOP1_L4NOM")), "string")
 voir("page mer du poste 2", v("EOP2_NB"), 2) voir("sol en premier", v("EOP2_L1N"), 105)
+-- page SURF : un nouvel appui sur la touche, ou J, choisit MIX, SEA ou GROUND, pour ce poste seulement
+voir("surf : tout au départ", v("OPS2_SURF"), 1)
+clic("OP2_PAGE_MER", 0) voir("surf : navires seuls", v("EOP2_NB"), 1) voir("surf : le navire", v("EOP2_L1N"), 104) voir("surf : message", v("OPS2_MSG"), "SURFACE TRACKS SEA") voir("surf : l'autre est compté", v("EOP2_CACHES"), 1) voir("surf : la touche reste enfoncée", v("CDE_OP2_PAGE_MER"), 1)
+place = 3 TOU.SetCommand(cmd.T_EO_SURF, 1) TOU.SetCommand(cmd.T_EO_SURF, 0) passer(0.5) voir("surf : véhicules seuls", v("EOP2_NB"), 1) voir("surf : le véhicule", v("EOP2_L1N"), 105)
+clic("OP2_PAGE_AIR", 1) clic("OP2_PAGE_MER", 1) voir("surf : revenir à la page garde le choix", v("OPS2_SURF"), 3) voir("surf : les autres postes ne changent pas", v("OPS1_SURF"), 1)
+clic("OP2_PAGE_MER", 0) voir("surf : de nouveau tout", v("EOP2_NB"), 2) voir("surf : rien de caché", v("EOP2_CACHES"), 0)
+place = 2 TOU.SetCommand(cmd.T_EO_SURF, 1) TOU.SetCommand(cmd.T_EO_SURF, 0) passer(0.5) voir("surf : refusé ailleurs", v("OPS1_MSG"), "SURFACE PAGE ONLY") voir("surf : inchangé", v("OPS1_SURF"), 1) place = 2
 
 cran(1, 1) voir("première piste choisie", v("OPS1_SEL"), 101) voir("relèvement magnétique", v("EOP1_DBRG"), 95) voir("distance", v("EOP1_DDIST"), 40) voir("source", v("EOP1_DSRC"), "MAIN") voir("repère", v("EOP1_SELV"), 1)
 cran(1, 2) voir("troisième piste", v("OPS1_SEL"), 103) voir("ligne en évidence", v("EOP1_RANG"), 3) cran(1, 2) voir("retour au début", v("OPS1_SEL"), 101) cran(1, -1) voir("en arrière", v("OPS1_SEL"), 106)

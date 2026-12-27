@@ -456,7 +456,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5124 | Poste 1 chrono marche/arrêt (`PTR_OP1_CHRONO`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5125 | Poste 1 chrono remise à zéro (`PTR_OP1_CHRONO_RAZ`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5126 | Poste 1 page situation aérienne (`PTR_OP1_PAGE_AIR`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7126 | 1 |
-| 5127 | Poste 1 page situation maritime (`PTR_OP1_PAGE_MER`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7127 | 0 |
+| 5127 | Poste 1 page SURF, encore un appui : MIX, SEA, GROUND (`PTR_OP1_PAGE_MER`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7127 | 0 |
 | 5128 | Poste 1 page écoute radar (`PTR_OP1_PAGE_ESM`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7128 | 0 |
 | 5129 | Poste 1 page optronique (`PTR_OP1_PAGE_OPTRO`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7129 | 0 |
 | 5130 | Poste 1 page liaisons (`PTR_OP1_PAGE_LIAISON`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7130 | 0 |
@@ -508,7 +508,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5224 | Poste 2 chrono marche/arrêt (`PTR_OP2_CHRONO`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5225 | Poste 2 chrono remise à zéro (`PTR_OP2_CHRONO_RAZ`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5226 | Poste 2 page situation aérienne (`PTR_OP2_PAGE_AIR`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7226 | 0 |
-| 5227 | Poste 2 page situation maritime (`PTR_OP2_PAGE_MER`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7227 | 1 |
+| 5227 | Poste 2 page SURF, encore un appui : MIX, SEA, GROUND (`PTR_OP2_PAGE_MER`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7227 | 1 |
 | 5228 | Poste 2 page écoute radar (`PTR_OP2_PAGE_ESM`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7228 | 0 |
 | 5229 | Poste 2 page optronique (`PTR_OP2_PAGE_OPTRO`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7229 | 0 |
 | 5230 | Poste 2 page liaisons (`PTR_OP2_PAGE_LIAISON`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7230 | 0 |
@@ -560,7 +560,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5324 | Poste 3 chrono marche/arrêt (`PTR_OP3_CHRONO`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5325 | Poste 3 chrono remise à zéro (`PTR_OP3_CHRONO_RAZ`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5326 | Poste 3 page situation aérienne (`PTR_OP3_PAGE_AIR`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7326 | 0 |
-| 5327 | Poste 3 page situation maritime (`PTR_OP3_PAGE_MER`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7327 | 0 |
+| 5327 | Poste 3 page SURF, encore un appui : MIX, SEA, GROUND (`PTR_OP3_PAGE_MER`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7327 | 0 |
 | 5328 | Poste 3 page écoute radar (`PTR_OP3_PAGE_ESM`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7328 | 1 |
 | 5329 | Poste 3 page optronique (`PTR_OP3_PAGE_OPTRO`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7329 | 0 |
 | 5330 | Poste 3 page liaisons (`PTR_OP3_PAGE_LIAISON`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7330 | 0 |
@@ -612,7 +612,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5424 | Poste 4 chrono marche/arrêt (`PTR_OP4_CHRONO`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5425 | Poste 4 chrono remise à zéro (`PTR_OP4_CHRONO_RAZ`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5426 | Poste 4 page situation aérienne (`PTR_OP4_PAGE_AIR`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7426 | 0 |
-| 5427 | Poste 4 page situation maritime (`PTR_OP4_PAGE_MER`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7427 | 0 |
+| 5427 | Poste 4 page SURF, encore un appui : MIX, SEA, GROUND (`PTR_OP4_PAGE_MER`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7427 | 0 |
 | 5428 | Poste 4 page écoute radar (`PTR_OP4_PAGE_ESM`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7428 | 0 |
 | 5429 | Poste 4 page optronique (`PTR_OP4_PAGE_OPTRO`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7429 | 1 |
 | 5430 | Poste 4 page liaisons (`PTR_OP4_PAGE_LIAISON`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7430 | 0 |
@@ -664,7 +664,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5524 | Poste 5 chrono marche/arrêt (`PTR_OP5_CHRONO`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5525 | Poste 5 chrono remise à zéro (`PTR_OP5_CHRONO_RAZ`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5526 | Poste 5 page situation aérienne (`PTR_OP5_PAGE_AIR`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7526 | 0 |
-| 5527 | Poste 5 page situation maritime (`PTR_OP5_PAGE_MER`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7527 | 0 |
+| 5527 | Poste 5 page SURF, encore un appui : MIX, SEA, GROUND (`PTR_OP5_PAGE_MER`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7527 | 0 |
 | 5528 | Poste 5 page écoute radar (`PTR_OP5_PAGE_ESM`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7528 | 0 |
 | 5529 | Poste 5 page optronique (`PTR_OP5_PAGE_OPTRO`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7529 | 0 |
 | 5530 | Poste 5 page liaisons (`PTR_OP5_PAGE_LIAISON`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7530 | 1 |

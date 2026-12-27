@@ -203,11 +203,11 @@ for k, n in pairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PRECE
 end
 -- Cartes : X un seul côté (DCLT), W sens de l'écran, B marquer, G geler l'écran du radar, N fond de carte ; écran du radar : P caméra à côté, O largeur de sol qu'elle montre, Espace la prendre en main, H la demander ou la rendre.
 -- Cartes (pages 1, 2 et 5) : Z Q S D déplacent le curseur, A E changent la portée, T piste suivante, F y envoie la caméra. Page 2 : R écran du radar du sol, C son mode, V image fine. Écoute (page 3) : T et F seulement.
-local SUR_CARTE = {[3] = 3, [10] = 10, [11] = 2, [12] = 1, [22] = 22, [27] = 27, [28] = 28, [29] = 29, [30] = 30, [31] = 31, [32] = 32, [33] = 33, [34] = 34, [35] = 35, [36] = 36, [37] = 37, [39] = 39, [40] = 40, [63] = 63, [64] = 64}
+local SUR_CARTE = {[3] = 3, [10] = 10, [11] = 2, [12] = 1, [22] = 22, [27] = 27, [28] = 28, [29] = 29, [30] = 30, [31] = 31, [32] = 32, [33] = 33, [34] = 34, [35] = 35, [36] = 36, [37] = 37, [39] = 39, [40] = 40, [63] = 63, [64] = 64, [65] = 65}
 -- Page tourelle affichée : les touches de vol servent à la caméra (Z Q S D bouger, A E zoomer, R changer de voie, C petite image, V échanger, T piste suivante, F suivre la piste). Ailleurs, elles gardent leur rôle.
 local EO, tenues, poste_eo = {T_FREIN = {0, 1}, T_EO_BAS = {0, -1}, T_PA = {-1, 0}, T_EO_DROITE = {1, 0}, T_EO_ZOOM_PLUS = 11, T_EO_ZOOM_MOINS = 12, T_EO_VOIE = 22, T_EO_INCRUSTER = 27, T_EO_ECHANGER = 28, T_LACET = 29, T_EO_PISTE = 3, T_VOLETS_PLUS = 10, T_AEROFREINS = 31, T_TRAIN = 32, T_EO_FOND = 33, T_EO_CAMERA = 34, T_EO_CHAMP = 35, T_EO_MAIN = 36, T_EO_PRENDRE = 37, T_ECLAIRAGE = 40, T_PHARES = 39,
 	-- profil de touches des postes arrière (mod/InputArriere) : chaque ordre a sa propre commande ; celles de vol ci-dessus ne servent que si DCS a gardé le profil de l'avant
-	T_EO_HAUT = {0, 1}, T_EO_GAUCHE = {-1, 0}, T_EO_SUIVRE = 10, T_EO_DCLT = 29, T_EO_SENS = 30, T_EO_MARQUER = 31, T_EO_GELER = 32, T_EO_LASER = 40, T_EO_TAILLE_MOINS = 63, T_EO_TAILLE_PLUS = 64,
+	T_EO_HAUT = {0, 1}, T_EO_GAUCHE = {-1, 0}, T_EO_SUIVRE = 10, T_EO_DCLT = 29, T_EO_SENS = 30, T_EO_MARQUER = 31, T_EO_GELER = 32, T_EO_LASER = 40, T_EO_TAILLE_MOINS = 63, T_EO_TAILLE_PLUS = 64, T_EO_SURF = 65,
 	T_EO_LENT_G = {-1, 0, true}, T_EO_LENT_D = {1, 0, true}, T_EO_LENT_H = {0, 1, true}, T_EO_LENT_B = {0, -1, true}}, {}, nil
 local SENS = {["-1,0"] = 13, ["1,0"] = 14, ["0,1"] = 15, ["0,-1"] = 16, ["-1,1"] = 18, ["1,1"] = 19, ["-1,-1"] = 20, ["1,-1"] = 21}
 local LENT = {[13] = 55, [14] = 56, [15] = 57, [16] = 58, [18] = 59, [19] = 60, [20] = 61, [21] = 62}

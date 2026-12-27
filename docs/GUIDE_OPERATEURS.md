@@ -49,6 +49,9 @@ Le relèvement et la distance du curseur s'affichent en haut à droite (CUR). Il
 - **Plus la cible est grosse, plus on la voit loin** : gros porteur au-delà de 480 km, chasseur vers 300 à 400, avion furtif à moins de 100. Navire jusqu'à l'horizon. Véhicule arrêté à 120 km, en mouvement à 300, un peu plus en groupe.
 - **On peut perdre une piste** : relief, horizon, zones aveugles devant et derrière, cible trop loin, ou avion bas qui vole de flanc (son écho se noie dans celui du sol). Elle continue alors sur sa lancée, son âge (AGE) monte, puis elle s'efface après 40 secondes, 2 minutes pour un navire ou un véhicule.
 
+## Page SURF : navires, véhicules ou les deux
+Touche **SURF** de la console pour ouvrir la page. Un nouvel appui sur SURF, ou **J**, passe de MIX (tout) à SEA (navires) puis GROUND (véhicules). Le choix s'écrit en haut de l'écran, en ambre s'il cache quelque chose. Chaque poste a le sien. Il trie les pistes ; l'image du radar du sol, elle, montre toujours tout.
+
 ## Le radar du sol (page SURFACE)
 Il voit le terrain de jour, de nuit et à travers les nuages. Ses modes sont ceux du F-15E.
 
@@ -104,7 +107,7 @@ Tailles : 80, 40, 20, 10, 4,7, 3,3, 1,3 et 0,67 NM de côté. Chacune a sa dista
 - En bas à droite, un petit plan : l'avion au centre (son avant en haut), la zone et les angles morts, puis le relèvement (BRG), la distance (NM) et le côté.
 - Sur la carte des pistes, le cadre bleu montre la dernière image prise.
 - Les routes et les forêts n'apparaissent pas.
-- Refus possibles : **TOO CLOSE TO TRACK LINE** (droit devant ou derrière), **AREA TOO FAR**, **AREA TOO CLOSE**, **SEA RADAR OFF** (radar coupé ou en mode air).
+- Refus possibles : **TOO CLOSE TO TRACK LINE** (droit devant ou derrière), **AREA TOO FAR**, **AREA TOO CLOSE**, **SURF RADAR OFF** (radar coupé ou en mode air).
 
 ## Identifier
 Le radar ne donne pas le type. Un contact s'affiche **UNK**, **SHIP**, **VEHICLE** ou **6 VEHICLES** tant que personne ne l'a identifié.
@@ -202,7 +205,8 @@ Dans la fiche de la piste, la ligne IFF donne les codes répondus (1, 2, 3, C) p
 | Portée plus petite / plus grande, ou zoom de la caméra | E / A |
 | Suivre la piste / lâcher | F |
 | Curseur de la carte, ou caméra sur sa page (garder appuyé) | Z / Q / S / D ou flèches |
-| Radar : air / mer / mixte | Alt droite + R |
+| Radar : air / surface / mixte | Alt droite + R |
+| Page SURF : tout (MIX), navires (SEA), véhicules (GROUND) | J |
 
 Toutes s'assignent aussi à une manette (réglages DCS, avion « GlobalEye France : postes arrière »). La caméra a en plus trois axes : azimut, site et zoom.
 

@@ -389,7 +389,7 @@ end
 -- ---------------------------------------------------------------- image radar du sol, demandée par un poste. Dessin : Systems/radar_sol.lua, à chaque place.
 -- SOL_ETAT : 1 acceptée, -1 radar ventral coupé, -2 trop près de la route de l'avion, -3 trop loin, -4 trop près. SOL_DE, SOL_DN : centre de l'image vu de l'avion (mètres, est et nord vrais). SOL_AXE : direction du haut de l'image.
 -- Tant qu'un poste regarde l'image, la même zone est reprise toutes les RADAR_IMAGE.repos secondes ; ORD_SOL_FRZ = 1 arrête tout. SOL_COTE : -1 zone à gauche de l'avion, 1 à droite.
-local image, prochaine, attente_image
+local image, prochaine, attente_image, age_image = nil, nil, 0, 0 -- age_image : secondes depuis le départ de la dernière image
 local function former_image(x, z, rang, d, g)
 	local l, q = RADAR_IMAGE.largeurs[rang] * NM, {x = x, z = z, rang = rang, cote = g < 0 and -1 or 1}
 	local ux, uz, pas, N, nb = (x - moi.x) / d, (z - moi.z) / d, l / RADAR_IMAGE.points, RADAR_IMAGE.points, 0
@@ -417,21 +417,21 @@ local function photographier(marche)
 		local etat = RADAR_IMAGE.etat(marche, rang, d, g)
 		if etat == 1 then
 			publier("SOL_ZONE", valeur("SOL_ZONE") + 1) publier("ORD_SOL_FRZ", 0)
-			image, prochaine, attente_image = former_image(x, z, rang, d, g), nil, nil
+			image, prochaine, attente_image = former_image(x, z, rang, d, g), nil, 0 age_image = 0
 		end
 		publier("SOL_ETAT", etat) publier("SOL_REP", valeur("SOL_REP") + 1)
 	end
 	if image then
 		-- nouvelle prise de la même zone : ses repères ne changent que quand elle s'affiche
+		age_image, attente_image = age_image + PAS, attente_image - PAS
 		local fini, regarde = valeur("EOP_SOLFAIT"), false
 		for i = 1, 5 do regarde = regarde or valeur("OPS"..i.."_SOL") > 0.5 end
-		if prochaine and fini >= prochaine.n then image, prochaine, attente_image = prochaine, nil, nil end
+		if prochaine and fini >= prochaine.n then image, prochaine = prochaine, nil end
 		if not prochaine and fini >= image.n and marche and regarde and valeur("SOL_PATCH") > 0.5 and valeur("ORD_SOL_FRZ") < 0.5 then
-			attente_image = (attente_image or RADAR_IMAGE.repos) - PAS
-			if attente_image <= 0 then
+			if age_image >= RADAR_IMAGE.repos and attente_image <= 0 then
 				attente_image = 2 -- refusée (trop loin, angle mort) : on garde l'image, on réessaie bientôt
 				local d, g = distance(image, moi), gisement(image)
-				if RADAR_IMAGE.etat(true, image.rang, d, g) == 1 then prochaine = former_image(image.x, image.z, image.rang, d, g) end
+				if RADAR_IMAGE.etat(true, image.rang, d, g) == 1 then prochaine, age_image = former_image(image.x, image.z, image.rang, d, g), 0 end
 			end
 		end
 		publier("SOL_COTE", image.cote)
