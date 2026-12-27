@@ -4,6 +4,7 @@
 -- En plus du contrat : PST_CAP (cap vrai de l'avion, pour tourner une carte), CAPTEURS_MARCHE (lu par le radar du jeu).
 SYSTEME = "MISSION"
 dofile(LockOn_Options.script_path.."reglages_capteurs.lua")
+dofile(LockOn_Options.script_path.."reglages_contre_mesures.lua")
 dofile(LockOn_Options.script_path.."radar_sol.lua")
 local dossier = LockOn_Options.script_path.."Systems/"
 local source, nom_source
@@ -294,6 +295,15 @@ local function ecouter(marche)
 	publier("ESM_NB", nb)
 end
 
+-- ---------------------------------------------------------------- détecteur de départ missile : MAW_ETAT 0 arrêt, 1 veille, 2 missile, -1 pas donné par ce jeu ; le plus proche
+local function guetter(marche)
+	local l = marche and passerelle.guetter(t)
+	local m
+	for _, q in ipairs(l or {}) do if q.dist < DETECTEUR_MISSILE.portee and (not m or q.dist < m.dist) then m = q end end
+	publier("MAW_ETAT", not marche and 0 or not l and -1 or m and 2 or 1)
+	publier("MAW_REL", m and arrondi(gisement(m)) or 0) publier("MAW_DIST", m and arrondi(m.dist / NM * 10) / 10 or 0) publier("MAW_TYPE", m and m.type or 0)
+end
+
 -- ---------------------------------------------------------------- tourelle
 local function position(v, plus, moins, n) -- N42 10.80, comme les pages de navigation
 	local s = v < 0 and moins or plus
@@ -540,7 +550,7 @@ function sur_temps(dt)
 	principal.maj(radar) ventral.maj(radar and mode_radar() ~= 1)
 	liaison(alim)
 	identifier(radar)
-	ecouter(alim and lire("AUTOPROTECTION") > 0.5)
+	ecouter(alim and lire("AUTOPROTECTION") > 0.5) guetter(alim and lire("AUTOPROTECTION") > 0.5)
 	local boule = alim and lire("OPTRONIQUE_MISSION") > 0.5
 	pointer(boule) mener(boule, dt, t)
 	photographier(radar and mode_radar() ~= 1)
@@ -555,7 +565,7 @@ function sur_temps(dt)
 	end
 end
 dofile(LockOn_Options.script_path.."Systems/commun.lua")
-montrer()
+montrer() guetter(false)
 for _, k in ipairs({"TUR_LAT", "TUR_LON"}) do P[k]:set("---") end
 ecouter(false)
 for _, k in ipairs({"SOL_N", "SOL_X", "SOL_Z", "SOL_L", "SOL_AX", "SOL_AZ", "SOL_ALT", "SOL_DE", "SOL_DN", "SOL_AXE", "SOL_ETAT", "SOL_REP", "SOL_MARCHE", "SOL_ZONE", "SOL_COTE", "SOL_GX", "SOL_GZ", "PST_MX", "PST_MZ", "PST_CONV", "TUR_VU", "TUR_GX", "TUR_GZ", "ORD_SOL_FRZ"}) do P[k]:set(0) end

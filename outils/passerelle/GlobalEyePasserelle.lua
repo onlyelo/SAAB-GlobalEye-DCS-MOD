@@ -1,6 +1,7 @@
 -- Passerelle du mod GlobalEye (GlobalEye_FR) : donne à notre radar la position des véhicules et des navires de la mission.
 -- Fichier du projet GLOBALEYE-DCS (outils/passerelle), posé dans Saved Games\DCS\Scripts\Hooks. Le supprimer suffit à tout retirer.
 -- Pose aussi la tache du laser de la boule là où le mod le demande (GEL1|code|x|altitude|z, port 10317), et l'enlève dès qu'il ne demande plus rien.
+-- Missiles qui nous visent (GEM1|1 reçu : détecteur de départ missile en marche) : réponse GEM1|nombre|type,distance,x,z;... quatre fois par seconde, chez l'hôte ou en solo seulement.
 -- Met aussi le profil de touches qui va avec la place occupée (GEI1|place, 0 et 1 à l'avant) : « GlobalEye_FR » ou « GlobalEye_FR_ARRIERE ».
 -- N'agit que si le joueur est dans un GlobalEye_FR et si le serveur permet d'exporter les objets. Envoie une fois par seconde, à ce PC seulement
 -- (127.0.0.1), du texte lu par Systems/capteurs_passerelle.lua : GEP1|n° d'envoi|partie|parties|id,nature,x,z,altitude,ami,nom;...
@@ -44,6 +45,26 @@ if s and s.code == %d then s.tache:setPoint(p) return "1" end
 if s then s.tache:destroy() end
 GLOBALEYE_LASER = {code = %d, tache = Spot.createLaser(u, {x = 0, y = -1.5, z = 0}, p, %d)}
 return GLOBALEYE_LASER.tache and "1" or "0"]], "if GLOBALEYE_LASER then GLOBALEYE_LASER.tache:destroy() GLOBALEYE_LASER = nil end return \"1\""
+-- Missiles : la mission note chaque tir (événement SHOT) ; on garde ceux dont la cible est notre avion. Rien d'autre n'est lu ni changé.
+local MISSILES = [[
+if not GLOBALEYE_TIRS then
+	GLOBALEYE_TIRS = {}
+	world.addEventHandler({onEvent = function(_, e) if e.id == world.event.S_EVENT_SHOT and e.weapon then GLOBALEYE_TIRS[#GLOBALEYE_TIRS + 1] = e.weapon end end})
+end
+local u = Unit.getByName(%q)
+if not u then return "GEM0" end
+local p, l = u:getPoint(), {}
+for i = #GLOBALEYE_TIRS, 1, -1 do
+	local w = GLOBALEYE_TIRS[i]
+	if not w:isExist() then table.remove(GLOBALEYE_TIRS, i) else
+		local bon, c = pcall(w.getTarget, w)
+		if bon and c and c.getName and c:getName() == u:getName() and #l < 8 then
+			local q, g = w:getPoint(), w:getDesc().guidance
+			l[#l + 1] = string.format("%%d,%%.0f,%%.0f,%%.0f", g == 2 and 1 or 2, ((q.x - p.x) ^ 2 + (q.y - p.y) ^ 2 + (q.z - p.z) ^ 2) ^ 0.5, q.x, q.z)
+		end
+	end
+end
+return "GEM1|"..#l.."|"..table.concat(l, ";")]]
 local place, place_t, verif, etat_touches = nil, 0, 0, nil -- place occupée, reçue avec les messages du laser
 local ecoute, demande, recue, posee, fait, moi_nom, etat_laser = nil, nil, 0, false, 0, nil, nil
 local function mission(code) -- dans les scripts de la mission ; ne répond que chez l'hôte ou en solo
@@ -52,12 +73,30 @@ local function mission(code) -- dans les scripts de la mission ; ne répond que 
 	bon, r = pcall(net.dostring_in, "mission", "return a_do_script("..string.format("%q", code)..")")
 	return bon and r == "1"
 end
+local function mission_texte(code) -- la même voie, pour une réponse en texte ; nil si le jeu refuse
+	local bon, r = pcall(net.dostring_in, "scripting", code)
+	if bon and type(r) == "string" and r:find("^GEM") then return r end
+	bon, r = pcall(net.dostring_in, "mission", "return a_do_script("..string.format("%q", code)..")")
+	return bon and type(r) == "string" and r:find("^GEM") and r or nil
+end
 local function dire_laser(t) if etat_laser ~= t then etat_laser = t log.write("GLOBALEYE", log.INFO, "laser : "..t) end end
 local function mon_nom()
 	local moi = Export.LoGetSelfData()
 	if not moi or moi.Name ~= "GlobalEye_FR" then return end
 	local id = tostring(DCS.getPlayerUnit() or ""):match("^(%d+)")
 	return id and DCS.getUnitProperty(id, DCS.UNIT_NAME)
+end
+local veille_t, missile_t, nom_ici, etat_missile = -9, 0, nil, nil
+local function dire_missile(t) if etat_missile ~= t then etat_missile = t log.write("GLOBALEYE", log.INFO, "détecteur missile : "..t) end end
+local function missiles(t)
+	if t - veille_t > 2.5 then nom_ici = nil return end -- plus demandé
+	if t < missile_t then return end
+	missile_t = t + 0.25
+	nom_ici = nom_ici or mon_nom()
+	if not nom_ici then return end
+	local r = mission_texte(string.format(MISSILES, nom_ici))
+	if r and r:find("^GEM1|%d|[%d,;%-]*$") then prise:sendto(r, ADRESSE, PORT) dire_missile("en marche") -- rien d'autre que des nombres
+	else missile_t = t + 3 dire_missile(r and "avion introuvable" or "refusé par ce jeu") if r then nom_ici = nil end end
 end
 local function laser(t)
 	for _ = 1, 10 do
@@ -66,6 +105,7 @@ local function laser(t)
 		local c, x, y, z = m:match("^GEL1|(1[1-7][1-8][1-8])|(%-?%d+%.%d)|(%-?%d+%.%d)|(%-?%d+%.%d)$")
 		if m:find("^GEL1") then recue = t end
 		if c then demande = {tonumber(c), tonumber(x), tonumber(y), tonumber(z)} elseif m == "GEL1|0" then demande = nil end
+		if m == "GEM1|1" then veille_t = t end
 		local p = m:match("^GEI1|([0-6])$")
 		if p then p = tonumber(p) if p ~= place then verif = 0 end place, place_t = p, t GLOBALEYE_PLACE = p end
 	end
@@ -131,6 +171,7 @@ function rappels.onSimulationFrame()
 		local bon, e = pcall(laser, t)
 		if not bon then dire_laser("erreur, arrêt : "..tostring(e)) ecoute:close() ecoute = nil end
 	end
+	if ecoute and prise then local bon, e = pcall(missiles, t) if not bon then dire_missile("erreur : "..tostring(e)) veille_t = -9 end end
 	local bon, e = pcall(touches, t)
 	if not bon then dire_touches("erreur : "..tostring(e)) place = nil end
 	if t < prochain then return end
@@ -143,6 +184,7 @@ function rappels.onSimulationStart()
 	prochain, etat = 0, nil
 	if not prise and ok then prise = socket.udp() if prise then prise:settimeout(0) end end
 	demande, posee, moi_nom, etat_laser = nil, false, nil, nil
+	veille_t, missile_t, nom_ici, etat_missile = -9, 0, nil, nil
 	if not ecoute and ok then ecoute = socket.udp() if ecoute then ecoute:settimeout(0) if not ecoute:setsockname(ADRESSE, PORT_LASER) then ecoute:close() ecoute = nil end end end
 end
 function rappels.onSimulationStop() GLOBALEYE_PLACE = nil place, etat_touches, refaire = nil, nil, true profil_menu(nil) if ecoute then ecoute:close() ecoute = nil end if prise then prise:close() prise = nil end end

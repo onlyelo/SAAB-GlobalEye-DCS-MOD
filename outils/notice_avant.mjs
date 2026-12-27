@@ -273,7 +273,7 @@ page('Les pages de navigation et de mission',
 	'<div style="width:91%;margin:0 auto">' + V([['bas_14_comnav', '**CNS.** Radios, balises, ILS, position.'], ['fms_plan', '**FLT PLAN.** La route, partie 5.'], ['bas_18_wxr', '**WX.** Radar météo : la page s’affiche, sans image de pluie.'],
 		['bas_19_traffic', '**TFC.** Les avions autour.'], ['bas_20_terrain', '**TERR.** Hauteur et alarme de sol, sans carte du relief.'], ['bas_21_camera', '**CAM.** État de la caméra avant.'],
 		['bas_22_erieye', '**MSN RADAR.** Toutes les pistes du radar.'], ['bas_23_eo', '**EO/IR.** Où regarde la caméra des opérateurs.'], ['bas_24_esm', '**ESM.** Les radars qui nous éclairent.'],
-		['bas_25_l16', '**L16.** Les amis sur la Liaison 16.'], ['bas_26_autoprot', '**SELF PROT.** Autoprotection.'], ['bas_27_iff', '**XPDR / IFF.** Transpondeur, partie 5.']]) + '</div>',
+		['bas_25_l16', '**L16.** Les amis sur la Liaison 16.'], ['bas_26_autoprot', '**SELF PROT.** Leurres, paillettes, brouilleur : partie 6.'], ['bas_27_iff', '**XPDR / IFF.** Transpondeur, partie 5.']]) + '</div>',
 	p('Les pages TFC, MSN RADAR et ESM montrent aux pilotes ce que voient les opérateurs. Leur portée est celle de la carte : la régler avant de les ouvrir, avec [[Alt gauche]] [[V]].'),
 	n('Les pilotes regardent, les opérateurs commandent : pour choisir ou classer une piste, il faut être assis à l’arrière.'),
 );
@@ -324,8 +324,7 @@ page('Modifier la route',
 		['4', 'DELETE', 'Supprime le point'],
 		['5', 'DIRECT TO', 'L’avion va droit dessus, le reste de la route suit'],
 		['6', 'FOLLOW ROUTE FROM HERE', 'Prépare la route à partir d’ici ; **NAV** pour la suivre'],
-		['7', 'MOVE UP', 'Monte le point d’un rang (EXEC encore : un de plus)'],
-		['8', 'MOVE DOWN', 'Descend le point d’un rang'],
+		['7 / 8', 'MOVE UP / MOVE DOWN', 'Monte ou descend le point d’un rang (EXEC encore : un de plus)'],
 		['9', 'POSITIONS IN MGRS ou LAT / LON', 'Change l’écriture des positions de la page'],
 	], [8, 40, 52]),
 	h('Les saisies rapides, pour ceux qui connaissent'),
@@ -337,9 +336,9 @@ page('Modifier la route',
 		['`/090/25`', 'À 25 NM au cap 090 de l’avion'],
 		['`MARK1` à `MARK9`', 'Un point marqué par les opérateurs'],
 		['`DEL` puis EXEC', 'Supprimer le point actif'],
+		['Puis **EXEC** ou **LEGS**', 'Y aller droit, ou l’ajouter en fin de route'],
 	], [36, 64]),
-	p('Ensuite : **EXEC** pour y aller droit, **LEGS** pour l’ajouter en fin de route.'),
-	g('44mm 1fr', [E('fms_inconnu'), n('**Nom inconnu.** Rien n’est créé par surprise : l’écran demande un second appui, `EXEC AGAIN TO CREATE`. Il ouvre alors le formulaire avec ce nom.') + p('Le pilote auto en mode NAV suit aussitôt la nouvelle route. Avec VNAV, il respecte aussi les altitudes écrites dans la colonne `ALT FT`.')], 5),
+	g('38mm 1fr', [E('fms_inconnu'), n('**Nom inconnu.** L’écran demande un second appui (`EXEC AGAIN TO CREATE`), puis ouvre le formulaire avec ce nom.') + p('Le pilote auto en mode NAV suit aussitôt la nouvelle route. Avec VNAV, il respecte aussi la colonne `ALT FT`.')], 5),
 );
 
 page('Se poser à l’ILS : préparer',
@@ -441,6 +440,19 @@ page('Une alarme sonne',
 		['CONFIG SPOILERS', 'Au décollage : aérofreins rentrés, [[B]]'],
 		['PARKING BRAKE ON', 'Au décollage : [[Maj gauche]] [[Z]]'],
 	], [40, 60]),
+);
+
+page('Un missile arrive : les contre-mesures',
+	g('1fr 84mm', [p('Sous chaque flanc, derrière les ailes : quatre blocs de 30 cases. En tout 120 leurres (rouges, contre les missiles infrarouges) et 120 paillettes (contre les missiles radar).') +
+		h('Avant la zone dangereuse') +
+		s(['`SELF PROT` sur ON, au plafond. Sans lui, rien ne part.', 'Choisir le mode : [[Alt gauche]] [[A]].', 'Choisir le programme : [[Ctrl gauche]] [[A]].', 'Brouilleur : [[E]].']) +
+		h('Quand la voix dit « MISSILE »') +
+		s(['Presser [[A]] : le programme choisi part.', 'Virer pour mettre le missile sur le côté, descendre.']),
+		E('bas_26_autoprot', 'La page SELF PROT.') + E('pfd_missile', 'Le bandeau rouge : sorte, direction en heures, distance.')], 5),
+	t(['Mode', 'Ce qu’il fait'], [['**OFF**', 'Rien ne part'], ['**MAN** (au départ)', 'Alerte seulement. C’est toi qui largues'], ['**SEMI**', '`CONFIRM ?` s’affiche à l’alerte : [[A]] pour accepter'], ['**AUTO**', 'Largue seul, toutes les 5 secondes, cinq programmes au plus par alerte']], [26, 74]),
+	t(['Programme', 'Contenu'], [['FLARES', '8 leurres en 2 secondes'], ['CHAFF', '8 paillettes en 2 secondes'], ['**MIXED** (au départ)', '8 de chaque'], ['HEAVY', '24 de chaque en 2 secondes : cinq fois, et c’est vide']], [26, 74]),
+	p('Une seule cartouche : [[Suppr]] un leurre, [[Inser]] une paillette.'),
+	n('Rien ne part au sol. L’opérateur 3 a les mêmes commandes sur sa page ESM. Les missiles infrarouges ne sont signalés qu’en solo ou chez l’hôte ; sinon `MSL WARNER N/A`, et seuls les tirs guidés au radar sont annoncés.'),
 );
 
 page('Les urgences, geste par geste',

@@ -1,7 +1,7 @@
 // Vues de la notice : nom de l'image, écran du poste, état de l'avion (banc), paramètres forcés.
 const bas = (n, nom, etat, plus = {}) => ({ nom, ecran: 'ECRAN_4', etat, plus: { PAGE_BAS: n, ...plus } });
 export const VUES = [
-	{ nom: 'pfd_croisiere', ecran: 'ECRAN_1' }, { nom: 'pfd_approche', ecran: 'ECRAN_1', etat: 'approche' }, { nom: 'pfd_sol', ecran: 'ECRAN_1', etat: 'sol' }, { nom: 'pfd_froid', ecran: 'ECRAN_1', etat: 'froid' },
+	{ nom: 'pfd_croisiere', ecran: 'ECRAN_1' }, { nom: 'pfd_missile', ecran: 'ECRAN_1', plus: { CM_ALERTE: 2, CM_ALERTE_T: 'MISSILE IR  7 H  3.2 NM' } }, { nom: 'pfd_approche', ecran: 'ECRAN_1', etat: 'approche' }, { nom: 'pfd_sol', ecran: 'ECRAN_1', etat: 'sol' }, { nom: 'pfd_froid', ecran: 'ECRAN_1', etat: 'froid' },
 	{ nom: 'eicas_croisiere', ecran: 'ECRAN_2' }, { nom: 'eicas_approche', ecran: 'ECRAN_2', etat: 'approche' }, { nom: 'eicas_sol', ecran: 'ECRAN_2', etat: 'sol' }, { nom: 'eicas_froid', ecran: 'ECRAN_2', etat: 'froid' }, { nom: 'eicas_panne', ecran: 'ECRAN_2', etat: 'panne' }, { nom: 'eicas_demarrage', ecran: 'ECRAN_2', etat: 'demarrage' },
 	bas(0, 'bas_carte'), bas(0, 'bas_menu', 'croisiere', { MENU_BAS: 1, MENU_CHOIX: 6 }),
 	...[[1, 'status'], [2, 'engines'], [3, 'ac'], [4, 'dc'], [5, 'hyd'], [6, 'fuel'], [7, 'bleed'], [8, 'antiice'], [9, 'flt'], [10, 'doors'], [11, 'gear'], [12, 'oxy'], [13, 'apu'], [14, 'comnav'], [15, 'check'], [17, 'fpl'], [18, 'wxr'], [19, 'traffic'], [20, 'terrain'], [21, 'camera'], [22, 'erieye'], [23, 'eo'], [24, 'esm'], [25, 'l16'], [26, 'autoprot']].map(([n, t]) => bas(n, 'bas_' + String(n).padStart(2, '0') + '_' + t)),
@@ -15,7 +15,7 @@ export const VUES = [
 const D = ['efm/build/etats/op0.txt'];
 [['air', 1], ['surface', 2], ['esm', 3], ['optronique', 4], ['l16', 5]].forEach(([t, i]) => VUES.push({ nom: 'op_' + t, ecran: 'ECRAN_OP_' + i, dump: D, large: 1360 }));
 VUES.push({ nom: 'op_boot', ecran: 'ECRAN_OP_1', dump: D, plus: { BOOT_ECRAN_OP_1: 0.85, ALIM_ECRAN_OP_1: 0 } },
-	{ nom: 'op_menu', ecran: 'ECRAN_OP_1', dump: D, plus: { OPS1_MENU: 4, OPS1_ACTION: 3 } }, { nom: 'op_radios', ecran: 'ECRAN_OP_1', dump: D, plus: { OPS1_MENU: 1 } },
+	{ nom: 'op_menu', ecran: 'ECRAN_OP_1', dump: D, plus: { OPS1_MENU: 4, OPS1_ACTION: 3 } }, { nom: 'op_menu2', ecran: 'ECRAN_OP_3', dump: D, plus: { OPS3_MENU: 4, OPS3_ACTION: 47 } }, { nom: 'op_radios', ecran: 'ECRAN_OP_1', dump: D, plus: { OPS1_MENU: 1 } },
 	{ nom: 'op_radio', ecran: 'AFF_OP_RADIO_1', dump: D, large: 500 }, { nom: 'op_inter', ecran: 'AFF_OP_INTER_1', dump: D, large: 440 }, { nom: 'op_haut', ecran: 'AFF_OP_HAUT_1', dump: D, large: 500 }, { nom: 'op_chrono', ecran: 'AFF_OP_CHRONO_1', dump: D, large: 640 });
 for (const v of VUES) { const m = v.nom.match(/^bas_(19|22|23|24|25|26)_/); if (m) v.dump = ['efm/build/etats/op' + m[1] + '.txt']; }
 for (const v of VUES) if (/^AFF_OP/.test(v.ecran)) v.plus = { ['ALIM_' + v.ecran]: 1, EOP1_CHRONO: '02:35' };

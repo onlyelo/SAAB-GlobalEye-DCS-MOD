@@ -118,6 +118,7 @@ do
 	local base, donner, r, q = get_base_data(), get_base_data, 0, 0
 	base.getRoll, base.getPitch = function() return math.rad(r) end, function() return math.rad(q) end
 	get_base_data = function() return base end
+	local soi = GetSelf GetSelf = function() return {} end dofile(creators[devices.CONTRE_MESURES][2]) post_initialize() update() creators[devices.CONTRE_MESURES], GetSelf = nil, soi -- essayé par outils/essai_contre_mesures.lua
 	dofile(creators[devices.BOULE][2]) post_initialize() creators[devices.BOULE] = nil
 	local h = get_param_handle
 	local function voir(titre, lu, attendu) n.essais_boule = (n.essais_boule or 0) + 1 if math.abs(lu - attendu) > 0.01 then faute("boule :", titre, lu, "au lieu de", attendu) end end

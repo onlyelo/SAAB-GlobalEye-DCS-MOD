@@ -20,6 +20,9 @@ Valeurs publiées par `Systems/mission.lua` avec `get_param_handle`, 5 fois par 
 ## Écoute radar, k = 1 à 12
 `ESM_NB`, `ESM<k>_ETAT` (0 vide, 1 recherche, 2 poursuite, 3 tir), `ESM<k>_REL` (gisement, degrés, + à droite), `ESM<k>_NOM` (texte), `ESM<k>_FORCE` (0 à 1).
 
+## Départ missile (contre-mesures)
+`MAW_ETAT` (-1 pas donné par ce jeu, 0 arrêt, 1 veille, 2 missile), `MAW_REL` (gisement, degrés, + à droite), `MAW_DIST` (NM), `MAW_TYPE` (1 infrarouge, 2 radar). Source : message `GEM1|n|type,dist,x,z;…` de la passerelle, seulement en solo ou chez l'hôte.
+
 ## Tourelle optronique
 Publié : `TUR_AZ`, `TUR_SITE` (degrés, + à droite et vers le haut), `TUR_CHAMP` (degrés), `TUR_MODE` (1 repos, 2 manuel, 3 suivi, 4 point du sol tenu), `TUR_IDENT` (0 rien, 1 à 99 identification en cours, 100 faite, -1 zoomer, -2 trop loin), `TUR_PISTE` (n° de piste ou 0), `TUR_DIST` (NM, 0 si inconnue), `TUR_LAT`, `TUR_LON` (textes).
 

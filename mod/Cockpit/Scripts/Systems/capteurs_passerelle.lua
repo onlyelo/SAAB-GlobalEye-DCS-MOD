@@ -10,6 +10,12 @@ local lots = {} -- envoi en cours : morceaux déjà reçus
 
 function S.lire(m, t)
 	if m == "GEL1|1" then S.tache_t = t return end -- la passerelle confirme : la tache laser existe dans le jeu
+	local nb, tirs = m:match("^GEM1|(%d)|([%d,;%-]*)$") -- missiles qui nous visent : type (1 infrarouge, 2 radar), distance, x, z
+	if nb then
+		S.missiles, S.missiles_t = {}, t
+		for g, d, x, z in tirs:gmatch("([12]),(%d+),(%-?%d+),(%-?%d+)") do S.missiles[#S.missiles + 1] = {type = tonumber(g), dist = tonumber(d), x = tonumber(x), z = tonumber(z)} end
+		return
+	end
 	if m:find("^GIF1|") then
 		for id, x, z, alt, ami, src, etat, m1, m2, m3, m4, mc in m:gmatch("(%d+),(%-?[%d%.]+),(%-?[%d%.]+),(%-?%d+),([01]),([1-4]),([0-2]),(%-?%d+),(%-?%d+),(%-?%d+),([0-2]),(%-?[01])") do
 			x, z = tonumber(x), tonumber(z)
@@ -76,6 +82,13 @@ function S.repond(t, unite, x, z, alt, ecart)
 		if e < ecart then choix, ecart = r, e end
 	end
 	return choix
+end
+-- Détecteur de départ missile : demandé une fois par seconde ; nil : ce jeu ne répond pas (serveur d'un autre), sinon les missiles en route.
+local veille_t = -9
+function S.guetter(t)
+	if not prise then return end
+	if t - veille_t > 0.99 then veille_t = t prise:sendto("GEM1|1", "127.0.0.1", PASSERELLE.port_laser) end
+	return S.missiles_t and t - S.missiles_t < 1.5 and S.missiles or nil
 end
 local eclaire = false
 function S.eclairer(p, code) -- point du monde à éclairer, ou nil pour couper

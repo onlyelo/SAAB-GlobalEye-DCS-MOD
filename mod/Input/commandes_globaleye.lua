@@ -24,15 +24,17 @@ return function(folder, _, clavier, env, res, arriere)
 		iCommandPlaneFonar = {"T_PORTE", 1}, iCommandPlaneResetMasterWarning = {"T_ACQUITTER", 1},
 		iCommandEnginesStart = {"T_MOTEURS_DEMARRER", 1}, iCommandEnginesStop = {"T_MOTEURS_ARRETER", 1}, iCommandLeftEngineStart = {"T_MOTEUR_G_DEMARRER", 1}, iCommandLeftEngineStop = {"T_MOTEUR_G_ARRETER", 1},
 		iCommandRightEngineStart = {"T_MOTEUR_D_DEMARRER", 1}, iCommandRightEngineStop = {"T_MOTEUR_D_ARRETER", 1},
+		iCommandPlaneDropSnarOnce = tenu("T_CM_LARGUER"), iCommandPlaneDropFlareOnce = {"T_CM_LEURRE", 1}, iCommandPlaneDropChaffOnce = {"T_CM_PAILLETTE", 1}, iCommandActiveJamming = tenu("T_CM_BROUILLEUR"),
 		iCommandAltimeterPressureIncrease = {"T_BARO", 1}, iCommandAltimeterPressureDecrease = {"T_BARO", -1},
 	}
 	local NOMS = {T_VOLETS_PLUS = "Volets : sortir d'un cran", T_VOLETS_PLEIN = "Volets : tout sortir", T_VOLETS_MOINS = "Volets : rentrer d'un cran", T_PORTE = "Porte : ouvrir / fermer",
 		T_AEROFREINS = "Aérofreins : sortir / rentrer", T_AEROFREINS_SORTIR = "Aérofreins : sortir", T_AEROFREINS_RENTRER = "Aérofreins : rentrer", T_MOTEURS_DEMARRER = "Moteurs : démarrage automatique",
-		T_BATTERIES = "Batteries : marche / arrêt", T_ECLAIRAGE = "Éclairage du poste", T_PHARES = "Phares : éteints / roulage / atterrissage", T_ACQUITTER = "Alarmes : acquitter"}
+		T_BATTERIES = "Batteries : marche / arrêt", T_ECLAIRAGE = "Éclairage du poste", T_PHARES = "Phares : éteints / roulage / atterrissage", T_ACQUITTER = "Alarmes : acquitter",
+		T_CM_LARGUER = "Contre-mesures : larguer le programme (en SEMI : confirmer)", T_CM_LEURRE = "Contre-mesures : un leurre", T_CM_PAILLETTE = "Contre-mesures : une paillette", T_CM_BROUILLEUR = "Contre-mesures : brouilleur, marche / arrêt"}
 	local par_numero, sans_objet = {}, {}
 	for nom, o in pairs(R) do if env[nom] then par_numero[env[nom]] = o end end
 	for _, nom in ipairs({"iCommandPlaneShipTakeOff", "iCommandPlaneWingtipSmokeOnOff", "iCommandPlaneParachute", "iCommandPlaneJettisonWeapons", "iCommandPlaneEject", "iCommandPlaneFuelOn", "iCommandPlaneFire", "iCommandPlaneChangeWeapon",
-		"iCommandPlaneModeCannon", "iCommandPlaneLaunchPermissionOverride", "iCommandPlaneDropSnar", "iCommandPlaneDropSnarOnce", "iCommandPlaneDropFlareOnce", "iCommandPlaneDropChaffOnce", "iCommandActiveJamming", "iCommandPlaneModeBVR",
+		"iCommandPlaneModeCannon", "iCommandPlaneLaunchPermissionOverride", "iCommandPlaneDropSnar", "iCommandPlaneModeBVR",
 		"iCommandPlaneModeGround", "iCommandPlaneModeNAV", "iCommandPlaneChangeTarget", "iCommandPlaneUFC_STEER_DOWN", "iCommandToggleMirrors", "iCommandViewLeftMirrorOn", "iCommandViewRightMirrorOn", "iCommandBrightnessILS",
 		"iCommandHUDBrightnessUp", "iCommandHUDBrightnessDown", "iCommandFlightClockReset", "iCommandClockElapsedTimeReset"}) do if env[nom] then sans_objet[env[nom]] = true end end
 	local garde = {}
@@ -83,6 +85,8 @@ return function(folder, _, clavier, env, res, arriere)
 	ordre("T_XPDR_M4", "Transpondeur : mode 4 ON / HOLD", 'Systems')
 	ordre("T_XPDR_URGENCE", "Transpondeur : détresse 7700", 'Systems')
 	ordre("T_XPDR_PAGE", "Page XPDR / IFF", 'Systems')
+	ordre("T_CM_MODE", "Contre-mesures : mode OFF / MAN / SEMI / AUTO", 'Countermeasures', "Q", {"LAlt"})
+	ordre("T_CM_PROG", "Contre-mesures : programme suivant", 'Countermeasures', "Q", {"LCtrl"})
 	ordre("T_FREIN_PARC", "Frein de parc", 'Systems', "W", {"LShift"})
 	ordre("T_INVERSEURS", "Inverseurs de poussée : sortir / rentrer", 'Systems', "R", {"LAlt"})
 	ordre("T_PA", "Pilote auto : engager / couper", 'Autopilot', "A", nil, 1, 0)
@@ -152,6 +156,8 @@ return function(folder, _, clavier, env, res, arriere)
 	op('Cartes et radar du sol', {{"T_EO_DCLT", "Alléger l'écran, ou côté du radar du sol", "X"}, {"T_EO_SENS", "Sens de l'écran (nord ou avion en haut)", "Z"}, {"T_EO_MARQUER", "Marquer le point", "B"}, {"T_EO_GELER", "Radar du sol : geler l'image", "G"}, {"T_EO_FOND", "Fond de carte : éteint, doux, clair", "N"},
 		{"T_EO_TAILLE_MOINS", "Radar du sol : zone de l'image fine plus petite", "U"}, {"T_EO_TAILLE_PLUS", "Radar du sol : zone de l'image fine plus grande", "Y"}, {"T_EO_SURF", "Page SURF : tout, navires, véhicules", "J"},
 		{"T_EO_CAMERA", "Radar du sol : caméra à côté, qui suit ce que l'on désigne", "P"}, {"T_EO_CHAMP", "Radar du sol : largeur de sol montrée par la caméra", "O"}, {"T_EO_MAIN", "Radar du sol : prendre la caméra en main / rendre la main au curseur", "Space"}})
+	op('Contre-mesures (opérateur 3)', {{"T_OP_CM_LARGUER", "Contre-mesures : larguer le programme (en SEMI : confirmer)", "Space", {"RShift"}}, {"T_OP_CM_LEURRE", "Contre-mesures : un leurre", "Delete"}, {"T_OP_CM_PAILLETTE", "Contre-mesures : une paillette", "Insert"},
+		{"T_OP_CM_MODE", "Contre-mesures : mode OFF / MAN / SEMI / AUTO", "M", {"RAlt"}}, {"T_OP_CM_PROG", "Contre-mesures : programme suivant", "P", {"RAlt"}}, {"T_OP_CM_BROUILLEUR", "Contre-mesures : brouilleur, marche / arrêt", "J", {"RAlt"}}})
 	op('Laser et saisie', {{"T_OP_LASER_ARMER", "Laser : armer / sécurité", "L", {"RAlt"}}, {"T_EO_LASER", "Laser : tir / arrêt", "L"}, {"T_OP_SAISIE_EFFACER", "Saisie : effacer le dernier chiffre", "Back", {"RShift"}}, {"T_OP_SAISIE_VALIDER", "Saisie : valider", "Enter", {"RShift"}}})
 	for n = 0, 9 do poser("T_OP_N"..n, "Saisie (code laser, coordonnées) : "..n, 'Laser et saisie', tostring(n), {"RShift"}) end
 	sans_doublon()

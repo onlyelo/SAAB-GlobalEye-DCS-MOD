@@ -144,6 +144,7 @@ if arg[1] then
 	piste(1, 1, 1, 101, 40, 10, 28000, 450, 270, 1, "UNK") piste(2, 2, 1, 102, 0, -80, 22000, 420, 0, 9, "F-16C") piste(3, 3, 1, 103, 120, 60, 31000, 510, 225, 5, "SU-27") piste(4, 4, 2, 104, 60, -40, 0, 18, 90, 2, "TANKER") piste(5, 1, 3, 105, 30, 20, 900, 25, 180, 2, "UNK") piste(6, 2, 1, 106, 130, -30, 30000, 400, 90, 8, "E-2D")
 	for i = 1, 5 do poser("OPS"..i.."_SEL", ({102, 104, 0, 101, 106})[i]) poser("OPS"..i.."_PORTEE", 160) end
 	poser("TUR_AZ", -14) poser("TUR_DIST", 41.2) poser("TUR_PISTE", 101) poser("TUR_MODE", 3) poser("CDE_RADAR_MISSION", 1) poser("CDE_OPTRONIQUE_MISSION", 1) poser("CDE_AUTOPROTECTION", 1)
+	for k, x in pairs({CM_ETAT = 4, CM_MODE = 2, CM_PROG_NOM = "MIXED", CM_LEURRES = 112, CM_PAILLETTES = 28, CM_BROUILLEUR = 1, MAW_ETAT = 2, CM_ALERTE = 2, CM_ALERTE_T = "MISSILE IR  7 H  3.2 NM"}) do poser(k, x) end -- contre-mesures : missile en vue, mode SEMI
 	poser("RADIO1_ACTIVE", 127.5) poser("RADIO2_ACTIVE", 260) poser("NAV_CAP_TXT", 95) poser("PAGE_BAS", tonumber(arg[2]) or 0) passer(1) -- arg[2] : page de l'écran du bas
 	for i = 1, 5 do poser("ALIM_ECRAN_OP_"..i, 1) end
 	for nom, p in pairs(P) do f:write(nom, "\t", tostring(p.v), "\n") end
@@ -303,4 +304,14 @@ voir("arrière : manche et freins de l'avion au repos", math.abs(v("ENT_TANGAGE"
 do local a = tenir("T_AUTOMANETTE") voir("Maj + Q : lent à gauche", a < -0.5 and a > -1.5, true) end
 TOU.SetCommand(cmd.T_GAZ, 0.7) TOU.SetCommand(cmd.T_VOLETS_MOINS, 1) passer(0.2) voir("arrière : gaz coupés", v("ENT_GAZ") or 0, 0)
 place = 0 TOU.SetCommand(cmd.T_TANGAGE, 1) TOU.SetCommand(cmd.T_FREIN, 1) passer(0.1) voir("pilote : manche et freins", v("ENT_TANGAGE") + v("ENT_FREIN"), 2) TOU.SetCommand(cmd.T_TANGAGE, 0) TOU.SetCommand(cmd.T_FREIN, 0) passer(0.1)
+-- contre-mesures : le poste 3 seul, par ses touches ou son menu ; les pilotes par les leurs
+do
+	local function t(n, p) place = p poser("NB_CM_DEMANDE", 0) TOU.SetCommand(cmd[n], 1) TOU.SetCommand(cmd[n], 0) passer(0.2) return v("NB_CM_DEMANDE") end
+	poser("CM_ETAT", 2) poser("CM_MODE", 1)
+	for k, n in ipairs({"LARGUER", "LEURRE", "PAILLETTE", "MODE", "PROG", "BROUILLEUR"}) do voir("contre-mesures, poste 3 : "..n, t("T_OP_CM_"..n, 4), k) voir("contre-mesures, poste 2 : refusé "..n, t("T_OP_CM_"..n, 3), 0) voir("contre-mesures, pilote : "..n, t("T_CM_"..n, 0), k) voir("contre-mesures, touche du pilote à l'arrière : rien, "..n, t("T_CM_"..n, 4), 0) end
+	voir("contre-mesures : le poste 2 est renvoyé au 3", v("OPS2_MSG"), "COUNTERMEASURES: STATION 3")
+	t("T_OP_CM_MODE", 4) voir("contre-mesures : mode dit", v("OPS3_MSG"), "COUNTERMEASURES SEMI-AUTO")
+	poser("CM_ETAT", 1) voir("contre-mesures, au sol : refusé", t("T_OP_CM_LARGUER", 4), 0) voir("contre-mesures, au sol : dit", v("OPS3_MSG"), "NO RELEASE ON GROUND")
+	poser("CM_ETAT", 2) poser("OPS3_MENU", 4) for i, k in ipairs({1, 4, 5, 6}) do poser("OPS3_ACTION", #OPE.OP.actions - 4 + i) poser("NB_CM_DEMANDE", 0) OPE.SetCommand(cmd.OP3_RAD_CANAL_APPUI, 1) voir("contre-mesures, menu : "..OPE.OP.actions[#OPE.OP.actions - 4 + i], v("NB_CM_DEMANDE"), k) end
+end
 print(essais.." essais, "..fautes.." faute(s)")

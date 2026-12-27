@@ -3,11 +3,11 @@
 SYSTEME = "ALARMES"
 dofile(LockOn_Options.script_path.."Systems/commun.lua")
 
-local NUMEROS = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31}
+local NUMEROS = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31}
 local voix, rouge, ambre, en_cours = {}, nil, nil, nil
 local suivi = {}
-for _, n in ipairs({"SON_ROUGE", "SON_AMBRE", "VOIX_COMPTE"}) do suivi[n] = {p = get_param_handle(n)} end
-local numero = get_param_handle("VOIX_NUMERO")
+for _, n in ipairs({"SON_ROUGE", "SON_AMBRE", "VOIX_COMPTE", "CM_SON"}) do suivi[n] = {p = get_param_handle(n)} end
+local numero, numero_cm = get_param_handle("VOIX_NUMERO"), get_param_handle("CM_SON_N")
 local function nouveau(n) -- vrai quand le compteur a monté ; la première lecture ne compte pas
 	local s = suivi[n]
 	local v = s.p:get()
@@ -28,6 +28,8 @@ function update()
 	maj_commun()
 	local r, a, v = nouveau("SON_ROUGE"), nouveau("SON_AMBRE"), nouveau("VOIX_COMPTE")
 	if r then rouge:play_once() elseif a then ambre:play_once() end
+	local m = nouveau("CM_SON")
+	if m and voix[numero_cm:get()] then v, m = false, voix[numero_cm:get()] if en_cours then en_cours:stop() end en_cours = m m:play_once() end -- un missile passe avant les autres annonces
 	if v and voix[numero:get()] then
 		if en_cours then en_cours:stop() end
 		en_cours = voix[numero:get()]

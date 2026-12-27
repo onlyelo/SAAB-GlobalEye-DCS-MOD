@@ -43,6 +43,9 @@ gefr_GE_CONDUIT_roughmet
 gefr_GE_DEGATS_col
 gefr_GE_DEGATS_masque
 gefr_GE_DEGATS_nrm
+gefr_GE_DETECTEURS_col
+gefr_GE_DETECTEURS_nrm
+gefr_GE_DETECTEURS_roughmet
 gefr_GE_ECLAT_col
 gefr_GE_ECLAT_nrm
 gefr_GE_ECLAT_roughmet
@@ -102,6 +105,9 @@ gefr_GE_VERRE_PHARE_roughmet
 gefr_GE_VERRE_POSTE_col
 gefr_GE_VERRE_POSTE_nrm
 gefr_GE_VERRE_POSTE_roughmet
+gefr_INT_AFFICHES_col
+gefr_INT_AFFICHES_nrm
+gefr_INT_AFFICHES_roughmet
 gefr_INT_ALU_col
 gefr_INT_ALU_nrm
 gefr_INT_ALU_roughmet

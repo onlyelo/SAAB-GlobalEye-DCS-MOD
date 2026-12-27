@@ -109,6 +109,13 @@ Tailles : 80, 40, 20, 10, 4,7, 3,3, 1,3 et 0,67 NM de côté. Chacune a sa dista
 - Les routes et les forêts n'apparaissent pas.
 - Refus possibles : **TOO CLOSE TO TRACK LINE** (droit devant ou derrière), **AREA TOO FAR**, **AREA TOO CLOSE**, **SURF RADAR OFF** (radar coupé ou en mode air).
 
+## Les contre-mesures (poste 3, page ESM)
+Le bloc COUNTERMEASURES en haut à droite montre le mode, le programme, le stock, le brouilleur et le détecteur de missiles.
+- **Modes** : OFF (rien ne part), MAN (on largue à la main, au départ), SEMI (le poste demande **CONFIRM ?**), AUTO (largue seul).
+- **Programmes** : FLARES (leurres, missiles infrarouges), CHAFF (paillettes, missiles radar), MIXED (les deux, au départ), HEAVY (beaucoup des deux).
+- Il faut l'interrupteur SELF PROT du plafond, et être en vol. Les pilotes ont les mêmes commandes.
+- **MSL WARNER N/A** : ce serveur ne donne pas les missiles ; seuls les tirs guidés au radar sont annoncés.
+
 ## Identifier
 Le radar ne donne pas le type. Un contact s'affiche **UNK**, **SHIP**, **VEHICLE** ou **6 VEHICLES** tant que personne ne l'a identifié.
 - **Caméra** : la suivre et zoomer. « ZOOM IN TO IDENTIFY » puis « IDENTIFYING » s'affichent en haut de l'image ; après 3 secondes, le type apparaît : **6x T-72B**, ou **T-72B +5** si le groupe est mélangé.
@@ -207,6 +214,9 @@ Dans la fiche de la piste, la ligne IFF donne les codes répondus (1, 2, 3, C) p
 | Curseur de la carte, ou caméra sur sa page (garder appuyé) | Z / Q / S / D ou flèches |
 | Radar : air / surface / mixte | Alt droite + R |
 | Page SURF : tout (MIX), navires (SEA), véhicules (GROUND) | J |
+| Poste 3 : larguer le programme / confirmer | Maj droite + Espace |
+| Poste 3 : un leurre / une paillette | Suppr / Inser |
+| Poste 3 : mode / programme / brouilleur | Alt droite + , / P / J |
 
 Toutes s'assignent aussi à une manette (réglages DCS, avion « GlobalEye France : postes arrière »). La caméra a en plus trois axes : azimut, site et zoom.
 

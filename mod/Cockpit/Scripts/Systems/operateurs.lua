@@ -676,9 +676,20 @@ local function iff_automatique(i)
 	h("ORD_IFF_COUPE"):set(1 - lire_param("ORD_IFF_COUPE"))
 	dire(i, lire_param("ORD_IFF_COUPE") > 0.5 and "IFF ON REQUEST ONLY" or "IFF AUTOMATIC")
 end
+-- contre-mesures : le poste 3 seul (Systems/contre_mesures.lua)
+local MODES_CM = {[0] = "OFF", "MANUAL", "SEMI-AUTO", "AUTOMATIC"}
+local function contre_mesure(k) return function(i)
+	if i ~= OP.poste_cm then return dire(i, "COUNTERMEASURES: STATION "..OP.poste_cm) end
+	if lire_param("CM_ETAT") < 0.5 and k ~= 4 and k ~= 5 then return dire(i, "SELF PROTECTION OFF") end
+	if k <= 3 and lire_param("CM_ETAT") == 1 then return dire(i, "NO RELEASE ON GROUND") end
+	if k <= 3 and lire_param("CM_ETAT") == 6 then return dire(i, "COUNTERMEASURES MODE IS OFF") end
+	h("NB_CM_DEMANDE"):set(k)
+	dire(i, k == 4 and "COUNTERMEASURES "..MODES_CM[(lire_param("CM_MODE") + 1) % 4] or k == 6 and (lire_param("CM_BROUILLEUR") > 0.5 and "JAMMER OFF" or "JAMMER ON") or ({"PROGRAM RELEASED", "ONE FLARE", "ONE CHAFF", [5] = "NEXT PROGRAM"})[k])
+end end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
 local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander,
-	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique, taille_directe(1), taille_directe(-1), choisir_surface}
+	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique, taille_directe(1), taille_directe(-1), choisir_surface,
+	contre_mesure(1), contre_mesure(4), contre_mesure(5), contre_mesure(6)}
 -- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
 local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
@@ -691,6 +702,7 @@ local DIRECTS = {portee_ou_zoom(1), portee_ou_zoom(-1), function(i) piste_suivan
 for _, d in ipairs({{-1, 0}, {1, 0}, {0, 1}, {0, -1}, {-1, 1}, {1, 1}, {-1, -1}, {1, -1}}) do local f = diriger(d[1], d[2]) DIRECTS[#DIRECTS + 1] = function(i) return f(i, "lent") end end
 DIRECTS[63], DIRECTS[64] = taille_directe(1), taille_directe(-1) -- U, Y : zone fine plus petite, plus grande
 DIRECTS[65] = choisir_surface
+for k = 1, 6 do DIRECTS[65 + k] = contre_mesure(k) end
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)

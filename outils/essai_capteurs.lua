@@ -246,7 +246,13 @@ do
 	G.require = function(n) return n == "socket" and socket or require(n) end
 	G.log = {INFO = 1, write = function(_, _, l) dits[#dits + 1] = l end}
 	local appels, permis_mission = {}, true
-	G.net = {dostring_in = function(_, code) appels[#appels + 1] = code if not permis_mission then return nil, false end return "1" end}
+	-- la mission simulée : un tir est annoncé par l'événement SHOT, le vrai texte envoyé par la passerelle est exécuté
+	local M = setmetatable({}, {__index = _G}) M._G = M
+	M.world = {event = {S_EVENT_SHOT = 1}, addEventHandler = function(h) M.suite = h M.poses = (M.poses or 0) + 1 end}
+	local nous = {getName = function() return "GLOBALEYE \"1\"" end, getPoint = function() return {x = E.moi.x, y = E.moi.alt, z = E.moi.z} end}
+	M.Unit = {getByName = function(n) return n == nous:getName() and nous or nil end}
+	local function tirer(cible, g, dx, dz) local w = {la = true, isExist = function(s) return s.la end, getTarget = function() return cible end, getPoint = function() return {x = E.moi.x + dx, y = E.moi.alt, z = E.moi.z + dz} end, getDesc = function() return {guidance = g} end} M.suite.onEvent(M.suite, {id = 1, weapon = w}) return w end
+	G.net = {dostring_in = function(_, code) if code:find("GLOBALEYE_TIRS") then if not permis_mission then return nil, false end local l = assert(loadstring(code)) setfenv(l, M) return l() end appels[#appels + 1] = code if not permis_mission then return nil, false end return "1" end}
 	G.DCS = {UNIT_NAME = 3, getPlayerUnit = function() return "12_4" end, getUnitProperty = function(id) return id == "12" and "GLOBALEYE \"1\"" end, getRealTime = function() return temps end, setUserCallbacks = function(r) rappels = r end}
 	G.Export = {LoIsObjectExportAllowed = function() return permis end,
 		LoGetSelfData = function() return {Name = moi, CoalitionID = 2, Position = {x = E.moi.x, y = E.moi.alt, z = E.moi.z}} end,
@@ -322,6 +328,15 @@ do
 		permis_mission = false voler(4) voir("laser : jeu qui refuse, on le dit", E.val("LAS_ETAT") == 4, E.val("LAS_ETAT")) permis_mission = true voler(4) voir("laser : revenu", E.val("LAS_ETAT") == 3)
 		mettre("ORD_LAS_TIR", 0) voler(2) voir("laser : coupé, tache enlevée", appels[#appels]:find("destroy", 1, true) and not appels[#appels]:find("createLaser", 1, true)) local n = #appels voler(3) voir("laser : plus aucun appel", #appels == n)
 		mettre("ORD_LAS_TIR", 1) mettre("CDE_OPTRONIQUE_MISSION", 0) voler(1) voir("laser : boule éteinte, sécurité remise", E.val("ORD_LAS_ARME") == 0 and E.val("LAS_ETAT") == 0) mettre("CDE_OPTRONIQUE_MISSION", 1)
+	end
+	do -- détecteur de départ missile ; avion au cap de la grille E.moi.cap
+		voler(3) voir("missile : en veille", E.val("MAW_ETAT") == 1, E.val("MAW_ETAT")) voir("missile : un seul guetteur posé", M.poses == 1, M.poses)
+		local c = math.rad(E.moi.cap) local autre = tirer({getName = function() return "F-16" end}, 2, 3000, 0) voler(2) voir("missile : pas pour nous, rien", E.val("MAW_ETAT") == 1, E.val("MAW_ETAT"))
+		local loin = tirer(nous, 4, 40000, 0) voler(2) voir("missile : trop loin, rien", E.val("MAW_ETAT") == 1, E.val("MAW_ETAT"))
+		local w = tirer(nous, 2, -5556 * math.sin(c), 5556 * math.cos(c)) voler(2) voir("missile : vu", E.val("MAW_ETAT") == 2, E.val("MAW_ETAT")) proche("missile : à droite", E.val("MAW_REL"), 90, 1) proche("missile : distance", E.val("MAW_DIST"), 3, 0.1) voir("missile : infrarouge", E.val("MAW_TYPE") == 1, E.val("MAW_TYPE"))
+		w.la = false voler(2) voir("missile : disparu", E.val("MAW_ETAT") == 1, E.val("MAW_ETAT"))
+		permis_mission = false voler(6) voir("missile : jeu qui refuse, on le dit", E.val("MAW_ETAT") == -1, E.val("MAW_ETAT")) permis_mission = true voler(6) voir("missile : revenu", E.val("MAW_ETAT") == 1, E.val("MAW_ETAT"))
+		E.get_param_handle("CDE_AUTOPROTECTION"):set(0) voler(1) voir("missile : interrupteur coupé", E.val("MAW_ETAT") == 0, E.val("MAW_ETAT")) E.get_param_handle("CDE_AUTOPROTECTION"):set(1) voler(3)
 	end
 	permis = false voler(130) proche("serveur qui refuse : plus rien, sans erreur", E.val("PST_NB"), 0, 0) voir("refus noté", table.concat(dits):find("refusée"))
 	permis = true moi = "F-16C_50" voler(10) proche("autre avion : rien n'est envoyé", E.val("PST_NB"), 0, 0)

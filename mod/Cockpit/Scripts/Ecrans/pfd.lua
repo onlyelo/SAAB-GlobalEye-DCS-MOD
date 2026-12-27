@@ -75,6 +75,7 @@ PAGE(function()
 	FENETRE(BORDS(0, 0, LARGEUR, 662), function()
 		SI("S_AP_ALERTE", 0.5, 1.5, function() BOITE("noir", "rouge", CX - 74, 210, 148, 46, 4) TEXTE("rouge", CX, 233, 34, "m", "AP OFF") end)
 		SI("E_DECRO", 0.5, 1.5, function() BOITE("rgf", "rouge", CX - 110, 486, 220, 56, 5) TEXTE("blanc", CX, 514, 42, "m", "STALL") end)
+		SI("CM_ALERTE", 0.5, 2.5, function() BOITE("rgf", "rouge", CX - 200, 566, 400, 52, 5) VAL("blanc", CX, 592, 34, "m", "%s", "CM_ALERTE_T") end) -- missile : Systems/contre_mesures.lua
 	end)
 
 	-- ------------------------------------------------ vitesse

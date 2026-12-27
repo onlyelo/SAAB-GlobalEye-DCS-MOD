@@ -80,6 +80,10 @@ local avion = {
 
 	CanopyGeometry	= makeAirplaneCanopyGeometry(LOOK_AVERAGE, LOOK_BAD, LOOK_BAD),
 	Sensors			= {RWR = "Abstract RWR"}, -- radar : voir docs/SYSTEMES.md
+	-- leurres et paillettes : mêmes nombres que reglages_contre_mesures.lua ; éjecteurs mesurés sur LANCE_LEURRES_D et _G du modèle (axe avant, haut, droite)
+	passivCounterm	= {CMDS_Edit = true, SingleChargeTotal = 240, chaff = {default = 120, increment = 30, chargeSz = 1}, flare = {default = 120, increment = 30, chargeSz = 1}},
+	chaff_flare_dispenser = {{dir = {-0.23, -0.78, 0.58}, pos = {-4.04, -1.49, 1.36}}, {dir = {-0.23, -0.78, -0.58}, pos = {-4.04, -1.49, -1.36}}},
+	Countermeasures	= {ECM = "AN/ALQ-165", DISPENSER = "AN/ALE-47"},
 	HumanRadio		= {frequency = 251.0, editable = true, minFrequency = 118.0, maxFrequency = 399.975, rangeFrequency = BANDES_RADIO, modulation = MODULATION_AM},
 	panelRadio		= { -- mêmes canaux que Cockpit/Scripts/Radios/reglages_radio.lua
 		{name = _("COM 1"), range = BANDES_RADIO, channels = canaux({124.0, 118.1, 119.7, 120.5, 122.1, 125.0, 127.5, 130.0, 133.0, 136.0})},

@@ -9,6 +9,7 @@ SANS_FOND = nil
 dofile(LockOn_Options.script_path.."camera_boule.lua")
 dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
 dofile(LockOn_Options.script_path.."radar_sol.lua")
+dofile(LockOn_Options.script_path.."reglages_contre_mesures.lua")
 dofile(LockOn_Options.script_path.."Ecrans/carte_fond.lua")
 local N = AVANT and "6" or ECRAN:sub(-1)
 local E, O, C, PAGE_OP, MENU = "EOP"..N.."_", "OPS"..N.."_", "CDE_OP"..N.."_", "PAGE_OP"..N, "OPS"..N.."_MENU"
@@ -395,6 +396,21 @@ local function image_du_sol()
 end
 
 local X, L = 822, 516 -- colonne de droite
+-- contre-mesures (Systems/contre_mesures.lua) : page SELF PROTECTION des pilotes, page ESM des postes, à la place de la piste choisie
+local function contre_mesures()
+	BLOC(X, 64, L, 254, "COUNTERMEASURES")
+	local a, b, m = X + 14, X + L - 14, X + 272
+	ETAT(b, 85, 25, "d", "CM_ETAT", {{"NO POWER", "ambre", -0.5, 0.5}, {"GROUND SAFE", "gris", 0.5, 1.5}, {"READY", "vert", 1.5, 2.5}, {"RELEASING", "blanc", 2.5, 3.5}, {"CONFIRM ?", "ambre", 3.5, 4.5}, {"EMPTY", "rouge", 4.5, 5.5}, {"MODE OFF", "gris", 5.5, 6.5}})
+	TEXTE("gris", a, 126, 23, "g", "MODE") ETAT(a + 226, 126, 32, "d", "CM_MODE", {{"OFF", "gris", -0.5, 0.5}, {"MAN", "blanc", 0.5, 1.5}, {"SEMI", "cyan", 1.5, 2.5}, {"AUTO", "vert", 2.5, 3.5}})
+	ligne(m, 126, 230, "PROG", "%s", "CM_PROG_NOM")
+	for k, q in ipairs({{"FLARES", "CM_LEURRES"}, {"CHAFF", "CM_PAILLETTES"}}) do local x = k == 1 and a or m
+		TEXTE("gris", x, 166, 23, "g", q[1]) VALC({{"rouge", -1, 0.5}, {"ambre", 0.5, CONTRE_MESURES.bas + 0.5}, {"vert", CONTRE_MESURES.bas + 0.5, 1e6}}, x + (k == 1 and 226 or 230), 166, 32, "d", "%.0f", q[2])
+	end
+	TEXTE("gris", a, 206, 23, "g", "JAMMER") ETAT(a + 226, 206, 27, "d", "CM_BROUILLEUR", {{"OFF", "gris", -0.5, 0.5}, {"ON", "vert", 0.5, 1.5}})
+	TEXTE("gris", m, 206, 23, "g", "MSL WARNER") ETAT(m + 230, 206, 25, "d", "MAW_ETAT", {{"N/A", "ambre", -1.5, -0.5}, {"OFF", "gris", -0.5, 0.5}, {"ON", "vert", 0.5, 1.5}, {"MSL", "rouge", 1.5, 2.5}})
+	SI("CM_ALERTE", -0.5, 0.5, function() TEXTE("gris", X + L / 2, 268, 26, "m", "NO LAUNCH DETECTED") end)
+	SI("CM_ALERTE", 0.5, 2.5, function() BOITE("rgf", "rouge", X + 8, 238, L - 16, 66, 4) VAL("blanc", X + L / 2, 272, 34, "m", "%s", "CM_ALERTE_T") end)
+end
 local function piste()
 	BLOC(X, 64, L, 254, "SELECTED TRACK")
 	est(E.."D", 0, function() TEXTE("gris", X + L / 2, 200, 30, "m", "NO TRACK SELECTED") end)
@@ -442,12 +458,18 @@ local function comms()
 end
 local function actions()
 	BLOC(X, Y, L, H, "ACTIONS")
-	local rangs = math.ceil(#OP.actions / 2) -- deux colonnes
-	local pas = (H - 45) / rangs
-	for k, t in ipairs(OP.actions) do
-		local x, y = X + (k > rangs and L / 2 or 0), Y + 41 + ((k - 1) % rangs + 0.5) * pas
-		est(O.."ACTION", k, function() RECT("choix", x + 4, y - pas / 2, L / 2 - 8, pas) end)
-		TEXTE("blanc", x + 12, y, 20, "g", t)
+	local rangs = 13 -- deux colonnes par page ; la page suit l'action choisie
+	local pas, pages = (H - 45) / rangs, math.ceil(#OP.actions / rangs / 2)
+	for p = 1, pages do
+		local debut = (p - 1) * rangs * 2
+		SI(O.."ACTION", debut + 0.5, debut + rangs * 2 + 0.5, function()
+			TEXTE("gris", X + L - 14, Y + 20, 22, "d", p.." / "..pages)
+			for r = 1, math.min(rangs * 2, #OP.actions - debut) do
+				local x, y = X + (r > rangs and L / 2 or 0), Y + 41 + ((r - 1) % rangs + 0.5) * pas
+				est(O.."ACTION", debut + r, function() RECT("choix", x + 4, y - pas / 2, L / 2 - 8, pas) end)
+				TEXTE("blanc", x + 12, y, 21, "g", OP.actions[debut + r])
+			end
+		end)
 	end
 end
 local function bandeau()
@@ -474,7 +496,8 @@ if AVANT then PAGE(function() SI(PAGE_OP, 0.5, 6.5, function()
 	for n, t in pairs(OP.titres) do est("PAGE_BAS", n, function() TEXTE("blanc", 190, 28, 34, "g", t) end) end
 	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle_avant) est(PAGE_OP, 5, liaison)
 	est(E.."ROSE", 1, rose) est(E.."CARTE", 1, carte)
-	marques() symboles() piste() liste()
+	marques() symboles() liste()
+	SI("PAGE_BAS", 0, 25.5, piste) est("PAGE_BAS", 26, contre_mesures)
 	BLOC(24, 782, 1314, 210, "SENSORS")
 	for k, q in ipairs({{"MAIN RADAR", "CDE_RADAR_MISSION"}, {"ESM RECEIVER", "CDE_AUTOPROTECTION"}, {"EO TURRET", "CDE_OPTRONIQUE_MISSION"}}) do
 		local x = 60 + (k - 1) * 430
@@ -495,7 +518,7 @@ PAGE(function()
 		est(E.."CARTE", 1, fond_carte) est(E.."ROSE", 1, rose) est(E.."CARTE", 1, carte)
 		marques() symboles() est(E.."IMAGE", 0, bandeau)
 		est(E.."CAM", 2, function() cadre_camera(OP.colonne.x + OP.colonne.l - OP.en_main, 62, OP.en_main, true) end) -- par-dessus le radar
-		est(E.."LARGE", 0, function() piste() SI(MENU, 1.5, 3.5, liste) end)
+		est(E.."LARGE", 0, function() SI(PAGE_OP, 0.5, 2.5, piste) est(PAGE_OP, 3, contre_mesures) SI(PAGE_OP, 3.5, 5.5, piste) SI(MENU, 1.5, 3.5, liste) end)
 	 est(MENU, 1, comms) est(MENU, 4, actions)
 	end)
 	SI("ALERTE_OP", 0.5, 5.5, function() RECT("rouge", 0, 0, LARGEUR, 57) VAL("blanc", 680, 30, 36, "m", "GENERAL ALERT  -  STATION %.0f", "ALERTE_OP") end)

@@ -28,6 +28,15 @@ Dans les réglages DCS, ce sont deux avions : « GlobalEye France » et « Globa
 | Moteur gauche : démarrer / arrêter | AltGr + Début / Fin |
 | Moteur droit : démarrer / arrêter | Ctrl droite + Début / Fin |
 
+## Contre-mesures
+| Action | Touche |
+|---|---|
+| Larguer le programme / confirmer en SEMI | A (`Q`) |
+| Un leurre / une paillette | Suppr / Inser |
+| Brouilleur | E |
+| Mode OFF, MAN, SEMI, AUTO | Alt gauche + A (`LAlt + Q`) |
+| Programme FLARES, CHAFF, MIXED, HEAVY | Ctrl gauche + A (`LCtrl + Q`) |
+
 ## Pilote automatique
 | Action | Touche |
 |---|---|

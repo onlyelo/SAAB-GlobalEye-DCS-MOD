@@ -8,6 +8,7 @@ OP = {
 	soleil = {60, 100, 170, 300, 700}, -- rayons possibles du disque posé sur le soleil dans l'image (pixels)
 	image = {x = 492, y = 413, l = 468, h = 351}, -- page tourelle des postes : centre, demi-largeur et demi-hauteur de l'image 4:3
 	places = {8, 8, 8, 4},             -- symboles par couleur : inconnu, ami, hostile, neutre
+	poste_cm = 3,                      -- poste qui commande les contre-mesures
 	avant = {[19] = 1, [22] = 6, [23] = 4, [24] = 3, [25] = 5, [26] = 3}, -- écran du bas des pilotes : page du poste montrée par chaque bouton
 	titres = {[19] = "TRAFFIC", [22] = "ERIEYE RADAR", [23] = "ELECTRO-OPTICAL", [24] = "ESM", [25] = "LINK 16", [26] = "SELF PROTECTION"},
 	-- écran du radar du sol : demi-hauteur, demi-largeur de l'éventail, milieu en hauteur, milieu de l'éventail et de l'image carrée, glissement de l'éventail couché
@@ -27,5 +28,6 @@ OP = {
 	ecoutes = {{"AUD_VHF1", "VHF1"}, {"AUD_VHF2", "VHF2"}, {"AUD_VHF3", "VHF3"}, {"AUD_UHF1", "UHF1"}, {"AUD_UHF2", "UHF2"}, {"AUD_HF", "HF"}, {"AUD_L16", "L16"}, {"AUD_SATCOM", "SAT"}, {"AUD_INT1", "INT1"}, {"AUD_INT2", "INT2"}, {"AUD_CABINE", "CABIN"}, {"AUD_PILOTE", "PILOT"}},
 	volumes = {{"RAD_VOL", "RADIO"}, {"RAD_SQL", "RADIO SQL"}, {"AUD_VOL", "HEADSET"}, {"AUD_SQL", "HEADSET SQL"}, {"INT_VOL", "INTERCOM"}, {"INT_MICRO", "MIC"}, {"INT_SONNERIE", "RINGER"}, {"HAUT_VOL", "JACKS"}},
 	actions = {"INTERROGATE IFF", "SET FRIEND", "SET HOSTILE", "SET NEUTRAL", "SET UNKNOWN", "SLAVE TURRET", "RELEASE TURRET", "ZOOM IN", "ZOOM OUT", "TURRET LEFT", "TURRET RIGHT", "TURRET UP", "TURRET DOWN", "RADAR MODE", "NEXT SENSOR", "CONTRAST UP", "CONTRAST DOWN", "BRIGHTNESS UP", "BRIGHTNESS DOWN", "PICTURE IN PICTURE", "SWAP PICTURES", "RADAR SCREEN", "RADAR MAP MODE", "RADAR IMAGE", "DECLUTTER SIDE", "RADAR SCAN WIDTH", "NOSE UP / SIDE UP", "RADAR FREEZE", "MARK / UNMARK", "CLEAR ALL MARKS", "MAP BACKGROUND", "CAMERA ON RADAR", "CAMERA WIDTH", "CAMERA BY HAND", "TAKE / GIVE CAMERA",
-		"LASER ARM / SAFE", "LASER FIRE / STOP", "LASER CODE UP", "LASER CODE DOWN", "CAMERA TO WAYPOINT", "CAMERA TO MARK", "IFF SECTOR", "IFF AUTO ON / OFF", "IMAGE SIZE SMALLER", "IMAGE SIZE LARGER", "SURF MIX / SEA / GND"},
+		"LASER ARM / SAFE", "LASER FIRE / STOP", "LASER CODE UP", "LASER CODE DOWN", "CAMERA TO WAYPOINT", "CAMERA TO MARK", "IFF SECTOR", "IFF AUTO ON / OFF", "IMAGE SIZE SMALLER", "IMAGE SIZE LARGER", "SURF MIX / SEA / GND",
+		"CM: RELEASE / CONF", "CM: NEXT MODE", "CM: NEXT PROGRAM", "CM: JAMMER ON / OFF"},
 }

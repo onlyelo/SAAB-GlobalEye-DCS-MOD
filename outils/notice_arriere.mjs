@@ -34,7 +34,7 @@ page('Les cinq pages',
 		t(['Page', 'À ouvrir quand…'], [['AIR', 'On cherche des avions, on les classe'], ['SURF', 'On cherche au sol ou en mer, on veut une image radar'], ['ESM', 'Un radar ennemi s’allume : vert il cherche, orange il nous suit, **rouge il tire**'], ['EO/IR', 'On veut voir, identifier, viser au laser'], ['LINK', 'On veut savoir où sont les amis']], [18, 82]) +
 		p('Chaque poste peut ouvrir n’importe quelle page. Au départ, le poste 1 montre AIR, le 2 SURF, le 3 ESM, le 4 EO/IR, le 5 LINK.')], 5),
 	h('Une équipe de cinq'),
-	p('Un bon partage : le poste 1 trie les avions, le 2 fouille le sol, le 3 surveille les menaces, le 4 tient la caméra et le laser, le 5 parle avec les amis. Seul à bord ? Reste au poste 2 : la carte, le radar du sol et la caméra à côté tiennent sur un écran.'),
+	p('Un bon partage : le poste 1 trie les avions, le 2 fouille le sol, le 3 surveille les menaces et tient les contre-mesures, le 4 tient la caméra et le laser, le 5 parle avec les amis. Seul à bord ? Reste au poste 2 : la carte, le radar du sol et la caméra à côté tiennent sur un écran.'),
 );
 
 page('La molette et ses quatre sous-modes',
@@ -42,7 +42,7 @@ page('La molette et ses quatre sous-modes',
 		t(['Sous-mode', 'Tourner', 'Appuyer', 'Volet de droite'], [
 			['**DATA** (au départ)', 'Piste suivante, précédente', 'Interroger : ami ou pas ?', 'Liste des pistes'],
 			['**NAV**', 'Portée, de 10 à 320 NM', 'Revenir à 160 NM', 'Liste des pistes'],
-			['**MENU**', 'Choisir une action', 'La faire', 'Les 43 actions'],
+			['**MENU**', 'Choisir une action', 'La faire', 'Les 50 actions'],
 			['**COM**', 'Choisir une radio', 'Émettre dessus', 'Radios et volumes'],
 		], [22, 27, 27, 24]), E('op_radio', 'Le boîtier COM.')], 5),
 	h('Ce qui change selon la page'),
@@ -50,22 +50,22 @@ page('La molette et ses quatre sous-modes',
 		['ESM', 'Tourner choisit un émetteur. Appuyer choisit la piste placée dans sa direction', 'Portée'],
 		['EO/IR', 'Comme les autres pages', 'Tourner zoome. Appuyer suit la piste, ou la lâche'],
 	], [14, 50, 36]),
-	g(2, [E('op_menu', '**MENU** : la liste des actions, SET HOSTILE est choisie.'), E('op_radios', '**COM** : les radios, UHF 1 écoutée et choisie pour émettre.')]),
+	g(2, [E('op_menu', '**MENU** : la première des deux pages d’actions, SET HOSTILE est choisie.'), E('op_radios', '**COM** : les radios, UHF 1 écoutée et choisie pour émettre.')]),
 	h('Exemple complet : trier un avion inconnu'),
 	s(['Touche **DATA**. Tourner jusqu’à la piste jaune : un cadre blanc l’entoure.', '**Appuyer** : l’IFF part. Elle devient bleue, c’est un ami. Elle reste jaune, elle n’a pas répondu.', 'Regarder son type, sa vitesse, sa route. Un doute : lui envoyer la caméra avec [[F]].', 'Touche **MENU**, tourner jusqu’à `SET HOSTILE` ou `SET NEUTRAL`, appuyer.', 'Revenir sur **DATA**.']),
 );
 
-page('Les 43 actions du sous-mode MENU',
+page('Les 50 actions du sous-mode MENU',
 	p('Chaque action a presque toujours une touche du clavier, plus rapide. Le menu sert à la souris, ou quand on a oublié la touche.'),
 	g(2, [
 		t(['Pistes', 'Touche'], [['INTERROGATE IFF', '[[I]]'], ['SET FRIEND', '[[Alt droite]] [[1]]'], ['SET HOSTILE', '[[Alt droite]] [[2]]'], ['SET NEUTRAL', '[[Alt droite]] [[3]]'], ['SET UNKNOWN', '[[Alt droite]] [[4]]'], ['IFF SECTOR : tout un côté', ''], ['IFF AUTO ON / OFF', '']], [62, 38]) +
-		t(['Radar et cartes', 'Touche'], [['RADAR MODE : air, mer, les deux', '[[Alt droite]] [[R]]'], ['DECLUTTER SIDE : un seul côté', '[[X]]'], ['NOSE UP / SIDE UP', '[[W]]'], ['MARK / UNMARK', '[[B]]'], ['CLEAR ALL MARKS', ''], ['MAP BACKGROUND', '[[N]]'], ['RADAR SCREEN : radar du sol', '[[R]]'], ['RADAR MAP MODE : RBM, GMT, HRM', '[[C]]'], ['RADAR IMAGE : image fine', '[[V]]'], ['RADAR SCAN WIDTH : balayage', ''], ['RADAR FREEZE', '[[G]]'], ['CAMERA ON RADAR : caméra à côté', '[[P]]'], ['CAMERA WIDTH : largeur de sol', '[[O]]'], ['CAMERA BY HAND', '[[Espace]]']], [62, 38]),
+		t(['Radar et cartes', 'Touche'], [['RADAR MODE : air, mer, les deux', '[[Alt droite]] [[R]]'], ['DECLUTTER SIDE : un seul côté', '[[X]]'], ['NOSE UP / SIDE UP', '[[W]]'], ['MARK / UNMARK', '[[B]]'], ['CLEAR ALL MARKS', ''], ['MAP BACKGROUND', '[[N]]'], ['RADAR SCREEN : radar du sol', '[[R]]'], ['RADAR MAP MODE : RBM, GMT, HRM', '[[C]]'], ['RADAR IMAGE : image fine', '[[V]]'], ['RADAR SCAN WIDTH : balayage', ''], ['RADAR FREEZE', '[[G]]'], ['CAMERA ON RADAR : caméra à côté', '[[P]]'], ['CAMERA WIDTH : largeur de sol', '[[O]]'], ['CAMERA BY HAND', '[[Espace]]'], ['IMAGE SIZE SMALLER, LARGER', '[[Y]] / [[U]]'], ['SURF MIX / SEA / GND', '[[J]]']], [62, 38]),
 		t(['Caméra', 'Touche'], [['TAKE / GIVE CAMERA', '[[H]]'], ['SLAVE TURRET : aller sur la piste', '[[F]]'], ['RELEASE TURRET : lâcher', '[[F]]'], ['TURRET LEFT, RIGHT, UP, DOWN', '[[Q]] [[D]] [[Z]] [[S]]'], ['ZOOM IN, ZOOM OUT', '[[E]] / [[A]]'], ['NEXT SENSOR : jour, basse lumière', '[[R]]'], ['PICTURE IN PICTURE', '[[C]]'], ['SWAP PICTURES', '[[V]]'], ['CONTRAST UP, DOWN', '[[Alt droite]] [[C]] / [[X]]'], ['BRIGHTNESS UP, DOWN', '[[Alt droite]] [[V]] / [[K]]'], ['CAMERA TO WAYPOINT', '[[Alt droite]] [[W]]'], ['CAMERA TO MARK', '[[Alt droite]] [[H]]']], [60, 40]) +
-		t(['Laser', 'Touche'], [['LASER ARM / SAFE', '[[Alt droite]] [[L]]'], ['LASER FIRE / STOP', '[[L]]'], ['LASER CODE UP, DOWN', 'ou saisie directe']], [60, 40]),
+		t(['Laser', 'Touche'], [['LASER ARM / SAFE', '[[Alt droite]] [[L]]'], ['LASER FIRE / STOP', '[[L]]'], ['LASER CODE UP, DOWN', 'ou saisie directe']], [60, 40]) +
+		t(['Contre-mesures, poste 3', 'Touche'], [['CM: RELEASE / CONF : larguer', '[[Maj droite]] [[Espace]]'], ['CM: NEXT MODE', '[[Alt droite]] [[,]]'], ['CM: NEXT PROGRAM', '[[Alt droite]] [[P]]'], ['CM: JAMMER ON / OFF', '[[Alt droite]] [[J]]']], [54, 46]),
 	], 5),
 	n('**Une même touche a deux sens selon la page.** [[R]], [[C]] et [[V]] commandent le radar du sol sur la page SURF, et la caméra sur la page EO/IR.'),
-	h('Les trois modes du radar'),
-	t(['RADAR MODE', 'Ce que l’on détecte'], [['AIR', 'Avions seulement. Le radar de surface est coupé : `SURF RADAR OFF`'], ['SURF', 'Navires et véhicules'], ['MIXED', 'Les deux']], [24, 76]),
+	p('**RADAR MODE** : `AIR` avions seulement (`SURF RADAR OFF` s’affiche), `SURF` navires et véhicules, `MIXED` les deux.'),
 );
 
 page('Le curseur des cartes',
@@ -118,7 +118,7 @@ page('Identifier et classer',
 
 page('Le radar du sol : trois modes',
 	p('Page SURF, touche [[R]]. Il dessine le terrain de jour, de nuit et à travers les nuages. [[C]] passe d’un mode au suivant.'),
-	i('poste/e3_radar.jpg', '', 86),
+	i('poste/e3_radar.jpg', '', 82),
 	t(['Mode', 'Pour quoi faire', 'À savoir'], [
 		['**RBM**', 'Voir large : relief, côtes, villes', 'Refait en 1 seconde, voit aussi droit devant, reste grossier'],
 		['**GMT**', 'Trouver ce qui roule : croix jaunes', 'Jusqu’à 32 NM. Un véhicule qui passe de travers reste invisible'],
@@ -231,7 +231,8 @@ page('Toutes les touches : devant',
 	g(2, [
 		t(['Moteurs et sol', 'Touche'], [['Démarrage auto complet', '[[Windows gauche]] [[Début]]'], ['Arrêt auto complet', '[[Windows gauche]] [[Fin]]'], ['Démarrer les deux moteurs', '[[Maj droite]] [[Début]]'], ['Moteur gauche : marche, arrêt', '[[AltGr]] [[Début]] / [[Fin]]'], ['Moteur droit : marche, arrêt', '[[Ctrl droite]] [[Début]] / [[Fin]]'], ['Freins', '[[Z]]'], ['Frein de parc', '[[Maj gauche]] [[Z]]'], ['Inverseurs', '[[Alt gauche]] [[R]]']], [50, 50]) +
 		t(['Vol', 'Touche'], [['Tangage, roulis', 'flèches'], ['Palonnier', '[[W]] / [[X]]'], ['Gaz, continu', '[[+]] / [[−]] du pavé'], ['Gaz, crans de 5 %', '[[Page haut]] / [[Page bas]]'], ['Train', '[[G]]'], ['Volets : un cran de plus', '[[F]]'], ['Volets : un cran de moins', '[[Ctrl gauche]] [[F]]'], ['Volets : tout sortir', '[[Maj gauche]] [[F]]'], ['Aérofreins', '[[B]]']], [50, 50]) +
-		t(['Radio', 'Touche'], [['Menu radio de DCS', '[[*]]'], ['Alternat', '[[Ctrl droite]] [[*]]']], [50, 50]),
+		t(['Radio', 'Touche'], [['Menu radio de DCS', '[[*]]'], ['Alternat', '[[Ctrl droite]] [[*]]']], [50, 50]) +
+		t(['Contre-mesures', 'Touche'], [['Larguer, confirmer', '[[A]]'], ['Un leurre, une paillette', '[[Suppr]] / [[Inser]]'], ['Brouilleur', '[[E]]'], ['Mode', '[[Alt gauche]] [[A]]'], ['Programme', '[[Ctrl gauche]] [[A]]']], [50, 50]),
 		t(['Pilote automatique', 'Touche'], [['Engager, couper', '[[Q]]'], ['Coupure du volant', '[[Alt gauche]] [[Q]]'], ['Automanette', '[[Maj gauche]] [[Q]]'], ['TOGA', '[[Alt gauche]] [[T]]'], ['Cap HDG', '[[Alt gauche]] [[1]]'], ['Route NAV', '[[Alt gauche]] [[2]]'], ['Approche APPR', '[[Alt gauche]] [[3]]'], ['Altitude ALT', '[[Alt gauche]] [[4]]'], ['Vario V/S', '[[Alt gauche]] [[5]]'], ['Vitesse tenue FLC', '[[Alt gauche]] [[6]]'], ['Profil VNAV', '[[Alt gauche]] [[7]]'], ['Directeur de vol FD', '[[Alt gauche]] [[8]]']], [50, 50]) +
 		t(['Écrans et vues', 'Touche'], [['Menu de l’écran du bas', '[[Alt gauche]] flèches'], ['Portée de la carte', '[[Alt gauche]] [[V]]'], ['Fond de carte', '[[N]]'], ['Point suivant', '[[Alt gauche]] [[N]]'], ['Point précédent', '[[Alt gauche]] [[Maj gauche]] [[N]]'], ['Caméra de la VTH', '[[Alt gauche]] [[,]]'], ['Écran de navigation, retour', '[[Alt gauche]] [[J]] / [[H]]'], ['Vues rapides', '[[Ctrl gauche]] [[1]] à [[6]]'], ['Souris : clic ou regard', '[[Alt gauche]] [[C]]'], ['Tablette gauche', '[[Alt droite]] [[$]] / [[^]]'], ['Siège', '[[Alt gauche]] [[Page haut]] / [[Page bas]]']], [47, 53]),
 	], 5),
@@ -244,6 +245,7 @@ page('Toutes les touches : derrière',
 		t(['Page SURF, radar du sol', 'Touche'], [['Tout, navires, véhicules', '[[J]]'], ['Radar du sol, retour', '[[R]]'], ['Mode RBM, GMT, HRM', '[[C]]'], ['Image fine, sa taille', '[[V]], [[U]] / [[Y]]'], ['Devant, gauche, droite', '[[X]]'], ['Nez ou côté en haut', '[[W]]'], ['Geler', '[[G]]'], ['Caméra à côté', '[[P]]'], ['Largeur de sol', '[[O]]'], ['Caméra en main', '[[Espace]]']], [54, 46]),
 		t(['Page EO/IR', 'Touche'], [['Voie jour, basse lumière', '[[R]]'], ['Petite image', '[[C]]'], ['Échanger les images', '[[V]]'], ['Contraste', '[[Alt droite]] [[C]] / [[X]]'], ['Luminosité', '[[Alt droite]] [[V]] / [[K]]'], ['Vers un point de route', '[[Alt droite]] [[W]]'], ['Vers une marque', '[[Alt droite]] [[H]]']], [48, 52]) +
 		t(['Laser et saisie', 'Touche'], [['Armer, sécurité', '[[Alt droite]] [[L]]'], ['Tir, arrêt', '[[L]]'], ['Chiffres', '[[Maj droite]] [[0]] à [[9]]'], ['Effacer un chiffre', '[[Maj droite]] [[Retour arrière]]'], ['Valider', '[[Maj droite]] [[Entrée]]']], [42, 58]) +
+		t(['Contre-mesures, poste 3', 'Touche'], [['Larguer, confirmer', '[[Maj droite]] [[Espace]]'], ['Un leurre, une paillette', '[[Suppr]] / [[Inser]]'], ['Mode, programme', '[[Alt droite]] [[,]] / [[P]]'], ['Brouilleur', '[[Alt droite]] [[J]]']], [44, 56]) +
 		t(['Places', 'Touche'], [['Pilote, copilote', '[[1]] [[2]]'], ['Opérateurs 1 à 5', '[[3]] à [[7]]'], ['Place suivante', '[[Alt gauche]] [[P]]']], [48, 52]) +
 		n('**Sans la passerelle**, ces touches marchent quand même. Elles se règlent alors dans la catégorie « Postes arrière » de l’avion **GlobalEye France**.') +
 		n('Manette : tout s’assigne, avec trois axes pour la caméra, dans **GlobalEye France : postes arrière**.'),
@@ -262,7 +264,8 @@ page('Ce que le mod ne fait pas',
 		['Partage des écrans entre deux vrais joueurs', 'Marche sur le banc d’essai, jamais essayé à deux PC'],
 		['Transpondeur et IFF', 'Marche sur le banc d’essai, à confirmer en jeu'],
 		['Nouveau FMS, ILS et TACAN guidés', 'Marche sur le banc d’essai, à confirmer en jeu'],
-		['Taille des chiffres de la VTH', 'Refaite aujourd’hui, à confirmer en jeu'],
+		['Taille des chiffres de la VTH', 'À confirmer en jeu'],
+		['Contre-mesures', 'Marchent sur le banc d’essai. Le largage, l’effet du brouilleur et l’alerte infrarouge dépendent de DCS : à confirmer en jeu'],
 	], [46, 54]),
 	h('Signaler un problème'),
 	s(['Noter ce que tu faisais, la place et la page ouverte.', 'Prendre une capture d’écran.', 'Garder `Saved Games\\DCS\\Logs\\dcs.log` **avant** de relancer DCS : il est effacé à chaque lancement.']),

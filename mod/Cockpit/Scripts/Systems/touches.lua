@@ -189,6 +189,8 @@ end
 dofile(LockOn_Options.script_path.."Systems/commun.lua")
 -- transpondeur (Systems/transpondeur.lua), place 1 : IDENT, mode 4 ON / HOLD, détresse, page XPDR / IFF
 for k, n in ipairs({"IDENT", "M4", "URGENCE", "PAGE"}) do if device_commands["T_XPDR_"..n] then APPUIS["T_XPDR_"..n] = function() h("NB_XPDR_DEMANDE"):set(k) end end end
+-- contre-mesures (Systems/contre_mesures.lua), même ordre que ses numéros
+for k, n in ipairs({"LARGUER", "LEURRE", "PAILLETTE", "MODE", "PROG", "BROUILLEUR"}) do APPUIS["T_CM_"..n] = function() h("NB_CM_DEMANDE"):set(k) end end
 for _, l in ipairs({ORDRES, APPUIS}) do
 	for nom in pairs(l) do numeros[device_commands[nom]] = nom GetSelf():listen_command(device_commands[nom]) end
 end
@@ -197,7 +199,8 @@ end
 -- Passer par un bouton du poste suffit pour que l'ordre voyage aussi depuis une place invitée.
 local OPERATEUR, poste_tenu = {}, nil
 for k, n in pairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PRECEDENTE", "IFF", "AMI", "HOSTILE", "NEUTRE", "INCONNU", "TOURELLE_PISTE", "ZOOM_PLUS", "ZOOM_MOINS", "TOURELLE_G", "TOURELLE_D", "TOURELLE_H", "TOURELLE_B", "RADAR", "", "", "", "", "", "CONTRASTE_PLUS", "CONTRASTE_MOINS", "LUM_PLUS", "LUM_MOINS",
-	[39] = "LASER_ARMER", [41] = "N0", [42] = "N1", [43] = "N2", [44] = "N3", [45] = "N4", [46] = "N5", [47] = "N6", [48] = "N7", [49] = "N8", [50] = "N9", [51] = "SAISIE_EFFACER", [52] = "SAISIE_VALIDER", [53] = "CAMERA_ROUTE", [54] = "CAMERA_MARQUE"}) do
+	[39] = "LASER_ARMER", [41] = "N0", [42] = "N1", [43] = "N2", [44] = "N3", [45] = "N4", [46] = "N5", [47] = "N6", [48] = "N7", [49] = "N8", [50] = "N9", [51] = "SAISIE_EFFACER", [52] = "SAISIE_VALIDER", [53] = "CAMERA_ROUTE", [54] = "CAMERA_MARQUE",
+	[66] = "CM_LARGUER", [67] = "CM_LEURRE", [68] = "CM_PAILLETTE", [69] = "CM_MODE", [70] = "CM_PROG", [71] = "CM_BROUILLEUR"}) do
 	local id = device_commands["T_OP_"..n]
 	if id then OPERATEUR[id] = k GetSelf():listen_command(id) end
 end
@@ -205,7 +208,7 @@ end
 -- Cartes (pages 1, 2 et 5) : Z Q S D déplacent le curseur, A E changent la portée, T piste suivante, F y envoie la caméra. Page 2 : R écran du radar du sol, C son mode, V image fine. Écoute (page 3) : T et F seulement.
 local SUR_CARTE = {[3] = 3, [10] = 10, [11] = 2, [12] = 1, [22] = 22, [27] = 27, [28] = 28, [29] = 29, [30] = 30, [31] = 31, [32] = 32, [33] = 33, [34] = 34, [35] = 35, [36] = 36, [37] = 37, [39] = 39, [40] = 40, [63] = 63, [64] = 64, [65] = 65}
 -- Page tourelle affichée : les touches de vol servent à la caméra (Z Q S D bouger, A E zoomer, R changer de voie, C petite image, V échanger, T piste suivante, F suivre la piste). Ailleurs, elles gardent leur rôle.
-local EO, tenues, poste_eo = {T_FREIN = {0, 1}, T_EO_BAS = {0, -1}, T_PA = {-1, 0}, T_EO_DROITE = {1, 0}, T_EO_ZOOM_PLUS = 11, T_EO_ZOOM_MOINS = 12, T_EO_VOIE = 22, T_EO_INCRUSTER = 27, T_EO_ECHANGER = 28, T_LACET = 29, T_EO_PISTE = 3, T_VOLETS_PLUS = 10, T_AEROFREINS = 31, T_TRAIN = 32, T_EO_FOND = 33, T_EO_CAMERA = 34, T_EO_CHAMP = 35, T_EO_MAIN = 36, T_EO_PRENDRE = 37, T_ECLAIRAGE = 40, T_PHARES = 39,
+local EO, tenues, poste_eo = {T_CM_LARGUER = 12, T_CM_BROUILLEUR = 11, T_FREIN = {0, 1}, T_EO_BAS = {0, -1}, T_PA = {-1, 0}, T_EO_DROITE = {1, 0}, T_EO_ZOOM_PLUS = 11, T_EO_ZOOM_MOINS = 12, T_EO_VOIE = 22, T_EO_INCRUSTER = 27, T_EO_ECHANGER = 28, T_LACET = 29, T_EO_PISTE = 3, T_VOLETS_PLUS = 10, T_AEROFREINS = 31, T_TRAIN = 32, T_EO_FOND = 33, T_EO_CAMERA = 34, T_EO_CHAMP = 35, T_EO_MAIN = 36, T_EO_PRENDRE = 37, T_ECLAIRAGE = 40, T_PHARES = 39,
 	-- profil de touches des postes arrière (mod/InputArriere) : chaque ordre a sa propre commande ; celles de vol ci-dessus ne servent que si DCS a gardé le profil de l'avant
 	T_EO_HAUT = {0, 1}, T_EO_GAUCHE = {-1, 0}, T_EO_SUIVRE = 10, T_EO_DCLT = 29, T_EO_SENS = 30, T_EO_MARQUER = 31, T_EO_GELER = 32, T_EO_LASER = 40, T_EO_TAILLE_MOINS = 63, T_EO_TAILLE_PLUS = 64, T_EO_SURF = 65,
 	T_EO_LENT_G = {-1, 0, true}, T_EO_LENT_D = {1, 0, true}, T_EO_LENT_H = {0, 1, true}, T_EO_LENT_B = {0, -1, true}}, {}, nil
@@ -250,7 +253,7 @@ end
 local FLECHES = {[device_commands.T_TANGAGE] = {{"T_EO_HAUT", EO.T_EO_HAUT}, {"T_EO_BAS", EO.T_EO_BAS}}, [device_commands.T_ROULIS] = {{"T_EO_GAUCHE", EO.T_EO_GAUCHE}, {"T_EO_DROITE", EO.T_EO_DROITE}}}
 local LENTES = {[device_commands.T_AUTOMANETTE] = {"T_EO_LENT_G", EO.T_EO_LENT_G}, [device_commands.T_FREIN_PARC] = {"T_EO_LENT_H", EO.T_EO_LENT_H}}
 local VOL = {}
-for nom, id in pairs(device_commands) do for _, m in ipairs({"TANGAGE", "ROULIS", "LACET", "GAZ", "TRIM", "FREIN", "VOLETS", "TRAIN", "AEROFREINS", "INVERSEURS", "PA$", "PA_COUPURE", "AUTOMANETTE", "TOGA", "MOTEUR", "BATTERIES", "DEMARRAGE_AUTO", "ARRET_AUTO"}) do
+for nom, id in pairs(device_commands) do for _, m in ipairs({"TANGAGE", "ROULIS", "LACET", "GAZ", "TRIM", "FREIN", "VOLETS", "TRAIN", "AEROFREINS", "INVERSEURS", "PA$", "PA_COUPURE", "AUTOMANETTE", "TOGA", "MOTEUR", "BATTERIES", "DEMARRAGE_AUTO", "ARRET_AUTO", "CM_"}) do
 	if type(nom) == "string" and nom:find("^T_"..m) then VOL[id] = true end
 end end
 local ordre_commun = SetCommand

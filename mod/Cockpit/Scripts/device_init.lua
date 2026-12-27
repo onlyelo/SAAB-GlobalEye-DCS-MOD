@@ -39,6 +39,8 @@ if CAPTEURS_DU_JEU and not SOURCE_D_ESSAI then
 	creators[devices["RADAR_JEU"]] = {"avSimpleRadar", LockOn_Options.script_path.."Systems/capteurs_radar_jeu.lua"}
 	creators[devices["ECOUTE_JEU"]] = {"avSimpleRWR", LockOn_Options.script_path.."Systems/capteurs_ecoute_jeu.lua"}
 end
+-- Contre-mesures : seule cette classe du jeu sait larguer
+creators[devices["CONTRE_MESURES"]] = {"avSimpleWeaponSystem", LockOn_Options.script_path.."Systems/contre_mesures.lua"}
 -- Boule optronique : le modèle suit la visée des postes arrière
 creators[devices["BOULE"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/boule.lua"}
 indicators = {}
