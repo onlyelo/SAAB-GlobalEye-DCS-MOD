@@ -40,6 +40,7 @@ local function placer(e)
 		elseif c[1] == "move_up_down_using_parameter" then y = y + v * c[3] * JEU
 		elseif c[1] == "rotate_using_parameter" then r = r + v * c[3]
 		elseif c[1] == "parameter_in_range" then vu = vu and type(v) == "number" and v > c[3] and v < c[4]
+		elseif c[1] == "opacity_using_parameter" then vu = vu and (n == "ECLAT_VTH" or type(v) == "number" and v > 0) -- voile de nuit, fonds de carte : transparents à zéro
 		elseif c[1] == "text_using_parameter" then
 			local f = e.formats[(c[3] or 0) + 1]
 			if f:find("%%s") then if type(v) == "number" then v = P[n] and tostring(v) or "?"..n end texte = f:format(v) else texte = f:format(type(v) == "number" and v or 0) end
