@@ -45,6 +45,14 @@ if arg[4] == "ils" then
 	arg[4] = "pilote"
 	g1 = nil
 end
+-- "soleil" : en palier au-dessus des nuages à 19 h 30, soleil bas (12 degrés) droit derrière les écrans des postes arrière (à gauche de l'avion)
+if arg[4] == "soleil" then
+	local c = math.rad(20.6)
+	u4.alt, u4.heading, u4.psi, g4.route.points[1].alt = 5000, c, -c, 5000
+	g4.route.points = {g4.route.points[1], pt{type = "Turning Point", action = "Turning Point", name = "LOIN", x = ux + 90000 * math.cos(c), y = uy + 90000 * math.sin(c), alt = 5000, speed = 150}}
+	arg[4] = "pilote"
+	g1, st = nil, nil
+end
 -- "pannes" : avion en vol, trois pannes de l'éditeur de mission tombent dans la première minute
 if arg[4] == "pannes" then
 	mission.failures = {}
