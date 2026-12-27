@@ -55,6 +55,15 @@ PAGE(function()
 	end
 	SI("CAS_PAGE", 1.5, 9, function() VAL("blanc", 1322, 548, 26, "d", "PAGE %.0f", "CAS_PAGE") end)
 
+	-- Paramètres APU dans une ligne libre, sans recouvrir une alerte.
+ SI("CAS_N14", -0.5, 0.5, function()
+  SI("CAS_PAGE", -0.5, 1.5, function()
+   SI("S_APU", .1, 101, function()
+    VAL("cyan", 724, 536, 29, "g", "APU %.0f %%", "S_APU")
+    VAL("blanc", 990, 536, 29, "g", "EGT %.0f C", "S_APU_EGT")
+   end)
+  end)
+ end)
 	-- configuration
 	BLOC(704, 584, 632, 196, "CONFIGURATION")
 	TEXTE("gris", 720, 646, 26, "g", "FLAPS")
