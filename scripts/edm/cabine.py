@@ -99,7 +99,7 @@ def pieds_des_mats():
             if w.z < 1.20: w.z = 1.20; v.co = i @ w; n += 1
     print('MATS', n, 'sommets releves')
 
-EQUIPAGE = os.path.join('blender', 'equipage', 'PILOTE_DCS.blend')
+EQUIPAGE = os.path.join('blender', 'equipage', 'PILOTES_DCS.blend')
 # argument -> piece montree quand il vaut 1 : tete et casque pour un autre joueur, corps aussi pour le joueur lui-meme (Systems/corps.lua)
 VISIBLE_POSTE = {'EQUIPAGE_G_TETE': 7905, 'EQUIPAGE_D_TETE': 7906, 'EQUIPAGE_G_CORPS': 7911, 'EQUIPAGE_D_CORPS': 7912, 'EQUIPAGE_G_CASQUE': 7913, 'EQUIPAGE_D_CASQUE': 7914}
 def equipage(racine, parent, poste=False):
