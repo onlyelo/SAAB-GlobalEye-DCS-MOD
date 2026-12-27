@@ -1,7 +1,10 @@
--- Système RESEAU : partage du poste entre les joueurs d'un même avion. Coupé par défaut (reglages_reseau.lua).
+-- Système RESEAU : partage du poste entre les joueurs d'un même avion (reglages_reseau.lua).
 -- La place 1 calcule tout et envoie l'état du poste ; les autres places l'affichent et envoient leurs gestes.
--- Messages UDP en texte : GE1|code|genre|contenu. E = état (numéro=valeur), G = geste (numéro=valeur), B = bonjour.
--- Rien de reçu n'est exécuté : seulement des numéros connus et des valeurs vérifiées.
+-- Voie « jeu » : GlobalEyePasserelle.lua (Saved Games\DCS\Scripts\Hooks, source outils/passerelle/GlobalEyePartage.lua) dit qui est à bord et porte les messages par DCS. Voie « direct » : UDP vers l'adresse du pilote.
+-- Messages en texte : GE3|version|code|genre|contenu.
+--   B (équipier) : place|session|dernier message reçu|1 si le poste est complet. G : session|numéro du premier geste|commande=valeur;...
+--   E (pilote) : session|numéro|rang=valeur;valeur suivante;... K : session|dernier geste fait. V : « nous n'avons pas la même version ou le même code ».
+-- Tant qu'un équipier n'a pas tout reçu, son poste calcule seul, comme sans partage. Rien de reçu n'est exécuté : numéros connus et valeurs vérifiées seulement.
 dofile(LockOn_Options.script_path.."devices.lua")
 dofile(LockOn_Options.script_path.."command_defs.lua")
 dofile(LockOn_Options.script_path.."commandes.lua")
@@ -9,124 +12,277 @@ dofile(LockOn_Options.script_path.."reglages_reseau.lua")
 dofile(LockOn_Options.script_path.."reseau_liste.lua") -- LISTE_RESEAU : noms des valeurs partagées, même ordre partout
 local dt = 0.05
 make_default_activity(dt)
-local TETE = "GE1|"..RESEAU.code.."|"..#LISTE_RESEAU.."|"
+local N = #LISTE_RESEAU
+-- débit (octets par seconde et par équipier), taille d'un message, temps entre deux relevés, octets à réunir avant d'envoyer des aiguilles, messages en route au plus
+local V = RESEAU.voie == "direct" and {debit = 60000, total = 240000, taille = 1100, pas = 0.05, lot = 0, route = 200} or {debit = RESEAU.debit, total = 12000, taille = 850, pas = 0.2, lot = RESEAU.debit / 5, route = 40}
+local SILENCE = 8 -- secondes sans rien recevoir : liaison perdue
 local invite = get_param_handle("INVITE")
-local prise, role, temps = nil, nil, 0
-local poignee, dernier, est_commande, attendu = {}, {}, {}, {}
-local gestes, numero_t = {}, {}
-for id, c in pairs(COMMANDES) do gestes[id] = c end
+local equipage = get_param_handle("MB_EQUIPAGE") -- 1 : au moins un autre joueur relié (Systems/radio.lua)
+local prise, role, temps, siege_depart = nil, nil, 0, 0
+local poignee, est_commande, gestes, numero_t, par_nom = {}, {}, {}, {}, {}
+for id, c in pairs(COMMANDES) do gestes[id] = c if not par_nom[c.nom] then par_nom[c.nom] = id end end
 for nom, id in pairs(device_commands) do if nom:find("^T_") and nom ~= "T_PLACE" then numero_t[id] = nom end end
-local par_nom = {} for id, c in pairs(COMMANDES) do if not par_nom[c.nom] then par_nom[c.nom] = id end end
 for i, nom in ipairs(LISTE_RESEAU) do poignee[i] = get_param_handle(nom) local c = nom:match("^CDE_(.+)") est_commande[i] = c and par_nom[c] or nil end
+local AXES = {T_ROULIS = true, T_TANGAGE = true, T_LACET = true, T_GAZ = true, T_GAZ_G = true, T_GAZ_D = true} -- seule la dernière position compte
+
+-- version : empreinte des deux listes, elle change dès qu'une valeur ou un bouton change
+local version = 7
+do
+	local l = {}
+	for id, c in pairs(COMMANDES) do l[#l + 1] = id..c.nom end
+	for id, nom in pairs(numero_t) do l[#l + 1] = id..nom end
+	table.sort(l)
+	for _, t in ipairs({table.concat(LISTE_RESEAU, ","), table.concat(l, ",")}) do for k = 1, #t do version = (version * 31 + t:byte(k)) % 2147483647 end end
+end
+local CODE = tostring(RESEAU.code):gsub("[^%w_%-]", ""):sub(1, 24)
+local TETE = string.format("GE3|%08x|%s|", version, CODE)
 
 local function dire(t) if log and log.write then log.write("GLOBALEYE", log.INFO, "partage : "..t) end end
-local function ouvrir()
-	local s, raison = dofile(LockOn_Options.script_path.."Systems/brique_reseau.lua")
-	if not s then return nil, raison end
-	local u = s.udp()
-	u:settimeout(0)
-	if role == "pilote" then
-		local r, e = u:setsockname(RESEAU.ecoute, RESEAU.port)
-		if not r then u:close() return nil, "port "..RESEAU.port.." : "..tostring(e) end
-	else
-		local r, e = u:setpeername(RESEAU.adresse_pilote, RESEAU.port)
-		if not r then u:close() return nil, "adresse : "..tostring(e) end
-	end
-	return u
-end
+local dit = nil
+local function annoncer(t) if dit ~= t then dit = t dire(t) print_message_to_user("Partage du poste : "..t, 8) end end -- jamais deux fois de suite le même
 local function ecrire(v)
 	if type(v) == "string" then return "~"..v:gsub("[;|\r\n]", " "):sub(1, 40) end
-	return string.format("%.8g", v)
+	return v == 0 and "0" or string.format("%.7g", v)
+end
+local function ecrire_court(v) -- aiguilles : cinq chiffres suffisent, le renvoi régulier donne la valeur exacte
+	if type(v) == "string" or v == 0 then return ecrire(v) end
+	return string.format(math.abs(v) >= 1e4 and "%.0f" or "%.5g", v)
 end
 local function lire_valeur(t)
 	if t:sub(1, 1) == "~" then return t:sub(2, 41) end
 	local n = tonumber(t)
 	if n and n == n and math.abs(n) < 1e9 then return n end
 end
-local function lire_tete(m) if #m < 4000 and m:sub(1, #TETE) == TETE then return m:sub(#TETE + 1, #TETE + 1), m:sub(#TETE + 3) end end
+-- genre et contenu ; ou nil, et ce qui ne va pas
+local function lire_tete(m)
+	if #m > 2000 then return end
+	if m:sub(1, #TETE) == TETE then return m:sub(#TETE + 1, #TETE + 1), m:sub(#TETE + 3) end
+	local v = m:match("^GE3|(%x+)|[%w_%-]*|%u|")
+	if v then return nil, v == TETE:sub(5, 12) and "code d'équipage différent" or "version du mod différente" end
+end
+
+-- ---------------------------------------------------------------- voies : envoyer(à qui, message), recevoir() -> de qui, message
+local bord, voie, voie_vue = {}, nil, nil -- équipage donné par le jeu : joueur -> place ; état de la voie ; dernière nouvelle du fichier Hooks
+local envoyer, recevoir
+local function ouvrir()
+	local s, raison = dofile(LockOn_Options.script_path.."Systems/brique_reseau.lua")
+	if not s then return nil, raison end
+	local u, r, e = s.udp()
+	u:settimeout(0)
+	if RESEAU.voie ~= "direct" then
+		r, e = u:setpeername("127.0.0.1", RESEAU.port_jeu)
+		envoyer = function(a, m) u:send("GEL3|M|"..a.."|"..m) end
+		recevoir = function()
+			local m = u:receive()
+			if not m then return end
+			local de, t = m:match("^GEL3|M|(%d+)|(.*)$")
+			if de then return de, t end
+			local etat, moi, place, l = m:match("^GEL3|E|(%l+)|(%d+)|(%-?%d+)|([%d:,]*)$")
+			if etat then
+				voie, voie_vue, bord = etat, temps, {}
+				for id, p in l:gmatch("(%d+):(%d+)") do bord[id] = tonumber(p) end
+				place = tonumber(place)
+				role = etat == "ok" and place >= 0 and (RESEAU.role ~= "auto" and RESEAU.role or place == 0 and "pilote" or "invite") or nil
+			end
+			return "", ""
+		end
+	elseif role == "pilote" then
+		if RESEAU.ecoute ~= "127.0.0.1" and CODE == "" then u:close() return nil, "voie directe entre deux PC : mettre un code d'équipage" end
+		r, e = u:setsockname(RESEAU.ecoute, RESEAU.port)
+		envoyer = function(a, m) local ip, port = a:match("^(.+):(%d+)$") u:sendto(m, ip, tonumber(port)) end
+		recevoir = function() local m, ip, port = u:receivefrom() if m then return ip..":"..port, m end end
+	else
+		-- en chiffres seulement : chercher un nom sur Internet arrêterait le jeu plusieurs secondes
+		if not RESEAU.adresse_pilote:match("^%d+%.%d+%.%d+%.%d+$") then u:close() return nil, "adresse du pilote : la donner en chiffres" end
+		r, e = u:setpeername(RESEAU.adresse_pilote, RESEAU.port)
+		envoyer = function(_, m) u:send(m) end
+		recevoir = function() local m = u:receive() if m then return "pilote", m end end
+	end
+	if not r then u:close() return nil, "port "..RESEAU.port.." : "..tostring(e) end
+	return u, s.gettime and s.gettime() or 0
+end
 
 -- ---------------------------------------------------------------- place 1
-local clients, nb_clients, tour = {}, 0, 0
-local function diffuser(genre, morceaux)
-	local lot, n = {}, 0
-	local function partir()
-		if n == 0 then return end
-		local m = TETE..genre.."|"..table.concat(lot, ";")
-		for _, c in pairs(clients) do prise:sendto(m, c.ip, c.port) end
-		lot, n = {}, 0
-	end
-	for _, x in ipairs(morceaux) do
-		if n + #x + 1 > 1150 then partir() end
-		lot[#lot + 1] = x n = n + #x + 1
-	end
-	partir()
-end
+local clients, session, graine = {}, "0", 0
+local vue, vif, sale, envoye = {}, {}, {}, {} -- dernière valeur vue, changements récents, à envoyer, dernier texte envoyé
+local balai, balai_i, balai_t, du, tour, credit, numero, releve, seconde, envoi_t = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 -- balai : valeurs de l'état complet à envoyer tout de suite ; du : celles du renvoi régulier
 local function appliquer(id, v)
 	if gestes[id] then GetDevice(devices[gestes[id].systeme]):performClickableAction(id, v, true)
 	elseif numero_t[id] then GetDevice(devices["TOUCHES"]):SetCommand(id, v) end
 end
-local function pilote()
-	for _ = 1, 40 do
-		local m, ip, port = prise:receivefrom()
-		if not m then break end
-		local genre, reste = lire_tete(m)
-		if genre then
-			local cle = ip..":"..port
-			if not clients[cle] and nb_clients < 6 then clients[cle] = {ip = ip, port = port} nb_clients = nb_clients + 1 dernier = {} dire("un équipier se joint") end
-			if clients[cle] then
-				clients[cle].vu = temps
-				if genre == "G" then
-					for id, v in reste:gmatch("(%d+)=([^;]+)") do
-						id, v = tonumber(id), lire_valeur(v)
-						if type(v) == "number" and (gestes[id] or numero_t[id]) then appliquer(id, math.max(-1, math.min(1, v))) end
-					end
+local function oublier(a) -- parti : ce qu'il tenait encore est relâché
+	for id in pairs(clients[a].tenus) do appliquer(id, 0) end
+	clients[a] = nil
+	annoncer("un équipier n'est plus relié") dit = nil
+end
+local function rappel(id) -- commande qui revient seule à zéro quand on la lâche
+	if gestes[id] then return gestes[id].typ == "BOUTON" or gestes[id].typ == "POUSSOIR" end
+	return not numero_t[id]:find("^T_GAZ")
+end
+local function ecouter_equipier(a, genre, reste)
+	if genre == "B" then
+		local place, s, recu, complet = reste:match("^(%d)|(%w+)|(%d+)|([01])$")
+		if not place then return end
+		local c, nb = clients[a], 0
+		for _ in pairs(clients) do nb = nb + 1 end
+		if not c then
+			if nb >= 6 then return end
+			if nb == 0 then for i = 1, N do vue[i], vif[i], sale[i] = poignee[i]:get(), 0, nil end end -- l'état complet part de toute façon
+			c = {geste = 0, tenus = {}, recu = numero, sonde = 0} clients[a] = c balai = N
+			annoncer("équipier relié, place "..(tonumber(place) + 1)) dit = nil
+		end
+		c.vu, c.place = temps, tonumber(place)
+		if s == session then
+			c.recu = math.max(c.recu, math.min(numero, tonumber(recu)))
+			if complet == "0" and balai == 0 and temps - balai_t > 2 or c.trou and numero - c.recu < V.route then balai, c.trou = N, nil end
+		end
+	elseif genre == "G" and clients[a] then
+		local c = clients[a]
+		local s, n, l = reste:match("^(%w+)|(%d+)|(.*)$")
+		if s ~= session then return end
+		n = tonumber(n)
+		for id, v in l:gmatch("(%d+)=([^;]+)") do
+			id, v = tonumber(id), lire_valeur(v)
+			if n > c.geste then -- déjà fait : on n'y revient pas
+				c.geste = n
+				if type(v) == "number" and (gestes[id] or numero_t[id] and (c.place == 1 or RESEAU.role ~= "auto")) then
+					v = math.max(-1, math.min(1, v))
+					c.tenus[id] = v ~= 0 and rappel(id) or nil
+					appliquer(id, v)
 				end
 			end
+			n = n + 1
+		end
+		envoyer(a, TETE.."K|"..session.."|"..c.geste)
+	end
+end
+-- D'abord ce qui bouge rarement (boutons, modes, textes), puis un morceau de l'état complet, puis les aiguilles à tour de rôle.
+local function composer(presse)
+	local lot, taille, avant = {}, 0, -1
+	local function mettre(i, forcer, court)
+		local v = (court and ecrire_court or ecrire)(vue[i])
+		if not forcer and v == envoye[i] then sale[i] = nil return true end
+		local x = i == avant + 1 and v or i.."="..v
+		if taille + #x + 1 > V.taille then return false end
+		lot[#lot + 1], taille, avant = x, taille + #x + 1, i
+		sale[i], envoye[i] = nil, v
+		return true
+	end
+	for i = 1, N do if sale[i] and vif[i] < 4 and not mettre(i) then return lot, taille end end
+	if #lot == 0 and not presse then return lot, 0 end
+	while presse and (balai > 0 or du >= 1) do
+		if not mettre(balai_i + 1, true) then return lot, taille end
+		balai_i = (balai_i + 1) % N
+		if balai > 0 then balai = balai - 1 balai_t = temps else du = du - 1 end
+	end
+	if presse then
+		for _ = 1, N do
+			local i = tour + 1
+			if sale[i] and not mettre(i, false, true) then break end
+			tour = i % N
 		end
 	end
-	for cle, c in pairs(clients) do if temps - c.vu > 5 then clients[cle] = nil nb_clients = nb_clients - 1 dire("un équipier est parti") end end
-	if nb_clients == 0 then return end
-	-- ce qui a changé, plus une petite part du reste à chaque fois : un message perdu se répare tout seul en deux secondes
-	local envoi, n = {}, #LISTE_RESEAU
-	for i = 1, n do
-		local v = poignee[i]:get()
-		if v ~= dernier[i] or i % 40 == tour then dernier[i] = v envoi[#envoi + 1] = i.."="..ecrire(v) end
+	return lot, taille
+end
+local function diffuser(lot)
+	numero, envoi_t = numero + 1, temps
+	local m = TETE.."E|"..session.."|"..numero.."|"..table.concat(lot, ";")
+	for a, c in pairs(clients) do
+		if numero - c.recu <= V.route then envoyer(a, m)
+		else -- il ne suit plus : on n'insiste pas, un message par seconde ; le poste complet repart ensuite
+			c.trou = true
+			if temps - c.sonde > 1 then c.sonde = temps envoyer(a, m) end
+		end
 	end
-	tour = (tour + 1) % 40
-	diffuser("E", envoi)
+	return #m + 60 -- avec l'emballage du transport
+end
+local function pilote()
+	for a, c in pairs(clients) do if temps - c.vu > SILENCE then oublier(a) end end
+	local nb = 0
+	for _ in pairs(clients) do nb = nb + 1 end
+	if nb == 0 then credit = 0 return end
+	credit = math.min(V.taille * 2, credit + math.min(V.debit, V.total / nb) * dt)
+	releve = releve + dt
+	if releve < V.pas - 0.001 then return end
+	releve = 0
+	for i = 1, N do local v = poignee[i]:get() if v ~= vue[i] then vue[i] = v vif[i] = vif[i] + 1 sale[i] = true end end
+	if temps - seconde >= 1 then seconde = temps for i = 1, N do vif[i] = vif[i] * 0.6 end end
+	du = math.min(N, du + N * V.pas / math.max(2, RESEAU.renvoi))
+	for _ = 1, 8 do
+		if credit <= 0 then break end
+		local lot = composer(credit >= V.lot)
+		if #lot == 0 then break end
+		credit = credit - diffuser(lot)
+	end
+	if temps - envoi_t > 2 then diffuser({}) end -- signe de vie
 end
 
 -- ---------------------------------------------------------------- autres places
-local file, bonjour, recus, entier, vu, rappel = {}, 0, {}, false, 0, 0
-local function equipier()
-	bonjour = bonjour - dt
-	if #file > 0 then prise:send(TETE.."G|"..table.concat(file, ";")) file = {} elseif bonjour <= 0 then prise:send(TETE.."B|") bonjour = 1 end
-	for _ = 1, 40 do
-		local m = prise:receive()
-		if not m then break end
-		local genre, reste = lire_tete(m)
-		if genre == "E" then
-			vu = temps
-			for i, t in reste:gmatch("(%d+)=([^;]*)") do
-				i = tonumber(i)
-				local v = lire_valeur(t)
-				if poignee[i] and v ~= nil then
-					local id = est_commande[i]
-					if id and recus[i] ~= v and type(v) == "number" and gestes[id].typ ~= "MOLETTE_P" and math.abs(poignee[i]:get() - v) > 0.001 then
-						attendu[id] = {v, temps} -- le bouton bouge ici aussi, sans repartir vers la place 1
-						GetDevice(devices[gestes[id].systeme]):performClickableAction(id, v, true)
-					end
-					poignee[i]:set(v)
-					if not entier and recus[i] == nil then recus.n = (recus.n or 0) + 1 if recus.n == #LISTE_RESEAU then entier = true dire("poste reçu en entier") end end
-					recus[i] = v
-				end
+local maitre, sa_session, recus, rangs, nb_recus, entier, vu, dernier_recu = nil, "0", {}, {}, 0, false, -99, 0
+local attendu, file, premier, parti_n, file_t = {}, {}, 1, 0, 0 -- gestes pas encore confirmés ; numéro du premier ; dernier numéro envoyé
+local bonjour, essais, raison, depuis = 0, 0, nil, 0
+local function poser(i, v, avant)
+	local id = est_commande[i]
+	if id and avant ~= v and type(v) == "number" and gestes[id].typ ~= "MOLETTE_P" and math.abs((tonumber(poignee[i]:get()) or 0) - v) > 0.001 then
+		attendu[id] = {v, temps} -- le bouton bouge ici aussi, sans repartir vers la place 1
+		GetDevice(devices[gestes[id].systeme]):performClickableAction(id, v, true)
+	end
+	poignee[i]:set(v)
+end
+local function ecouter_pilote(a, genre, reste)
+	if genre == "E" then
+		local s, n, l = reste:match("^(%w+)|(%d+)|(.*)$")
+		if not s or maitre and maitre ~= a and temps - vu < SILENCE then return end
+		if s ~= sa_session or maitre ~= a then
+			if s ~= sa_session then recus, rangs, nb_recus, entier, dernier_recu = {}, {}, 0, false, 0 end -- pilote revenu : on reprend tout
+			maitre, sa_session, file, bonjour = a, s, {}, 0
+		end
+		vu, n = temps, tonumber(n)
+		dernier_recu = math.max(dernier_recu, n)
+		local i = 0
+		for t in l:gmatch("[^;]+") do
+			local rang, x = t:match("^(%d+)=(.*)$")
+			i = rang and tonumber(rang) or i + 1
+			local v = lire_valeur(x or t)
+			if poignee[i] and v ~= nil and n > (rangs[i] or 0) then -- message en retard ou en double : la valeur plus récente reste
+				local avant = recus[i]
+				rangs[i], recus[i] = n, v
+				if avant == nil then nb_recus = nb_recus + 1 end
+				if entier then poser(i, v, avant) end
 			end
 		end
+		if not entier and nb_recus == N then
+			entier = true invite:set(1)
+			for k = 1, N do poser(k, recus[k]) end
+			dire("poste reçu en entier")
+		end
+		if entier then raison = nil annoncer("relié au pilote") end
+	elseif genre == "K" then
+		local s, n = reste:match("^(%w+)|(%d+)$")
+		if s == sa_session and a == maitre then vu = temps while #file > 0 and premier <= tonumber(n) do table.remove(file, 1) premier = premier + 1 end end
 	end
 end
--- sans nouvelles de la place 1, les écrans restent figés ou noirs : on le dit au joueur
-local function prevenir()
-	if temps - vu > 6 and temps > rappel then rappel = temps + 15 print_message_to_user("Partage du poste : en attente du pilote ("..RESEAU.adresse_pilote..")", 8) end
+local function equipier()
+	local relie = temps - vu < SILENCE
+	-- gestes : répétés jusqu'à la réponse du pilote ; trop vieux, ils sont abandonnés (un ordre ne doit pas partir dix secondes après)
+	while #file > 0 and (temps - file[1].t > 2.5 or not relie) do table.remove(file, 1) premier = premier + 1 end
+	if #file > 0 and (premier + #file - 1 > parti_n and temps - file_t >= V.pas - 0.001 or temps - file_t > 0.6) then
+		local l = {}
+		for k, g in ipairs(file) do l[k] = g.id.."="..string.format("%.4g", g.v) end
+		parti_n, file_t = premier + #file - 1, temps
+		envoyer(maitre, TETE.."G|"..sa_session.."|"..premier.."|"..table.concat(l, ";"))
+	end
+	bonjour = bonjour - dt
+	if bonjour <= 0 then
+		essais = relie and 0 or essais + 1
+		bonjour = relie and 0.5 or essais < 8 and 1 or essais < 30 and 3 or 10 -- pas de réponse : de moins en moins souvent
+		local m = TETE.."B|"..math.max(0, math.min(6, get_player_crew_index())).."|"..sa_session.."|"..dernier_recu.."|"..(entier and 1 or 0)
+		if RESEAU.voie == "direct" then envoyer("pilote", m)
+		else for id, p in pairs(bord) do if relie and id == maitre or not relie and (p == 0 or CODE ~= "") then envoyer(id, m) end end end
+	end
+	if temps - math.max(vu, depuis) > (vu < 0 and 15 or SILENCE) then
+		annoncer(raison or entier and "liaison perdue avec le pilote, écrans figés" or "pilote sans réponse, chaque place calcule de son côté")
+	end
 end
 -- gestes faits à cette place (Systems/commun.lua les envoie ici)
 function SetCommand(id, v)
@@ -136,24 +292,64 @@ function SetCommand(id, v)
 	if a and temps - a[2] < 1 and math.abs(a[1] - v) < 0.001 then return end
 	-- les commandes de vol ne partent que de la place du copilote
 	if numero_t[id] and RESEAU.role == "auto" and get_player_crew_index() ~= 1 then return end
-	if #file < 60 then file[#file + 1] = id.."="..string.format("%.4f", v) end
+	if temps - vu >= SILENCE then return end
+	local d = file[#file]
+	if d and d.id == id and AXES[numero_t[id]] and premier + #file - 1 > parti_n then d.v, d.t = v, temps
+	elseif #file < 40 then file[#file + 1] = {id = id, v = v, t = temps} end
 end
 
+local ancien, seconde_p = nil, 0
+local function changer_role() -- au départ, ou si le jeu change le joueur de place
+	for a in pairs(clients) do oublier(a) end
+	ancien, clients, maitre, vu, depuis, entier, essais, bonjour, file = role, {}, nil, -99, temps, false, 0, 0, {}
+	recus, rangs, nb_recus, sa_session, dernier_recu = {}, {}, 0, "0", 0
+	invite:set(0)
+	if role == "pilote" then
+		graine = graine + 1
+		session = string.format("%x%x", graine, math.random(1, 2 ^ 30))
+		numero, balai, balai_t, du, vue, envoye, sale = 0, 0, temps, 0, {}, {}, {}
+		for i = 1, N do vif[i] = 0 end
+	end
+	dire("rôle "..tostring(role))
+end
+local prevenus = {}
+local function tour_de_role()
+	for _ = 1, 80 do
+		local a, m = recevoir()
+		if not a then break end
+		if role and a ~= "" and (RESEAU.voie == "direct" or bord[a]) then
+			local genre, reste = lire_tete(m)
+			if role ~= ancien then changer_role() end
+			if genre and role == "pilote" then ecouter_equipier(a, genre, reste)
+			elseif genre then if bord[a] == 0 or CODE ~= "" or RESEAU.voie == "direct" then ecouter_pilote(a, genre, reste) end
+			elseif reste and role == "invite" then raison = reste
+			elseif reste and temps - (prevenus[a] or -99) > 5 then prevenus[a] = temps annoncer("équipier non relié, "..reste) envoyer(a, TETE.."V|") end
+		end
+	end
+	if role ~= ancien then changer_role() end
+	if RESEAU.voie ~= "direct" then
+		if temps >= seconde_p then seconde_p = temps + 1 prise:send("GEL3|P|"..CODE) end
+		-- assis à une place arrière dès le départ : le joueur est à plusieurs, on lui dit ce qui manque
+		if siege_depart > 0 and temps > 15 and (not voie_vue or voie == "absente") then annoncer(voie_vue and "cette version de DCS ne transmet pas les messages" or "fichier GlobalEyePasserelle.lua absent ou ancien dans Saved Games\\DCS\\Scripts\\Hooks") end
+	end
+	if role == "pilote" then pilote() elseif role == "invite" then equipier() end
+	equipage:set((role == "pilote" and next(clients) or role == "invite" and entier) and 1 or 0)
+end
 function post_initialize()
 	invite:set(0)
 	if not RESEAU.actif then return end
-	role = RESEAU.role ~= "auto" and RESEAU.role or get_player_crew_index() == 0 and "pilote" or "invite"
+	siege_depart = get_player_crew_index()
+	if RESEAU.voie == "direct" then role = RESEAU.role ~= "auto" and RESEAU.role or siege_depart == 0 and "pilote" or "invite" end
 	local e
 	prise, e = ouvrir()
 	if not prise then dire("coupé, "..e) return end
-	if role == "invite" then invite:set(1) end
-	dire("actif, rôle "..role)
+	math.randomseed(math.floor(e * 1000) % 2 ^ 30) math.random()
+	dire("actif, voie "..RESEAU.voie)
 end
 function update()
 	if not prise then return end
 	temps = temps + dt
-	local ok, e = pcall(role == "pilote" and pilote or equipier)
-	if role == "invite" then prevenir() end
-	if not ok then dire("arrêté, "..tostring(e)) pcall(function() prise:close() end) prise = nil invite:set(0) end
+	local ok, e = pcall(tour_de_role)
+	if not ok then dire("arrêté, "..tostring(e)) pcall(function() prise:close() end) prise = nil invite:set(0) equipage:set(0) end
 end
 need_to_be_closed = false

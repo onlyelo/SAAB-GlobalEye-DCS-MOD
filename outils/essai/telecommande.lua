@@ -1,4 +1,4 @@
--- Télécommande d'essai : pilote le vrai jeu par le partage (réglage actif = true), à l'intérieur du PC.
+-- Télécommande d'essai : pilote le vrai jeu par le partage (réglage voie = "direct"), à l'intérieur du PC.
 local S, BIN = "mod/Cockpit/Scripts/", "G:\\DCS World\\bin\\lua-?.dll"
 local function monde(siege, reglages)
 	local E, P = {}, {}
@@ -29,7 +29,7 @@ local function monde(siege, reglages)
 	return E
 end
 -- luae.exe outils/essai/telecommande.lua [-v S_ALT,S_CAS] NOM=valeur ... 2 (attendre 2 s) ? (écrire les valeurs) 60*5 (60 s, une ligne toutes les 5 s)
-local B = monde(1, {actif = true})
+local B = monde(1, {actif = true, voie = "direct"})
 local function attendre(s) local t = os.clock() while os.clock() - t < s do local q = os.clock() B.update() while os.clock() - q < 0.045 do end end end
 local vues, i, t0 = {"S_ALT", "S_CAS", "S_VS", "S_CAP_DEG", "S_FMA_AT", "S_FMA_LAT", "S_FMA_VER"}, 1, os.clock()
 if arg[1] == "-v" then vues = {} for n in arg[2]:gmatch("[^,]+") do vues[#vues + 1] = n end i = 3 end

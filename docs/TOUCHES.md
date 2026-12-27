@@ -118,9 +118,8 @@ Le pilote auto en mode Route (Alt gauche + 2) suit aussitôt la nouvelle route.
 Les axes du manche, du palonnier et des **deux manettes de gaz séparées** s'assignent dans les réglages DCS, avion « GlobalEye France ». Pour la caméra, avion « GlobalEye France : postes arrière » : trois axes à assigner toi-même (azimut, site, zoom), utiles pour un petit joystick ou une mini-manette. Rien n'a été changé dans les réglages des autres avions.
 
 ## Voler à plusieurs
-DCS partage la position de l'avion, pas les boutons ni les écrans d'un mod : c'est le mod qui s'en charge. Ce partage est **coupé par défaut**. Pour l'activer, chaque joueur modifie `Cockpit/Scripts/reglages_reseau.lua` dans le dossier du mod :
-- `actif = true` ;
-- chez les équipiers, `adresse_pilote` = l'adresse du PC du pilote ; chez le pilote, `ecoute = "*"` ;
-- le même `code` pour tout le monde, à changer avant de jouer.
+DCS partage la position de l'avion, pas les boutons ni les écrans d'un mod : c'est le mod qui s'en charge, **sans adresse, sans port et sans serveur à part**. Les messages passent par DCS lui-même. Il faut chez chaque joueur :
+- la même version du mod ;
+- le fichier `GlobalEyePasserelle.lua` dans `Saved Games\DCS\Scripts\Hooks`, puis relancer DCS. Il change aussi les touches selon la place.
 
-Les messages ne sont pas chiffrés : à n'utiliser qu'en réseau local ou par un réseau privé (VPN) entre amis, sans ouvrir de port sur la box. Essayé seulement à l'intérieur d'un PC, avec un équipier simulé ; jamais entre deux vrais joueurs.
+Un message « relié au pilote » ou « équipier relié » s'affiche quelques secondes après s'être assis. Le plus sûr est que celui qui héberge la partie ait aussi le fichier. Les boutons et les pages suivent en moins d'une seconde ; les aiguilles des équipiers sont moins fluides que chez le pilote. **Pas encore essayé entre deux vrais joueurs.** Secours : `voie = "direct"` dans `reglages_reseau.lua` (réseau local ou VPN de jeu).

@@ -1,68 +1,246 @@
--- Essai du partage entre joueurs sans le jeu, à l'intérieur du PC : une place 1 et un équipier se parlent vraiment en UDP (127.0.0.1).
--- "G:/DCS World/bin/luae.exe" outils/essai_reseau.lua
+-- Essai du partage entre joueurs sans le jeu, à l'intérieur du PC : vrais scripts du poste, vrai fichier Hooks, serveur DCS simulé
+-- (retard, pertes, désordre, doublons), puis voie directe en vrai UDP sur 127.0.0.1.     "G:/DCS World/bin/luae.exe" outils/essai_reseau.lua [-v]
 local S, BIN = "mod/Cockpit/Scripts/", "G:\\DCS World\\bin\\lua-?.dll"
-local function monde(siege, reglages)
-	local E, P = {}, {}
-	setmetatable(E, {__index = _G})
-	E.P, E.gestes = P, {}
-	E.LockOn_Options = {script_path = S, common_script_path = "G:/DCS World/Scripts/Aircrafts/_Common/Cockpit/"}
+local SOCKET = package.loadlib("G:\\DCS World\\bin\\lua-socket.dll", "luaopen_socket_core")()
+local BAVARD = arg and arg[1] == "-v"
+local T, joueurs, regles, courrier = 0, {}, {}, {} -- heure, joueurs, règles du serveur, messages en route
+local function hasard(p) return p and math.random() < p end
+local function port_de(id) return 21000 + id end
+-- prises réseau : le port intérieur est différent pour chaque joueur, et la voie directe peut perdre des messages
+local function reseau_de(j)
+	return {gettime = SOCKET.gettime, udp = function()
+		local u, o = SOCKET.udp(), {}
+		function o:setsockname(ip, port) return u:setsockname(ip, port == 10319 and port_de(j.id) or port) end
+		function o:setpeername(ip, port) return u:setpeername(ip, port == 10319 and port_de(j.id) or port) end
+		function o:settimeout(t) return u:settimeout(t) end
+		function o:receive() return u:receive() end
+		function o:receivefrom() return u:receivefrom() end
+		function o:close() return u:close() end
+		local function partir(f, m, ...)
+			if j.pertes and hasard(j.pertes) then return 1 end
+			if j.pertes and hasard(0.05) then f(u, m, ...) end
+			if j.direct then j.octets = (j.octets or 0) + #m end
+			return f(u, m, ...)
+		end
+		function o:send(m) return partir(u.send, m) end
+		function o:sendto(m, ip, port) return partir(u.sendto, m, ip, port) end
+		return o
+	end}
+end
+-- poste de pilotage d'un joueur
+local function poste(j, siege, reglages)
+	local E, P = setmetatable({}, {__index = _G}), {}
+	E.P, E.gestes, E.messages, E.journal = P, {}, {}, {}
+	E.LockOn_Options = {script_path = S}
 	E.dofile = function(f)
-		if f:find("KNEEBOARD") or f:find("_Common") then return end
-		local c = assert(loadfile(f)) setfenv(c, E) local a, b = c()
-		if f:find("reglages_reseau") then for k, v in pairs(reglages) do E.RESEAU[k] = v end end
-		return a, b
+		if f:find("brique_reseau") then return reseau_de(j) end
+		local c = assert(loadfile(f)) setfenv(c, E) c()
+		if f:find("reglages_reseau") then for k, v in pairs(reglages or {}) do E.RESEAU[k] = v end end
+		if f:find("reseau_liste") and j.vieux then E.LISTE_RESEAU[#E.LISTE_RESEAU] = nil end
 	end
 	E.get_param_handle = function(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = v end, get = function(s) return s.v end} return P[n] end
 	E.make_default_activity = function() end
 	E.get_player_crew_index = function() return siege end
-	E.package = {cpath = BIN:gsub("%%", ""), loadlib = package.loadlib}
-	E.package.cpath = "G:\\DCS World\\bin\\lua-?.dll"
-	E.print_message_to_user = function() end
-	E.log = {INFO = 1, write = function(_, _, t) print("  siege "..(siege + 1).." : "..t) end}
-	-- un système du poste : le geste change la commande ; chez l'équipier il repart vers RESEAU, comme dans Systems/commun.lua
+	E.print_message_to_user = function(t) E.messages[#E.messages + 1] = t if BAVARD then print(string.format("  %6.1f joueur %d : %s", T, j.id, t)) end end
+	E.log = {INFO = 1, write = function(_, _, t) E.journal[#E.journal + 1] = t if BAVARD then print(string.format("  %6.1f joueur %d (journal) %s", T, j.id, t)) end end}
+	-- un système du poste : le geste change la commande ; chez l'équipier relié il repart vers RESEAU, comme dans Systems/commun.lua
 	E.GetDevice = function() return {
 		performClickableAction = function(_, id, v)
 			E.gestes[#E.gestes + 1] = {id, v}
-			if P.INVITE and P.INVITE.v > 0.5 then E.SetCommand(id, v) else E.get_param_handle("CDE_"..E.COMMANDES[id].nom):set(v) end
+			if P.INVITE.v > 0.5 then E.SetCommand(id, v) else E.get_param_handle("CDE_"..E.COMMANDES[id].nom):set(v) end
 		end,
 		SetCommand = function(_, id, v) E.gestes[#E.gestes + 1] = {id, v} end} end
 	E.dofile(S.."Systems/reseau.lua")
 	E.post_initialize()
 	return E
 end
-local faute = 0
-local function verifier(t, ok) print((ok and "ok    " or "FAUTE ")..t) if not ok then faute = faute + 1 end end
+-- le jeu vu par un fichier Hooks : places, et messages internes portés par le serveur
+local function hooks(j)
+	local W, R = setmetatable({}, {__index = _G}), {method = {}}
+	j.rpc = R
+	function R.sendEvent(a, methode, ...)
+		local d, n = {...}, 40
+		for _, x in ipairs(d) do n = n + #tostring(x) end
+		j.octets, j.nb = (j.octets or 0) + n, (j.nb or 0) + 1
+		if regles.coupure or a ~= 1 and j.id ~= 1 and not regles.entre_joueurs or hasard(regles.pertes) then return end
+		for _ = 1, hasard(regles.doublons) and 2 or 1 do courrier[#courrier + 1] = {t = T + (regles.retard or 0.08) + (regles.gigue or 0) * math.random(), de = j.id, a = a, m = methode, d = d} end
+	end
+	W.require = function(n) if n == "socket" then return reseau_de(j) elseif n == "RPC" then return R end return require(n) end
+	W.log = {INFO = 1, write = function(_, _, t) if BAVARD then print(string.format("  %6.1f joueur %d (hooks) %s", T, j.id, t)) end end}
+	W.DCS = {isMultiplayer = function() return not regles.solo end, getRealTime = function() return T end, getUnitType = function(a) return regles.types and regles.types[a] or "GlobalEye_FR" end, setUserCallbacks = function(c) j.rappels = c end}
+	W.net = {send_rpc_request = function() end, get_server_id = function() return 1 end, get_my_player_id = function() return j.id end,
+		get_slot = function(id) local x = joueurs[id] if x then return x.place ~= "" and 2 or 0, x.place end end,
+		get_player_list = function() local l = {} for id in pairs(joueurs) do l[#l + 1] = id end return l end}
+	local c = assert(loadfile("outils/passerelle/GlobalEyePartage.lua")) setfenv(c, W) c()
+	j.rappels.onSimulationStart()
+end
+local function joueur(id, place, o) -- o : hooks = false, siege, reglages, vieux
+	o = o or {}
+	local j = {id = id, place = place, vieux = o.vieux}
+	joueurs[id] = j
+	if o.hooks ~= false then hooks(j) end
+	if place ~= "" then
+		local r = {port_jeu = port_de(id)} for k, v in pairs(o.reglages or {}) do r[k] = v end
+		j.E = poste(j, o.siege or tonumber(place:match("_(%d+)$") or 1) - 1, r)
+		for i, n in ipairs(j.E.LISTE_RESEAU) do j.E.get_param_handle(n):set(0) end
+	end
+	return j
+end
+local function partir(id) local j = joueurs[id] if j.rappels then j.rappels.onSimulationStop() end joueurs[id] = nil end
+local function vider() for id in pairs(joueurs) do partir(id) end courrier, regles = {}, {} end
+local anime = nil -- fait bouger les valeurs du pilote
+local function passer(s)
+	for _ = 1, math.floor(s * 20 + 0.5) do
+		T = T + 0.05
+		if anime then anime() end
+		for _, j in pairs(joueurs) do if j.E then j.E.update() end if j.rappels then j.rappels.onSimulationFrame() end end
+		local reste = {}
+		for _, c in ipairs(courrier) do
+			if c.t > T then reste[#reste + 1] = c
+			elseif joueurs[c.a] and joueurs[c.a].rpc and joueurs[c.a].rpc.method[c.m] then joueurs[c.a].rpc.method[c.m](c.de, unpack(c.d)) end
+		end
+		courrier = reste
+	end
+end
+local fautes, essais = 0, 0
+local function verifier(t, ok) essais = essais + 1 print((ok and "ok    " or "FAUTE ")..t) if not ok then fautes = fautes + 1 end end
+local function relie(j) return j.E.P.INVITE.v == 1 end
+local function recu(j, texte) local n = 0 for _, m in ipairs(j.E.messages) do if m:find(texte, 1, true) then n = n + 1 end end return n end
+local function remplir(p) -- un poste de pilote vraisemblable
+	for i, n in ipairs(p.E.LISTE_RESEAU) do if i % 2 == 0 then p.E.P[n]:set(i % 4 == 0 and 1 or i * 1.37) end end
+	p.E.P.S_ALT:set(12345.5) p.E.P.CAS_T1:set("L ENGINE; FIRE|X=1") p.E.P.NAV_LAT:set("N42 10.80") p.E.P.CDE_LEVIER_TRAIN:set(0)
+end
+local function egaux(a, b)
+	local n = 0
+	for _, nom in ipairs(a.E.LISTE_RESEAU) do
+		local x, y = a.E.P[nom].v, b.E.P[nom].v
+		if type(x) == "string" then x = x:gsub("[;|\r\n]", " "):sub(1, 40) end
+		if type(x) ~= type(y) or type(x) == "number" and math.abs(x - y) > math.max(1e-6, math.abs(x) * 1e-5) or type(x) == "string" and x ~= y then n = n + 1 end
+	end
+	return n == 0, n
+end
+
+print("-- seul à bord")
+regles = {solo = true}
+local A = joueur(1, "4") remplir(A) passer(60)
+verifier("vol normal : rien d'envoyé, aucun message, aucune place invitée", not A.nb and #A.E.messages == 0 and A.E.P.INVITE.v == 0)
+vider() A = joueur(1, "4", {hooks = false}) passer(60)
+verifier("sans le fichier Hooks non plus", #A.E.messages == 0 and A.E.P.INVITE.v == 0)
+vider() A = joueur(1, "4") passer(60)
+verifier("seul sur un serveur : rien d'envoyé, aucun message", not A.nb and #A.E.messages == 0)
+
+print("-- le pilote héberge la partie")
+vider() A = joueur(1, "4") remplir(A) local B, C = joueur(2, "4_2"), joueur(3, "4_4")
+passer(8)
+verifier("l'équipage se reconnaît seul, le poste complet arrive", relie(B) and relie(C) and not relie(A) and egaux(A, B) and egaux(A, C))
+verifier("textes reçus", B.E.P.CAS_T1.v == "L ENGINE  FIRE X=1" and B.E.P.NAV_LAT.v == "N42 10.80")
+verifier("un message bref de chaque côté", recu(B, "relié au pilote") == 1 and recu(A, "équipier relié") == 2)
+local train = A.E.device_commands.LEVIER_TRAIN
+B.E.SetCommand(train, 1) passer(1)
+verifier("geste du copilote fait chez le pilote, vu par tous", A.E.P.CDE_LEVIER_TRAIN.v == 1 and B.E.P.CDE_LEVIER_TRAIN.v == 1 and C.E.P.CDE_LEVIER_TRAIN.v == 1)
+local nb = #A.E.gestes passer(20)
+verifier("pas d'écho sans fin", #A.E.gestes == nb)
+C.E.gestes = {} A.E.P.CDE_LEVIER_TRAIN:set(0) passer(1) A.E.P.CDE_LEVIER_TRAIN:set(1) passer(1)
+verifier("le bouton bouge chez l'équipier", #C.E.gestes == 2 and A.E.P.CDE_LEVIER_TRAIN.v == 1)
+nb = #A.E.gestes B.E.SetCommand(A.E.device_commands.T_ROULIS, 0.5) C.E.SetCommand(A.E.device_commands.T_ROULIS, 0.7) passer(1)
+verifier("manche : copilote oui, opérateur non", #A.E.gestes == nb + 1 and A.E.gestes[nb + 1][2] == 0.5)
+B.E.SetCommand(A.E.device_commands.T_PLACE, 1) passer(1)
+verifier("un équipier ne déplace pas le pilote", #A.E.gestes == nb + 1)
+partir(2) passer(10)
+verifier("copilote parti : le manche qu'il tenait est relâché, le pilote est prévenu", A.E.gestes[#A.E.gestes][2] == 0 and recu(A, "n'est plus relié") == 1)
+
+print("-- arrivée en vol, pilote qui revient")
+local D = joueur(5, "4_7") passer(8)
+verifier("équipier arrivé en cours de vol : poste complet", relie(D) and egaux(A, D))
+partir(1) passer(12)
+verifier("pilote parti : les équipiers sont prévenus une seule fois", recu(C, "liaison perdue") == 1)
+A = joueur(1, "4") remplir(A) A.E.P.S_ALT:set(777) passer(12)
+verifier("pilote revenu : tout repart", relie(C) and C.E.P.S_ALT.v == 777 and egaux(A, C) and egaux(A, D))
+
+print("-- serveur dédié qui a le fichier, réseau mauvais (15 % de pertes, 5 % de doublons, désordre), deux avions")
+vider() regles = {pertes = 0.15, doublons = 0.05, gigue = 0.4, types = {["9"] = "F-16C_50"}}
+joueur(1, "")
+A = joueur(2, "4") remplir(A) B = joueur(3, "4_2")
+local A2, B2 = joueur(4, "7"), joueur(5, "7_3") A2.E.P.S_ALT:set(999) joueur(6, "9")
+passer(30)
+verifier("chaque équipage reçoit son avion", relie(B) and relie(B2) and egaux(A, B) and B2.E.P.S_ALT.v == 999 and egaux(A2, B2))
+verifier("le serveur fait suivre, rien n'est montré à l'autre avion", B.E.P.S_ALT.v == 12345.5 and not joueurs[6].nb)
+local ordres, attendu, v = {}, {}, 0
+A.E.gestes = {}
+for k = 1, 60 do v = k % 2 B.E.SetCommand(train, v) attendu[k] = v passer(0.3) end
+passer(5)
+local bons = #A.E.gestes == 60 for k = 1, 60 do bons = bons and A.E.gestes[k] and A.E.gestes[k][2] == attendu[k] end
+verifier("60 gestes : tous faits, une fois chacun, dans l'ordre ("..#A.E.gestes..")", bons)
+for k = 1, 200 do A.E.P.S_ALT:set(k) A.E.P.S_CAS:set(k * 2) passer(0.05) end A.E.P.S_ALT:set(4242) passer(15)
+verifier("après la tempête, tout est à jour", B.E.P.S_ALT.v == 4242 and egaux(A, B))
+A.E.gestes = {} regles.coupure = true passer(1) B.E.SetCommand(train, 1) passer(20)
+verifier("coupure : l'équipier est prévenu une fois, écrans figés", recu(B, "liaison perdue") == 1 and relie(B))
+regles.coupure = nil passer(15)
+verifier("liaison revenue : à jour, et le geste fait pendant la coupure n'est pas parti", recu(B, "relié au pilote") == 2 and egaux(A, B) and #A.E.gestes == 0)
+
+print("-- serveur dédié sans le fichier")
+vider() regles = {entre_joueurs = true} local X = {id = 1, place = ""} joueurs[1] = X
+A = joueur(2, "4") remplir(A) B = joueur(3, "4_2") passer(10)
+verifier("si DCS porte les messages de joueur à joueur : relié", relie(B) and egaux(A, B))
+vider() joueurs[1] = {id = 1, place = ""} A = joueur(2, "4") remplir(A) B = joueur(3, "4_2") passer(120)
+verifier("sinon : l'équipier calcule seul et le sait, le pilote n'est pas dérangé", not relie(B) and recu(B, "pilote sans réponse") == 1 and #B.E.messages == 1 and #A.E.messages == 0)
+verifier("et on n'insiste pas ("..B.nb.." messages en 2 minutes)", B.nb < 60)
+
+print("-- erreurs de réglage")
+vider() A = joueur(1, "4") remplir(A) B = joueur(2, "4_2", {vieux = true}) passer(30)
+verifier("versions différentes : refusé, dit des deux côtés, une fois", not relie(B) and recu(B, "version du mod différente") == 1 and recu(A, "version du mod différente") == 1)
+vider() A = joueur(1, "4") B = joueur(2, "4_2", {hooks = false}) passer(30)
+verifier("fichier Hooks absent chez l'équipier : il le sait", not relie(B) and recu(B, "GlobalEyePasserelle.lua absent") == 1)
+vider() A = joueur(1, "4", {reglages = {code = "ALPHA"}}) remplir(A) B = joueur(2, "88", {siege = 1, reglages = {code = "ALPHA", role = "invite"}}) C = joueur(3, "89", {siege = 1, reglages = {code = "BRAVO", role = "invite"}}) passer(30)
+verifier("code d'équipage manuel : relie si les places ne sont pas reconnues, pas avec un autre code", relie(B) and egaux(A, B) and not relie(C) and recu(C, "code d'équipage différent") == 1)
+
+print("-- messages abîmés")
+vider() A = joueur(1, "4") remplir(A) B = joueur(2, "4_2") passer(8)
+nb = #A.E.gestes
+local tete = "GE3|"..A.E.journal[1]:rep(0).."0000"
+for _, m in ipairs({"", "GE3|", tete, "GE3|xx|yy|G|1|1|1=1", string.rep("\0", 900), string.rep("9", 5000)}) do B.rpc.sendEvent(1, "GlobalEyePartage", m) end
+B.rpc.sendEvent(1, "GlobalEyePartage", 12) B.rpc.sendEvent(1, "GlobalEyePartage", {}) B.rpc.sendEvent(1, "GlobalEyePartageRelais", "x", {}) B.rpc.sendEvent(1, "GlobalEyePartageRelais")
+passer(2)
+verifier("sans effet", #A.E.gestes == nb and egaux(A, B) and A.E.P.INVITE.v == 0 and #A.E.journal < 6)
+
+print("-- débit, avec le nombre de valeurs mobiles mesuré en vol (153 rapides, 41 moyennes)")
+for _, equipiers in ipairs({1, 6}) do
+	vider() A = joueur(1, "4") remplir(A)
+	local mobiles, k = {}, 0
+	for i, n in ipairs(A.E.LISTE_RESEAU) do if n:find("^S_") or n:find("^PST%d_") or n:find("^E_") then mobiles[#mobiles + 1] = n end end
+	anime = function() k = k + 1 for i = 1, 194 do if i <= 153 or k % 10 == 0 then A.E.P[mobiles[i]]:set(1000 * math.sin(k / 50 + i)) end end end
+	for i = 1, equipiers do joueur(1 + i, "4_"..(1 + i)) end
+	B = joueurs[2]
+	local t0 = T while not relie(B) and T - t0 < 60 do passer(0.05) end
+	local arrivee = T - t0
+	passer(5) A.octets, A.nb, B.octets, B.nb = 0, 0, 0, 0
+	local vus, avant, c0 = 0, nil, os.clock()
+	for _ = 1, 600 do passer(0.05) local x = B.E.P[mobiles[7]].v if x ~= avant then vus, avant = vus + 1, x end end
+	local cout = (os.clock() - c0) / 600 / (equipiers + 1)
+	local att = 0 for q = 1, 10 do A.E.P.CDE_LEVIER_TRAIN:set(q % 2) local a = T while B.E.P.CDE_LEVIER_TRAIN.v ~= q % 2 and T - a < 9 do passer(0.05) end att = att + (T - a) / 10 end
+	print(string.format("%d équipier(s) : poste complet en %.1f s ; pilote envoie %.1f ko/s (%.0f messages/s), un équipier %.2f ko/s ; aiguilles %.1f fois/s ; bouton vu en %.2f s (dont 0,08 de réseau) ; calcul %.2f ms par poste et par pas",
+		equipiers, arrivee, A.octets / 30000, A.nb / 30, B.octets / 30000, vus / 30, att, cout * 1000))
+	verifier("débit tenu", A.octets / 30 < 14500 and arrivee < 12 and att < 0.8)
+	anime = nil
+end
+
+print("-- voie directe (UDP, 127.0.0.1), 10 % de pertes")
+vider()
 local PORT = 48621
-local A = monde(0, {actif = true, port = PORT})
-local B = monde(1, {actif = true, port = PORT})
-local C = monde(3, {actif = true, port = PORT})
-local X = monde(2, {actif = true, port = PORT, code = "FAUX"})
-local D = monde(0, {}) -- réglage d'origine
-local function tourner(n) for _ = 1, n do A.update() B.update() C.update() X.update() D.update() end end
-for _, n in ipairs(A.LISTE_RESEAU) do A.get_param_handle(n):set(0) end
-A.P.S_ALT:set(12345.5) A.P.CAS_T1:set("L ENGINE; FIRE|X") A.P.NAV_LAT:set("N42 10.80")
-local t0 = os.clock() tourner(100) local cout = (os.clock() - t0) / 100
-verifier("coupé par défaut", D.P.INVITE.v == 0)
-verifier("la place 1 commande, les autres recopient", A.P.INVITE.v == 0 and B.P.INVITE.v == 1 and C.P.INVITE.v == 1)
-verifier("nombre reçu", B.P.S_ALT.v == 12345.5 and C.P.S_ALT.v == 12345.5)
-verifier("textes reçus", B.P.CAS_T1.v == "L ENGINE  FIRE X" and B.P.NAV_LAT.v == "N42 10.80")
-verifier("mauvais mot d'équipage : rien ne passe", X.P.S_ALT.v == 0)
-local id = A.device_commands.LEVIER_TRAIN
-B.gestes = {} B.SetCommand(id, 1) tourner(5)
-verifier("geste du copilote exécuté à la place 1", A.P.CDE_LEVIER_TRAIN.v == 1 and C.P.CDE_LEVIER_TRAIN.v == 1)
-local nb = #A.gestes tourner(100)
-verifier("pas d'écho sans fin", #A.gestes == nb)
-C.gestes = {} A.P.CDE_LEVIER_TRAIN:set(0) tourner(4) A.P.CDE_LEVIER_TRAIN:set(1) tourner(4)
-verifier("le bouton bouge chez l'équipier", #C.gestes == 2 and A.P.CDE_LEVIER_TRAIN.v == 1)
-nb = #A.gestes B.SetCommand(A.device_commands.T_ROULIS, 0.5) C.SetCommand(A.device_commands.T_ROULIS, 0.7) tourner(5)
-nb = nb + 1 B.SetCommand(A.device_commands.T_PLACE, 1) tourner(5)
-verifier("un équipier ne déplace pas le pilote", #A.gestes == nb) nb = nb - 1
-verifier("manche : copilote oui, opérateur non", #A.gestes == nb + 1 and A.gestes[nb + 1][2] == 0.5)
--- messages abîmés
-local s = package.loadlib("G:\\DCS World\\bin\\lua-socket.dll", "luaopen_socket_core")() local u = s.udp() u:setpeername("127.0.0.1", PORT)
-nb = #A.gestes
-for _, m in ipairs({"", "GE1|", "GE1|GLOBALEYE|"..#A.LISTE_RESEAU.."|G|999999=1;x=2;"..id.."=1e99;"..id.."=nan", ("GE1|GLOBALEYE|"..#A.LISTE_RESEAU.."|Z|"):rep(200), string.rep("\0", 900)}) do u:send(m) end
-tourner(5)
-verifier("messages abîmés sans effet", #A.gestes == nb and A.P.INVITE.v == 0 and B.P.S_ALT.v == 12345.5)
-print(string.format("coût d'un tour pour cinq postes : %.2f ms, valeurs partagées : %d", cout * 1000, #A.LISTE_RESEAU))
-print(faute.." faute(s)") os.exit(faute)
+local function direct(id, siege, r, pertes)
+	r.voie, r.port = "direct", PORT
+	local j = {id = id, direct = true, pertes = pertes} joueurs[id] = j j.E = poste(j, siege, r)
+	for _, n in ipairs(j.E.LISTE_RESEAU) do j.E.get_param_handle(n):set(0) end
+	return j
+end
+A = direct(1, 0, {code = "ALPHA"}, 0.1) remplir(A) B = direct(2, 1, {code = "ALPHA"}, 0.1) C = direct(3, 3, {code = "ALPHA"}, 0.1) X = direct(4, 2, {code = "FAUX"})
+passer(25)
+verifier("reliés, poste complet", relie(B) and relie(C) and egaux(A, B) and egaux(A, C))
+verifier("mauvais code : rien ne passe", not relie(X) and X.E.P.S_ALT.v == 0)
+A.E.gestes = {} for k = 1, 20 do B.E.SetCommand(train, k % 2) passer(0.2) end passer(3)
+verifier("20 gestes, une fois chacun", #A.E.gestes == 20)
+A.E.gestes = {} local u = SOCKET.udp() u:setpeername("127.0.0.1", PORT) for _, m in ipairs({"", "GE3|", string.rep("\0", 900)}) do u:send(m) end passer(1)
+verifier("messages abîmés sans effet", #A.E.gestes == 0 and egaux(A, B))
+local Y = direct(5, 1, {adresse_pilote = "pilote.exemple.invalid"}) passer(1)
+verifier("nom d'adresse refusé sans chercher sur Internet, code obligatoire entre deux PC", Y.E.journal[1]:find("en chiffres") and direct(6, 0, {ecoute = "*"}).E.journal[1]:find("code d'équipage"))
+print(#A.E.LISTE_RESEAU.." valeurs partagées, "..essais.." essais, "..fautes.." faute(s)") os.exit(fautes)

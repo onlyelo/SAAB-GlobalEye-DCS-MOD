@@ -262,7 +262,7 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Réversions d'écrans** : `Systems/ecrans.lua` choisit la vue (`VUE_ECRAN_1`, `3`, `4`), `Ecrans/commun_page.lua` charge toutes les vues de l'écran. Menu des pages de l'écran du bas : touches MENU, DISPLAY, BACK, ENTER du pylône.
 - **Sons** : 22 annonces en anglais (sol, décrochage, pente, hauteurs de 1000 à 10 ft…), carillons rouge et ambre, coupure du pilote auto, altitude choisie. Fabriqués par `node outils/sons/generer.mjs` (voix de Windows), joués par `Systems/alarmes.lua`. Le jeu confirme leur lecture ; volume et rendu jamais écoutés.
 - **Menu des pages au clavier** : Alt gauche + flèches (`T_PAGE_*` dans `Systems/touches.lua`). VTH : largeur de piste fixe à 45 m, le jeu ne la donne pas.
-- **Équipage** : 7 places (Alt gauche + P). Partage du poste : `Systems/reseau.lua`, coupé par défaut.
+- **Équipage** : 7 places (Alt gauche + P). Partage du poste : `Systems/reseau.lua`, actif, par les messages de DCS.
 
 - **Éclairage du poste** : `Systems/eclairage.lua` donne `RETRO_<zone>` (arguments 8001 à 8005 devant, 8011 à 8015 pour les consoles, 8021 à 8025 pour leurs petits afficheurs). L'exporteur sépare les gravures en une pièce par zone (`zone()` dans `scripts/edm/exporter.py`, même règle dans `generer_cockpit.mjs`). Un bouton à voyant reçoit le plus fort des deux : allumé 1, rétroéclairé 0,3 x zone (`commun.lua`).
 - **Piste synthétique** : `Systems/pistes.lua` lit les pistes de la carte (`Terrain.getRunwayList`) et choisit celle où l'avion se présente (celle de l'ILS réglé d'abord) ; `efm/src/piste.h` la projette vue de l'œil du pilote, `vth.lua` la trace. Effacée sous 20 m au-dessus du seuil.
@@ -316,14 +316,16 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_*` (manche, gaz, touches), `NAV_*`, `ILS_*`, `INVITE`. DLL vers Lua : `S_*` (valeurs affichées), `E_*` et `H_*` (positions des dessins), `VOY_*` (voyants), `CAS_*` (alertes), `ALIM_*` (courant).
 
 ### Partage entre joueurs
-- La place 1 calcule tout et envoie l'état (UDP, texte `GE1|code|nb|genre|n=v;…`, 1150 octets au plus, 20 fois par seconde) ; les autres affichent et renvoient leurs gestes. Une place invitée n'écrit rien (`muet` dans la DLL).
-- Filtres : mot commun, numéros connus seulement, valeurs bornées, manche réservé au copilote, 6 équipiers au plus.
+- La place 1 calcule tout et envoie l'état ; les autres affichent et renvoient leurs gestes, numérotés et confirmés. Une place invitée n'écrit rien (`muet` dans la DLL). Équipier non relié : son poste calcule seul.
+- Voie « jeu » (défaut) : messages internes de DCS (`Scripts/RPC.lua`), portés par `outils/passerelle/GlobalEyePartage.lua`, posé avec la passerelle. Équipage reconnu par les places du serveur. L'hôte fait suivre s'il a le fichier, sinon essai de joueur à joueur (**non prouvé**). 4 ko/s par équipier, 12 au total. Cette voie n'est pas dans l'API publique : une mise à jour de DCS peut la casser.
+- Voie « direct » : UDP vers l'adresse du pilote, réseau local ou VPN de jeu, avec un code d'équipage.
+- Décision de Luke (27/12/2026) : pas de serveur à nous.
 - `reseau_liste.lua` est généré : `luae outils/essai_dcs.lua liste` après tout ajout de valeur.
 - Essayé dans DCS des deux côtés avec un joueur simulé sur le même PC. **Jamais essayé entre deux PC.**
 
 ### Essais
 - Hors jeu : `luae outils/essai_dcs.lua`, `essai_avion.lua`, `essai_reseau.lua` ; `efm/build/banc.exe <palier|pa|pique|decollage|ils|froid|pannes|croisiere>`.
-- Dans le jeu : `outils/essai/telecommande.lua` appuie sur les boutons et relève les valeurs du vrai jeu, par le partage (mettre `actif = true` dans la copie installée, puis réinstaller).
+- Dans le jeu : `outils/essai/telecommande.lua` appuie sur les boutons et relève les valeurs du vrai jeu, par le partage (mettre `voie = "direct"` dans la copie installée, puis réinstaller).
 
 ### Pièges de DCS
 - Fiche de l'avion : une erreur Lua fait disparaître l'avion, remplacé par un A-10C. Lancer `essai_avion.lua`. Les cellules de dégâts des lignes de contact `Line_…` se donnent en **numéros**.

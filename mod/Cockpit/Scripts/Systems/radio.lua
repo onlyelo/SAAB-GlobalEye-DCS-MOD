@@ -208,7 +208,7 @@ local parole = nil -- {radio, durée}
 local function alternat(dt)
 	local c = cote_joueur()
 	local oui = P["CDE_VOLANT_"..c.."_ALTERNAT"]:get() > 0.5
-	if not RESEAU.actif then oui = oui or P["CDE_VOLANT_"..(c == "G" and "D" or "G").."_ALTERNAT"]:get() > 0.5 end -- seul à bord : les deux volants parlent
+	if P["MB_EQUIPAGE"]:get() < 0.5 then oui = oui or P["CDE_VOLANT_"..(c == "G" and "D" or "G").."_ALTERNAT"]:get() > 0.5 end -- seul à bord : les deux volants parlent
 	local k = P["EMIS_"..c.."_COM"]:get()
 	if parole then
 		parole.duree = parole.duree + dt
