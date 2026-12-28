@@ -66,6 +66,9 @@ place, GLOBALEYE_PLACE = 3, 3 for _ = 1, 100 do t = t + 0.03 cb.onSimulationFram
 P.MB_PILOTE_A1.v = 1 update() voir("opératrice vue du poste 2", v("CORPS_A1"), 1) P.MB_PILOTE_A1.v = 0
 -- poste arrière 2 : même siège, 1,05 m plus en arrière
 jouer(0, 0, 0, 130, -20, 3.135, 0.42, -0.11) voir("poste 2 : regard à sa gauche", v("TETE_A2_LACET"), 0.5) voir("poste 2 : penchée à sa gauche", v("TETE_A2_COTE"), 0.5) voir("poste 2 : penchée vers l'écran", v("TETE_A2_AVANT"), 0.5, 0.02) voir("poste 2 : son corps", v("CORPS_A2"), 1) voir("poste 2 : donne sa tête aux autres", v("REGARD_LACET"), 0.5)
+place, GLOBALEYE_PLACE = 6, 6 jouer(0, 0, 0, 90, 0, 0.02, 0.42, -0.08) voir("poste 5 : face à l'écran", v("TETE_A5_LACET"), 0) voir("poste 5 : buste en retrait", v("TETE_A5_AVANT"), -1) voir("poste 5 : son corps", v("CORPS_A5"), 1) voir("poste 5 : poste 2 vide", v("CORPS_A2"), 0)
+do local a, m = v("FUMEE"), 0 for _ = 1, 400 do update() local b = v("FUMEE") m = math.max(m, b) if b < 0 or b >= 1 then m = 9 end end voir("fumée du cigare : un tour en boucle", m > 0.97 and m < 1 and 1 or 0, 1) end
+place, GLOBALEYE_PLACE = 3, 3
 -- tête des autres : reçue du réseau, lissée, au repos si le siège est vide
 P.TETE_G_LACET.v = 0.6 P.TETE_A1_COTE.v = -0.4 P.MB_PILOTE_A1.v = 1
 do local avant = v("TETE_A1_COTE") update() local pas = math.abs(v("TETE_A1_COTE") - avant) voir("tête d'un autre : sans saut", pas > 0 and pas < 0.1 and 1 or 0, 1) end

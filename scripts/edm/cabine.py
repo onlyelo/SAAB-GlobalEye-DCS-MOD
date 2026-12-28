@@ -102,41 +102,46 @@ def pieds_des_mats():
 EQUIPAGE = os.path.join('blender', 'equipage', 'PILOTES_DCS.blend')
 # argument -> piece montree quand il vaut 1 : tete et casque pour un autre joueur, corps aussi pour le joueur lui-meme (Systems/corps.lua)
 VISIBLE_POSTE = {'EQUIPAGE_G_TETE': 7905, 'EQUIPAGE_D_TETE': 7906, 'EQUIPAGE_G_CORPS': 7911, 'EQUIPAGE_D_CORPS': 7912, 'EQUIPAGE_G_CASQUE': 7913, 'EQUIPAGE_D_CASQUE': 7914}
-ARRIERE = os.path.join('blender', 'equipage', 'FEMME1_ARRIERE.blend')
-MOUVEMENTS_ARRIERE = {'tete_lacet': 1661, 'tete_tangage': 1662, 'tete_gauche_droite': 1663, 'tete_avant_arriere': 1664}
-VISIBLE_ARRIERE = {'EQUIPAGE_A1_CORPS': 7916, 'EQUIPAGE_A1_TETE_LOD1': 7917, 'EQUIPAGE_A1_CASQUE_LOD1': 7917}
+# postes arriere occupes : fichier de PILOTE-3D, argument du corps, argument de la tete et du casque, premier des 4 arguments de la tete
+ARRIERE = {1: ('FEMME1_ARRIERE.blend', 7916, 7917, 1661), 2: ('FEMME2_ARRIERE.blend', 7918, 7919, 1665), 5: ('HOMME3_ARRIERE.blend', 7938, 7939, 1669)}
+FUMEE = 7940   # cigare de l'homme n° 3 : un tour de fumee de 0 a 1 (Systems/corps.lua)
+MOUVEMENTS_ARRIERE = ('tete_lacet', 'tete_tangage', 'tete_gauche_droite', 'tete_avant_arriere')
 def visible(o, arg, present=True):
     """present : montre quand l'argument vaut 1 ; sinon cache quand il vaut 1"""
     o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{o.name}')
     for f, v in ((100, not present), (149, not present), (150, present), (200, present)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
-DECALAGE_POSTE = -1.05   # d'un poste arriere au suivant, vers la queue
-VISIBLE_A2 = {'EQUIPAGE_A1_CORPS': 7918, 'EQUIPAGE_A1_TETE_LOD1': 7919, 'EQUIPAGE_A1_CASQUE_LOD1': 7919}   # tete : 1665 a 1668
 def equipage_arriere(racine, parent):
-    """la femme n° 1, assise aux postes arriere 1 et 2 (fichier de PILOTE-3D). Corps complet : le joueur voit ses mains de pres ; tete et casque en version legere."""
-    f = os.path.join(racine, ARRIERE)
-    if not os.path.exists(f): print('EQUIPAGE ARRIERE ABSENT'); return []
-    with bpy.data.libraries.load(f) as (a, b): b.objects = list(VISIBLE_ARRIERE) + ['EQUIPAGE_A1_OS']
-    L = list(b.objects); tout = []
-    for o in L: parent.objects.link(o); o['equipage'] = 1
+    """les personnes assises aux postes arriere, chacune dans son fichier de PILOTE-3D, deja posee a sa place. Corps complet : le joueur voit ses mains de pres ; tete et casque en version legere."""
+    tout = []
+    for poste, (fichier, corps, tete, debut) in ARRIERE.items():
+        f = os.path.join(racine, 'blender', 'equipage', fichier); q = f'EQUIPAGE_A{poste}_'
+        if not os.path.exists(f): raise SystemExit('EQUIPAGE ARRIERE ABSENT ' + f)
+        connues = {m.name for m in bpy.data.materials}
+        with bpy.data.libraries.load(f) as (a, b): b.objects = [q + 'CORPS', q + 'TETE_LOD1', q + 'CASQUE_LOD1', q + 'OS']
+        L = list(b.objects)
+        for o in L: parent.objects.link(o); o['equipage'] = 1
+        for o in L[:3]:   # tenue et casque communs : une seule matiere pour tous
+            for t in o.material_slots:
+                n = t.material.name.rsplit('.', 1)[0] if t.material.name[-4:-3] == '.' else t.material.name
+                if n in connues: t.material = bpy.data.materials[n]
+            visible(o, corps if o is L[0] else tete)
+        for t in L[3].animation_data.nla_tracks:   # l'exportateur lit le numero au debut du nom de l'action
+            st = t.strips[0]; k = next(i for i, m in enumerate(MOUVEMENTS_ARRIERE) if m in st.action.name); st.action.name = st.name = t.name = f'{debut + k}_{MOUVEMENTS_ARRIERE[k]}'
+        visible(bpy.data.objects[f'CB_CASQUE_{poste}'], corps, False)   # le casque pose sur la console : elle le porte
+        tout += L
+        if poste == 5:   # cendrier et cigares toujours la ; le cigare allume et sa fumee avec lui
+            with bpy.data.libraries.load(f) as (a, b): b.objects = [n for n in a.objects if n.startswith(q) and n[len(q):] in ('CENDRIER', 'CIGARES', 'CIGARE_FUMANT', 'FUMEE', 'FUMEE_OS')]
+            K = list(b.objects)
+            if len(K) != 5: raise SystemExit('ACCESSOIRES DU POSTE 5 INCOMPLETS')
+            for o in K:
+                parent.objects.link(o); o['equipage'] = 1
+                if o.name in (q + 'CIGARE_FUMANT', q + 'FUMEE'): visible(o, corps)
+                if o.name == q + 'FUMEE': o.EDMProps.TWO_SIDED = True
+                if o.type == 'ARMATURE':
+                    for t in o.animation_data.nla_tracks: st = t.strips[0]; st.action.name = st.name = t.name = f'{FUMEE}_fumee'
+            tout += K
     bpy.context.view_layer.update()
-    # poste 2 : memes maillages, autre squelette, ses propres mouvements
-    M = {o: o.copy() for o in L}
-    for o, c in M.items():
-        c.name = o.name.replace('_A1_', '_A2_'); parent.objects.link(c); c['equipage'] = 1
-        if o.parent in M: c.parent = M[o.parent]
-        else: m = o.matrix_world.copy(); m.translation.x += DECALAGE_POSTE; c.matrix_world = m
-        for d in c.modifiers:
-            if d.type == 'ARMATURE': d.object = M[d.object]
-    for os_, plus, copie in ((L[-1], 0, False), (M[L[-1]], 4, True)):
-        for t in os_.animation_data.nla_tracks:   # l'exportateur lit le numero au debut du nom de l'action
-            s = t.strips[0]
-            if copie: s.action = s.action.copy()
-            n = next(n for m, n in MOUVEMENTS_ARRIERE.items() if m in s.action.name) + plus
-            s.action.name = s.name = t.name = f'{n}_{next(m for m in MOUVEMENTS_ARRIERE if m in s.action.name)}'
-    for o in L[:-1]: visible(o, VISIBLE_ARRIERE[o.name]); M[o].animation_data_clear(); visible(M[o], VISIBLE_A2[o.name])
-    for k, arg in ((1, 7916), (2, 7918)): visible(bpy.data.objects[f'CB_CASQUE_{k}'], arg, False)   # le casque pose sur la console : elle le porte
-    bpy.context.view_layer.update(); tout = L + list(M.values())
-    for o in tout: print('ARRIERE', o.name, [round(v, 3) for v in o.matrix_world.translation], o.parent and o.parent.name, [t.name for t in o.animation_data.nla_tracks])
+    for o in tout: print('ARRIERE', o.name, [round(v, 3) for v in o.matrix_world.translation], [m.name for m in o.data.materials] if o.type == 'MESH' else '', o.parent and o.parent.name, [t.name for t in o.animation_data.nla_tracks] if o.animation_data else '')
     return tout
 def equipage(racine, parent, poste=False):
     """les deux pilotes (fichier de PILOTE-3D). Au poste : squelettes animes, bras et buste par les arguments du volant, tete par 1641-1644 et 1651-1654.

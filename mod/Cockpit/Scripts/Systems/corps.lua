@@ -1,5 +1,5 @@
--- Corps des deux pilotes et des opératrices des postes arrière 1 et 2 dans le poste (appelé par Systems/commandes_vol.lua, à chaque place, sur chaque PC).
--- Le joueur voit son propre corps, sans tête ni casque ; à une de ces places occupée par un autre joueur, le personnage entier (MB_PILOTE_G, _D, _A1 et _A2, Systems/reseau.lua).
+-- Corps des deux pilotes et des opérateurs des postes arrière 1, 2 et 5 dans le poste (appelé par Systems/commandes_vol.lua, à chaque place, sur chaque PC).
+-- Le joueur voit son propre corps, sans tête ni casque ; à une de ces places occupée par un autre joueur, le personnage entier (MB_PILOTE_G, _D, _A1, _A2 et _A5, Systems/reseau.lua).
 -- Mains, bras et buste suivent le volant par les arguments du volant. Quand le joueur se penche ou tourne la tête, son corps suit :
 -- la vue vient de GlobalEyePasserelle.lua (GET1, port 10321). Sans ce fichier, la tête reste droite.
 -- Son buste se tient 10 cm derrière ses yeux (recul ; 4 cm au poste arrière) : plus près, on verrait l'intérieur du col en baissant la tête.
@@ -12,7 +12,9 @@ local PLACES = {
 	[1] = {nom = "D", oeil = {11.10, -0.53}, cap = 0, LACET = 80, TANGAGE = 40, COTE = 0.126, AVANT = 0.105, ARRIERE = 0.105, recul = 0.105},
 	[2] = {nom = "A1", oeil = {4.22, 0.03}, cap = 90, LACET = 80, TANGAGE = 40, COTE = 0.07, AVANT = 0.08, ARRIERE = 0.04, recul = 0.04}, -- face à la gauche de l'avion : se pencher vers l'écran, c'est aller à gauche ; sa gauche est vers la queue
 	[3] = {nom = "A2", oeil = {3.17, 0.03}, cap = 90, LACET = 80, TANGAGE = 40, COTE = 0.07, AVANT = 0.08, ARRIERE = 0.04, recul = 0.04}, -- même poste, 1,05 m plus en arrière
+	[6] = {nom = "A5", oeil = {0.02, 0.08}, cap = 90, LACET = 80, TANGAGE = 40, COTE = 0.07, AVANT = 0.08, ARRIERE = 0.04, recul = 0.04}, -- homme n° 3, plus penché vers l'écran
 }
+local TOUR_FUMEE, fumee = 7, get_param_handle("MB_FUMEE") -- secondes par tour de fumée du cigare, au poste 5 (le début et la fin se raccordent)
 local places = {}
 for p, d in pairs(PLACES) do
 	local c = d.nom
@@ -49,6 +51,7 @@ function bouger_corps(dt)
 	if touche and math.abs(b - touche) > 0.5 then montre = not montre end
 	touche = b
 	local ici = get_player_crew_index()
+	fumee:set((fumee:get() + dt / TOUR_FUMEE) % 1)
 	for p, l in pairs(places) do
 		l.corps:set((l.voisin:get() > 0.5 or p == ici and montre) and 1 or 0)
 		for _, m in ipairs(MOUVEMENTS) do

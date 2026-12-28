@@ -5,9 +5,9 @@
 local AVION, ADRESSE, PORT, PAS = "GlobalEye_FR", "127.0.0.1", 10321, 0.025
 -- En vol, le jeu donne la caméra et l'avion à une image près : jusqu'à 2 m d'écart le long de la vitesse. On enlève cet écart en gardant l'œil à sa distance normale (YEUX) :
 -- côté et hauteur restent justes, le penché vers l'avant n'est suivi qu'au sol (sous LENT, en m/s).
--- La place occupée vient de GlobalEyePasserelle.lua (GLOBALEYE_PLACE) ; seuls les deux pilotes et les postes arrière 1 et 2 ont un corps.
+-- La place occupée vient de GlobalEyePasserelle.lua (GLOBALEYE_PLACE) ; seuls les deux pilotes et les postes arrière 1, 2 et 5 ont un corps.
 -- Au poste arrière, face au côté : en vol, se pencher vers l'écran est suivi, se pencher de côté ne l'est pas.
-local YEUX, LENT, DECALAGE = {[0] = 11.10, 11.10, 4.22, 3.17}, 5, 0.08
+local YEUX, LENT, DECALAGE = {[0] = 11.10, 11.10, 4.22, 3.17, [6] = 0.02}, 5, 0.08
 local ok, socket = pcall(require, "socket")
 local prise, prochain, verif, dedans, etat = nil, 0, 0, false, nil
 local function dire(t) if etat ~= t then etat = t log.write("GLOBALEYE", log.INFO, "tête : "..t) end end

@@ -19,12 +19,12 @@ local V = RESEAU.voie == "direct" and {debit = 60000, total = 240000, taille = 1
 local SILENCE = 8 -- secondes sans rien recevoir : liaison perdue
 local invite = get_param_handle("INVITE")
 local equipage = get_param_handle("MB_EQUIPAGE") -- 1 : au moins un autre joueur relié (Systems/radio.lua)
-local voisin = {[0] = get_param_handle("MB_PILOTE_G"), [1] = get_param_handle("MB_PILOTE_D"), [2] = get_param_handle("MB_PILOTE_A1"), [3] = get_param_handle("MB_PILOTE_A2")} -- 1 : un autre joueur est assis à cette place (avant, ou postes arrière 1 et 2), son personnage se montre
+local voisin = {[0] = get_param_handle("MB_PILOTE_G"), [1] = get_param_handle("MB_PILOTE_D"), [2] = get_param_handle("MB_PILOTE_A1"), [3] = get_param_handle("MB_PILOTE_A2"), [6] = get_param_handle("MB_PILOTE_A5")} -- 1 : un autre joueur est assis à cette place (avant, ou postes arrière 1, 2 et 5), son personnage se montre
 -- tête de chacun (Systems/corps.lua) : MB_REGARD_* celle du joueur de ce PC, TETE_<place>_* celle de tous, partagée
 local REGARD, TETES, tete_vue = {}, {}, {}
 for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do
 	REGARD[k] = get_param_handle("MB_REGARD_"..m)
-	for p, n in pairs({[0] = "G", "D", "A1", "A2"}) do TETES[p] = TETES[p] or {} TETES[p][k] = get_param_handle("TETE_"..n.."_"..m) end
+	for p, n in pairs({[0] = "G", "D", "A1", "A2", [6] = "A5"}) do TETES[p] = TETES[p] or {} TETES[p][k] = get_param_handle("TETE_"..n.."_"..m) end
 end
 local function poser_tete(p, a, b, c, d) if TETES[p] then for k, v in ipairs({a or 0, b or 0, c or 0, d or 0}) do TETES[p][k]:set(math.max(-1, math.min(1, tonumber(v) or 0))) end end end
 local prise, role, temps, siege_depart = nil, nil, 0, 0

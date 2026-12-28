@@ -383,9 +383,11 @@ for i, c in ipairs({"G", "D"}) do
 	_G["MB_CORPS_"..c], _G["MB_CASQUE_"..c] = jauge(7910 + i, "MB_CORPS_"..c, 0, 1), jauge(7912 + i, "MB_PILOTE_"..c, 0, 1)
 	for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do _G["MB_TETE_"..c.."_"..m] = jauge(1630 + 10 * i + k, "MB_TETE_"..c.."_"..m, -1, 1) end
 end
--- Opératrices des postes arrière 1 et 2 : corps, tête et casque, mouvements de tête
-for i, c in ipairs({"A1", "A2"}) do
-	_G["MB_CORPS_"..c], _G["MB_PILOTE_"..c] = jauge(7914 + 2 * i, "MB_CORPS_"..c, 0, 1), jauge(7915 + 2 * i, "MB_PILOTE_"..c, 0, 1)
+-- Opérateurs des postes arrière 1, 2 et 5 : corps, tête et casque, mouvements de tête ; fumée du cigare au poste 5
+MB_FUMEE = jauge(7940, "MB_FUMEE", 0, 1)
+for i, c in ipairs({"A1", "A2", "A5"}) do
+	local n = ({7916, 7918, 7938})[i]
+	_G["MB_CORPS_"..c], _G["MB_PILOTE_"..c] = jauge(n, "MB_CORPS_"..c, 0, 1), jauge(n + 1, "MB_PILOTE_"..c, 0, 1)
 	for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do _G["MB_TETE_"..c.."_"..m] = jauge(1656 + 4 * i + k, "MB_TETE_"..c.."_"..m, -1, 1) end
 end
 -- Touche du jeu « Show Pilot Body »

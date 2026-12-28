@@ -94,7 +94,7 @@ def convertir(m, descriptions):
     if t.animation_data: t.animation_data_clear()
     t.nodes.clear()
     sortie = t.nodes.new('ShaderNodeOutputMaterial')
-    glace = trans and QUOI == 'cockpit' and m.name in ('INT_VERRE', 'INT_VERRE_VTH')   # le jeu met de la pluie sur toute matière « verre » du poste : les glaces intérieures sont en matière ordinaire transparente
+    glace = trans and QUOI == 'cockpit' and m.name in ('INT_VERRE', 'INT_VERRE_VTH', 'EQUIPAGE_P4_FUMEE')   # le jeu met de la pluie sur toute matière « verre » du poste : les glaces intérieures sont en matière ordinaire transparente
     verre = trans and 'VERRE' in m.name and not glace
     g = t.nodes.new('EdmGlassShaderNodeType' if verre else 'EdmDefaultShaderNodeType')
     g.post_init(descriptions['EDM_Glass_Material' if verre else 'EDM_Default_Material'])
@@ -356,7 +356,7 @@ elif QUOI == 'cockpit':
     # Arguments : 8110 azimut (-1 a 1 = -180 a 180 degres, positif a gauche), 8111 site (-1 a 1 = -90 a 90, positif vers le bas), 8112 distance (0 a 1 = 0 a 190 m derriere l'oeil),
     # 8113 roulis autour de l'axe de visee (-1 a 1 = -180 a 180, positif a droite), sans effet : le jeu ignore le roulis du miroir.
     for p in range(1, 6):
-        parent = ancre; ou = (4.20 - 1.05 * (p - 1), -0.02, 0.42)   # comme PLACES dans mod/Views.lua (y change de signe)
+        parent = ancre; ou = ((4.22, 0.03, 0.42), (3.17, 0.03, 0.42), (2.10, -0.02, 0.42), (1.05, -0.02, 0.42), (0.02, 0.08, 0.42))[p - 1]   # comme PLACES dans mod/Views.lua (y change de signe)
         for i, (nom, arg) in enumerate((('AZ', 8110), ('SITE', 8111), ('DIST', 8112), ('ROULIS', 8113))):
             e = bpy.data.objects.new(f'MB{p}_{nom}', None); C['Export'].objects.link(e); e.parent = parent
             if i == 0: e.location = ou
