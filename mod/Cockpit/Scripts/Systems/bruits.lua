@@ -11,20 +11,24 @@ local function part(x, a, b) return borne((x - a) / (b - a), 0, 1) end
 local lisse = {}
 local function doux(k, x, tau) local v = lisse[k] v = v and v + (x - v) * (1 - math.exp(-dt / tau)) or x lisse[k] = v return v end
 
+-- casque porté (CDE_CASQUE_*, un par place) : tout ce qui vient de la cabine est étouffé
+local CASQUES, casque = {[0] = "G", "D", "OP1", "OP2", "OP3", "OP4", "OP5"}, 1
+local function etouffer() local n = CASQUES[get_player_crew_index()] casque = doux("casque", n and lire("CDE_CASQUE_"..n) > 0.5 and BRUITS.casque or 1, 0.12) end
+
 local hote, sons, joue = nil, {}, {}
 local function son(nom) if sons[nom] == nil then local bon, s = pcall(function() return hote:create_sound("GlobalEye_FR/"..nom) end) sons[nom] = bon and s or false end return sons[nom] end
 local function boucle(cle, nom, hauteur, volume) -- cle : deux réacteurs jouent le même son, chacun à sa hauteur
 	local s = sons[cle]
 	if s == nil then s = hote and son(nom) if cle ~= nom and s then local bon, t = pcall(function() return hote:create_sound("GlobalEye_FR/"..nom) end) s = bon and t or false end sons[cle] = s or false end
 	if not s then return end
-	volume = volume * BRUITS.general
+	volume = volume * BRUITS.general * casque
 	if volume < 0.004 then if joue[cle] then s:stop() joue[cle] = false end return end
 	s:update(hauteur, math.min(volume, 1), nil) -- hauteur, volume, filtre
 	if not joue[cle] then s:play_continue() joue[cle] = true end
 end
 local function coup(nom, volume, hauteur)
 	local s = hote and son(nom)
-	volume = volume * BRUITS.general * BRUITS.cellule
+	volume = volume * BRUITS.general * BRUITS.cellule * casque
 	if not s or volume < 0.004 then return end
 	s:update(hauteur or 1, math.min(volume, 1), nil) s:play_once()
 end
@@ -37,6 +41,7 @@ local function bouge(k, seuil) -- la pièce est-elle en mouvement ? reste vrai 0
 	return m.t > 0
 end
 local function cycle()
+	etouffer()
 	local arriere = get_player_crew_index() >= 2
 	local vent, sol, roule = lire("S_CAS"), lire("S_SOL_VOL") > 0.5, lire("S_SOL")
 	-- réacteurs, à l'arrière de la cabine

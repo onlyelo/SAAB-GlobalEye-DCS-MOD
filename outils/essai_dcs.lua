@@ -177,8 +177,9 @@ for id, c in pairs(creators) do
 		local vu = {}
 		for i = 1, 60 do update() for a, v in pairs(dessin) do if v == 1 then vu[a] = true end end end
 		do local b = get_param_handle("ALIM_BARRE_SEC") b:set(0) for i = 1, 60 do update() for a, x in pairs(dessin) do if a >= 190 and vu[a] and x ~= 0 then faute("feu", a, "allume sans courant") vu[a] = nil end end end b:set(1) for i = 1, 60 do update() for a, x in pairs(dessin) do if x == 1 then vu[a] = true end end end end
+		for i in pairs(ecoute) do if COMMANDES[i].nom == "FEU_FORMATION" then SetCommand(i, 0.35) end end update() if math.abs((dessin[200] or 0) - 0.35) > 0.01 then faute("feu", 200, "ne suit pas la molette : "..tostring(dessin[200])) end
 		for i in pairs(ecoute) do SetCommand(i, 0) end update()
-		for _, a in ipairs({190, 191, 192, 193, 204, 208, 209, 1708, 1709, 1712, 1713}) do
+		for _, a in ipairs({190, 191, 192, 193, 204, 208, 209, 200, 1708, 1709, 1712, 1713}) do
 			if not vu[a] then faute("feu", a, "jamais allume") end
 			if dessin[a] ~= 0 then faute("feu", a, "reste allume") end
 			n.feux = (n.feux or 0) + 1
@@ -206,6 +207,7 @@ for id, c in pairs(creators) do
 		local function passer(s) for i = 1, s * 20 do update() end end
 		local function appui(nom, s) SetCommand(N[nom], 1) passer(s or 0.1) SetCommand(N[nom], 0) passer(0.1) end
 		local function voir(titre, lu, attendu) n.essais_radio = (n.essais_radio or 0) + 1 if type(lu) == "number" and math.abs(lu - attendu) > 0.0001 or type(lu) ~= "number" and lu ~= attendu then faute("radio :", titre, tostring(lu), "au lieu de", tostring(attendu)) end end
+		get_param_handle("CDE_CASQUE_G"):set(0) passer(1) voir("casque pose : COM 1 muette", JEU.COM1.volume, 0) get_param_handle("CDE_CASQUE_G"):set(1)
 		passer(1)
 		voir("canal 1 de la mission", v("RADIO1_ACTIVE"), 127.5) voir("COM 1 du jeu", JEU.COM1.hz, 127.5e6) voir("COM 2 du jeu", JEU.COM2.hz, 260e6)
 		voir("COM 1 allumee", JEU.COM1.allumee, true) voir("COM 2 allumee", JEU.COM2.allumee, true) voir("volume", JEU.COM1.volume, 0.7)

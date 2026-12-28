@@ -693,6 +693,7 @@ elements["PTR_OP5_ALIM"] = deux_positions(_("Poste 5 alimentation écrans : ARRE
 elements["PTR_OP5_LUM_ECRAN"] = axe(_("Poste 5 luminosité écrans"), devices["OPERATEURS"], device_commands["OP5_LUM_ECRAN"], 5550, 0, 1)
 elements["PTR_OP5_CAMERA"] = bouton(_("Poste 5 caméra : la prendre, la demander ou la rendre"), devices["OPERATEURS"], device_commands["OP5_CAMERA"], 5551)
 elements["PTR_OP5_LASER"] = bouton(_("Poste 5 laser : armer / sécurité"), devices["OPERATEURS"], device_commands["OP5_LASER"], 5552)
+elements["PTR_FEU_FORMATION"] = axe(_("Feux de formation"), devices["FEUX_EXT"], device_commands["FEU_FORMATION"], 7950, 0, 1)
 elements["PTR_VTH_LUM"] = axe(_("VTH : luminosité des symboles"), devices["ECLAIRAGE"], device_commands["VTH_LUM"], 9120, 0, 1)
 elements["PTR_VTH_CTR"] = axe(_("VTH : contraste des symboles"), devices["ECLAIRAGE"], device_commands["VTH_CTR"], 9121, 0, 1)
 elements["PTR_VTH_ST_LUM"] = axe(_("VTH : luminosité de l'image caméra"), devices["ECLAIRAGE"], device_commands["VTH_ST_LUM"], 9122, 0, 1)
@@ -708,6 +709,13 @@ elements["PTR_CLAVIER_G_PREV"] = bouton(_("Clavier gauche : point précédent"),
 elements["PTR_CLAVIER_G_NEXT"] = bouton(_("Clavier gauche : point suivant"), devices["ECRANS"], device_commands["CLAVIER_G_NEXT"], 5565)
 elements["PTR_CLAVIER_D_PREV"] = bouton(_("Clavier droit : point précédent"), devices["ECRANS"], device_commands["CLAVIER_D_PREV"], 5566)
 elements["PTR_CLAVIER_D_NEXT"] = bouton(_("Clavier droit : point suivant"), devices["ECRANS"], device_commands["CLAVIER_D_NEXT"], 5567)
+elements["PTR_CASQUE_G"] = deux_positions(_("Casque du pilote (mettre / reposer) : POSÉ / PORTÉ"), devices["CABINE"], device_commands["CASQUE_G"], 7941)
+elements["PTR_CASQUE_D"] = deux_positions(_("Casque du copilote (mettre / reposer) : POSÉ / PORTÉ"), devices["CABINE"], device_commands["CASQUE_D"], 7942)
+elements["PTR_CASQUE_OP1"] = deux_positions(_("Casque de l'opérateur 1 (mettre / reposer) : POSÉ / PORTÉ"), devices["CABINE"], device_commands["CASQUE_OP1"], 7943)
+elements["PTR_CASQUE_OP2"] = deux_positions(_("Casque de l'opérateur 2 (mettre / reposer) : POSÉ / PORTÉ"), devices["CABINE"], device_commands["CASQUE_OP2"], 7944)
+elements["PTR_CASQUE_OP3"] = deux_positions(_("Casque de l'opérateur 3 (mettre / reposer) : POSÉ / PORTÉ"), devices["CABINE"], device_commands["CASQUE_OP3"], 7945)
+elements["PTR_CASQUE_OP4"] = deux_positions(_("Casque de l'opérateur 4 (mettre / reposer) : POSÉ / PORTÉ"), devices["CABINE"], device_commands["CASQUE_OP4"], 7946)
+elements["PTR_CASQUE_OP5"] = deux_positions(_("Casque de l'opérateur 5 (mettre / reposer) : POSÉ / PORTÉ"), devices["CABINE"], device_commands["CASQUE_OP5"], 7947)
 -- Tablettes des pilotes : clic gauche = page suivante, clic droit = page précédente (Systems/touches.lua)
 for c, n in pairs({G = "gauche", D = "droite"}) do
 	elements["PTR_TAB_"..c] = {class = {class_type.BTN, class_type.BTN}, hint = _("Tablette "..n.." : page suivante / précédente"), device = devices["TOUCHES"], action = {device_commands["T_TAB_"..c.."_SUIV"], device_commands["T_TAB_"..c.."_PREC"]}, arg = {c == "G" and 5558 or 5559, c == "G" and 5558 or 5559}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}}, use_OBB = true}

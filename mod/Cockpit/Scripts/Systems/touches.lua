@@ -29,7 +29,7 @@ local function moteur(c)
 end
 local function preparation()
 	return {
-		{faire = function() dire("Démarrage auto : batteries") tous(1, "BATTERIE_AV", "BATTERIE_AR", "FREIN_PARC", "FEU_NAV") tous(0, "MANETTE_GAZ_G", "MANETTE_GAZ_D") end, duree = 3},
+		{faire = function() dire("Démarrage auto : casque, batteries") tous(1, get_player_crew_index() == 1 and "CASQUE_D" or "CASQUE_G", "BATTERIE_AV", "BATTERIE_AR", "FREIN_PARC", "FEU_NAV") tous(0, "MANETTE_GAZ_G", "MANETTE_GAZ_D") end, duree = 3},
 		{faire = function()
 			for i = 1, 3 do if h("S_IRS"..i):get() < 0.5 then appui("CALAGE_IRS_"..i) end end -- centrales : alignées avant la fin du démarrage
 			tous(1, "OXYGENE_EQUIPAGE", "OXYGENE_PASSAGERS", "PORTE_POSTE_VERROU") tous(0, "SIGNE_CEINTURE", "SIGNE_FUMEE", "ISSUES_SECOURS")
@@ -79,6 +79,7 @@ local ORDRES = {
 	T_FREIN = function(v) h("ENT_FREIN"):set(v) if v > 0.5 and lire("FREIN_PARC") > 0.5 then geste("FREIN_PARC", 0) end end,
 }
 local APPUIS = {
+	T_CASQUE = function() local n = ({[0] = "G", "D", "OP1", "OP2", "OP3", "OP4", "OP5"})[get_player_crew_index()] if n then bascule("CASQUE_"..n) end end, -- le sien : mettre ou reposer
 	T_PLACE = function() dispatch_action(nil, 1602, (get_player_crew_index() + 1) % 7 + 1) end, -- place suivante
 	T_TRAIN = function() bascule("LEVIER_TRAIN") end,
 	T_TRAIN_RENTRER = function() geste("LEVIER_TRAIN", 1) end,

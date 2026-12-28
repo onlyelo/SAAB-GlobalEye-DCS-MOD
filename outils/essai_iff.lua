@@ -22,14 +22,15 @@ local function poste_radio()
 	E.LockOn_Options = {script_path = S, common_script_path = "", init_conditions = {birth_place = "AIR_HOT"}}
 	E.get_param_handle, E.make_default_activity = poignee, function() end
 	E.get_player_crew_index = function() return place end
-	E.print_message_to_user, E.dispatch_action, E.get_aircraft_mission_data = function() end, function() end, function() end
+	E.messages = {}
+	E.print_message_to_user, E.dispatch_action, E.get_aircraft_mission_data = function(m) E.messages[#E.messages + 1] = m end, function(_, c, v) E.ordre = {c, v} end, function() end
 	local D = {listen_command = function() end}
 	function D:performClickableAction(i, v) E.SetCommand(i, v) end
 	E.GetSelf = function() return D end
 	E.GetDevice = function() return setmetatable({}, {__index = function() return function() end end}) end
 	E.create_sound_host = function() return {create_sound = function() return {play_once = function() E.sons = E.sons + 1 end, update = function() end} end} end
 	E.dofile = function(f) local c = assert(loadfile(f)) setfenv(c, E) return c() end
-	for _, k in ipairs({"ALIM_BARRE_SEC", "ALIM_BARRE_1", "ALIM_BARRE_2"}) do poignee(k):set(1) end
+	for _, k in ipairs({"ALIM_BARRE_SEC", "ALIM_BARRE_1", "ALIM_BARRE_2", "CDE_CASQUE_G", "CDE_CASQUE_D", "CDE_CASQUE_OP2"}) do poignee(k):set(1) end
 	E.dofile(S.."Systems/radio.lua")
 	E.post_initialize()
 	function E.passer(s) for _ = 1, s * 20 do E.update() end end
@@ -75,6 +76,21 @@ do
 	E.regler("S_SOL_VOL", 0) E.regler("ALIM_BARRE_SEC", 0) E.passer(2) voir("sans courant : muet", srs(E).iff.status, 0) E.regler("ALIM_BARRE_SEC", 1) E.passer(0.2) voir("coupure courte : clé gardée", E.v("XPDR_CLE"), 1)
 	E.regler("ALIM_BARRE_SEC", 0) E.passer(5) E.regler("ALIM_BARRE_SEC", 1) E.passer(0.2) voir("coupure longue : clé perdue", E.v("XPDR_CLE"), 0) E.regler("S_SOL_VOL", 1) E.passer(6)
 	E.regler("NB_XPDR_DEMANDE", 2) E.passer(0.2) voir("touche : HOLD", E.v("XPDR_SEL4"), 3) E.regler("ALIM_BARRE_SEC", 0) E.passer(5) E.regler("ALIM_BARRE_SEC", 1) E.passer(0.2) voir("HOLD garde la clé sans courant", E.v("XPDR_CLE"), 1)
+end
+do -- casque posé : ni radio ni parole, et un rappel
+	local E = poste_radio() E.passer(1)
+	voir("casque porté : COM 1 entendue", srs(E).radios[2].volume > 0, true) voir("casque porté : pas de rappel", #E.messages, 0)
+	E.regler("CDE_CASQUE_G", 0) E.passer(0.2) local d = srs(E)
+	voir("casque posé : COM 1 muette", d.radios[2].volume, 0) voir("casque posé : COM 2 muette", d.radios[3].volume, 0) voir("casque posé : interphone muet", d.radios[1].volume, 0) voir("casque posé : ne parle nulle part", d.selected, -1)
+	E.ordre = nil E.regler("CDE_VOLANT_G_ALTERNAT", 1) E.passer(0.5) voir("casque posé : alternat sans effet", srs(E).ptt, false) voir("casque posé : rien au jeu non plus", E.ordre, nil) voir("en cherchant à parler : un rappel", #E.messages, 1)
+	E.passer(5) voir("rappel : pas de rafale", #E.messages, 1)
+	E.regler("CDE_CASQUE_G", 1) E.passer(0.2) d = srs(E) voir("casque remis bouton tenu : parle", d.ptt, true) voir("casque remis : COM 1", d.selected, 1) voir("casque remis : on entend", d.radios[2].volume > 0, true)
+	E.regler("CDE_VOLANT_G_ALTERNAT", 0) E.passer(0.5)
+	-- chaque place a le sien
+	place = 1 E.passer(1) voir("copilote casqué : entend", srs(E).radios[2].volume > 0 or srs(E).radios[3].volume > 0, true)
+	E.regler("CDE_CASQUE_D", 0) E.passer(0.2) voir("copilote sans casque : muet", srs(E).selected, -1) E.regler("CDE_CASQUE_G", 0) E.regler("CDE_CASQUE_D", 1) E.passer(0.2) voir("casque du pilote posé : sans effet sur le copilote", srs(E).selected >= 1, true)
+	place = 4 local n = #E.messages E.passer(3) voir("opérateur assis : rappel après 4 s", #E.messages, n) E.passer(2) voir("opérateur sans casque : rappel", #E.messages, n + 1) E.passer(20) voir("une seule fois", #E.messages, n + 1)
+	place = 0
 end
 do -- radios vues par SRS
 	local E = poste_radio() E.passer(1)

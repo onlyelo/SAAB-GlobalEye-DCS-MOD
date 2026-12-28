@@ -57,5 +57,11 @@ end
 -- cinq minutes de croisière : craquements rares, jamais une suite
 depart(4) for k, v in pairs({S_N1_G = 85, S_N1_D = 85, S_N2_G = 90, S_N2_D = 90, S_CAS = 270, S_NZ = 1, S_PACK_G = 1, S_PACK_D = 1}) do get_param_handle(k).v = v end
 vol(300, {}) ligne("croisière, arrière") print("bruits courts en 5 minutes de croisière calme : "..#coups) voir("croisière calme : entre 3 et 25", #coups >= 3 and #coups <= 25, true)
+-- casque : étouffe tout, en douceur, et seulement le sien
+do
+	local nu = niveau(".") P.CDE_CASQUE_OP3.v = 1 vol(0.05, {}) voir("casque mis : pas de coupure nette", niveau(".") > nu - 4, true) vol(2, {}) local mis = niveau(".")
+	voir("casque : environ 8 dB de moins", mis < nu - 6 and mis > nu - 10, true) print(string.format("casque : %.1f dB", mis - nu))
+	P.CDE_CASQUE_OP3.v = 0 P.CDE_CASQUE_G = P.CDE_CASQUE_G or get_param_handle("CDE_CASQUE_G") P.CDE_CASQUE_G.v = 1 vol(2, {}) voir("casque reposé : bruit revenu", math.abs(niveau(".") - nu) < 1.5, true)
+end
 dofile("mod/Cockpit/Scripts/reglages_bruits.lua") for k in pairs(BRUITS) do BRUITS[k] = 0 end vol(2, {}) voir("réglages à 0 : muet", niveau("."), -99)
 print(essais.." essais, "..fautes.." faute(s)")

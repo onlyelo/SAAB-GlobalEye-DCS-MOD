@@ -35,6 +35,7 @@ local function jouer(cap, tang, incl, lacet, site, avant, haut, droite)
 	for _ = 1, 100 do t = t + 0.03 cb.onSimulationFrame() update() end
 end
 local function v(n) return P["MB_"..n].v end
+local function attendre(n) for _ = 1, n or 100 do t = t + 0.03 cb.onSimulationFrame() update() end end
 for _, a in ipairs({{0, 0, 0}, {200, 5, 30}, {305, -8, -25}}) do
 	local n = " (cap "..a[1]..", inclinaison "..a[3]..")"
 	place = 0 jouer(a[1], a[2], a[3], 0, 0, 11.10, 0.61, -0.53) voir("neutre"..n, v("TETE_G_LACET"), 0) voir("neutre côté"..n, v("TETE_G_COTE"), 0) voir("neutre avant"..n, v("TETE_G_AVANT"), -1)
@@ -79,4 +80,21 @@ P.MB_PILOTE_G.v, P.TETE_G_LACET.v, P.TETE_A1_COTE.v, P.MB_PILOTE_A1.v = 0, 0, 0,
 GLOBALEYE_PLACE = 1
 place = 1 jouer(90, 2, 10, -80, 0, 11.10, 0.61, 0.53) voir("copilote : regard à droite", v("TETE_D_LACET"), -1) voir("copilote : au centre", v("TETE_D_COTE"), 0) voir("copilote : son corps", v("CORPS_D"), 1) voir("copilote : place gauche vide", v("CORPS_G"), 0)
 cam.p.x = cam.p.x + 40 for _ = 1, 100 do t = t + 0.03 cb.onSimulationFrame() update() end voir("vue de dehors : tête au repos", v("TETE_D_LACET"), 0)
+-- casque : le sien montre son fil, celui des autres se voit sur leur tête
+place, GLOBALEYE_PLACE = 0, 0 jouer(0, 0, 0, 0, 0, 11.10, 0.61, -0.53) attendre(300)
+voir("casque posé : pas de fil", v("FIL_G"), 0) P.CDE_CASQUE_G.v = 1 update() voir("casque porté : fil", v("FIL_G"), 1) voir("son propre casque : pas devant ses yeux", v("PORTE_G"), 0) voir("voisin absent : pas de fil", v("FIL_D"), 0)
+arg7915 = 1 update() voir("corps caché : fil caché", v("FIL_G"), 0) arg7915 = 0 update()
+P.MB_PILOTE_D.v = 1 update() voir("voisin sans casque : tête nue", v("PORTE_D"), 0) P.CDE_CASQUE_D.v = 1 update() voir("voisin casqué", v("PORTE_D"), 1) voir("voisin : son fil", v("FIL_D"), 1) P.MB_PILOTE_D.v, P.CDE_CASQUE_D.v = 0, 0
+for i, c in ipairs({"A1", "A2", "A5"}) do local n = ({1, 2, 5})[i] P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 1, 1 update() voir("opérateur "..n.." casqué", v("PORTE_"..c), 1) voir("opérateur "..n.." : fil", v("FIL_"..c), 1) P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 0, 0 end
+update()
+-- ballant du fil : nul au repos, borné, il dépasse puis se calme
+voir("fil au repos : immobile", v("BALLANT_G_C"), 0, 0.02)
+do
+	local haut, bas, trop = 0, 0, 0
+	jouer(0, 0, 0, 0, 0, 11.10, 0.61, -0.63) for _ = 1, 100 do update() end -- calmé, penché à gauche
+	cam.p.z = moi.Position.z - 0.43 for _ = 1, 150 do t = t + 0.03 cb.onSimulationFrame() update() local b = v("BALLANT_G_C") haut, bas = math.max(haut, b), math.min(bas, b) if math.abs(b) >= 1 or b ~= b then trop = trop + 1 end end
+	voir("se penche vite : le fil traîne", bas < -0.1 and 1 or haut > 0.1 and 1 or 0, 1) voir("puis dépasse de l'autre côté", bas < -0.05 and haut > 0.05 and 1 or 0, 1) voir("jamais hors de sa place", trop, 0)
+	attendre(200) voir("le fil se calme", v("BALLANT_G_C"), 0, 0.02)
+	get_param_handle("S_ACC").v = 0.3 attendre(20) voir("poussée : le fil part en arrière", v("BALLANT_G_A") < -0.05 and 1 or 0, 1) get_param_handle("S_ACC").v = 0 attendre(300) voir("poussée finie : calmé", v("BALLANT_G_A"), 0, 0.02)
+end
 print(essais.." essais, "..fautes.." faute(s)") if fautes > 0 then os.exit(1) end

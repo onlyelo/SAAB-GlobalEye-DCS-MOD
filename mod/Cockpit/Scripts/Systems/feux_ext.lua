@@ -6,6 +6,7 @@ local FEUX = {
 	FEU_ECLAT = {204, periode = 1.3, eclats = {{0, 0.06}, {0.17, 0.23}}},
 	FEU_AILE = {1712},
 	FEU_DERIVE = {1713},
+	FEU_FORMATION = {200}, -- bouton rotatif : de éteint à plein éclat
 	PHARE_G = {208},
 	PHARE_D = {1708},
 	PHARE_NEZ = {1709},

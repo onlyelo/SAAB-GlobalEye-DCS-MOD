@@ -77,6 +77,7 @@ return function(folder, _, clavier, env, res, arriere)
 	end
 	ordre("T_SIEGE_HAUT", "Siège : monter", 'View Cockpit', "PageUp", {"LAlt"}, 1, 0)
 	ordre("T_SIEGE_BAS", "Siège : descendre", 'View Cockpit', "PageDown", {"LAlt"}, 1, 0)
+	ordre("T_CASQUE", "Casque : mettre / reposer (ou cliquer dessus)", 'Communications')
 	if not arriere then
 	ordre("T_DEMARRAGE_AUTO", "Démarrage automatique complet", 'Systems', "Home", {"LWin"})
 	ordre("T_ARRET_AUTO", "Arrêt automatique complet", 'Systems', "End", {"LWin"})

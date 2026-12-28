@@ -255,6 +255,7 @@ elif QUOI == 'cockpit':
     import pare_brise; eau = bpy.data.materials['GE_VERRE_POSTE'].copy(); eau.name = 'VERRE_PB_EAU'; garde += pare_brise.monter(C['Export'], eau)
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
     garde += cabine.equipage(RACINE, C['Export'], True) + cabine.equipage_arriere(RACINE, C['Export']) + cabine.joints(C['Export'])   # les pilotes : corps du joueur, voisin si sa place est occupee
+    import fils; garde += fils.poses(C['Export'])
     garde += boutons.irs(C['Export']) + boutons.toga(C['Export']) + boutons.fms(C['Export'])
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile
@@ -299,7 +300,7 @@ elif QUOI == 'cockpit':
     for o in ptr:
         x, y, z, *c = ZONES[o.name[4:]]; q = Matrix((c[3:6], c[6:9], c[9:12])).to_quaternion(); c = [k / 2 for k in c[:3]]   # le jeu prend l'echelle comme une demi-taille (mesure a la souris en jeu : boite deux fois trop grande sinon)
         o.matrix_world = Matrix.LocRotScale((x - OEIL[0], y - OEIL[1], z - OEIL[2]), q, c)
-    garde += tablettes.zones(C['Export'], OEIL) + boutons.zones(C['Export'], OEIL)
+    garde += tablettes.zones(C['Export'], OEIL) + boutons.zones(C['Export'], OEIL) + fils.zones(C['Export'], OEIL)
     print('ZONES', len(ptr))
     bpy.context.view_layer.update()
     garde = [p for o in garde for p in (eclater(o) if o.type == 'MESH' else [o])]

@@ -705,6 +705,7 @@ COMMANDES[device_commands["OP5_ALIM"]] = {nom = "OP5_ALIM", systeme = "OPERATEUR
 COMMANDES[device_commands["OP5_LUM_ECRAN"]] = {nom = "OP5_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
 COMMANDES[device_commands["OP5_CAMERA"]] = {nom = "OP5_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}
 COMMANDES[device_commands["OP5_LASER"]] = {nom = "OP5_LASER", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}
+COMMANDES[device_commands["FEU_FORMATION"]] = {nom = "FEU_FORMATION", systeme = "FEUX_EXT", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["VTH_LUM"]] = {nom = "VTH_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
 COMMANDES[device_commands["VTH_CTR"]] = {nom = "VTH_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["VTH_ST_LUM"]] = {nom = "VTH_ST_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.6}
@@ -720,3 +721,10 @@ COMMANDES[device_commands["CLAVIER_G_PREV"]] = {nom = "CLAVIER_G_PREV", systeme 
 COMMANDES[device_commands["CLAVIER_G_NEXT"]] = {nom = "CLAVIER_G_NEXT", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["CLAVIER_D_PREV"]] = {nom = "CLAVIER_D_PREV", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["CLAVIER_D_NEXT"]] = {nom = "CLAVIER_D_NEXT", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["CASQUE_G"]] = {nom = "CASQUE_G", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["CASQUE_D"]] = {nom = "CASQUE_D", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["CASQUE_OP1"]] = {nom = "CASQUE_OP1", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["CASQUE_OP2"]] = {nom = "CASQUE_OP2", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["CASQUE_OP3"]] = {nom = "CASQUE_OP3", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["CASQUE_OP4"]] = {nom = "CASQUE_OP4", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["CASQUE_OP5"]] = {nom = "CASQUE_OP5", systeme = "CABINE", typ = "BASCULE2", defaut = 0}

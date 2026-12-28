@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-703 commandes, 42 écrans, 239 voyants.
+711 commandes, 42 écrans, 239 voyants.
 
 ## AIR
 
@@ -72,6 +72,13 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 2023 | Fauteuil 3 (`PTR_FAUTEUIL_3`) | levier continu | 0 à 1 |  | 0 |
 | 2024 | Fauteuil 4 (`PTR_FAUTEUIL_4`) | levier continu | 0 à 1 |  | 0 |
 | 2025 | Fauteuil 5 (`PTR_FAUTEUIL_5`) | levier continu | 0 à 1 |  | 0 |
+| 7941 | Casque du pilote (mettre / reposer) (`PTR_CASQUE_G`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
+| 7942 | Casque du copilote (mettre / reposer) (`PTR_CASQUE_D`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
+| 7943 | Casque de l'opérateur 1 (mettre / reposer) (`PTR_CASQUE_OP1`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
+| 7944 | Casque de l'opérateur 2 (mettre / reposer) (`PTR_CASQUE_OP2`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
+| 7945 | Casque de l'opérateur 3 (mettre / reposer) (`PTR_CASQUE_OP3`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
+| 7946 | Casque de l'opérateur 4 (mettre / reposer) (`PTR_CASQUE_OP4`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
+| 7947 | Casque de l'opérateur 5 (mettre / reposer) (`PTR_CASQUE_OP5`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
 
 ## CARBURANT
 
@@ -363,6 +370,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1726 | Phare droite (`PTR_PHARE_D`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
 | 1749 | Phare roulage (`PTR_PHARE_ROULAGE`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
 | 1750 | Feu dérive (`PTR_FEU_DERIVE`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
+| 7950 | Feux de formation (`PTR_FEU_FORMATION`) | molette à butées | 0 à 1 |  | 0 |
 
 ## HYDRAULIQUE
 

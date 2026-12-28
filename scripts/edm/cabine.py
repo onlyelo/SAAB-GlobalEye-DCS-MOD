@@ -101,8 +101,9 @@ def pieds_des_mats():
 
 EQUIPAGE = os.path.join('blender', 'equipage', 'PILOTES_DCS.blend')
 # argument -> piece montree quand il vaut 1 : tete et casque pour un autre joueur, corps aussi pour le joueur lui-meme (Systems/corps.lua)
+import fils   # casques a mettre soi-meme et fil souple
 VISIBLE_POSTE = {'EQUIPAGE_G_TETE': 7905, 'EQUIPAGE_D_TETE': 7906, 'EQUIPAGE_G_CORPS': 7911, 'EQUIPAGE_D_CORPS': 7912, 'EQUIPAGE_G_CASQUE': 7913, 'EQUIPAGE_D_CASQUE': 7914}
-# postes arriere occupes : fichier de PILOTE-3D, argument du corps, argument de la tete et du casque, premier des 4 arguments de la tete
+# postes arriere occupes : fichier de PILOTE-3D, argument du corps, argument de la tete, premier des 4 arguments de la tete
 ARRIERE = {1: ('FEMME1_ARRIERE.blend', 7916, 7917, 1661), 2: ('FEMME2_ARRIERE.blend', 7918, 7919, 1665), 5: ('HOMME3_ARRIERE.blend', 7938, 7939, 1669)}
 FUMEE = 7940   # cigare de l'homme n° 3 : un tour de fumee de 0 a 1 (Systems/corps.lua)
 MOUVEMENTS_ARRIERE = ('tete_lacet', 'tete_tangage', 'tete_gauche_droite', 'tete_avant_arriere')
@@ -124,11 +125,10 @@ def equipage_arriere(racine, parent):
             for t in o.material_slots:
                 n = t.material.name.rsplit('.', 1)[0] if t.material.name[-4:-3] == '.' else t.material.name
                 if n in connues: t.material = bpy.data.materials[n]
-            visible(o, corps if o is L[0] else tete)
+            visible(o, corps if o is L[0] else tete if o is L[1] else fils.SUR_LA_TETE[f'A{poste}'])
         for t in L[3].animation_data.nla_tracks:   # l'exportateur lit le numero au debut du nom de l'action
             st = t.strips[0]; k = next(i for i, m in enumerate(MOUVEMENTS_ARRIERE) if m in st.action.name); st.action.name = st.name = t.name = f'{debut + k}_{MOUVEMENTS_ARRIERE[k]}'
-        visible(bpy.data.objects[f'CB_CASQUE_{poste}'], corps, False)   # le casque pose sur la console : elle le porte
-        tout += L
+        tout += L + fils.fil(racine, parent, f'A{poste}', L[2])
         if poste == 5:   # cendrier et cigares toujours la ; le cigare allume et sa fumee avec lui
             with bpy.data.libraries.load(f) as (a, b): b.objects = [n for n in a.objects if n.startswith(q) and n[len(q):] in ('CENDRIER', 'CIGARES', 'CIGARE_FUMANT', 'FUMEE', 'FUMEE_OS')]
             K = list(b.objects)
@@ -165,5 +165,6 @@ def equipage(racine, parent, poste=False):
             arg = VISIBLE_POSTE[o.name]; o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{o.name}')
             for f, v in ((100, False), (149, False), (150, True), (200, True)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
         L += list(OS)
+        for c in 'GD': L += fils.fil(racine, parent, c, bpy.data.objects[f'EQUIPAGE_{c}_CASQUE'])
     for o in L: o['equipage'] = 1
     print('EQUIPAGE', nom, [o.name for o in L], sum(len(p.vertices) - 2 for o in L if o.type == 'MESH' for p in o.data.polygons), 'triangles'); return L

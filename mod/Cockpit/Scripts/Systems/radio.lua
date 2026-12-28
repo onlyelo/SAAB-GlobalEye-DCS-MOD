@@ -167,6 +167,20 @@ local function allumer(i, oui)
 		if j.essais == 40 then dire(RADIOS[i].nom.." : marche/arrêt sans effet") end
 	end)
 end
+-- Casque (CDE_CASQUE_*, un par place) : posé, ce joueur n'entend ni les radios ni l'interphone, et ne parle pas. Le haut-parleur de cabine et les alarmes restent.
+local CASQUES, rappel = {[0] = "G", "D", "OP1", "OP2", "OP3", "OP4", "OP5"}, {place = nil, t = 0}
+local function casque()
+	local n = CASQUES[get_player_crew_index and get_player_crew_index() or 0]
+	return not n or P["CDE_CASQUE_"..n]:get() > 0.5
+end
+local function rappeler(dt, appuie) -- une fois en s'asseyant, puis quand on cherche à parler sans casque
+	local p = get_player_crew_index and get_player_crew_index() or 0
+	if p ~= rappel.place then rappel.place, rappel.attente = p, 4 end
+	rappel.t = rappel.t - dt
+	if rappel.attente then rappel.attente = rappel.attente - dt end
+	if casque() then if rappel.attente and rappel.attente <= 0 then rappel.attente = nil end return end
+	if rappel.attente and rappel.attente <= 0 or appuie and rappel.t <= 0 then rappel.attente, rappel.t = nil, 10 print_message_to_user("Casque posé : clique dessus pour entendre la radio et parler.", 8) end
+end
 -- Le menu radio du jeu peut régler la radio tout seul (communications simplifiées) : on reprend alors sa fréquence.
 local function relire(i)
 	local j = jeu[i]
@@ -195,6 +209,7 @@ local function radios_du_jeu(invite)
 			essayer("fréquence "..RADIOS[i].nom, function() appareil(i):set_frequency(f * 1000) end)
 		end
 		local vol = P["ECOUTE_"..c.."_COM"..i]:get() > 0.5 and P["RADIO"..i.."_VOLUME"]:get() or 0
+		if not casque() then vol = 0 end
 		if not j.volume or math.abs(vol - j.volume) > 0.004 then
 			j.volume = vol
 			essayer("volume "..RADIOS[i].nom, function() appareil(i):set_volume(vol) end)
@@ -214,6 +229,8 @@ local function alternat(dt)
 	local c = cote_joueur()
 	local oui = P["CDE_VOLANT_"..c.."_ALTERNAT"]:get() > 0.5
 	if P["MB_EQUIPAGE"]:get() < 0.5 then oui = oui or P["CDE_VOLANT_"..(c == "G" and "D" or "G").."_ALTERNAT"]:get() > 0.5 end -- seul à bord : les deux volants parlent
+	rappeler(dt, oui and not jeu.appuye)
+	oui = oui and casque()
 	local k = P["EMIS_"..c.."_COM"]:get()
 	if parole then
 		parole.duree = parole.duree + dt
@@ -249,6 +266,7 @@ local function pour_srs(parle)
 		if e ~= 7 then choix = P["EMIS_"..c.."_COM"]:get() if choix < 1 then choix = -1 end end -- 7 : cabine
 		ptt = (parle > 0 or e == 7 and jeu.appuye) and 1 or 0
 	end
+	if not casque() then choix, ptt, v0, v = -1, 0, 0, {0, 0} end
 	publier("MB_SRS_CHOIX", choix) publier("MB_SRS_PTT", ptt) publier("MB_SRS_V0", v0) publier("MB_SRS_V1", v[1]) publier("MB_SRS_V2", v[2])
 	publier("MB_SRS_PRET", 1)
 end

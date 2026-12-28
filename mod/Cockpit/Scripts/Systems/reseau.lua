@@ -19,7 +19,7 @@ local V = RESEAU.voie == "direct" and {debit = 60000, total = 240000, taille = 1
 local SILENCE = 8 -- secondes sans rien recevoir : liaison perdue
 local invite = get_param_handle("INVITE")
 local equipage = get_param_handle("MB_EQUIPAGE") -- 1 : au moins un autre joueur relié (Systems/radio.lua)
-local voisin = {[0] = get_param_handle("MB_PILOTE_G"), [1] = get_param_handle("MB_PILOTE_D"), [2] = get_param_handle("MB_PILOTE_A1"), [3] = get_param_handle("MB_PILOTE_A2"), [6] = get_param_handle("MB_PILOTE_A5")} -- 1 : un autre joueur est assis à cette place (avant, ou postes arrière 1, 2 et 5), son personnage se montre
+local voisin = {[0] = get_param_handle("MB_PILOTE_G"), [1] = get_param_handle("MB_PILOTE_D"), [2] = get_param_handle("MB_PILOTE_A1"), [3] = get_param_handle("MB_PILOTE_A2"), [4] = get_param_handle("MB_PILOTE_A3"), [5] = get_param_handle("MB_PILOTE_A4"), [6] = get_param_handle("MB_PILOTE_A5")} -- 1 : un autre joueur est assis à cette place (avant, ou postes arrière 1, 2 et 5), son personnage se montre
 -- tête de chacun (Systems/corps.lua) : MB_REGARD_* celle du joueur de ce PC, TETE_<place>_* celle de tous, partagée
 local REGARD, TETES, tete_vue = {}, {}, {}
 for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do

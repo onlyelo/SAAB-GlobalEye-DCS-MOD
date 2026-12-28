@@ -184,6 +184,7 @@ page('Parler, alerter, chronométrer',
 		['OXYGEN', 'NORMAL, 100 %, EMER : affiché en bas de l’écran'],
 		['ÉCLAIR et les trois BRT', 'Inscriptions des boutons, et éclat de chaque écran'],
 	], [38, 62]), E('op_inter', 'Le boîtier INTERCOM.')], 5),
+	p('**Le casque** : clique dessus pour le mettre, sur son crochet pour le reposer. Sans lui, tu n’entends pas les radios et tu ne peux pas parler ; avec lui, les bruits de l’avion baissent.'),
 	n('L’interphone et les écoutes des postes sont **affichés**, ils ne changent pas le son de DCS. Pour parler vraiment, utilise la voix de DCS, SRS ou Discord.'),
 	h('Ce qui fait couper un poste'),
 	t(['Cause', 'Remède, à l’avant'], [

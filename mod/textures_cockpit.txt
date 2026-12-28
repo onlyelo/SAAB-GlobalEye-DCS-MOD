@@ -80,6 +80,9 @@ gefr_GE_CHROME_roughmet
 gefr_GE_CONDUIT_col
 gefr_GE_CONDUIT_nrm
 gefr_GE_CONDUIT_roughmet
+gefr_GE_CONE_col
+gefr_GE_CONE_nrm
+gefr_GE_CONE_roughmet
 gefr_GE_DETECTEURS_col
 gefr_GE_DETECTEURS_nrm
 gefr_GE_DETECTEURS_roughmet
@@ -95,10 +98,16 @@ gefr_GE_FEU_ROUGE_roughmet
 gefr_GE_FEU_VERT_col
 gefr_GE_FEU_VERT_nrm
 gefr_GE_FEU_VERT_roughmet
+gefr_GE_FLEXIBLE_col
+gefr_GE_FLEXIBLE_nrm
+gefr_GE_FLEXIBLE_roughmet
 gefr_GE_FORMATION_col
 gefr_GE_FORMATION_emi
 gefr_GE_FORMATION_nrm
 gefr_GE_FORMATION_roughmet
+gefr_GE_JANTE_col
+gefr_GE_JANTE_nrm
+gefr_GE_JANTE_roughmet
 gefr_GE_LUEUR_VERTE_col
 gefr_GE_METAL_BRUT_col
 gefr_GE_METAL_BRUT_nrm
@@ -124,6 +133,9 @@ gefr_GE_REFLECTEUR_roughmet
 gefr_GE_TITANE_col
 gefr_GE_TITANE_nrm
 gefr_GE_TITANE_roughmet
+gefr_GE_TRAIN_col
+gefr_GE_TRAIN_nrm
+gefr_GE_TRAIN_roughmet
 gefr_GE_TUYERE_col
 gefr_GE_TUYERE_nrm
 gefr_GE_TUYERE_roughmet

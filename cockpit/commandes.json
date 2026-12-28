@@ -11642,6 +11642,21 @@
    "zone": "OP5"
   },
   {
+   "nom": "FEU_FORMATION",
+   "objet": "CK_FEU_FORMATION",
+   "connecteur": "PTR_FEU_FORMATION",
+   "typ": "AXE",
+   "systeme": "FEUX_EXT",
+   "arg": 7950,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Feux de formation",
+   "zone": "PLANCHE_D"
+  },
+  {
    "nom": "VTH_LUM",
    "objet": "CK_VTH_LUM",
    "connecteur": "PTR_VTH_LUM",
@@ -11873,6 +11888,132 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit : point suivant",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "CASQUE_G",
+   "objet": "CASQUE_G",
+   "connecteur": "PTR_CASQUE_G",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 7941,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "POSÉ",
+    "PORTÉ"
+   ],
+   "titre": "Casque du pilote (mettre / reposer)",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "CASQUE_D",
+   "objet": "CASQUE_D",
+   "connecteur": "PTR_CASQUE_D",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 7942,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "POSÉ",
+    "PORTÉ"
+   ],
+   "titre": "Casque du copilote (mettre / reposer)",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "CASQUE_OP1",
+   "objet": "CB_CASQUE_1",
+   "connecteur": "PTR_CASQUE_OP1",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 7943,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "POSÉ",
+    "PORTÉ"
+   ],
+   "titre": "Casque de l'opérateur 1 (mettre / reposer)",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "CASQUE_OP2",
+   "objet": "CB_CASQUE_2",
+   "connecteur": "PTR_CASQUE_OP2",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 7944,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "POSÉ",
+    "PORTÉ"
+   ],
+   "titre": "Casque de l'opérateur 2 (mettre / reposer)",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "CASQUE_OP3",
+   "objet": "CB_CASQUE_3",
+   "connecteur": "PTR_CASQUE_OP3",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 7945,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "POSÉ",
+    "PORTÉ"
+   ],
+   "titre": "Casque de l'opérateur 3 (mettre / reposer)",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "CASQUE_OP4",
+   "objet": "CB_CASQUE_4",
+   "connecteur": "PTR_CASQUE_OP4",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 7946,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "POSÉ",
+    "PORTÉ"
+   ],
+   "titre": "Casque de l'opérateur 4 (mettre / reposer)",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "CASQUE_OP5",
+   "objet": "CB_CASQUE_5",
+   "connecteur": "PTR_CASQUE_OP5",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 7947,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "POSÉ",
+    "PORTÉ"
+   ],
+   "titre": "Casque de l'opérateur 5 (mettre / reposer)",
    "zone": "PLANCHE_G"
   }
  ],
