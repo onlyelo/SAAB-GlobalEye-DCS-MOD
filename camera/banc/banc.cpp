@@ -39,10 +39,22 @@ static int l_image(lua_State *l) { // fait ce que fait le jeu à chaque image : 
 	auto nb = LUA(void, pushnumber, lua_State *, double);
 	if (t == o) { nb(l, 0); return 1; } // non branchée : sans avion, les réponses d'origine ne marchent pas
 	int genre = ((int (*)(void *))t[e])(toile);
-	const float *k = (const float *)((const char *)((const void *(*)(void *))t[c])(toile) + 560); // place relevée ici, au banc seulement
+	const char *cam = (const char *)((const void *(*)(void *))t[c])(toile);
+	const float *k = (const float *)(cam + 560); // place relevée ici, au banc seulement
+	const float *o0 = de<const float *(*)(const void *)>(GetModuleHandleA("Visualizer.dll"), "?GetOrigin@smCamera_Implement@@UEBAAEBVVec3f@osg@@XZ")(cam - 1520); // le jeu range la place par rapport à elle
 	nb(l, genre);
-	for (int i : {0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 32, 33, 34, 35, 36}) nb(l, k[i]); // avant, haut, droite, position, champs, format, bornes
+	for (int i : {0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 32, 33, 34, 35, 36}) nb(l, i >= 12 && i <= 14 ? double(k[i]) + o0[i - 12] : k[i]); // avant, haut, droite, position, champs, format, bornes
 	return 18;
+}
+static int l_point(lua_State *l) { // point du monde donné au jeu
+	void **t = *(void ***)toile, **o = table_jeu;
+	void *f = (void *)GetProcAddress(poste, "?get_camera_point@ccIndicator@cockpit@@UEAA?AVVec3d@osg@@XZ"); int c = 0;
+	while (o[c] != f) c++;
+	if (t == o) return 0;
+	double r[4] = {0, 0, 0, 12345}; void *rendu = ((void *(*)(void *, double *))t[c])(toile, r);
+	if (rendu != r || r[3] != 12345) return 0;
+	for (int i = 0; i < 3; i++) LUA(void, pushnumber, lua_State *, double)(l, r[i]);
+	return 3;
 }
 static int l_memoire(lua_State *l) { PROCESS_MEMORY_COUNTERS_EX m; GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS *)&m, sizeof m); LUA(void, pushnumber, lua_State *, double)(l, double(m.PrivateUsage) / 1024); return 1; }
 static int l_attendre(lua_State *l) { Sleep((DWORD)LUA(double, tonumber, lua_State *, int)(l, 1)); return 0; }
@@ -57,7 +69,7 @@ int main(int n, char **a) {
 	if (!poste || !lua) { printf("DLL du jeu non chargées\n"); return 2; }
 	lua_State *l = de<lua_State *(*)()>(lua, "luaL_newstate")();
 	de<void (*)(lua_State *)>(lua, "luaL_openlibs")(l);
-	const struct { const char *nom; int (*f)(lua_State *); } F[] = {{"b_toile", l_toile}, {"b_choisir", l_choisir}, {"b_detruire", l_detruire}, {"b_branchee", l_branchee}, {"b_image", l_image}, {"b_memoire", l_memoire}, {"b_attendre", l_attendre}};
+	const struct { const char *nom; int (*f)(lua_State *); } F[] = {{"b_toile", l_toile}, {"b_choisir", l_choisir}, {"b_detruire", l_detruire}, {"b_branchee", l_branchee}, {"b_image", l_image}, {"b_point", l_point}, {"b_memoire", l_memoire}, {"b_attendre", l_attendre}};
 	for (auto &x : F) { LUA(void, pushcclosure, lua_State *, int (*)(lua_State *), int)(l, x.f, 0); LUA(void, setfield, lua_State *, int, const char *)(l, -10002, x.nom); }
 	int r = de<int (*)(lua_State *, const char *)>(lua, "luaL_loadfile")(l, a[2]);
 	if (!r) r = LUA(int, pcall, lua_State *, int, int, int)(l, 0, 0, 0);

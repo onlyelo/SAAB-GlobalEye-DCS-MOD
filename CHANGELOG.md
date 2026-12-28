@@ -5,10 +5,10 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 ## 0.3.1 (28/12/2026, essai privé)
 - Équipage complet : un personnage à chacun des cinq postes arrière, mains à plat sur la souris.
 - Prénoms de l'équipage : post-it aux postes arrière, plaques gravées devant.
-- Boule optronique refaite, et reculée à sa vraie place ; caméra du nez replacée elle aussi. Les images partent de ces deux endroits.
+- Boule optronique refaite, et reculée à sa vraie place ; caméra du nez replacée elle aussi. Les images partent vraiment de ces deux endroits : le jeu filmait depuis l'œil du pilote, d'où la cabine dans la VTH.
 - Toutes les images de la boule et de la VTH viennent de la vraie caméra, y compris LOW LIGHT et la petite image. L'ancienne image ne revient qu'en cas de panne.
 - Molettes CAM BRT et CAM CONT à chaque pupitre arrière : lumière et contraste de la caméra. Chaque voie garde son réglage.
-- Touche et action TV PICTURE TYPE : fige le genre d'image de la caméra de jour. *À l'essai.*
+- Caméra de jour : toujours l'image normale en couleurs. Elle ne change plus toute seule de type toutes les 8 secondes.
 - Missions d'essai : 120 leurres et 120 paillettes à bord.
 
 ## 0.3.0 (28/12/2026, essai privé)

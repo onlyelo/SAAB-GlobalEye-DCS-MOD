@@ -1,7 +1,7 @@
 // GlobalEyeCamera.dll : vraies images du monde (TV, infrarouge du jeu) dans deux toiles du poste : la boule sous l'avion, mobile, et la caméra avant de la VTH, fixe.
 // Les deux sont séparées (struct Canal) : chacune sa toile, ses caméras, ses réglages et ses pannes.
-// Une toile est un ccIndicator vide (Ecrans/TOILE_CAMERA, TOILE_AVANT). On lui donne une copie de sa table de fonctions où deux réponses sont les nôtres :
-// « où est ta caméra ? » et « quel genre d'écran es-tu ? ». Le jeu fait tout le dessin. À l'arrêt, sa table d'origine est remise.
+// Une toile est un ccIndicator vide (Ecrans/TOILE_CAMERA, TOILE_AVANT). On lui donne une copie de sa table de fonctions où trois réponses sont les nôtres :
+// « quelle est ta caméra ? » (direction et champ), « depuis quel point du monde ? » et « quel genre d'écran es-tu ? ». Le jeu fait tout le dessin. À l'arrêt, sa table d'origine est remise.
 // Le code et les fichiers du jeu ne sont jamais modifiés. Au moindre doute : état « indisponible », et rien n'est branché.
 // Méthode décrite par l'auteur du SYNTAX Typhoon, avec son accord ; code écrit pour ce mod. Voir docs/CAMERA_NATIVE.md.
 #include "jeu.h"
@@ -33,7 +33,7 @@ static bool chercher_lua() {
 // ---- état
 enum Etat { COUPEE, INDISPONIBLE, PRETE, ACTIVE };
 static const char *const NOMS[] = {"coupee", "indisponible", "prete", "active"};
-struct Reglages { int mfd, autre, fixe, palier, tv, ir, ir_noir; double format, proche, loin, essai_s; char version[48], retirer[64]; };
+struct Reglages { int mfd, autre, fixe, palier, tv, ir, ir_noir; double format, proche, loin, essai_s, avance; char version[48], retirer[64]; };
 struct Visee { double t, q, pos[3], vit[3], dir[3], rot[3], haut[3], boule[3], oeil[3]; bool valide; };
 static const int CAMERAS = 3, TAILLE = 65536, CASES = 128;
 
@@ -71,6 +71,8 @@ struct Canal {
 	Visee V;                                // sous verrou, comme les cinq suivants
 	double champ_voulu = 24, champ_vu = 24, champ_q = 0;
 	int tour = 0;
+	double point[3];                        // place de la caméra dans le monde, redonnée au jeu par notre_point
+	double poste_p[3], pas_p[3], poste_q = -1; int images = 0, calculs = 0; // place du poste à l'image d'avant, chemin fait par image (lissé)
 	double image_q = -1;
 	volatile LONG ecran = 0, demandes = 0, pannes = 0;
 	void *volatile contexte = nullptr;
@@ -86,7 +88,7 @@ struct Canal {
 	bool verifier_(); bool verifier();
 	void *chercher_toile(bool noter_liste);
 	bool creer_cameras();
-	bool lire_poste(Pose *q);
+	bool lire_poste(Pose *q); void rattraper(double *p, double q, const double *calcule);
 	const void *image(); const void *image_sure();
 	void nom_temoin(char *f, size_t n); void poser_temoin(); void oter_temoin();
 	bool brancher(void *o); void debrancher(); void arreter(const char *pourquoi);
@@ -151,8 +153,9 @@ bool Canal::verifier_() {
 	while (N.cases < CASES && lisible(N.table_affichage + N.cases, 8) && lisible(N.table_affichage[N.cases], 8, true)) N.cases++;
 	N.case_camera = seule_case(N, N.camera_base);
 	N.case_ecran = seule_case(N, N.ecran_base);
-	if (N.cases >= CASES || N.case_camera < 0 || N.case_ecran < 0) return dire(INDISPONIBLE, "table d'affichage inattendue (%d cases)", N.cases);
-	noter("jeu %s : %d fonctions trouvées, table de %d cases (caméra %d, écran %d)", v, n, N.cases, N.case_camera, N.case_ecran);
+	N.case_point = seule_case(N, N.point_base);
+	if (N.cases >= CASES || N.case_camera < 0 || N.case_ecran < 0 || N.case_point < 0) return dire(INDISPONIBLE, "table d'affichage inattendue (%d cases)", N.cases);
+	noter("jeu %s : %d fonctions trouvées, table de %d cases (caméra %d, écran %d, point %d)", v, n, N.cases, N.case_camera, N.case_ecran, N.case_point);
 	J = N; strcpy_s(verifiee, v);
 	return true;
 }
@@ -243,6 +246,21 @@ bool Canal::lire_poste(Pose *q) { // place et sens du poste dans le monde, donn�
 	__try { J.poste(c, q); } __except (EXCEPTION_EXECUTE_HANDLER) { contexte = nullptr; return false; }
 	return sain(q->p, 3, 1e8) && sain(q->x, 3, 1.01) && fabs(norme(q->x) - 1) <= 0.01;
 }
+// Le jeu demande la caméra avant d'avoir fait avancer le poste pour cette image : la place lue a une image de retard (3 m à 220 m/s, donc dans la cabine ou le radôme).
+// On ajoute le chemin fait d'une image à l'autre, R.avance fois. À l'arrêt et en pause : rien.
+void Canal::rattraper(double *p, double q, const double *calcule) {
+	double d[3]; for (int i = 0; i < 3; i++) d[i] = p[i] - poste_p[i];
+	calculs++;
+	if (poste_q < 0 || norme(d) > 40) { memset(pas_p, 0, sizeof pas_p); memcpy(poste_p, p, sizeof poste_p); poste_q = q; images = calculs = 0; }
+	else if (norme(d) > 1e-3) {
+		bool premier = norme(pas_p) == 0;
+		for (int i = 0; i < 3; i++) pas_p[i] += (premier ? 1 : 0.3) * (d[i] - pas_p[i]);
+		if (++images == 300) noter("retard rattrapé : %.2f m par image, %.1f ms, %.1f calculs par image, %.2f m devant la place calculée, avance %.2f", norme(pas_p), (q - poste_q) * 1000, calculs / 300.0,
+			norme(V.vit) > 1 ? ((p[0] - calcule[0]) * V.vit[0] + (p[1] - calcule[1]) * V.vit[1] + (p[2] - calcule[2]) * V.vit[2]) / norme(V.vit) : 0, R.avance);
+		memcpy(poste_p, p, sizeof poste_p); poste_q = q;
+	} else if (q - poste_q > 0.15) memset(pas_p, 0, sizeof pas_p);
+	for (int i = 0; i < 3; i++) p[i] += pas_p[i] * R.avance;
+}
 const void *Canal::image() { // sous verrou ; rend la caméra à jour, ou nullptr
 	double q = secondes();
 	if (!V.valide) return nullptr;
@@ -254,10 +272,11 @@ const void *Canal::image() { // sous verrou ; rend la caméra à jour, ou nullpt
 	for (int i = 0; i < 3; i++) { p[i] = V.pos[i] + V.vit[i] * t; d[i] = V.dir[i] + V.rot[i] * t; }
 	if (origine && lire_poste(&k)) {
 		double e[3]; for (int i = 0; i < 3; i++) { if (origine == 2) k.p[i] -= V.oeil[i]; e[i] = k.p[i] - p[i]; }
-		if (norme(e) < 30) memcpy(p, k.p, sizeof p);
+		if (norme(e) < 30) { rattraper(k.p, q, p); memcpy(p, k.p, sizeof p); }
 		// caméra fixe : le nez de l'avion à cette image même, sans retard, s'il ressemble bien au nôtre
 		if (R.fixe && fabs(norme(k.y) - 1) < 0.01 && k.x[0] * d[0] + k.x[1] * d[1] + k.x[2] * d[2] > 0.98 && k.y[0] * h[0] + k.y[1] * h[1] + k.y[2] * h[2] > 0.98) { memcpy(d, k.x, sizeof d); memcpy(h, k.y, sizeof h); }
 	}
+	if (calculs == 60) noter("caméra posée à %.1f %.1f %.1f de l'avion", V.boule[0], V.boule[1], V.boule[2]);
 	double n = norme(d), droite[3], haut[3];
 	if (!(n > 0.1)) return nullptr;
 	for (double &x : d) x /= n;
@@ -268,9 +287,11 @@ const void *Canal::image() { // sous verrou ; rend la caméra à jour, ou nullpt
 	croix(droite, d, haut);
 	for (int i = 0; i < 3; i++) { m.x[i] = d[i]; m.y[i] = haut[i]; m.z[i] = droite[i]; m.p[i] = p[i] + V.boule[i]; }
 	if (!sain(m.p, 3, 1e8)) return nullptr;
+	memcpy(point, m.p, sizeof point);
 	champ_vu *= pow(champ_voulu / champ_vu, 1 - exp(-(champ_q ? q - champ_q : 1) / 0.05));
 	champ_q = image_q = q;
 	tour = (tour + 1) % CAMERAS; // l'image d'avant garde sa caméra intacte
+	J.origine(cameras[tour], m.p); // le jeu range la place en nombres courts : près de son origine, elle reste au millimètre
 	J.placer(cameras[tour], &m); J.angle(cameras[tour], (float)(champ_vu / 2)); J.format(cameras[tour], (float)R.format); J.bornes(cameras[tour], (float)R.proche, (float)R.loin);
 	return J.camera(cameras[tour]);
 }
@@ -281,7 +302,7 @@ const void *Canal::image_sure() {
 	ReleaseSRWLockExclusive(&verrou);
 	return c;
 }
-// Nos deux réponses, appelées par le jeu. En cas de doute, c'est la fonction d'origine qui répond.
+// Nos trois réponses, appelées par le jeu. En cas de doute, c'est la fonction d'origine qui répond.
 static Canal *canal_de(void *soi) { for (Canal &c : CANAUX) if (soi == c.toile) return &c; return nullptr; }
 static const void *notre_camera(void *soi) {
 	Canal *c = canal_de(soi);
@@ -293,6 +314,12 @@ static int notre_ecran(void *soi) {
 	LONG e = c ? c->ecran : 0;
 	if (c && !c->pannes && e > 0) return e;
 	return ((int (*)(void *))J.ecran_base)(soi);
+}
+
+static double *notre_point(void *soi, double *rendu) { // un point du monde, rendu à l'adresse donnée par le jeu
+	Canal *c = canal_de(soi);
+	if (c && !c->pannes && c->image_sure()) { memcpy(rendu, c->point, sizeof c->point); return rendu; }
+	return ((double *(*)(void *, double *))J.point_base)(soi, rendu);
 }
 
 // Témoin : un fichier posé juste avant chaque branchement ou nouveau genre d'écran, ôté après 5 s d'image. Resté là, c'est que le jeu s'est arrêté net à ce moment :
@@ -314,6 +341,7 @@ bool Canal::brancher(void *o) {
 		memcpy(copie, J.table_affichage - 1, (J.cases + 1) * 8);
 		copie[1 + J.case_camera] = (void *)notre_camera;
 		copie[1 + J.case_ecran] = (void *)notre_ecran;
+		copie[1 + J.case_point] = (void *)notre_point;
 		poser_temoin();
 		toile = o;
 		InterlockedExchangePointer((void *volatile *)o, copie + 1);
@@ -410,7 +438,7 @@ bool Canal::demarrer(lua_State *l) {
 		texte(l, 1, "journal", journal, sizeof journal); texte(l, 1, "version", R.version, sizeof R.version); texte(l, 1, "retirer", R.retirer, sizeof R.retirer);
 		R.mfd = (int)nombre(l, 1, "mfd", -1); R.palier = (int)nombre(l, 1, "palier", 0); R.autre = (int)nombre(l, 1, "autre", -1); R.fixe = (int)nombre(l, 1, "fixe", 0);
 		R.tv = (int)nombre(l, 1, "ecran_tv", 0); R.ir = 0; R.ir_noir = (int)nombre(l, 1, "ecran_ir_noir", 0);
-		R.format = nombre(l, 1, "format", 4.0 / 3); R.proche = nombre(l, 1, "proche", 1); R.loin = nombre(l, 1, "loin", 150000); R.essai_s = nombre(l, 1, "essai_s", 8);
+		R.format = nombre(l, 1, "format", 4.0 / 3); R.proche = nombre(l, 1, "proche", 1); R.loin = nombre(l, 1, "loin", 150000); R.essai_s = nombre(l, 1, "essai_s", 8); R.avance = nombre(l, 1, "avance", 0); if (!(R.avance >= 0 && R.avance <= 4)) R.avance = 0; poste_q = -1;
 		voie_voulue = R.palier >= 4 && nombre(l, 1, "voie", 0) == 1; essai = 0; votes[0] = votes[1] = votes[2] = 0; origine = 0; recherche_q = off_q = active_q = 0; attente_q = secondes(); demandes = demandes_vues = demandes_essai = pannes = 0;
 		etat = COUPEE; raison[0] = 0;
 		char f[MAX_PATH + 32]; nom_temoin(f, sizeof f);
@@ -469,6 +497,12 @@ static int l_champ(lua_State *l) {
 	if (c > 0 && c < 1000 && k.prendre(1)) { k.champ_voulu = c < 0.2 ? 0.2 : c > 60 ? 60 : c; ReleaseSRWLockExclusive(&k.verrou); }
 	return 0;
 }
+static int l_proche(lua_State *l) { // rien n'est dessiné plus près, en mètres
+	double p = L.type(l, 1) == 3 ? L.tonumber(l, 1) : 0;
+	Canal &k = canal(l);
+	if (p >= 0.05 && p <= 100 && k.prendre(1)) { k.R.proche = p; ReleaseSRWLockExclusive(&k.verrou); }
+	return 0;
+}
 static int l_voie(lua_State *l) { // 0 TV, 1 blanc chaud, 2 noir chaud ; faux si refusée
 	int v = L.type(l, 1) == 3 ? (int)L.tonumber(l, 1) : -1;
 	Canal &c = canal(l);
@@ -491,7 +525,7 @@ extern "C" __declspec(dllexport) int luaopen_GlobalEyeCamera(lua_State *l) {
 		for (int i = 0; i < 2; i++) if (char *b = strrchr(interrupteur, '\\')) *b = 0;
 		strcat_s(interrupteur, "\\camera_native.off");
 	}
-	static const struct { const char *nom; int (*f)(lua_State *); } F[] = {{"demarrer", l_demarrer}, {"arreter", l_arreter}, {"viser", l_viser}, {"champ", l_champ}, {"voie", l_voie}, {"genre", l_genre}, {"pas", l_pas}, {"etat", l_etat}};
+	static const struct { const char *nom; int (*f)(lua_State *); } F[] = {{"demarrer", l_demarrer}, {"arreter", l_arreter}, {"viser", l_viser}, {"champ", l_champ}, {"proche", l_proche}, {"voie", l_voie}, {"genre", l_genre}, {"pas", l_pas}, {"etat", l_etat}};
 	L.createtable(l, 0, 10); // la boule ; dans « avant », les mêmes fonctions pour la caméra de la VTH
 	for (int k = 0; k < 2; k++) {
 		if (k) L.createtable(l, 0, 8);

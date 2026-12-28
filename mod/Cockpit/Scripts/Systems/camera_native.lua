@@ -29,6 +29,10 @@ local function monde(a, d, h, c, q, r)
 	a, h = a * cos(q) - h * sin(q), h * cos(q) + a * sin(q)
 	return a * cos(c) - d * sin(c), h, a * sin(c) + d * cos(c)
 end
+local function au_sol()
+	local bon, w = pcall(function() return capteurs.getWOW_NoseLandingGear() + capteurs.getWOW_LeftMainLandingGear() + capteurs.getWOW_RightMainLandingGear() end)
+	return bon and w > 0
+end
 local function camera(choisir)
 local M, D, essai = {}, nil, 0
 -- autre : toile de l'autre caméra, ou rien ; plus (facultatif) : réglages propres à celle-ci (fixe, voie, proche)
@@ -37,11 +41,12 @@ function M.demarrer(numero_mfd, autre, plus)
 	if not bon then pourquoi, sans = tostring(oui), "indisponible" return false end
 	if not oui then sans = e return false end
 	D = choisir(TOUT)
+	if pcall(dofile, LockOn_Options.script_path.."reglages_camera_native.lua") then R = CAMERA_NATIVE end
 	plus = plus or {}
 	local _, lfs_ = pcall(require, "lfs")
 	local racine = type(lfs_) == "table" and lfs_.writedir and lfs_.writedir() or lfs and lfs.writedir and lfs.writedir()
 	local fait, marche = pcall(D.demarrer, {mfd = numero_mfd, autre = autre or -1, fixe = plus.fixe or 0, voie = plus.voie or 0, palier = R.palier, version = R.version, ecran_tv = R.ecran_tv, ecran_ir_noir = R.ecran_ir_noir,
-		format = R.format, proche = plus.proche or R.proche, loin = R.loin, essai_s = R.essai_s, retirer = R.retirer, journal = racine and racine.."Logs\\GlobalEyeCamera.log" or ""})
+		format = R.format, proche = plus.proche or R.proche, loin = R.loin, avance = R.avance, essai_s = R.essai_s, retirer = R.retirer, journal = racine and racine.."Logs\\GlobalEyeCamera.log" or ""})
 	return fait and marche == true
 end
 function M.arreter() if D then pcall(D.arreter) end end
@@ -60,6 +65,7 @@ function M.viser(azimut, site, roulis, lieu) -- roulis : degrés, positif vers l
 	local b, o = lieu or R.boule, R.oeil
 	local bx, by, bz = monde(b[1], b[3], b[2], c, q, r)
 	local ox, oy, oz = monde(o[1], o[3], o[2], c, q, r)
+	if not lieu and D.proche then D.proche(au_sol() and R.proche_sol or R.proche) end
 	D.viser(get_absolute_model_time(), x, y, z, dx, dy, dz, hx, hy, hz, bx, by, bz, ox, oy, oz)
 end
 function M.champ(degres) if D then D.champ(degres) end end

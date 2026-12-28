@@ -7,14 +7,14 @@
 
 Chacune a ses réglages, ses pannes et son miroir de secours. Revenir à l'ancienne image : `native = false` dans `camera_boule.lua` (boule) ou `camera_avant.lua` (VTH). Rien de l'ancienne méthode n'a été retiré.
 
-Le jeu dessine lui-même le monde vu par la boule dans une toile du poste (`Ecrans/TOILE_CAMERA`, image `mfd2`). **Jamais vue en jeu à ce jour.** Quand elle manque, l'image vient du miroir, comme avant.
+Le jeu dessine lui-même le monde vu par la boule dans une toile du poste (`Ecrans/TOILE_CAMERA`, image `mfd2`). Vue en jeu le 28/12/2026, au sol et à 220 m/s, comme celle de la VTH. Quand elle manque, l'image vient du miroir, comme avant.
 
 **Crédit** : méthode de l'auteur du SYNTAX Typhoon, reprise avec son accord. Le code est écrit pour ce mod : aucun fichier, aucune ligne et aucun binaire du SYNTAX.
 
 ## Comment ça marche
-1. `bin/GlobalEyeCamera.dll` (sources : `camera/src/`) retrouve dans le jeu déjà chargé 17 fonctions que ses DLL publient, et vérifie la version, chaque adresse et la table des affichages.
+1. `bin/GlobalEyeCamera.dll` (sources : `camera/src/`) retrouve dans le jeu déjà chargé 19 fonctions que ses DLL publient, et vérifie la version, chaque adresse et la table des affichages.
 2. Elle crée trois caméras du jeu (`smCamera_Implement`, publiée par `Visualizer.dll`) et relit position et champ pour s'assurer qu'elles obéissent.
-3. Elle donne à la toile une copie de sa table de fonctions, avec deux réponses à nous : où est la caméra, et quel genre d'écran c'est. À l'arrêt, la table d'origine est remise. Aucun fichier ni code du jeu n'est modifié.
+3. Elle donne à la toile une copie de sa table de fonctions, avec trois réponses à nous : la caméra (direction et champ), le point du monde d'où elle filme (`get_camera_point`), et le genre d'écran. À l'arrêt, la table d'origine est remise. Aucun fichier ni code du jeu n'est modifié.
 4. `Systems/camera_native.lua` passe la visée dans les axes du monde ; la DLL la lisse à chaque image et part de la place du poste donnée par le jeu.
 
 Différence avec la méthode d'origine : la nacelle Litening n'est pas créée. Essayée au banc, elle ne fait que remplir la même caméra, avec des champs fixes ; la caméra seule donne le zoom continu (0,2 à 60 degrés) et le roulis.
@@ -30,16 +30,18 @@ Différence avec la méthode d'origine : la nacelle Litening n'est pas créée. 
 
 L'infrarouge ne demande pas de connaître la valeur « TV » : la VTH démarre directement dessus.
 
-**Ce qui manque** : la valeur « TV » du genre d'écran n'est publiée nulle part. Avec `ecran_tv = 0`, la page EO TURRET en DAY TV montre les genres 1 à 6, 8 secondes chacun, avec leur numéro en haut à droite. Noter celui qui donne une image normale, l'écrire dans `ecran_tv`. « Chaud en noir » reste refusé tant que `ecran_ir_noir` vaut 0.
+**Genre « TV »** : 1, trouvé en jeu le 28/12/2026 (image normale en couleurs ; 3 est noir, 4 montre un quadrillage de carte). Avec `ecran_tv = 0`, la page EO TURRET en DAY TV montre les genres 1 à 6, 8 secondes chacun : utile seulement si une mise à jour du jeu change ce numéro. « Chaud en noir » reste refusé tant que `ecran_ir_noir` vaut 0.
 
-En jeu : touche Alt droite + N ou action `TV PICTURE TYPE` du menu ACTIONS. Le premier appui garde le genre affiché, les suivants passent au numéro d'après (`TUR_GENRE`, partagé ; 0 = chacun son tour).
+Seulement avec `ecran_tv = 0` : touche Alt droite + N ou action `TV PICTURE TYPE` du menu ACTIONS. Le premier appui garde le genre affiché, les suivants passent au numéro d'après (`TUR_GENRE`, partagé ; 0 = chacun son tour).
 
 ## Où sont les caméras
 Places dans `mod/Cockpit/Scripts/reglages_camera_native.lua`, égales à celles du modèle :
 - Boule : 10,12 m en avant, 1,644 m plus bas, au centre (`EO_AZIMUT`, `scripts/blender/245_boule_optronique.py`). Reculée de 38 cm d'après les photos.
 - VTH : 13,43 m en avant, 0,09 m plus haut, au centre, dans l'optique noire du nez (`EVS_VITRE`, `scripts/blender/244_camera_du_nez.py`). Elle était à l'œil du pilote : près du sol, l'image paraît maintenant un peu plus basse que le paysage. Les anciennes valeurs sont en commentaire dans le fichier.
 
-- Devant la boule, l'avion lui-même va jusqu'à 4,3 m (antenne, jambe avant, dessous du nez) : rien n'est dessiné avant 4,5 m (`proche`).
+- Sans la réponse `get_camera_point`, le jeu prend direction et champ mais filme depuis l'œil du pilote : c'est ce qui montrait l'intérieur de la cabine dans la VTH jusqu'au 28/12/2026. Preuve : place mise 50 m plus haut, l'image n'a bougé qu'avec cette réponse.
+- La place donnée par le jeu a une image de retard (1,3 m à 220 m/s). `avance = 1` la rattrape ; à 0, le nez de l'avion revient en bas de la VTH.
+- Devant la boule, l'avion lui-même va jusqu'à 4,3 m (antenne, dessous du nez) : en vol, rien n'est dessiné avant 4,5 m (`proche`). Roues au sol, 0,7 m (`proche_sol`) : la piste est juste sous la boule, on voit donc aussi l'antenne et la jambe avant.
 
 ## Le miroir ne sert plus qu'en panne
 Le miroir filme depuis un point fictif, jusqu'à 380 m derrière l'avion : son image ne se superpose pas à celle de la vraie caméra. Depuis le 28/12/2026 il ne s'allume que si la vraie caméra est absente, coupée, refusée, ou muette plus de 4 secondes (`Systems/boule.lua`).

@@ -12,7 +12,7 @@ LockOn_Options = {script_path = S}
 lfs = {writedir = function() return journal end}
 package.preload.lfs = function() return lfs end
 local A = {cap = 0.6, tangage = 0.05, roulis = 0.3, x = -280000, y = 6000, z = 650000, t = 30000}
-function get_base_data() return {getHeading = function() return -A.cap end, getPitch = function() return A.tangage end, getRoll = function() return A.roulis end, getSelfCoordinates = function() return A.x, A.y, A.z end} end
+function get_base_data() return {getHeading = function() return -A.cap end, getPitch = function() return A.tangage end, getRoll = function() return A.roulis end, getSelfCoordinates = function() return A.x, A.y, A.z end, getWOW_NoseLandingGear = function() return A.sol or 0 end, getWOW_LeftMainLandingGear = function() return A.sol or 0 end, getWOW_RightMainLandingGear = function() return A.sol or 0 end} end
 function get_absolute_model_time() return A.t end
 local messages = 0
 function print_message_to_user() messages = messages + 1 end
@@ -62,7 +62,7 @@ M = neuf({palier = 2}) M.demarrer(numero) M.viser(0, 0, 0) tourner(M, 5)
 verifie(M.etat() == "prete" and not b_branchee(), "palier 2 ne branche rien", select(2, M.etat())) M.arreter()
 
 -- palier 3 : genres essayés l'un après l'autre
-M = neuf({palier = 3, essai_s = 0.05})
+M = neuf({palier = 3, essai_s = 0.05, ecran_tv = 0})
 M.demarrer(numero) M.champ(10) M.viser(90, 0, 0) tourner(M, 1)
 verifie(b_branchee(), "palier 3 branché", select(2, M.etat()))
 local vus = {}
@@ -89,6 +89,8 @@ local e = voir(0, 0, 0, 0, 0, 0, 24)
 verifie(e.genre == 2 and proche(e.avant[1], 1) and proche(e.haut[2], 1) and proche(e.droite[3], 1), "droit devant, cap nord")
 verifie(proche(e.champ, math.rad(24)) and proche(e.vertical, 2 * math.atan(math.tan(math.rad(12)) * 3 / 4)) and proche(e.format, 4 / 3) and e.pres == 4.5 and e.loin == 150000, "champ", math.deg(e.champ))
 verifie(proche(e.place[1], A.x + 10.12, 0.05) and proche(e.place[2], A.y - 1.644, 0.01) and proche(e.place[3], A.z, 0.05), "place de la boule", e.place[1] - A.x)
+A.sol = 1 e = voir(0, 0, 0, 0, 0, 0, 24) verifie(math.abs(e.pres - 0.7) < 1e-4, "au sol : la piste sous la boule est gardée", e.pres) A.sol = 0 e = voir(0, 0, 0, 0, 0, 0, 24) verifie(e.pres == 4.5, "en vol : antenne masquée", e.pres)
+do local x, y, z = b_point() verifie(x and proche(x, e.place[1], 0.05) and proche(y, e.place[2], 0.05) and proche(z, e.place[3], 0.05), "point du monde donné au jeu", x) end
 M = neuf({palier = 4, ecran_tv = 0}) M.demarrer(2) M.champ(24) M.viser(0, 0) M.genre(4) tourner(M, 2) verifie(b_image() == 4 and M.pas() == 0, "genre TV imposé", b_image()) M.genre(0) tourner(M, 2) verifie(b_image() >= 1 and b_image() <= 6 and M.pas() >= 1, "genre TV : reprise des essais", b_image()) M.arreter() M = neuf({palier = 4, ecran_tv = 2})
 e = voir(0, 0, 0, 90, 0, 0, 24) verifie(proche(e.avant[3], -1), "azimut positif à gauche", e.avant[3])
 e = voir(0, 0, 0, 0, -30, 0, 24) verifie(proche(e.avant[2], -0.5), "site négatif vers le bas", e.avant[2])
