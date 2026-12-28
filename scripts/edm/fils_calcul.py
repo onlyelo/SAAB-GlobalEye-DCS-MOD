@@ -8,6 +8,7 @@ R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fils import PLACES, ilots, est_pince, bout_du_fil
 P = sys.argv[sys.argv.index('--') + 1]; D = PLACES[P]; S = bpy.context.scene
 N, RAYON = 43, 0.0045   # noeuds ; ecart garde avec les surfaces
+RAIDE = .30 if P in 'GD' else 0   # raideur en plus, sur trois noeuds de chaque cote : sans elle le fil des pilotes, plus long, se plie en deux pres de la prise
 q = 'EQUIPAGE_' + P + '_'
 with bpy.data.libraries.load(os.path.join(R, 'blender', 'equipage', D['fichier'])) as (a, b): b.objects = [q + 'CORPS_LOD1', q + 'CASQUE_LOD1', q + 'OS']
 corps, casque, os_ = b.objects
@@ -51,18 +52,23 @@ def pousser(p, T):
     return p
 def relacher(X, depart, dir0, T, pas, tours):
     """corde pesante : inertie amortie, longueur constante, raideur legere, contacts"""
+    def sortie(X): return (dir0 + (X[3] - X[1]).normalized() * .8).normalized()   # le coude a la pince se partage entre plusieurs noeuds
     V = [p.copy() for p in X]; fin_, dir1 = C[-1], Vector(D['arrivee']).normalized()
     for it in range(tours):
         for i in range(2, N - 2): v = (X[i] - V[i]) * .93; V[i] = X[i].copy(); X[i] = X[i] + v + Vector((0, 0, -.00016))
         for _ in range(14):
-            X[0], X[1], X[-1], X[-2] = depart, depart + dir0 * pas, fin_, fin_ - dir1 * pas
+            X[0], X[1], X[-1], X[-2] = depart, depart + (sortie(X) if RAIDE else dir0) * pas, fin_, fin_ - dir1 * pas
             for i in range(N - 1):
                 d = X[i + 1] - X[i]; l = d.length; d *= (l - pas) / max(l, 1e-9) * .5; X[i] = X[i] + d; X[i + 1] = X[i + 1] - d
             for i in range(1, N - 1): X[i] = X[i] + ((X[i - 1] + X[i + 1]) * .5 - X[i]) * .06
+            if RAIDE:
+                M_ = [(X[i - 1] + X[i + 1]) * .5 for i in range(1, N - 1)]
+                for i in range(2, N - 2):
+                    k = min(3, i, N - 1 - i); X[i] = X[i] + ((M_[i - 1] * 4 - (X[i - k] + X[i + k]) * .5) / 3 - X[i]) * RAIDE * .5 if k > 1 else X[i]
         for i in range(2, N - 2):
             p = pousser(X[i], T)
             if p is not X[i]: V[i] = p.lerp(V[i], .3); X[i] = p
-    X[0], X[1], X[-1], X[-2] = depart, depart + dir0 * pas, fin_, fin_ - dir1 * pas
+    X[0], X[1], X[-1], X[-2] = depart, depart + (sortie(X) if RAIDE else dir0) * pas, fin_, fin_ - dir1 * pas
     return X
 poser(None, 100); a0, d0, t0 = etat(); C[0] = a0; X, L = spline([a0, a0 + d0 * .04] + C[1:-1] + [C[-1] - Vector(D['arrivee']).normalized() * .03, C[-1]], N); pas = L / (N - 1)
 base = relacher(X, a0, d0, [t0] + FIXES, pas, 420)

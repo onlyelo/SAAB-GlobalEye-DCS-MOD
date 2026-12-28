@@ -14,11 +14,13 @@ local MANOEUVRE, CALME = 0.06, 6         -- manche (-1 à 1) au-delà duquel on 
 local HAUT, BAS = 1500, 2500             -- pieds : fin du décollage ; plafond de l'approche à vue
 local ROULE, LENT = 40, 40               -- noeuds au sol : course au décollage ; fin de l'atterrissage
 local TOUR = 40                          -- toutes les 40 s, pilote automatique en marche, le commandant peut changer ses mains de place
-local PAUSE = {ecart = 75, aller = 1.1, tenue = 2.4, retour = 1.1} -- un petit geste toutes les 75 s environ par pilote
+local PAUSE = {ecart = 75, aller = 1.3, tenue = 2.4, retour = 1.1} -- un petit geste toutes les 75 s environ par pilote
 local MAINS, GESTES = {"gauche", "droite"}, {"pause_tete", "pause_menton"}
 local MAIN_PAUSE = {[0] = "droite", [1] = "droite"} -- main qui fait le petit geste ; G part du volant, D de sa cuisse
+local CASQUE_MAIN = {[0] = "gauche", [1] = "droite"} -- main qui va chercher le casque ; elle part du volant, sans le suivre
+M.pret_casque = {}                                                             -- pret_casque[p] : cette main est prête à partir
 local mains, gestes, calme, auto_avant = {}, {}, 99, false
-for p = 0, 1 do mains[p] = {gauche = {x = 0, v = 0, a = 0}, droite = {x = 0, v = 0, a = 0}} gestes[p] = {x = 0} end
+for p = 0, 1 do mains[p] = {gauche = {x = 0, v = 0, a = 0}, droite = {x = 0, v = 0, a = 0}} gestes[p] = {x = 0, l = 1} end
 M.MAIN_PAUSE = MAIN_PAUSE
 
 local function hasard(a, b) local x = math.sin(a * 12.9898 + b * 78.233 + 4.1) * 43758.5453 return x - math.floor(x) end
@@ -84,11 +86,13 @@ function M.pas(dt, t, lire, texte, plus)
 		local r = {pause_tete = 0, pause_menton = 0}
 		if g.nom then
 			local v = doux(g.x)
-			if g.x == 1 then v = 1 - 0.06 * (1 - math.cos(2 * math.pi * 2.5 * (g.t - PAUSE.aller))) end -- le frottement
+			if g.x == 1 then v = 1 - 0.09 * (1 - math.cos(2 * math.pi * 2.5 * (g.t - PAUSE.aller))) end -- le frottement, entre 0,82 et 1
 			r[g.nom] = v
 			veut[m] = base                                                     -- la main du geste revient d'abord d'où elle est partie
 			if p == 1 and presse then veut[m] = 0 end
 		end
+		if occupe then veut[CASQUE_MAIN[p]] = 0 end
+		g.l = occupe and math.max(0, g.l - dt / 0.4) or math.min(1, g.l + dt / 0.4)
 		for i, c in ipairs(MAINS) do
 			local e = mains[p][c]
 			if veut[c] ~= e.v then e.v, e.a = veut[c], veut[c] == 1 and (i - 1) * DECALAGE + p * 0.5 or 0 end -- lâcher : pas tous ensemble ; reprendre : tout de suite
@@ -96,10 +100,16 @@ function M.pas(dt, t, lire, texte, plus)
 			if e.a > 0 then e.a = e.a - dt
 			elseif e.v > e.x then e.x = math.min(e.v, e.x + dt / DUREE)
 			else e.x = math.max(e.v, e.x - dt / (calme < 1 and commande and VITE or DUREE * 0.7)) end
-			local x = doux(e.x)
-			local k = c == m and p == 0 and 1 - (r.pause_tete + r.pause_menton) or 1 -- la main levée du commandant ne suit plus le volant
+			local x, k = doux(e.x), 1
+			if c == m then                                                    -- la main levée ne suit plus le volant ; celle du copilote redescend par la cuisse, sinon elle traverse son visage
+				local haut = r.pause_tete + r.pause_menton
+				k = math.max(0, math.min(1, (0.6 - haut) / 0.35))
+				if p == 1 then x = math.max(x, math.min(1, haut / 0.75)) end
+			end
+			if c == CASQUE_MAIN[p] then k = k * doux(g.l) end
 			r["main_repos_"..c], r["suivi_roulis_"..c], r["suivi_tangage_"..c] = x, roulis * (1 - x) * k, tangage * (1 - x) * k
 		end
+		M.pret_casque[p] = occupe and g.l == 0 and not g.nom and mains[p][CASQUE_MAIN[p]].x == 0
 		sortie[p] = r
 	end
 	return sortie

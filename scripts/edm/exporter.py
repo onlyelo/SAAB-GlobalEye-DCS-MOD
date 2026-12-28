@@ -324,7 +324,7 @@ elif QUOI == 'cockpit':
     ombres.appliquer(RACINE, garde)
     matieres()
     for o in garde:
-        if o.type == 'MESH': o.EDMProps.TWO_SIDED = (not o.get('equipage') or any(n in o.name for n in ('TETE', 'POCHETTE', 'FUMEE'))); o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
+        if o.type == 'MESH': o.EDMProps.TWO_SIDED = (not o.get('equipage') or any(n in o.name for n in ('TETE', 'POCHETTE', 'FUMEE', 'CASQUE_MAIN'))); o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
         elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = 7900 if o['arg_lum'] == 1710 else int(o['arg_lum'])
     # salle sans hublot : lampes plus fortes, sinon noires a cote du plein jour des vitres
     for o in garde:

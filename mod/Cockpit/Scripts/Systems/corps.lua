@@ -24,6 +24,7 @@ local PLACES = {
 }
 EQUIPAGE_CHEMIN = LockOn_Options.script_path.."Systems/"
 local vivant = dofile(EQUIPAGE_CHEMIN.."equipage_vivant.lua")
+vivant.CASQUE[1] = nil -- copilote : son geste attend l'accord de Luke ; sans lui, son casque passe d'un coup du crochet à la tête
 local TOUS = "clignement bouche_ouverture bouche_forme regard_lacet regard_tangage respiration casque_mettre "
 local ACTIONS = {pilote = TOUS.."main_repos_gauche main_repos_droite suivi_tangage_gauche suivi_tangage_droite suivi_roulis_gauche suivi_roulis_droite pause_tete pause_menton",
 	arriere = TOUS.."frappe souris clic pause clavier frappe_droite", [4] = " cafe", [5] = " cafe", [6] = " cigare"}

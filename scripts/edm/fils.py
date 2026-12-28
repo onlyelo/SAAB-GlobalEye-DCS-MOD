@@ -69,7 +69,7 @@ def poses(col):
             P = [M @ V[i].co for i in g]; a = [min(p[k] for p in P) for k in range(3)]; b = [max(p[k] for p in P) for k in range(3)]
             if c not in 'GD': return a[1] > .60
             return a[0] > 10.57 or a[0] > 10.535 and b[2] < .04 or a[0] > 10.445 and b[0] < 10.50
-        n = couper(o, o.name + '_PRISE', fixe); cabine.visible_plage(o, METTRE[c], 0, cabine.CASQUE_PRIS); faits.append(n); print('CASQUE POSE', o.name, len(o.data.polygons), 'restent', len(n.data.polygons))
+        n = couper(o, o.name + '_PRISE', fixe); cabine.visible_plage(o, METTRE[c], 0, cabine.CASQUE_PILOTES[c][1] if c in 'GD' else cabine.CASQUE_PRIS); faits.append(n); print('CASQUE POSE', o.name, len(o.data.polygons), 'restent', len(n.data.polygons))
     return faits
 def zones(col, oeil):
     """PTR_CASQUE_x : une zone sur le casque pose ; elle reste la quand il est porte (reposer le casque au meme endroit). Echelle = demi-taille."""
@@ -80,6 +80,25 @@ def zones(col, oeil):
         e = bpy.data.objects.new('PTR_CASQUE_' + ('OP' + c if c not in 'GD' else c), None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
         e.parent = bpy.data.objects['POSTE']; e.matrix_world = Matrix.LocRotScale(Vector([(a[k] + b[k]) / 2 for k in range(3)]), None, Vector([(b[k] - a[k]) / 2 for k in range(3)])); faits.append(e)
     return faits
+def poids_doux(I, x):
+    """part de chaque os au point x du fil : courbe lisse (quatre os a la fois), exacte aux deux bouts. A deux os, le fil se casse en segments droits."""
+    m = len(I); N = [0] * 4 + list(range(1, m - 3)) + [m - 3] * 4
+    def base(u):
+        k = min(max(i for i in range(3, m) if N[i] <= u), m - 1); w = [1.0]
+        for d in range(1, 4):
+            v = [0.0] * (d + 1)
+            for j in range(d):
+                a, b = N[k - d + 1 + j], N[k + 1 + j]; r = (u - a) / (b - a); v[j] += (1 - r) * w[j]; v[j + 1] += r * w[j]
+            w = v
+        W = [0.0] * m
+        for j, q in enumerate(w): W[k - 3 + j] = q
+        return W
+    bas, haut = 0.0, float(m - 3)
+    for _ in range(40):
+        u = (bas + haut) / 2
+        if sum(q * i for q, i in zip(base(u), I)) < x: bas = u
+        else: haut = u
+    return base((bas + haut) / 2)
 def fil(racine, col, p, casque):
     """cordon du casque (jusqu'a la pince) mis a part, puis fil souple de la pince a la prise"""
     d = json.load(open(os.path.join(racine, 'cockpit', 'fils', p + '.json'))); B = [Vector(v) for v in d['base']]; n = len(B)
@@ -89,7 +108,7 @@ def fil(racine, col, p, casque):
     S = []
     for i in range(n - 1):
         a, b, c, e = B[max(i - 1, 0)], B[i], B[i + 1], B[min(i + 2, n - 1)]
-        for t in (0, .5): S.append(((i + t) / (n - 1), .5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t ** 3)))
+        for t in ((0, .25, .5, .75) if p in 'GD' else (0, .5)): S.append(((i + t) / (n - 1), .5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t ** 3)))
     S.append((1, B[-1])); import math
     V, F, u = [], [], None
     for i, (_, q) in enumerate(S):
@@ -130,8 +149,7 @@ def fil(racine, col, p, casque):
         if hasattr(st, 'action_slot') and st.action_slot is None and ac.slots: st.action_slot = ac.slots[0]
     G = {k: o.vertex_groups.new(name=b) for k, b in bout.items()}
     for j, (t, _) in enumerate(S):
-        x = t * (n - 1); k = next(k for k in range(OS - 1) if x <= I[k + 1] + 1e-6); r = (x - I[k]) / (I[k + 1] - I[k])
-        for g, w in ((k, 1 - r), (k + 1, r)):
+        for g, w in enumerate(poids_doux(I, t * (n - 1))):
             if w > .001: G[g].add(list(range(j * COTES, j * COTES + COTES)), w, 'REPLACE')
     m = o.modifiers.new('OS', 'ARMATURE'); m.object = s; o.parent = s; visible(o, FIL[p])
     for q in (cordon, o, s): q['equipage'] = 1

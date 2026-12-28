@@ -108,6 +108,7 @@ ARRIERE = {1: ('COMPLET_A1.blend', 7916, 7917, 1661), 2: ('COMPLET_A2.blend', 79
     3: ('COMPLET_A3.blend', 7974, 7975, 1673), 4: ('COMPLET_A4.blend', 7976, 7977, 1677)}
 FUMEE = 7940   # cigare de l'homme n° 3 : un tour de fumee de 0 a 1 (Systems/corps.lua)
 VIE = {1: 4400, 2: 4500, 3: 4600, 4: 4700, 5: 4800}   # premier des arguments de vie de chacun (cockpit/equipage_actions.json) : + 6 = mettre son casque
+CASQUE_PILOTES = {'G': (4206, .30, .80), 'D': (4306, .31, .82)}   # meme chose pour les pilotes : argument, casque pris, casque mis
 CASQUE_PRIS, CASQUE_MIS = .28, .78   # mouvement + 6 : casque accroche avant, en main entre les deux, sur la tete apres (Systems/corps.lua)
 CIGARE = {'CIGARE_FUMANT': 4890, 'FUMEE': 4890, 'CIGARE_MAIN': 4891, 'FUMEE_MAIN': 4891, 'FUMEE_BOUFFEE': 4892}   # au cendrier, en main, fumee soufflee (Systems/corps.lua)
 PIECES = {3: ('TASSE',), 4: ('TASSE',), 5: ('CENDRIER', 'CIGARES', 'FUMEE_OS') + tuple(CIGARE)}   # pieces en plus : tasse, cendrier et cigares toujours la
@@ -121,6 +122,7 @@ def visible_plage(o, arg, a, b, dedans=True):
     o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{o.name}'); a, b = round(100 + 100 * a), round(100 + 100 * b)
     cles = ([(100, not dedans), (a - 1, not dedans)] if a > 100 else []) + [(a, dedans)] + ([(b - 1, dedans), (b, not dedans), (200, not dedans)] if b < 200 else [(200, dedans)])
     for f, v in cles: o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
+TETES = {5: 'TETE'}   # Bernard : tete complete, ses meches blanches sont trop epaisses en version legere (111 000 triangles au lieu de 19 000)
 def equipage_arriere(racine, parent):
     """les personnes assises aux postes arriere, chacune dans son fichier de PILOTE-3D, deja posee a sa place. Corps complet : le joueur voit ses mains de pres ; tete et casque en version legere."""
     tout = []
@@ -128,7 +130,7 @@ def equipage_arriere(racine, parent):
         f = os.path.join(racine, 'blender', 'equipage', fichier); q = f'EQUIPAGE_A{poste}_'
         if not os.path.exists(f): raise SystemExit('EQUIPAGE ARRIERE ABSENT ' + f)
         connues = {m.name for m in bpy.data.materials}
-        with bpy.data.libraries.load(f) as (a, b): b.objects = [q + 'CORPS', q + 'TETE_LOD1', q + 'CASQUE_LOD1', q + 'OS', q + 'BOUCHE', q + 'CASQUE_MAIN'] + [q + n for n in PIECES.get(poste, ())]
+        with bpy.data.libraries.load(f) as (a, b): b.objects = [q + 'CORPS', q + TETES.get(poste, 'TETE_LOD1'), q + 'CASQUE_LOD1', q + 'OS', q + 'BOUCHE', q + 'CASQUE_MAIN'] + [q + n for n in PIECES.get(poste, ())]
         L = list(b.objects)
         if None in L: raise SystemExit('EQUIPAGE INCOMPLET ' + f)
         for o in L: parent.objects.link(o); o['equipage'] = 1
@@ -192,6 +194,7 @@ def equipage(racine, parent, poste=False):
         for arm in OS: bpy.data.objects.remove(arm)
     else:
         for o in L:
+            if o.name.endswith('_CASQUE_MAIN'): visible_plage(o, *CASQUE_PILOTES[o.name[9]]); continue
             arg = VISIBLE_POSTE[o.name]; o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{o.name}')
             for f, v in ((100, False), (149, False), (150, True), (200, True)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
         L += list(OS)

@@ -14,9 +14,9 @@ local C = EQUIPAGE_CHEMIN or LockOn_Options.script_path.."Systems/"
 local vie, volant = dofile(C.."vie_equipage.lua"), dofile(C.."volant_pilotes.lua")
 E.vie, E.volant = vie, volant
 -- Casque : durée du geste (s) et valeurs où il passe de l'accroche à la main, puis de la main à la tête. Place absente : pas de geste, il change d'endroit d'un coup.
-E.CASQUE = {}
+E.CASQUE = {[0] = {4, 0.30, 0.80}, [1] = {4, 0.31, 0.82}}
 for p = 2, 6 do E.CASQUE[p] = {4, 0.28, 0.78} end
-E.PETITS_GESTES = false                      -- pilotes : pause_tete et pause_menton (second lot)
+E.PETITS_GESTES = true                       -- pilotes : pause_tete et pause_menton
 -- Gestes des opérateurs, un seul à la fois : {nom, poids du tirage}. Un tirage toutes les PERIODE secondes.
 local PERIODE = 50
 E.GESTES = {[2] = {{"pause", 4}, {"clavier", 5}, {false, 1}}, [3] = {{"pause", 4}, {"clavier", 5}, {false, 1}}, [4] = {{"cafe", 4}, {"pause", 2}, {"clavier", 3}, {false, 1}},
@@ -84,7 +84,7 @@ function E.pas(dt, t, etat)
 		if not s then s = {x = 0, lib = 0, f = 0, d = 0, cl = 0, tete = 1} etats[p] = s end
 		local parle = h.parle == true or (tonumber(h.parle) or 0) > 0.5
 		local v = vie.ajouter(vie.valeurs(t, p, h.assis, tirage), vie.parole(t, p, parle, tirage, nil, h.assis))
-		s.occupe = casque(s, p, h.porte, dt, s.tete == 0 and s.x == 0 and s.lib == 0 and s.f == 0 and s.d == 0)
+		s.occupe = casque(s, p, h.porte, dt, s.tete == 0 and (p > 1 or volant.pret_casque[p]) and s.x == 0 and s.lib == 0 and s.f == 0 and s.d == 0)
 		local libre = 1
 		if p < 2 then
 			for nom, x in pairs(pilotes[p]) do v[nom] = x end

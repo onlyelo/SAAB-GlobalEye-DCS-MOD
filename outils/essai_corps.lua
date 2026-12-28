@@ -93,7 +93,12 @@ place = 1 jouer(90, 2, 10, -80, 0, 11.10, 0.61, 0.53) voir("copilote : regard à
 cam.p.x = cam.p.x + 40 for _ = 1, 100 do t = t + 0.03 cb.onSimulationFrame() update() end voir("vue de dehors : tête au repos", v("TETE_D_LACET"), 0)
 -- casque : le sien montre son fil, celui des autres se voit sur leur tête
 place, GLOBALEYE_PLACE = 0, 0 jouer(0, 0, 0, 0, 0, 11.10, 0.61, -0.53) attendre(300)
-voir("casque posé : pas de fil", v("FIL_G"), 0) P.CDE_CASQUE_G.v = 1 update() voir("casque porté : fil", v("FIL_G"), 1) voir("son propre casque : pas devant ses yeux", v("PORTE_G"), 0) voir("voisin absent : pas de fil", v("FIL_D"), 0)
+voir("casque posé : pas de fil", v("FIL_G"), 0) P.CDE_CASQUE_G.v = 1 update() voir("pilote : pas encore casqué", v("FIL_G"), 0)
+do
+	local bas, saut, avant = 1, 0, v("VIE_G_CASQUE_METTRE") for _ = 1, 325 do update() local x = v("VIE_G_CASQUE_METTRE") saut = math.max(saut, math.abs(x - avant)) avant = x bas = math.min(bas, x) end
+	voir("pilote : casque pris sans saut", saut < 0.05 and 1 or 0, 1) voir("pilote : geste fini", avant, 1)
+end
+voir("casque porté : fil", v("FIL_G"), 1) voir("son propre casque : pas devant ses yeux", v("PORTE_G"), 0) voir("voisin absent : pas de fil", v("FIL_D"), 0)
 arg7915 = 1 update() voir("corps caché : fil caché", v("FIL_G"), 0) arg7915 = 0 update()
 P.MB_PILOTE_D.v = 1 update() voir("voisin sans casque : tête nue", v("PORTE_D"), 0) P.CDE_CASQUE_D.v = 1 update() voir("voisin casqué", v("PORTE_D"), 1) voir("voisin : son fil", v("FIL_D"), 1) P.MB_PILOTE_D.v, P.CDE_CASQUE_D.v = 0, 0
 for n = 1, 5 do local c = "A"..n P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 1, 1 update() voir("opérateur "..n.." : pas encore casqué", v("PORTE_"..c), 0) pas(6.5) voir("opérateur "..n.." casqué", v("PORTE_"..c), 1) voir("opérateur "..n.." : fil", v("FIL_"..c), 1) P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 0, 0 pas(0.1) voir("opérateur "..n.." parti : casque reposé d'un coup", v("VIE_"..c.."_CASQUE_METTRE"), 0) pas(8) end
@@ -103,7 +108,7 @@ do
 	voir("mouvements de la liste", #L > 90 and 1 or 0, 1)
 	for _, m in ipairs(L) do voir("mouvement branché : "..m.q, P[m.q] and 1 or 0, 1) end
 	local function suivre(duree) for _, m in ipairs(L) do m.bas, m.haut = 9, -9 end for _ = 1, duree / 0.02 do update() for _, m in ipairs(L) do local x = P[m.q].v m.bas, m.haut = math.min(m.bas, x), math.max(m.haut, x) end end end
-	local actif = {pause_tete = false, pause_menton = false, casque_mettre = false, fumee_main = true}
+	local actif = {casque_mettre = false, fumee_main = true}
 	local function n(k) return get_param_handle(k) end
 	pas(1) suivre(20) for _, m in ipairs(L) do if not m.q:find("_G_") and m.n ~= "fumee_main" then voir("siège vide : rien ne bouge "..m.q, m.haut - m.bas, 0) end end
 	EQUIPAGE_TOUJOURS_VISIBLE = true
@@ -114,8 +119,14 @@ do
 	for c in ("G D A1 A2 A3 A4 A5"):gmatch("%S+") do n("TETE_"..c.."_PARLE").v = 0 end n("MB_REGARD_PARLE").v = 0 pas(4) suivre(1200)
 	for _, m in ipairs(L) do
 		voir("dans ses bornes : "..m.q, m.bas >= m.a - 0.001 and m.haut <= m.b + 0.001 and 1 or 0, 1)
-		if not m.n:find("^bouche") and not m.n:find("^main_repos") and actif[m.n] == nil and not m.n:find("^suivi") then voir("bouge : "..m.q, m.haut - m.bas > 0.3 and 1 or 0, 1) end
+		if not m.n:find("^bouche") and not m.n:find("^main_repos") and actif[m.n] == nil and not m.n:find("^suivi") and not m.q:find("_G_PAUSE") then voir("bouge : "..m.q, m.haut - m.bas > 0.3 and 1 or 0, 1) end
 	end
+	for _, m in ipairs(L) do if m.q:find("_G_PAUSE") then voir("jamais de petit geste pour le joueur : "..m.q, m.haut - m.bas, 0) end end
+	place, GLOBALEYE_PLACE = 1, 1 pas(4) suivre(300)
+	for _, m in ipairs(L) do if m.q:find("_D_PAUSE") then voir("copilote joueur : pas de petit geste : "..m.q, m.haut - m.bas, 0) end end
+	place, GLOBALEYE_PLACE = 2, 2 pas(4) suivre(1200)
+	for _, m in ipairs(L) do if m.q:find("_G_PAUSE") then voir("vu de l'arrière, le pilote bouge : "..m.q, m.haut - m.bas > 0.3 and 1 or 0, 1) end end
+	place, GLOBALEYE_PLACE = 0, 0 pas(4)
 	local pose, main = 1, 0 for _ = 1, 60000 do update() pose, main = math.min(pose, v("CIGARE_POSE")), math.max(main, v("CIGARE_MAIN")) if v("CIGARE_POSE") + v("CIGARE_MAIN") ~= 1 then pose = 9 break end end
 	voir("cigare : quitte le cendrier", pose, 0) voir("cigare : en main", main, 1)
 	-- volant : tenu à deux mains par les deux au décollage et en approche, sur les cuisses du copilote sinon
