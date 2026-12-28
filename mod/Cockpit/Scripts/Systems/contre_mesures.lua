@@ -1,11 +1,14 @@
 -- Contre-mesures : leurres, paillettes, brouilleur. Appareil du jeu (classe avSimpleWeaponSystem) : lui seul peut larguer. Calculé à la place 1 ; les autres places reçoivent les valeurs.
 -- Alimenté par l'interrupteur AUTOPROTECTION du plafond et la barre de secours ; largage interdit au sol.
 -- Reçoit : NB_CM_DEMANDE (numéro d'ordre, remis à 0) : 1 larguer le programme (en SEMI : confirmer), 2 un leurre, 3 une paillette, 4 mode suivant, 5 programme suivant, 6 brouilleur.
+-- Panneau COUNTERMEASURES du pylône : rotatifs CDE_CM_SEL_MODE et CDE_CM_SEL_PROG (0, 0.1, 0.2, 0.3), appuis comptés NB_CM_TIR_PROG, NB_CM_TIR_LEURRE, NB_CM_TIR_PAILLETTE, NB_CM_BROUILLAGE. Une touche ou le poste 3 fait aussi tourner les rotatifs.
 --   Alerte : MAW_ETAT, MAW_REL, MAW_DIST, MAW_TYPE (détecteur de départ missile) et ESMk_ETAT = 3 (tir vu par l'écoute radar), publiés par Systems/mission.lua.
 -- Publie : CM_MODE (0 OFF, 1 MAN, 2 SEMI, 3 AUTO), CM_PROG, CM_PROG_NOM, CM_LEURRES, CM_PAILLETTES, CM_BROUILLEUR (0 arrêt, 1 marche),
 --   CM_ETAT (0 sans courant, 1 au sol, 2 prêt, 3 largage, 4 à confirmer, 5 vide, 6 mode OFF), CM_ALERTE (0 rien, 1 tir radar, 2 missile vu), CM_ALERTE_T (texte), CM_HEURE (direction 1 à 12),
+--   VOY_CM_TIR_PROG (allumé : à confirmer ou programme en cours), VOY_CM_TIR_LEURRE, VOY_CM_TIR_PAILLETTE (allumés une demi-seconde quand il en part), VOY_CM_BROUILLAGE ;
 --   CM_SON (nombre d'annonces) et CM_SON_N (numéro de la voix, jouée par Systems/alarmes.lua à toutes les places).
 dofile(LockOn_Options.script_path.."reglages_contre_mesures.lua")
+dofile(LockOn_Options.script_path.."command_defs.lua")
 local C, dt = CONTRE_MESURES, 0.05
 local appareil = GetSelf()
 make_default_activity(dt)
@@ -29,9 +32,19 @@ end
 local function stock(quoi, nom) local ok, n = jeu(nom) if ok and tonumber(n) then compte[quoi] = tonumber(n) end return compte[quoi] end
 local function annoncer(n) publier("CM_SON_N", n) P.CM_SON:set(valeur("CM_SON") + 1) end
 
+-- les rotatifs du panneau : le dernier geste gagne, qu'il vienne du rotatif, d'une touche ou du poste 3
+local ROTATIFS = {mode = "CM_SEL_MODE", prog = "CM_SEL_PROG"}
+local lu, parti = {mode = C.mode_depart, prog = C.programme_depart - 1}, {leurres = 0, paillettes = 0}
+local function tourner(quoi, cran) pcall(function() GetDevice(devices["MISSION"]):performClickableAction(device_commands[ROTATIFS[quoi]], cran * 0.1, true) end) end
+local function cran_neuf(quoi) -- le cran si le rotatif vient de bouger
+	local n = math.floor(valeur("CDE_"..ROTATIFS[quoi]) * 10 + 0.5)
+	if n ~= lu[quoi] then lu[quoi] = n return n end
+end
+
 local function ejecter(quoi, nom, n)
 	n = math.min(n, compte[quoi])
 	for _ = 1, n do jeu(nom, 1, cote) cote = 1 - cote compte[quoi] = compte[quoi] - 1 end
+	if n > 0 then parti[quoi] = temps + 0.5 end
 	return n
 end
 local function salve(l, p) return ejecter("leurres", "drop_flare", l) + ejecter("paillettes", "drop_chaff", p) end
@@ -43,14 +56,28 @@ end
 local function sous_tension() return valeur("ALIM_BARRE_SEC") > 0.5 and valeur("CDE_AUTOPROTECTION") > 0.5 end
 local function pret() return sous_tension() and valeur("S_SOL_VOL") < 0.5 and mode > 0 end
 
+local function choisir_mode(m) mode = m confirmee = false if mode == 0 then serie = nil end end -- OFF arrête aussi un largage en cours
 local ORDRES = {
 	function() if pret() and lancer(C.programmes[prog]) and alerte then confirmee = true end end,
 	function() if pret() then salve(1, 0) end end,
 	function() if pret() then salve(0, 1) end end,
-	function() mode = (mode + 1) % 4 confirmee = false if mode == 0 then serie = nil end end, -- OFF arrête aussi un largage en cours
-	function() prog = prog % #C.programmes + 1 end,
+	function() choisir_mode((mode + 1) % 4) tourner("mode", mode) end,
+	function() prog = prog % #C.programmes + 1 tourner("prog", prog - 1) end,
 	function() if sous_tension() then brouille = not brouille end end,
 }
+
+local BOUTONS = {CM_TIR_PROG = 1, CM_TIR_LEURRE = 2, CM_TIR_PAILLETTE = 3, CM_BROUILLAGE = 6}
+local appuis = {}
+local function panneau()
+	local m, p = cran_neuf("mode"), cran_neuf("prog")
+	if m and m ~= mode then choisir_mode(m) end
+	if p and C.programmes[p + 1] then prog = p + 1 end
+	for nom, k in pairs(BOUTONS) do
+		local n = valeur("NB_"..nom)
+		if n > (appuis[nom] or 0) then ORDRES[k]() end
+		appuis[nom] = n
+	end
+end
 
 -- ce qui nous menace : le missile vu d'abord, sinon l'émetteur qui tire
 local function menace()
@@ -84,6 +111,12 @@ local function publier_tout()
 	publier("CM_ETAT", not sous_tension() and 0 or mode == 0 and 6 or total <= 0 and 5 or valeur("S_SOL_VOL") > 0.5 and 1 or serie and 3 or alerte and mode == 2 and not confirmee and 4 or 2)
 end
 
+local function voyants()
+	local e = valeur("CM_ETAT")
+	publier("VOY_CM_TIR_PROG", (e == 3 or e == 4 and temps % 0.6 < 0.35) and 1 or 0) publier("VOY_CM_BROUILLAGE", brouille and 1 or 0)
+	publier("VOY_CM_TIR_LEURRE", parti.leurres > temps and 1 or 0) publier("VOY_CM_TIR_PAILLETTE", parti.paillettes > temps and 1 or 0)
+end
+
 function post_initialize()
 	stock("leurres", "get_flare_count") stock("paillettes", "get_chaff_count")
 	dire(string.format("%d leurres, %d paillettes%s", compte.leurres, compte.paillettes, next(refus) and ", stock compté ici" or ""))
@@ -93,6 +126,7 @@ function update()
 	temps = temps + dt
 	local d = valeur("NB_CM_DEMANDE")
 	if d ~= 0 then P.NB_CM_DEMANDE:set(0) if ORDRES[d] then ORDRES[d]() end end
+	panneau()
 	surveiller()
 	if serie and not pret() then serie = nil end
 	if serie then
@@ -108,7 +142,7 @@ function update()
 	local mini = math.min(compte.leurres, compte.paillettes)
 	if mini > C.bas then bas_dit = false elseif not bas_dit then bas_dit = true if mini > 0 then annoncer(VOIX.bas) end end
 	if mini > 0 then vide_dit = false elseif not vide_dit then vide_dit = true annoncer(VOIX.vide) end
-	publier_tout()
+	publier_tout() voyants()
 end
 function SetCommand() end
 P.NB_CM_DEMANDE:set(0) P.CM_SON:set(0) P.CM_SON_N:set(0) P.CM_ALERTE:set(0) P.CM_HEURE:set(12) P.CM_ALERTE_T:set("---")

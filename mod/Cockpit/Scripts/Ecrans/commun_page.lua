@@ -11,6 +11,7 @@ elseif ECRAN == "ECRAN_4" then
 	vue(1, "Ecrans/pfd.lua", 2)
 else dofile(LockOn_Options.script_path..(PAGES[ECRAN] or "Ecrans/commun_essai.lua")) end
 if not ECRAN:find("^ECRAN_TABLETTE") then dofile(LockOn_Options.script_path.."Ecrans/demarrage.lua") end -- mise en route : mire et autotest
+if ECRAN:find("^ECRAN_[1-4]$") or ECRAN:find("^ECRAN_OP_") then dofile(LockOn_Options.script_path.."Ecrans/noel.lua") end -- surprise du feu TAXI
 -- luminosité de l'écran : un voile noir par-dessus tout, plus ou moins opaque (VOILE_<écran>, 0 = plein éclat ; Systems/eclairage.lua et operateurs.lua)
 if ECRAN:find("^ECRAN_[1-4]$") or ECRAN:find("^ECRAN_TABLETTE") or ECRAN:find("^ECRAN_LAT_") or ECRAN:find("^ECRAN_OP_") or ECRAN:find("^AFF_OP_RADIO") or ECRAN:find("^AFF_OP_INTER") then
 	local v, l, a = CreateElement "ceMeshPoly", DALLE_L / 2 + 0.002, DALLE_H / 2 + 0.002 -- en mètres : l'échelle choisie vaut pour toute la page, ne pas en changer ici

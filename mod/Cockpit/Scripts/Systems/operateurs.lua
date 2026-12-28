@@ -566,12 +566,18 @@ local function choisir_surface(i)
 end
 -- image de la boule : voie, contraste, luminosité (-3 à 3). TUR_FORCE : part de l'image devant un fond noir (plus sombre) ou blanc (plus claire).
 local function mettre_voie(i, n) -- petite image : l'autre voie (TV si la grande est en vert)
-	h("TUR_VOIE"):set(n) h("TUR_PETIT"):set(lire_param("TUR_PIP") > 0.5 and (n == 1 and 2 or 1) or 0) dire(i, "SENSOR "..CAMERA_BOULE.voies[n])
+	h("TUR_VOIE"):set(n) h("TUR_PETIT"):set(lire_param("TUR_PIP") > 0.5 and (n == 1 and 2 or 1) or 0) dire(i, n > 2 and "SENSOR CHANGE ASKED" or "SENSOR "..CAMERA_BOULE.voies[n]) -- l'écran n'écrit IR que lorsque l'image l'est
 end
-local function voie(i) if page[i] == 2 then return image_ou_carte(i) end if permis(i) then mettre_voie(i, tourner(math.max(1, lire_param("TUR_VOIE")), 1, #CAMERA_BOULE.voies)) end end
+-- voie suivante : deux par le miroir ; trois ou quatre si le PC de l'opérateur a l'infrarouge (ordres directs 72 et 73, Systems/touches.lua ; menu MENU : celui-ci)
+local function voie_parmi(nb) return function(i)
+	if page[i] == 2 then return image_ou_carte(i) end
+	if permis(i) then local n = math.max(1, lire_param("TUR_VOIE")) mettre_voie(i, n >= nb and 1 or n + 1) end
+end end
+local voie_2, voie_3, voie_4 = voie_parmi(2), voie_parmi(3), voie_parmi(4)
+local function voie(i) local ir = lire_param("MB_CAM_IR") return (ir > 1.5 and voie_4 or ir > 0.5 and voie_3 or voie_2)(i) end
 taille_sol_i = taille_sol
 local function incruster(i) if not permis(i) then return end h("TUR_PIP"):set(1 - lire_param("TUR_PIP")) mettre_voie(i, math.max(1, lire_param("TUR_VOIE"))) end
-local function echanger(i) voie(i) end
+local function echanger(i) voie_2(i) end
 local function contraste(n) return reserve(function(i) local c = borner(lire_param("TUR_CONTRASTE") + n, 1, #CAMERA_BOULE.contrastes) h("TUR_CONTRASTE"):set(c) dire(i, "CONTRAST "..c) end) end
 local function luminosite(n) return reserve(function(i) local avant = lire_param("TUR_LUM") local l = borner(avant + n, -3, 3) h("TUR_LUM"):set(l)
 	if (l > 0) ~= (avant > 0) then h("TUR_CONTRASTE"):set(l > 0 and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) end -- amplifiée : image brute
@@ -696,13 +702,14 @@ local function selon(carte, camera) return function(i) if not sur_carte(i) then 
 local function portee_ou_zoom(n) local loupe = zoom(-n) return function(i) if a_la_main(i) then loupe(i) else portee(i, n) end end end -- caméra en main : A et E la zooment
 local DIRECTS = {portee_ou_zoom(1), portee_ou_zoom(-1), function(i) piste_suivante(i, 1) end, function(i) piste_suivante(i, -1) end,
 	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), diriger(-1, 0), diriger(1, 0), diriger(0, 1), diriger(0, -1), mode_radar,
-	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), selon(mode_sol, incruster), selon(image_zone, echanger), cote_sol, orienter, marquer, geler_sol, fond, camera_radar, champ_camera, prendre_camera, demander, partir, armer_laser, tirer_laser,
+	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie_2, contraste(1), contraste(-1), luminosite(1), luminosite(-1), selon(mode_sol, incruster), selon(image_zone, echanger), cote_sol, orienter, marquer, geler_sol, fond, camera_radar, champ_camera, prendre_camera, demander, partir, armer_laser, tirer_laser,
 	chiffre("0"), chiffre("1"), chiffre("2"), chiffre("3"), chiffre("4"), chiffre("5"), chiffre("6"), chiffre("7"), chiffre("8"), chiffre("9"), effacer_saisie, valider_saisie, viser_route, viser_marque}
 -- 55 à 62 : mêmes directions, vitesse lente et constante
 for _, d in ipairs({{-1, 0}, {1, 0}, {0, 1}, {0, -1}, {-1, 1}, {1, 1}, {-1, -1}, {1, -1}}) do local f = diriger(d[1], d[2]) DIRECTS[#DIRECTS + 1] = function(i) return f(i, "lent") end end
 DIRECTS[63], DIRECTS[64] = taille_directe(1), taille_directe(-1) -- U, Y : zone fine plus petite, plus grande
 DIRECTS[65] = choisir_surface
 for k = 1, 6 do DIRECTS[65 + k] = contre_mesure(k) end
+DIRECTS[72], DIRECTS[73] = voie_4, voie_3
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)
@@ -918,7 +925,7 @@ local function aide(m, pg)
 end
 local function pose_image(x, y, avant) -- un point de l'image, compté depuis le centre de la carte, comme les autres pages
 	if avant then return x, y end
-	local r = math.pi * lire_param("MB_ROULIS") -- l'image penche avec l'avion (boule.lua)
+	local r = math.pi * lire_param("MB_ROULIS_VU") -- l'image du miroir penche avec l'avion (boule.lua)
 	return x * math.cos(r) - y * math.sin(r) + OP.image.x - OP.cx, x * math.sin(r) + y * math.cos(r) + OP.image.y - OP.cy
 end
 -- place d'une piste à l'écran, en pixels depuis le centre (x à droite, y vers le bas) ; rien si elle est hors champ

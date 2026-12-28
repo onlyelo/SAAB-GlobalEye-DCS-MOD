@@ -67,9 +67,13 @@ page('Le plafond',
 	g('112mm 1fr', [i('poste/plan_plafond.jpg'),
 		p('Toute la notice donne l’adresse d’un bouton ainsi : **rangée, bloc**. La rangée 1 est contre le pare-brise, la 7 est au-dessus de ta tête.') +
 		t(['Où', 'Quoi'], [
-			['1', 'Feux, phares, essuie-glaces, signaux cabine. `FORM` (bloc 3) : molette des bandes lumineuses de vol en formation'],
+			['1, bloc 1', 'Feux de position, avec leur mode. `FORM` : molette des bandes de vol en formation'],
+			['1, bloc 2', 'Feux anticollision : `BEACON` rouge, `STROBE` blanc, chacun avec son mode'],
+			['1, bloc 3', 'Phares et feu de roulage'],
+			['1, bloc 4', 'Éclairage de l’aile, signaux cabine'],
 			['2, bloc 1', 'Chauffage des vitres et des sondes, dégivrage'],
 			['2, bloc 4', 'Batteries et prise de parc'],
+			['3, bloc 1', 'Essuie-glaces, air de dégivrage'],
 			['3, bloc 3', 'Pompes à carburant et transfert'],
 			['3, bloc 4', 'Générateurs'],
 			['4, bloc 1', 'Oxygène'],
@@ -92,7 +96,8 @@ page('Le pylône central',
 			['SYSTEM PAGES', 'Un bouton par page'],
 			['REVERSION', 'Secours si un écran ou une centrale tombe'],
 			['THRUST', 'Gaz, aérofreins, L ENG et R ENG'],
-			['MONITOR, TRANSMIT', 'Radios écoutées, radio d’émission'],
+			['MONITOR, TRANSMIT', 'Pilote : radios écoutées, radio d’émission'],
+			['COUNTER-<br>MEASURES', 'Leurres, paillettes, brouilleur : partie 6'],
 			['TRIM', 'Compensateurs'],
 			['RADAR / LIGHTING', 'TCAS et éclairage'],
 			['PARK BRAKE, FLAPS', 'Frein de parc, volets 0, 6, 16, 30'],
@@ -154,7 +159,7 @@ page('À la main, 2 : les moteurs',
 page('À la main, 3 : avant de rouler',
 	g('88mm 1fr', [i('poste/p3_fin.jpg'),
 		s(['**GEN 1, 2, 3, 4** sur ON.', '**APU GEN** sur OFF, puis **APU** : un clic droit pour l’arrêter.', '**PROBES**, **L WSHLD** et **R WSHLD** sur ON : sondes et vitres chauffées.', '**NOSE STEER** sur ARM : le palonnier braque la roue avant.', '**YD** : amortisseur de lacet, sur le bandeau.', '**Volets 16** : [[F]] deux fois, ou le levier.'], 11) +
-		h('Givre') + p('Dans un nuage entre 5 et −25 °C, la glace se forme sur les moteurs et les ailes. **MODE** du bloc ANTI-ICE AIR (rangée 3, bloc 1) sur AUTO s’en occupe tout seul en vol.') +
+		h('Givre') + p('Dans un nuage entre 5 et −25 °C, la glace se forme sur les moteurs et les ailes. **MODE** du bloc WIPERS / ANTI-ICE AIR (rangée 3, bloc 1) sur AUTO s’en occupe tout seul en vol.') +
 		h('Les systèmes de mission') + i('poste/p5_mission.jpg') +
 		s(['**MSN PWR** et **COOLING** sur ON.', '**RADAR**, **EO/IR** (caméra), **LINK 16** et **SELF PROT** sur ON.']) +
 		w('Il faut au moins deux générateurs moteur. Sans COOLING, les postes arrière se coupent après environ 6 minutes.')], 5),
@@ -382,12 +387,23 @@ page('Le TACAN',
 	n('Les images de ces pages viennent d’un banc d’essai qui dessine les vrais écrans du mod : les noms de terrains peuvent mélanger deux cartes.'),
 );
 
+page('Les modes des feux',
+	p('Chaque feu garde son interrupteur ON / OFF. Le petit rotatif à côté choisit sa façon d’éclairer. **A** est le réglage normal.') +
+	t(['Rotatif', 'A', 'B', 'C', 'D'], [
+		['`NAV MODE` (bloc 1)', 'Fixe', 'Fixe, en veilleuse', 'Clignotant', 'Clignotant, en veilleuse'],
+		['`BCN MODE` (bloc 2)', 'Un éclat', 'Deux éclats', 'Rapide', 'Lent'],
+		['`STB MODE` (bloc 2)', 'Deux éclats', 'Un éclat', 'Trois éclats', 'Quatre éclats'],
+	], [24, 16, 20, 18, 22]) +
+	g('1fr 1fr', [i('blocs/plafond_avant_0.jpg', 'Rangée 1, bloc 1.'), i('blocs/plafond_avant_1.jpg', 'Rangée 1, bloc 2.')], 5),
+	n('`FORM` règle à part les bandes lumineuses de vol en formation, de éteint à plein éclat.'),
+);
+
 page('La VTH et la caméra avant',
 	g('1fr 84mm', [p('La VTH est la vitre devant tes yeux. Elle s’allume une vingtaine de secondes après les centrales à inertie. Il y en a **une pour chaque pilote**, avec ses propres boutons.') +
 		t(['Commande, sur le côté de la VTH', 'Effet'], [['Luminosité, contraste des symboles', 'Les chiffres et les traits verts'], ['Luminosité, contraste de l’image', 'La caméra seulement'], ['Bouton image caméra', 'Allume ou coupe la caméra']], [52, 48]) +
 		p('Au clavier : [[Alt gauche]] [[,]] allume ou coupe la caméra **de ta place**.'), i('ecrans/vth_croisiere.jpg', 'En croisière : vitesse à gauche, altitude à droite, cap et modes en haut. Les petits repères posés sur les échelles sont la vitesse et l’altitude choisies.')], 5),
 	h('Ce que montre la caméra'),
-	l(['L’image du devant de l’avion, en vert, collée sur le paysage.', 'La piste dessinée apparaît toute seule près d’un terrain, même sans caméra.', 'C’est l’image normale du jeu : elle reste sombre la nuit. Ce n’est pas une caméra thermique.', 'Elle coûte des images par seconde : l’éteindre quand elle ne sert pas.', 'Sa netteté suit le réglage DCS « résolution des miroirs ».']),
+	l(['Le devant de l’avion, en vert, collé sur le paysage. Elle est fixe, dans l’axe du nez.', 'La piste dessinée apparaît toute seule près d’un terrain, même sans caméra.', '**À l’essai : caméra infrarouge**, pour naviguer de nuit. Le chaud est clair.', 'Si elle ne marche pas sur ton PC, l’ancienne image prend le relais : normale, donc sombre la nuit. La page `CAM` du pylône dit laquelle est montrée (`SOURCE`).', 'Elle coûte des images par seconde : l’éteindre quand elle ne sert pas.', 'La netteté de l’ancienne image suit le réglage DCS « résolution des miroirs ».']),
 	r('jeu/poste_vol.jpg', 88, 'La VTH en vol, au-dessus de la planche de bord.', '50% 20%'),
 	n('Rien dans la VTH ? Vérifier les centrales à inertie, puis la molette de luminosité des symboles.'),
 );
@@ -447,13 +463,13 @@ page('Une alarme sonne',
 page('Un missile arrive : les contre-mesures',
 	g('1fr 84mm', [p('Sous chaque flanc, derrière les ailes : quatre blocs de 30 cases. En tout 120 leurres (rouges, contre les missiles infrarouges) et 120 paillettes (contre les missiles radar).') +
 		h('Avant la zone dangereuse') +
-		s(['`SELF PROT` sur ON, au plafond. Sans lui, rien ne part.', 'Choisir le mode : [[Alt gauche]] [[A]].', 'Choisir le programme : [[Ctrl gauche]] [[A]].', 'Brouilleur : [[E]].']) +
+		s(['`SELF PROT` sur ON, au plafond. Sans lui, rien ne part.', '`MODE` au pylône, ou [[Alt gauche]] [[A]].', '`PROGRAM`, ou [[Ctrl gauche]] [[A]].', '`JAMMER`, ou [[E]] : brouilleur.']) +
 		h('Quand la voix dit « MISSILE »') +
-		s(['Presser [[A]] : le programme choisi part.', 'Virer pour mettre le missile sur le côté, descendre.']),
-		E('bas_26_autoprot', 'La page SELF PROT.') + E('pfd_missile', 'Le bandeau rouge : sorte, direction en heures, distance.')], 5),
+		s(['Presser `PGM`, ou [[A]] : le programme choisi part.', 'Virer pour mettre le missile sur le côté, descendre.']),
+		i('blocs/contre_mesures.jpg', 'Le panneau, au pylône côté copilote.', 84) + E('pfd_missile', 'Le bandeau rouge : sorte, direction en heures, distance.')], 5),
 	t(['Mode', 'Ce qu’il fait'], [['**OFF**', 'Rien ne part'], ['**MAN** (au départ)', 'Alerte seulement. C’est toi qui largues'], ['**SEMI**', '`CONFIRM ?` s’affiche à l’alerte : [[A]] pour accepter'], ['**AUTO**', 'Largue seul, toutes les 5 secondes, cinq programmes au plus par alerte']], [26, 74]),
 	t(['Programme', 'Contenu'], [['FLARES', '8 leurres en 2 secondes'], ['CHAFF', '8 paillettes en 2 secondes'], ['**MIXED** (au départ)', '8 de chaque'], ['HEAVY', '24 de chaque en 2 secondes : cinq fois, et c’est vide']], [26, 74]),
-	p('Une seule cartouche : [[Suppr]] un leurre, [[Inser]] une paillette.'),
+	p('Une seule cartouche : `FLARE` ou [[Suppr]], un leurre ; `CHAFF` ou [[Inser]], une paillette. `PGM` clignote quand le mode SEMI attend ta réponse.'),
 	n('Rien ne part au sol. L’opérateur 3 a les mêmes commandes sur sa page ESM. Les missiles infrarouges ne sont signalés qu’en solo ou chez l’hôte ; sinon `MSL WARNER N/A`, et seuls les tirs guidés au radar sont annoncés.'),
 );
 

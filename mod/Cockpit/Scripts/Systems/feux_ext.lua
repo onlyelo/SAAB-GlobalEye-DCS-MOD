@@ -21,6 +21,17 @@ local FEUX = {
 }
 local TRAIN = {PHARE_NEZ = true} -- phare porté par la jambe avant : éteint train rentré
 local t, barre = 0, get_param_handle("ALIM_BARRE_SEC")
+-- Surprise : feu TAXI allumé 20 fois de suite (jamais plus de 10 s entre deux) : NOEL = 1, vignettes sur les grands écrans (Ecrans/noel.lua).
+-- Pendant 10 s rien ne l'arrête ; ensuite, rallumer le feu TAXI une fois rend les écrans normaux.
+local FOIS, PAUSE = 20, 10
+local noel, serie, dernier, bloque = get_param_handle("NOEL"), 0, -PAUSE, 0
+noel:set(0)
+function sur_commande(nom, v)
+	if nom ~= "PHARE_ROULAGE" or v < 0.5 then return end
+	if noel:get() > 0.5 then if t >= bloque then noel:set(0) serie = 0 end return end
+	serie, dernier = t - dernier <= PAUSE and serie + 1 or 1, t
+	if serie >= FOIS then noel:set(1) serie, bloque = 0, t + PAUSE end
+end
 function sur_temps(dt)
 	t = t + dt
 	local courant = barre:get() > 0.5 -- batteries coupées : tout s'éteint dehors aussi

@@ -213,27 +213,12 @@ COMMANDES[device_commands["CURSEUR_D_MENU"]] = {nom = "CURSEUR_D_MENU", systeme 
 COMMANDES[device_commands["CURSEUR_D_ECRAN"]] = {nom = "CURSEUR_D_ECRAN", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["CURSEUR_D_RETOUR"]] = {nom = "CURSEUR_D_RETOUR", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["CURSEUR_D_VALIDE"]] = {nom = "CURSEUR_D_VALIDE", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_01"]] = {nom = "AUDIO_D_01", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_02"]] = {nom = "AUDIO_D_02", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_03"]] = {nom = "AUDIO_D_03", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_04"]] = {nom = "AUDIO_D_04", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_05"]] = {nom = "AUDIO_D_05", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_06"]] = {nom = "AUDIO_D_06", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_07"]] = {nom = "AUDIO_D_07", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_08"]] = {nom = "AUDIO_D_08", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_09"]] = {nom = "AUDIO_D_09", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_10"]] = {nom = "AUDIO_D_10", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_11"]] = {nom = "AUDIO_D_11", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_12"]] = {nom = "AUDIO_D_12", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_13"]] = {nom = "AUDIO_D_13", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_14"]] = {nom = "AUDIO_D_14", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_15"]] = {nom = "AUDIO_D_15", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_16"]] = {nom = "AUDIO_D_16", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_17"]] = {nom = "AUDIO_D_17", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_18"]] = {nom = "AUDIO_D_18", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_19"]] = {nom = "AUDIO_D_19", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_20"]] = {nom = "AUDIO_D_20", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["AUDIO_D_21"]] = {nom = "AUDIO_D_21", systeme = "RADIO", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["CM_SEL_MODE"]] = {nom = "CM_SEL_MODE", systeme = "MISSION", typ = "SELECTEUR", defaut = 0.1}
+COMMANDES[device_commands["CM_SEL_PROG"]] = {nom = "CM_SEL_PROG", systeme = "MISSION", typ = "SELECTEUR", defaut = 0.2}
+COMMANDES[device_commands["CM_BROUILLAGE"]] = {nom = "CM_BROUILLAGE", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", voy = true}
+COMMANDES[device_commands["CM_TIR_PROG"]] = {nom = "CM_TIR_PROG", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", voy = true}
+COMMANDES[device_commands["CM_TIR_LEURRE"]] = {nom = "CM_TIR_LEURRE", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", voy = true}
+COMMANDES[device_commands["CM_TIR_PAILLETTE"]] = {nom = "CM_TIR_PAILLETTE", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", voy = true}
 COMMANDES[device_commands["REV_ECRAN_G"]] = {nom = "REV_ECRAN_G", systeme = "ECRANS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE"}
 COMMANDES[device_commands["REV_ECRAN_D"]] = {nom = "REV_ECRAN_D", systeme = "ECRANS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE"}
 COMMANDES[device_commands["REV_ADC"]] = {nom = "REV_ADC", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE"}

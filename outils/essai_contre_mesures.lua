@@ -16,6 +16,11 @@ local function avion(jeu_muet) -- un poste neuf ; jeu_muet : les fonctions du je
 		D.set_ECM_status = function(_, v) assert(type(v) == "boolean") J.ecm = v end
 	end
 	E.GetSelf = function() return D end
+	E.get_param_handle("CDE_CM_SEL_MODE"):set(0.1) E.get_param_handle("CDE_CM_SEL_PROG"):set(0.2) -- rotatifs au départ
+	if not jeu_muet then -- le geste du script fait tourner le rotatif du poste
+		E.devices = {MISSION = 1}
+		E.GetDevice = function(d) assert(d == 1) return {performClickableAction = function(_, id, v) for n, k in pairs(E.device_commands) do if k == id then E.get_param_handle("CDE_"..n):set(v) end end end} end
+	end
 	E.dofile(S.."Systems/contre_mesures.lua")
 	local A = {J = J}
 	function A.v(n) return P[n] and P[n].v end
@@ -57,6 +62,17 @@ do -- AUTO
 	A.passer(120) voir("AUTO : borné", A.partis(), 5 * PROGRAMME)
 	A.poser("ESM1_ETAT", 0) A.passer(3) A.poser("ESM1_ETAT", 3) A.passer(0.1) A.ordre(4) voir("OFF", A.v("CM_MODE"), 0) local n = A.partis() A.passer(20) voir("OFF : arrête tout", A.partis(), n) A.ordre(1, 3) voir("OFF : la touche ne fait rien", A.partis(), n) voir("OFF : dit", A.v("CM_ETAT"), 6)
 	A.poser("INVITE", 1) A.ordre(4, 1) voir("place invitée : ne calcule rien", A.v("CM_MODE"), 0)
+end
+do -- panneau du pylône
+	local A = avion() local function presser(n) A.poser("NB_"..n, (A.v("NB_"..n) or 0) + 1) A.passer(0.1) end
+	local function cran(n) return math.floor(A.v("CDE_CM_SEL_"..n) * 10 + 0.5) end
+	A.poser("CDE_CM_SEL_PROG", 0) A.passer(0.1) voir("rotatif : FLARES", A.v("CM_PROG_NOM"), "FLARES") presser("CM_TIR_PROG") voir("PGM : allumé", A.v("VOY_CM_TIR_PROG"), 1) A.passer(4) voir("PGM : 8 leurres", A.J.leurres, 112) voir("PGM : pas de paillette", A.J.paillettes, 120) voir("PGM : éteint", A.v("VOY_CM_TIR_PROG"), 0)
+	presser("CM_TIR_LEURRE") voir("FLARE : un", A.J.leurres, 111) voir("FLARE : allumé", A.v("VOY_CM_TIR_LEURRE"), 1) A.passer(1) voir("FLARE : éteint", A.v("VOY_CM_TIR_LEURRE"), 0) presser("CM_TIR_PAILLETTE") voir("CHAFF : une", A.J.paillettes, 119) voir("CHAFF : pas de leurre", A.J.leurres, 111)
+	presser("CM_BROUILLAGE") voir("JAMMER : marche", A.J.ecm, true) voir("JAMMER : allumé", A.v("VOY_CM_BROUILLAGE"), 1) presser("CM_BROUILLAGE") voir("JAMMER : arrêt", A.J.ecm, false)
+	A.ordre(4) A.passer(0.1) voir("touche : le rotatif MODE suit", cran("MODE"), 2) voir("touche : SEMI", A.v("CM_MODE"), 2) A.ordre(5) A.passer(0.1) voir("touche : le rotatif PROGRAM suit", cran("PROG"), 1) voir("touche : CHAFF", A.v("CM_PROG_NOM"), "CHAFF")
+	A.poser("CDE_CM_SEL_MODE", 0) A.passer(0.1) voir("rotatif : OFF", A.v("CM_MODE"), 0) local n = A.partis() presser("CM_TIR_PROG") presser("CM_TIR_LEURRE") A.passer(3) voir("OFF : les boutons ne font rien", A.partis(), n)
+	for k = 1, 3 do A.poser("CDE_CM_SEL_MODE", k * 0.1) A.passer(0.1) voir("rotatif MODE cran "..k, A.v("CM_MODE"), k) end for k = 0, 3 do A.poser("CDE_CM_SEL_PROG", k * 0.1) A.passer(0.1) voir("rotatif PROGRAM cran "..k, A.v("CM_PROG"), k + 1) end
+	A.poser("S_SOL_VOL", 1) A.passer(0.1) n = A.partis() presser("CM_TIR_LEURRE") presser("CM_TIR_PROG") A.passer(3) voir("au sol : les boutons ne font rien", A.partis(), n)
 end
 do -- stock vide
 	local A = avion() for _ = 1, 40 do A.ordre(1, 3) end

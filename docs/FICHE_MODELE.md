@@ -127,6 +127,8 @@ Refaire l'essai en jeu, dans l'ordre :
 - Arguments : poste = numéro de la molette + 2000 ; extérieur 1709 phares du train avant (`LUM_TRAIN_G/D`, une lampe par phare), 1710 cabine, 1711 abat-jour des consoles vus du dehors, 1712 projecteurs d'aile, 1713 projecteurs de dérive.
 - `mod/lumieres.lua` (généré) déclare les feux au jeu : `lights_data = GLOBALEYE_LUMIERES` dans la fiche de l'avion.
 - Dans le poste du jeu (EDM du cockpit), la salle arrière s'éclaire avec l'argument 7900 (1710 y est déjà pris) : `LUM_CABINE` dans `Systems/operateurs.lua`.
+- Ligne des feux (`241_ligne_des_feux.py`, après 236, 238, 239, 240) : rotatifs `FEU_NAV_MODE`, `FEU_BALISE_MODE`, `FEU_ECLAT_MODE` (arguments 7971 à 7973), rythmes dans `Systems/feux_ext.lua`.
+- Après tout bouton ajouté ou déplacé : `outils/zones_mesurer.py` (Blender, sur `globaleye_edm.blend`), `node outils/zones_clic.mjs`, puis export du poste.
 - Bandes de formation (200) : bouton rotatif `CK_FEU_FORMATION` au plafond (argument 7950, `scripts/blender/239_feu_formation.py`). Pas de commande au poste pour la cabine (1710) : visionneuse seulement. Chaque console a sa touche LAMPE et sa molette (arguments 7113 à 7513).
 - Visionneuse : `visionneuse/lib/lumieres.js` (ambiances, réglages, tri des lampes intérieures et extérieures).
 

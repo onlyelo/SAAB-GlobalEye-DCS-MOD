@@ -2,7 +2,7 @@
 
 Le GlobalEye est un avion de guet : son radar voit très loin, et cinq opérateurs assis à l'arrière surveillent le ciel et la mer. Chaque objet détecté s'appelle une **piste** ; elle a un numéro (101, 102…).
 
-**S'asseoir à un poste** : touches 3 à 7 (opérateurs 1 à 5). Radar, écoute, tourelle et Liaison 16 doivent être en marche au poste de pilotage (le démarrage automatique le fait).
+**S'asseoir à un poste** : touches 3 à 7 (opérateurs 1 à 5). En multijoueur, la liste des places donne le rôle de chacun : 1 radar air, 2 radar surface, 3 ESM et contre-mesures, 4 caméra, 5 Liaison 16. C'est la page de départ : chaque poste peut ouvrir toutes les autres. Radar, écoute, tourelle et Liaison 16 doivent être en marche au poste de pilotage (le démarrage automatique le fait).
 
 **Les touches changent avec la place** : dès que tu t'assois à l'arrière, le clavier ne pilote plus l'avion, il commande ton poste. Réglages DCS : avion « GlobalEye France : postes arrière ».
 
@@ -142,7 +142,7 @@ Ces touches marchent assis à un poste, page OPTRONIQUE ouverte. Sur les autres 
 | Tourner la caméra (garder appuyé : elle accélère en douceur) | Z / Q / S / D ou flèches |
 | Réglage fin | Maj gauche + Z / Q / S / D |
 | Zoom continu avant / arrière (garder appuyé ; il s'arrête où tu lâches) | E / A |
-| Changer de voie : couleurs (DAY TV) ou vert (LOW LIGHT) | R |
+| Changer de voie : couleurs (DAY TV), vert (LOW LIGHT), et infrarouge si la vraie caméra marche (voir plus bas) | R |
 | Petite image de l'autre voie : montrer / cacher | C |
 | Échanger la grande et la petite image | V |
 | Piste suivante | T |
@@ -158,7 +158,25 @@ Ces touches marchent assis à un poste, page OPTRONIQUE ouverte. Sur les autres 
 - **À droite de l'image** : champ (FOV), distance (NM) et position du point visé, direction (AZ, EL).
 - La caméra est commune aux cinq postes, réglages compris : un seul poste la commande à la fois (voir juste dessous).
 - En virage, l'horizon penche quand on regarde vers l'avant ou l'arrière, comme l'avion. De côté, il reste droit.
-- Pas d'infrarouge : DCS ne donne pas la chaleur des objets aux mods.
+
+### Les voies de l'image (version d'essai « vraie caméra »)
+La touche R les fait défiler ; il faut tenir la caméra (H).
+
+| Voie | Ce qu'on voit | D'où vient l'image |
+|---|---|---|
+| DAY TV | Couleurs | Vraie caméra du jeu, sinon miroir |
+| LOW LIGHT | Vert, lumière amplifiée | Miroir, toujours |
+| IR WHITE HOT | Infrarouge du jeu : le chaud est blanc | Vraie caméra seulement |
+| IR BLACK HOT | Infrarouge du jeu : le chaud est noir | Vraie caméra seulement |
+
+- **En haut à gauche de l'image**, en petit : `SOURCE: CAMERA` (vraie caméra) ou `SOURCE: MIRROR` (miroir). Sous MIRROR, la raison : `CAMERA NOT INSTALLED` (fichier absent), `CAMERA STARTING` (elle démarre, une seconde), `CAMERA OFF` ou `CAMERA UNAVAILABLE` (elle ne marche pas ici).
+- **Si la vraie caméra manque ou tombe en panne**, le miroir prend le relais tout seul et R ne propose plus que DAY TV et LOW LIGHT. Pour la réessayer : éteindre puis rallumer la tourelle (EO TURRET) au poste de pilotage.
+- **IR BLACK HOT peut manquer** tant que son réglage n'est pas trouvé (`reglages_camera_native.lua`) : R passe alors de IR WHITE HOT à DAY TV.
+- **La nuit**, l'image s'ouvre en LOW LIGHT. Attendre une seconde, puis R : IR WHITE HOT.
+- **Petite image** (C) : DAY TV sous le vert ou l'infrarouge, LOW LIGHT sous les couleurs. V revient de l'infrarouge à DAY TV. Elle rallume le miroir : la fermer si le jeu ralentit.
+- **À plusieurs** : chaque PC dessine sa propre image à partir de la même visée. Un équipier sans vraie caméra voit DAY TV ou LOW LIGHT pendant que les autres voient l'infrarouge.
+- **En virage**, l'horizon reste droit avec la vraie caméra ; il penche avec le miroir.
+- Le menu MENU (NEXT SENSOR) ne propose l'infrarouge qu'au joueur qui héberge l'avion ; au clavier, R marche pour tous.
 
 **Qui tient la caméra ? Bouton CAM du pupitre, ou touche H**
 

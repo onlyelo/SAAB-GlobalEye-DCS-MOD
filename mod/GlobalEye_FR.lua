@@ -67,11 +67,11 @@ local avion = {
 	crew_members = {
 		{role = "pilot", role_display_name = _("Pilote"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {11.4, 0.2, -0.55}},
 		{role = "copilot", role_display_name = _("Copilote"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {11.4, 0.2, 0.55}},
-		{role = "gunner", role_display_name = _("Opérateur 1"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {4.20, 0.0, 0.0}},
-		{role = "gunner", role_display_name = _("Opérateur 2"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {3.15, 0.0, 0.0}},
-		{role = "gunner", role_display_name = _("Opérateur 3"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {2.10, 0.0, 0.0}},
-		{role = "gunner", role_display_name = _("Opérateur 4"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {1.05, 0.0, 0.0}},
-		{role = "gunner", role_display_name = _("Opérateur 5"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {0.00, 0.0, 0.0}},
+		{role = "gunner", role_display_name = _("Opérateur 1 : radar air"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {4.20, 0.0, 0.0}},
+		{role = "gunner", role_display_name = _("Opérateur 2 : radar surface"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {3.15, 0.0, 0.0}},
+		{role = "gunner", role_display_name = _("Opérateur 3 : ESM, contre-mesures"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {2.10, 0.0, 0.0}},
+		{role = "gunner", role_display_name = _("Opérateur 4 : caméra"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {1.05, 0.0, 0.0}},
+		{role = "gunner", role_display_name = _("Opérateur 5 : Liaison 16"), can_be_playable = true, pilot_name = 0, ejection_seat_name = 0, drop_canopy_name = 0, canopy_arg = 38, pos = {0.00, 0.0, 0.0}},
 	},
 	fires_pos = {
 		{0.0, 0.6, 0.0}, {1.0, -0.9, 3.0}, {1.0, -0.9, -3.0}, {-1.5, -0.9, 6.0}, {-1.5, -0.9, -6.0},

@@ -54,7 +54,7 @@ Les épingles ambre sont les points marqués par les postes arrière. Pour y all
 Erreur de frappe : **CLR**. Relire le dernier message : **MSG** (un second appui l'efface). Approche automatique : **DEP/ARR**, puis Alt gauche + 3.
 
 ## La vitre devant le pilote (VTH) et la caméra
-Alt gauche + , (virgule) allume ou coupe l'image de la caméra avant dans la vitre. La piste dessinée en trait apparaît toute seule quand on approche d'un terrain.
+Alt gauche + , (virgule) allume ou coupe l'image de la caméra avant dans la vitre : infrarouge avec la vraie caméra du jeu (à l'essai), sinon l'image normale du miroir. La page CAM du pylône dit laquelle (SOURCE). La piste dessinée en trait apparaît toute seule quand on approche d'un terrain.
 
 C'est l'image normale du jeu, teintée en vert : elle reste sombre la nuit. Sa netteté suit le réglage « résolution des miroirs » de DCS, et elle marche même si les miroirs sont désactivés. Éteinte, elle ne coûte rien.
 
@@ -85,8 +85,17 @@ C'est à nous, pas le bloc-notes de DCS : les pages qu'une mission ajoute au blo
 ## Mise en route des écrans
 Au démarrage à froid, chaque écran s'allume avec un autotest d'une dizaine de secondes, puis montre sa page. Les drapeaux rouges ATT et HDG restent tant que les centrales à inertie s'alignent : 20 secondes pour l'horizon, 2 minutes pour le cap.
 
+## Les modes des feux
+Plafond, rangée 1. Chaque feu garde son interrupteur ; le rotatif A B C D à côté choisit sa façon d'éclairer. A est le réglage normal.
+
+| Rotatif | A | B | C | D |
+|---|---|---|---|---|
+| NAV MODE | fixe | veilleuse | clignotant | clignotant en veilleuse |
+| BCN MODE | un éclat | deux éclats | rapide | lent |
+| STB MODE | deux éclats | un éclat | trois éclats | quatre éclats |
+
 ## Les essuie-glaces
-Deux boutons au plafond, première rangée, début du dernier groupe à droite (gauche puis droit) : arrêt, lent, rapide. Le balai dégage les gouttes sur son passage. Pas au-dessus de 250 kt.
+Deux boutons au plafond, rangée 3, bloc 1, WIPERS / ANTI-ICE AIR (gauche puis droit) : arrêt, lent, rapide. Le balai dégage les gouttes sur son passage. Pas au-dessus de 250 kt.
 
 ## Ton corps dans le cockpit
 Tu vois ton propre corps : les mains suivent le volant, le buste suit ta tête (souris, TrackIR). **Maj droite + P** le cache ou le remontre, par exemple pour atteindre un bouton derrière le volant. Le siège d'à côté montre un pilote quand un autre joueur l'occupe ; sa tête et son buste suivent les siens. Aux postes arrière 1 et 2, c'est une opératrice.

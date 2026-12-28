@@ -346,8 +346,8 @@ PAGE(function()
 		TEXTE("gris", 680, 720, 28, "m", "NO TERRAIN MAP IN THIS VERSION")
 	end)
 	page(21, "CAMERA", function()
-		BLOC(240, 200, 880, 300, "FORWARD CAMERA")
-		etat(290, 310, 780, "IMAGE IN HUD", "S_CAMERA") etat(290, 410, 780, "SYNTHETIC RUNWAY", "PISTE_VUE", "SHOWN", "NOT IN VIEW")
+		BLOC(240, 200, 880, 400, "FORWARD CAMERA")
+		etat(290, 310, 780, "IMAGE IN HUD", "S_CAMERA") etat(290, 410, 780, "SYNTHETIC RUNWAY", "PISTE_VUE", "SHOWN", "NOT IN VIEW") etat(290, 510, 780, "SOURCE", "MB_AVANT_IMAGE", "INFRARED CAMERA", "MIRROR")
 	end)
 	-- pages 19 et 22 à 26 : dessinées par operateur.lua
 	for i, t in pairs({[19] = "TRAFFIC", [22] = "ERIEYE RADAR", [23] = "ELECTRO-OPTICAL", [24] = "ESM", [25] = "LINK 16", [26] = "SELF PROTECTION"}) do TITRES[i] = t end

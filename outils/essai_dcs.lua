@@ -119,6 +119,7 @@ do
 	base.getRoll, base.getPitch = function() return math.rad(r) end, function() return math.rad(q) end
 	get_base_data = function() return base end
 	local soi = GetSelf GetSelf = function() return {} end dofile(creators[devices.CONTRE_MESURES][2]) post_initialize() update() creators[devices.CONTRE_MESURES], GetSelf = nil, soi -- essayé par outils/essai_contre_mesures.lua
+	dofile(creators[devices.CAMERA_TOILE][2]) post_initialize() update() creators[devices.CAMERA_TOILE] = nil -- essayé par outils/essai_camera.lua
 	dofile(creators[devices.BOULE][2]) post_initialize() creators[devices.BOULE] = nil
 	local h = get_param_handle
 	local function voir(titre, lu, attendu) n.essais_boule = (n.essais_boule or 0) + 1 if math.abs(lu - attendu) > 0.01 then faute("boule :", titre, lu, "au lieu de", attendu) end end
@@ -187,6 +188,15 @@ for id, c in pairs(creators) do
 				if math.abs(n_eclats - attendu[1]) > 3 or math.abs(fort - attendu[2]) > 0.01 or (attendu[1] == 0) ~= (bas > 0) then faute("mode", q[1], ("ABCD"):sub(m, m), n_eclats.." éclats, niveau "..fort) end
 				n.modes_feux = (n.modes_feux or 0) + 1
 			end
+		end
+		-- Surprise du feu TAXI : 20 allumages de suite, 10 s de pause au plus, puis un seul pour revenir
+		do
+			local taxi for i in pairs(ecoute) do if COMMANDES[i].nom == "PHARE_ROULAGE" then taxi = i end end
+			local function attendre(s) for _ = 1, s / dt_feux do update() end end
+			local function allumer(k, pause) for _ = 1, k do SetCommand(taxi, 1) SetCommand(taxi, 0) attendre(pause or 0.5) end end
+			local function noel(titre, x) n.noel = (n.noel or 0) + 1 if P.NOEL.v ~= x then faute("surprise", titre, P.NOEL.v) end end
+			attendre(11) allumer(19) noel("19 fois : rien", 0) attendre(11) allumer(1) noel("pause trop longue : repart de zero", 0) allumer(18) noel("19 : toujours rien", 0) allumer(1) noel("20 fois", 1)
+			allumer(5) noel("dans les 10 s : reste", 1) attendre(9) allumer(1) noel("rallume : ecrans normaux", 0) allumer(1) noel("ne revient pas tout seul", 0) attendre(11)
 		end
 		for i in pairs(ecoute) do SetCommand(i, 0) end update()
 		for _, a in ipairs({190, 191, 192, 193, 204, 208, 209, 200, 1708, 1709, 1712, 1713}) do
@@ -344,7 +354,7 @@ for id, c in pairs(creators) do
 	n.recues = (n.recues or 0) + total
 end
 -- Ecrans : chaque page doit se construire.
-for _, ind in ipairs(indicators) do n.ecrans_actifs = (n.ecrans_actifs or 0) + 1 if #ind[4][1] ~= 3 then faute(ind[2], "il faut 3 connecteurs") end end
+for _, ind in ipairs(indicators) do n.ecrans_actifs = (n.ecrans_actifs or 0) + 1 if #ind[4][1] ~= 3 and not (#ind[4][1] == 0 and (ind[2]:find("TOILE_CAMERA") and ind[4][3] == CAMERA_BOULE.toile + 1 or ind[2]:find("TOILE_AVANT") and ind[4][3] == CAMERA_AVANT.toile + 1)) then faute(ind[2], "il faut 3 connecteurs") end end
 for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*ecran%("([%w_]+)"%)') if nom then
 	n.ecrans = (n.ecrans or 0) + 1
 	dofile(S.."Ecrans/"..nom.."/init.lua")

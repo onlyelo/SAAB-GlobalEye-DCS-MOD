@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-714 commandes, 42 écrans, 239 voyants.
+699 commandes, 42 écrans, 243 voyants.
 
 ## AIR
 
@@ -391,6 +391,12 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 
 | Arg | Commande | Type | Valeurs | Voyant | Repos |
 |---|---|---|---|---|---|
+| 1430 | Contre-mesures, mode (`PTR_CM_SEL_MODE`) | sélecteur à crans | OFF = 0, MAN = 0.1, SEMI = 0.2, AUTO = 0.3 |  | 0.1 |
+| 1431 | Contre-mesures, programme (`PTR_CM_SEL_PROG`) | sélecteur à crans | FLARE = 0, CHAFF = 0.1, MIXED = 0.2, HEAVY = 0.3 |  | 0.2 |
+| 1432 | Contre-mesures, brouilleur marche / arrêt (`PTR_CM_BROUILLAGE`) | poussoir à impulsion | 0 à 1 | 3432 | 0 |
+| 1433 | Contre-mesures, larguer le programme choisi (`PTR_CM_TIR_PROG`) | poussoir à impulsion | 0 à 1 | 3433 | 0 |
+| 1434 | Contre-mesures, larguer un leurre (`PTR_CM_TIR_LEURRE`) | poussoir à impulsion | 0 à 1 | 3434 | 0 |
+| 1435 | Contre-mesures, larguer une paillette (`PTR_CM_TIR_PAILLETTE`) | poussoir à impulsion | 0 à 1 | 3435 | 0 |
 | 1517 | Liaison donnees (`PTR_LIAISON_DONNEES`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1767 | Radar mission (`PTR_RADAR_MISSION`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3767 | 0 |
 | 1768 | Optronique mission (`PTR_OPTRONIQUE_MISSION`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3768 | 0 |
@@ -773,27 +779,6 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1373 | Audio gauche EMISSION HF (`PTR_AUDIO_G_19`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1374 | Audio gauche EMISSION SATCOM (`PTR_AUDIO_G_20`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1375 | Audio gauche EMISSION CABINE (`PTR_AUDIO_G_21`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1430 | Audio droit VHF1 (`PTR_AUDIO_D_01`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1431 | Audio droit VHF2 (`PTR_AUDIO_D_02`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1432 | Audio droit VHF3 (`PTR_AUDIO_D_03`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1433 | Audio droit UHF (`PTR_AUDIO_D_04`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1434 | Audio droit HF (`PTR_AUDIO_D_05`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1435 | Audio droit SATCOM (`PTR_AUDIO_D_06`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1436 | Audio droit INTERPHONE (`PTR_AUDIO_D_07`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1437 | Audio droit NAV1 (`PTR_AUDIO_D_08`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1438 | Audio droit NAV2 (`PTR_AUDIO_D_09`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1439 | Audio droit DME (`PTR_AUDIO_D_10`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1440 | Audio droit MKR (`PTR_AUDIO_D_11`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1441 | Audio droit ADF (`PTR_AUDIO_D_12`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1442 | Audio droit HAUT-PARLEUR (`PTR_AUDIO_D_13`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1443 | Audio droit MASQUE (`PTR_AUDIO_D_14`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1444 | Audio droit EMISSION VHF1 (`PTR_AUDIO_D_15`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1445 | Audio droit EMISSION VHF2 (`PTR_AUDIO_D_16`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1446 | Audio droit EMISSION VHF3 (`PTR_AUDIO_D_17`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1447 | Audio droit EMISSION UHF (`PTR_AUDIO_D_18`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1448 | Audio droit EMISSION HF (`PTR_AUDIO_D_19`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1449 | Audio droit EMISSION SATCOM (`PTR_AUDIO_D_20`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1450 | Audio droit EMISSION CABINE (`PTR_AUDIO_D_21`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1466 | TCAS (`PTR_TCAS`) | sélecteur à crans | VEILLE = 0, XPDR = 0.1, ALT = 0.2, TA = 0.3, TA/RA = 0.4 |  | 0 |
 | 1503 | SATCOM volume (`PTR_SATCOM_VOL`) | molette à butées | 0 à 1 |  | 0 |
 | 1504 | Cabine volume (`PTR_CABINE_VOL`) | molette à butées | 0 à 1 |  | 0 |

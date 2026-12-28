@@ -6,7 +6,7 @@ const E = (x, leg, larg) => i(`ecrans/${x}.png`, leg, larg);
 chapitre('Les postes arrière', 'jeu/poste_4.jpg', 'Cinq places identiques, cinq pages, et une molette qui a quatre rôles. Tout ce que voit l’avion passe ici.');
 
 page('S’asseoir et allumer le poste',
-	g('1fr 1fr', [s(['Places [[3]] à [[7]] : opérateurs 1 à 5.', 'À l’avant, les systèmes de mission doivent être en marche : MSN PWR, COOLING, RADAR, EO/IR, LINK 16. Le démarrage automatique le fait.', 'Interrupteur du pupitre vers le haut : mire de couleurs, puis autotest, une dizaine de secondes.', 'La page du poste s’ouvre toute seule.']) +
+	g('1fr 1fr', [s(['Places [[3]] à [[7]] : 1 radar air, 2 radar surface, 3 ESM et contre-mesures, 4 caméra, 5 Liaison 16. Ce rôle est la page de départ : chaque poste ouvre aussi les autres.', 'À l’avant, les systèmes de mission doivent être en marche : MSN PWR, COOLING, RADAR, EO/IR, LINK 16. Le démarrage automatique le fait.', 'Interrupteur du pupitre vers le haut : mire de couleurs, puis autotest, une dizaine de secondes.', 'La page du poste s’ouvre toute seule.']) +
 		n('**À cette place, le clavier ne pilote plus l’avion.** [[Z]] [[Q]] [[S]] [[D]] bougent le curseur ou la caméra. Pour piloter, revenir en place [[1]].'), E('op_boot', 'L’autotest. Une ligne `ON` ou `OFF` suit un vrai système de l’avion.')], 5),
 	r('jeu/poste_4.jpg', 78, 'Le poste 4 en vol : grand écran, puis de gauche à droite le boîtier COM, le boîtier INTERCOM, le pupitre et le panneau audio.'),
 	h('Ce que l’on touche'),
