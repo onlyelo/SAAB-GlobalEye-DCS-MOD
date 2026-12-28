@@ -78,10 +78,11 @@ inline void boutons_pilote() {
 	if (APPUI("PA_APPR")) { allume(); if (P.arme_loc || P.lat == LAT_LOC) { P.arme_loc = P.arme_gs = false; if (P.lat == LAT_LOC) P.lat = LAT_HDG; if (P.ver == VER_GS) { P.ver = VER_VS; P.vs = round(e.vz * FT * 60 / 100) * 100; } } else P.arme_loc = P.arme_gs = true; }
 	if (APPUI("PA_ALT_HOLD")) { allume(); P.ver = VER_ALT; P.alt_tenue = P.alt_baro + P.vs_f * 60 * 0.06; }
 	if (APPUI("PA_VS")) { allume(); P.ver = VER_VS; P.vs = round(P.vs_f * 60 / 100) * 100; }
+	if ((c = CRANS("PA_VS_MOLETTE")) && P.ver == VER_VS) P.vs = borner(P.vs + c * 100, -8000, 6000);   // molette du bandeau : 100 pieds par minute par cran, montée ou descente
 	if (APPUI("PA_FLC")) { allume(); P.ver = P.ver == VER_FLC ? VER_PIT : VER_FLC; if (!P.en_mach) P.vit = round(cas); else P.mach = round(e.mach * 200) / 200; if (P.ver == VER_PIT) P.pente_cde = e.pente; }
 	if (APPUI("PA_VNAV")) { allume(); P.ver = P.ver == VER_VNAV ? VER_PIT : VER_VNAV; }
 	if (APPUI("PA_BANK")) P.demi = !P.demi;
-	if (APPUI("PA_SPD_MAN")) P.vit_man = !P.vit_man;
+	{ static double choix = -1; double s = CDE("PA_SPD_MAN"); if (s != choix) { if (choix >= 0 || s > 0.05) P.vit_man = s > 0.05; if (choix >= 0 || s > 0.05) choix = s; } }   // sélecteur FMS (0) / MAN (0,1) ; tourner la vitesse repasse en MAN, le sélecteur suit (Systems/pilote_auto.lua)
 	vitesse_fms();
 	if (APPUI("ENT_TOGA")) { P.fd1 = P.fd2 = true; P.lat = LAT_HDG; P.cap = round(P.cap_mag); P.ver = A.sol ? VER_TO : VER_GA; P.at_poussee = true; if (!A.sol) couper_ap(); P.arme_loc = P.arme_gs = false; }
 	// SYNC du volant : les consignes tenues deviennent ce que fait l'avion à cet instant, sans couper le pilote auto

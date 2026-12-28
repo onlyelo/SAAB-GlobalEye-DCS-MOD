@@ -14,10 +14,16 @@ Un avion de guet pour **DCS World**, en version française imaginée : un gros r
 
 | | |
 |---|---|
-| ![Poste de pilotage en vol](docs/notice/img/jeu/poste_vol.jpg) | ![Poste d'un opérateur](docs/notice/img/jeu/poste_4.jpg) |
-| Le poste de pilotage, en jeu | Un des cinq postes arrière, en jeu |
+| ![La planche de bord](docs/notice/img/jeu/poste_planche.jpg) | ![Le poste vu vers le copilote](docs/notice/img/jeu/poste_copilote.jpg) |
+| Le nouveau poste de pilotage, en jeu | Vu vers le copilote, en jeu |
+| ![Plafond et vitre tête haute](docs/notice/img/jeu/poste_plafond.jpg) | ![Poste d'un opérateur](docs/notice/img/jeu/poste_4.jpg) |
+| Le plafond et la vitre tête haute, en jeu | Un des cinq postes arrière, en jeu |
 | ![Image de la caméra](docs/notice/img/jeu/camera_3.jpg) | ![De face au crépuscule](docs/notice/img/vues/v10_face.jpg) |
 | L'image de la caméra, en jeu | Rendu du modèle 3D |
+| ![Train avant](docs/notice/img/vues/v11_train_avant.jpg) | ![Feu de bout d'aile](docs/notice/img/vues/v14_feu_bout_aile.jpg) |
+| Train avant, rendu du modèle 3D | Feu de bout d'aile, rendu du modèle 3D |
+| ![Écran de vol avec relief](docs/notice/img/ecrans/relief_pfd.png) | ![Écran d'un opérateur](docs/notice/img/ecrans/clic_air.png) |
+| Écran de vol, relief derrière l'horizon (image de contrôle) | Écran d'un opérateur (image de contrôle) |
 
 ## Installer
 
@@ -42,9 +48,9 @@ L'installeur n'écrit que dans `Parties enregistrées\DCS` : `Mods\aircraft\Glob
 
 ### Ce qu'il faut
 - Windows 10 ou 11 en 64 bits, et DCS World à jour (essais faits avec la version 2.9).
-- 5 Go libres sur le disque de `Parties enregistrées`.
+- 6 Go libres sur le disque de `Parties enregistrées`.
 - Aucun module payant. Les missions d'essai sont sur la carte du Caucase, gratuite.
-- Mémoire et carte graphique : pas encore mesuré. Les textures sont lourdes (3 Go).
+- Mémoire et carte graphique : pas encore mesuré. Les textures sont lourdes (près de 4 Go).
 
 ## Ce qui marche
 
@@ -59,6 +65,9 @@ Vu dans DCS, sur un seul PC :
 Fait, mais pas encore vérifié dans une vraie partie :
 - **Jouer à plusieurs dans le même avion** : un premier vol entre deux PC, beaucoup reste à vérifier.
 - **Interphone** par SRS (2.5 au moins) : tout l'avion, cabine arrière ou poste de pilotage. Pas encore entendu à plusieurs.
+- **Nouveau poste de pilotage** : vu en jeu de jour, au sol. Restent la nuit, le vol et le démarrage par `ENGINE RUN`.
+- **Écrans avant** découpables et **écrans des opérateurs** cliquables ; relief en 3D derrière l'horizon.
+- **Caches, broches et cales** au départ à froid, enlevés par l'équipe au sol ; effets des G et du manque d'oxygène.
 - **Équipage animé** : clic sur la tasse ou le cigare.
 - **Contre-mesures** (leurres, paillettes, brouilleur) et alerte missile.
 - **Transpondeur et IFF**, lien avec SRS.
@@ -98,6 +107,6 @@ Ouvre un [ticket](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/issues/new/c
 ## English summary
 **GlobalEye France** is a free, fan-made airborne early warning aircraft for DCS World: 7 playable seats (2 pilots, 5 operators), clickable cockpit, custom flight model, autopilot, FMS, radar tracks, ground mapping radar, steerable camera. Cockpit labels and screens are in English; tooltips, key names and the manual are in French.
 
-**Install:** close DCS, run [GlobalEye_Installeur.exe](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/releases/latest/download/GlobalEye_Installeur.exe), click **Installer**. It downloads about 2.5 GB from the project server the first time, then only what changed. 5 GB of free disk space needed.
+**Install:** close DCS, run [GlobalEye_Installeur.exe](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/releases/latest/download/GlobalEye_Installeur.exe), click **Installer**. It downloads about 2.5 GB from the project server the first time, then only what changed. 6 GB of free disk space needed.
 
 **Status:** early version. Shared cockpit had one first flight between two PCs; intercom over SRS and IFF have not been tested in a real session yet. Not affiliated with Saab, Bombardier or Eagle Dynamics. THIS MATERIAL IS NOT MADE OR SUPPORTED BY EAGLE DYNAMICS SA.

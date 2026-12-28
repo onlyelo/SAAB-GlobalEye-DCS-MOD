@@ -100,7 +100,8 @@ inline void aero(double) {
 	double M = std::min(e.mach, 0.82), a = 5.0 / sqrt(1 - pow(M * 0.86, 2)), hv = A.volets / 30;
 	A.alpha_max = (m * 0.98 - 0.10 - 0.95 * pow(hv, 0.8) + (A.spo_g + A.spo_d) / 2 * 0.42) / a * DEG;
 }
-inline void poussees() { for (int i : {0, 1}) { forces.push_back({{A.m[i].poussee * cos(2 * RAD), A.m[i].poussee * sin(2 * RAD), 0}, POS_MOT[i]}); } }
+inline void poussees() { for (int i : {0, 1}) { forces.push_back({{A.m[i].poussee * cos(2 * RAD), A.m[i].poussee * sin(2 * RAD), 0}, POS_MOT[i]}); }
+	if (A.protege[SOL_CALES] && A.sol) forces.push_back({{-(A.m[0].poussee + A.m[1].poussee) * cos(2 * RAD), 0, 0}, {-1.223, -2.6, 0}}); }   // les cales rendent la poussée aux roues
 
 // Équilibre en vol horizontal : trouve assiette, stabilisateur et manettes (départ en vol).
 inline void equilibrer() {
@@ -129,6 +130,7 @@ inline void train(double dt) {
 	// freins : pédales ou touche, frein de parc, freinage automatique après l'atterrissage
 	double man[2]; double k = LIRE("ENT_FREIN"); static double kf = 0; kf = vers(kf, k > 0.5 ? 0.75 : 0, dt * 1.4);
 	for (int i : {0, 1}) man[i] = borner(std::max(kf, A.p_frein[i] < 0.04 ? 0 : A.p_frein[i]), 0, 1);
+	for (int i : {0, 1}) A.pedale[i] = man[i];   // ce que font les pieds : ni frein de parc ni freinage automatique
 	int cran = (int)lround(CDE("AUTOBRAKE") * 10); static double but = 0;
 	bool ral = A.levier[0] < 0.08 && A.levier[1] < 0.08;
 	if (cran && A.sol && A.t_sol > 1 && ral && e.sol > 25 && !A.autofrein && A.sol_spo > 0.5) A.autofrein = true;

@@ -146,6 +146,36 @@ do
 	proche("nord vrai : écart de la grille corrigé", math.deg(math.atan2(E.val("PST1_X"), E.val("PST1_Y"))), 95, 0.2) proche("nord vrai : route", E.val("PST1_RTE"), 95, 1) proche("nord vrai : cap de l'avion", E.val("PST_CAP"), 5, 0.2)
 end
 
+print("--- pistes : pas de double (vu en jeu le 28/12/2026)")
+do
+	local dossier = (LockOn_Options and LockOn_Options.script_path or "mod/Cockpit/Scripts/").."Systems/capteurs_pistes.lua"
+	local function neuf() local F = setfenv(assert(loadfile(dossier)), setmetatable({RADAR_PRINCIPAL = {passages = 3}, RADAR_SOL = {pistes = 8}, OUBLI = {40, 120, 120}}, {__index = _G}))() F.vieillir(0, {x = 0, z = 0}) return F end
+	local function echo(x, z, t, id) return {cle = x.."/"..z.."/"..t, x = x, z = z, alt = 8000, t = t, cat = 1, libre = true, id = id} end
+	local function nombre(F) local n = 0 for k = 1, F.MAX do if F.cases[k] then n = n + 1 end end return n end
+	local F = neuf()
+	for i = 0, 9 do F.detecter(echo(20000 + 1000 * i, 9000, 5 * i), 1, i) F.detecter(echo(20080 + 1000 * i, 9040, 5 * i + 0.4), 1, i) end
+	proche("deux échos à 0,4 s du même avion : une piste", nombre(F), 1, 0)
+	F = neuf()
+	for i = 0, 9 do F.detecter(echo(20000 + 1000 * i, 9000, 5 * i), 1, i) F.detecter(echo(20000 + 1000 * i, 13000, 5 * i + 0.4), 1, i) end
+	proche("deux avions à 4 km, échos à 0,4 s : deux pistes", nombre(F), 2, 0)
+	-- perdu 20 s pendant un demi-tour, puis revu : même numéro
+	local function perdu(id_vieux, id_neuf, second)
+		local F = neuf()
+		for i = 0, 8 do F.detecter(echo(60000 + 1100 * i, 30000, 5 * i), 1, i) end
+		local num = F.cases[1].num F.cases[1].id = id_vieux
+		for i = 0, 3 do
+			local t = 60 + 5 * i
+			F.detecter(echo(68000 - 1100 * i, 33500, t), 1, 20 + i) if second then F.detecter(echo(68000 - 1100 * i, 26500, t + 1), 1, 20 + i) end
+			for k = 1, F.MAX do local p = F.cases[k] if p and p.num ~= num then p.id = id_neuf end end
+			F.vieillir(t + 2, {x = 0, z = 0})
+		end
+		return nombre(F), F.par_numero(num), F
+	end
+	local n, p = perdu(2, 1) voir("perdu dans un virage puis revu : une seule piste, même numéro, toujours amie", n == 1 and p and p.id == 2 and math.abs(p.z - 33500) < 500, n)
+	n = perdu(2, 3) proche("ami perdu, ennemi trouvé : deux pistes", n, 2, 0)
+	n = perdu(1, 1, true) proche("deux avions possibles : on ne devine pas", n, 3, 0)
+end
+
 print("--- IFF, classement à la main, écoute")
 do
 	local ami, autre, tireur = objet(60, 80, 8000, {ami = true, nom = "F-16C_50"}), objet(90, 80, 8000, {ami = false, nom = "Yak-40"}), objet(-60, 120, 8000, {ami = false, nom = "Su-27", radar = 2})
@@ -345,7 +375,7 @@ do
 	E.ordre("ORD_TUR_ZOOM", 12) voler(3) E.ordre("ORD_TUR_VERROU", 2) voler(5) voir("F en zoomant : prise, à sa vraie place", E.val("TUR_PISTE") > 0 and piste(colonne[1]), E.val("TUR_PISTE")) voir("sa zone a disparu", not zone(colonne[1]))
 	E.ordre("ORD_TUR_PISTE", 0) E.ordre("ORD_TUR_ZOOM", 0) voler(6)
 	local k = piste(colonne[1])
-	voir("colonne de six camions : une seule piste au sol", k and E.val("PST"..k.."_CAT") == 3 and E.val("PST"..k.."_SRC") % 4 >= 2) voir("colonne : nombre de véhicules", k and E.val("PST"..k.."_NOM") == "6 VEHICLES", k and E.val("PST"..k.."_NOM"))
+	voir("colonne de six camions : une seule piste au sol", k and E.val("PST"..k.."_CAT") == 3 and E.val("PST"..k.."_SRC") % 4 >= 2) voir("colonne : nombre de véhicules", k and E.val("PST"..k.."_NOM") == "6 VEH", k and E.val("PST"..k.."_NOM"))
 	voir("colonne : inconnue", k and E.val("PST"..k.."_ID") == 1) local n = k and E.val("PST"..k.."_NUM")
 	k = piste(amie) voir("char ami : reconnu par la liaison", k and E.val("PST"..k.."_ID") == 2, k and E.val("PST"..k.."_ID"))
 	k = piste(navire) voir("navire muet : vu par le radar", k and E.val("PST"..k.."_CAT") == 2)

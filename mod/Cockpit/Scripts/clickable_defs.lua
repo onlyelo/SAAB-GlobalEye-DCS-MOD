@@ -48,3 +48,8 @@ function molette(bulle, dev, cmd, cmd_appui, arg, arg_appui)
 		arg = {arg_appui, arg}, arg_value = {1, 0.05}, arg_lim = {{0, 1}, {0, 1}}, updatable = true, use_OBB = true,
 		use_release_message = {true, false}, gain = {1.0, 0.1}, relative = {false, true}, cycle = true }
 end
+-- Molette sans fin qui ne s'enfonce pas (vitesse verticale du pilote automatique).
+function molette_seule(bulle, dev, cmd, arg)
+	return { class = {class_type.LEV}, hint = bulle, device = dev, action = {cmd}, arg = {arg}, arg_value = {0.05}, arg_lim = {{0, 1}},
+		updatable = true, use_OBB = true, gain = {0.1}, relative = {true}, cycle = true }
+end

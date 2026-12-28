@@ -4,7 +4,7 @@
 -- Équipage : même camp et même avion d'après les places du serveur (« avion » pour le pilote, « avion_n » pour les autres).
 -- Le jeu ne montre que joueur <-> serveur. Si le serveur a ce fichier (un ami qui héberge), il fait suivre ; sinon on essaie joueur -> joueur.
 -- Rien de reçu n'est exécuté : un texte court, remis au poste de ce PC (127.0.0.1), qui le vérifie.
-local PORT, AVION, MAX, DEBIT = 10319, "GlobalEye_FR", 1000, 16000
+local PORT, AVION, MAX, DEBIT = 10319, "GlobalEye_FR", 1000, 28000
 local ok, socket = pcall(require, "socket")
 local bon_rpc, RPC = pcall(require, "RPC")
 local prise, poste, code, vu, prochain, etat = nil, nil, "", 0, 0, nil

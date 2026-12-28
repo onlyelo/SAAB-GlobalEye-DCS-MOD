@@ -1,0 +1,12 @@
+{
+"INT_LEVIER": ["metal_poli", "#979da3", 0.6, 4.0, 300],
+"INT_LEVIER_USE": ["metal_poli", "#9da2a8", 0.7, 3.7, 300],
+"INT_LEVIER_POLI": ["metal_poli", "#a3a8ad", 0.8, 3.4, 300],
+"INT_ANTHRACITE": ["metal_poli", "#6b7075", 0.6, 4.6, 300],
+"INT_REPOSE_MAIN": ["plastique_bouton", "#17181b", 0.6, 0.62, 60],
+"INT_BOTTE": ["plastique_bouton", "#43211b", 1, 1.05, 40],
+"INT_GRIS_BAC": ["plastique_console", "#5a5750", 0.8, 0.95, 200],
+"INT_VERRE_FMS": ["ecran_eteint", "#0e1b1c", 0.3, 0.9, 200],
+"INT_BLANC_POSTE": ["plastique_bouton", "#d9d6cc", 1, 0.95, 40],
+"INT_FLANC": ["plastique_console", "#96958d", 0.6, 0.95, 200]
+}

@@ -1,6 +1,6 @@
 // Deux Rolls-Royce Pearl 15 et l'APU : allumage, régimes, température, consommation, poussée, inverseurs.
 #pragma once
-#include "poste.h"
+#include "sol.h"
 
 inline double poussee_max() {                     // par moteur, selon altitude et Mach
 	double s = A.e.rho / 1.225, M = A.e.mach;
@@ -22,7 +22,7 @@ inline void moteurs(double dt) {
 		bool carbu = marche && !coupe_feu && A.bp[i] > 0.5 && fadec && !ventile;
 		m.coupe = coupe_feu;
 		// démarreur pneumatique : pousse jusqu'à 45 % ; un nouvel appui l'arrête
-		if (appui) { if (m.demarreur) m.demarreur = false; else if (A.air[i] > 25 && A.dc_sec && m.n2 < 45) { m.demarreur = true; m.t_dem = 0; } }
+		if (appui) { if (m.demarreur) m.demarreur = false; else if (A.protege[SOL_MOTEURS]) { A.refus_cache = 20; refus_sol(REFUS_CACHE); } else if (A.air[i] > 25 && A.dc_sec && m.n2 < 45) { m.demarreur = true; m.t_dem = 0; } }   // cache moteur en place : démarrage refusé
 		if (m.demarreur) { m.t_dem += dt; if (m.n2 > 45 || A.air[i] < 15 || m.t_dem > (ventile ? 90 : 60)) m.demarreur = false; }
 		double moulinet = borner(e.cas * KT / 250 * 14, 0, 22);
 		// glace avalée : le moteur s'éteint, sauf allumage continu ; il ne repart qu'avec l'allumage, le démarreur, ou manette de marche coupée puis remise

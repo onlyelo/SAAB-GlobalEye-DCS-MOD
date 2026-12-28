@@ -21,11 +21,11 @@ Pour bien voir l'écran : Alt gauche + J (garder), Alt gauche + H pour revenir.
 
 **À la souris, avec les curseurs du pylône :**
 1. **MENU** ouvre la liste des pages (`PAGE SELECT`).
-2. **ÉCRAN** descend d'une ligne.
-3. **VALIDE** ouvre la page.
-4. **RETOUR** ferme la liste, ou revient à la carte.
+2. La **flèche droite** (DSPL SEL) descend d'une ligne.
+3. Appuyer sur la molette **DATA** ouvre la page.
+4. **ESC** ferme la liste, ou revient à la carte.
 
-**Le plus rapide, avec les boutons de page :** un appui ouvre la page, un deuxième appui sur le même bouton revient à la carte. Le bouton CARTE, quand la carte est déjà là, change la portée.
+**Le plus rapide, avec les boutons de page :** un appui ouvre la page, un deuxième appui sur le même bouton revient à la carte. La touche `CHART` du clavier, quand la carte est déjà là, change la portée.
 
 | Je veux… | Page |
 |---|---|
@@ -41,6 +41,11 @@ Pour bien voir l'écran : Alt gauche + J (garder), Alt gauche + H pour revenir.
 
 La portée des pages des opérateurs est celle de la carte : la régler avant de les ouvrir (Alt gauche + V).
 
+## Le relief en 3D derrière l'horizon
+Sur l'écran de vol, cliquez **3D** : le terrain devant l'avion apparaît derrière l'horizon artificiel, jusqu'à 75 km. Un deuxième clic revient au fond bleu et vert. **1/2** coupe l'écran en deux moitiés. La page `TERRAIN` montre le même horizon en grand.
+
+C'est une aide pour se situer, pas pour éviter le relief à vue : au-delà de 75 km, le bas de l'image est une brume unie.
+
 ## La carte aéronautique
 Derrière la route, la carte de navigation montre les vraies cartes aéronautiques de la région. **N** (ou un clic sur le curseur droit, côté MENU) change la force : doux, clair, éteint. L'échelle suit la portée.
 
@@ -48,23 +53,23 @@ Les épingles ambre sont les points marqués par les postes arrière. Pour y all
 
 ## Ajouter un point de route (clavier FMS)
 1. Taper le nom sur l'un des deux claviers du pylône, par exemple `KUTAISI`. Le texte apparaît en bas de l'écran.
-2. **EXEC** : l'avion va droit dessus. **LEGS** : le point s'ajoute au bout de la route.
+2. **EXEC** : l'avion va droit dessus. La touche **D barré d'une flèche** : le point s'ajoute au bout de la route.
 3. Alt gauche + 2 : le pilote auto suit la route.
 
-Erreur de frappe : **CLR**. Relire le dernier message : **MSG** (un second appui l'efface). Approche automatique : **DEP/ARR**, puis Alt gauche + 3.
+Erreur de frappe : **CLR/DEL**. Relire le dernier message : **MSG** (un second appui l'efface). Approche automatique : **DEP/ARR**, puis Alt gauche + 3.
 
 ## La vitre devant le pilote (VTH) et la caméra
-Alt gauche + , (virgule) allume ou coupe l'image de la caméra avant dans la vitre : infrarouge, avec la vraie caméra du jeu. La page CAM du pylône dit si elle est prête (INFRARED CAMERA). La piste dessinée en trait apparaît toute seule quand on approche d'un terrain.
+Alt gauche + , (virgule) allume ou coupe l'image de la caméra avant dans la vitre : infrarouge, avec la vraie caméra du jeu. La page `CAMERA` du pylône dit si elle est prête (INFRARED CAMERA). La piste dessinée en trait apparaît toute seule quand on approche d'un terrain.
 
-Le chaud est clair, de jour comme de nuit. Lumière et contraste : molettes SEE THRU. Éteinte, elle ne coûte rien.
+Le chaud est clair, de jour comme de nuit. Lumière et contraste : molettes `EVS` et `EVS CTRST`. Éteinte, elle ne coûte rien.
 
 ## La vitesse du pilote auto
-Le bouton **SPD MAN** dit qui choisit la vitesse. Sous le chiffre du haut de l'écran de vol :
+La bague **FMS / MAN**, autour de la molette SPD du bandeau, dit qui choisit la vitesse. Sous le chiffre du haut de l'écran de vol :
 - **MAN** (bleu clair) : c'est toi, avec la molette de vitesse.
 - **FMS** (violet) : l'avion choisit. 250 kt sous 10 000 ft, 300 kt puis Mach 0,76 au-dessus, et la vitesse d'approche quand les volets sortent. Tourner la molette te rend la main.
 
 ## Les baies de la mission
-**REFROIDISSEMENT MISSION** doit rester allumé. Éteint, l'alerte MISSION COOL OFF paraît ; après 6 minutes environ les baies sont trop chaudes et les postes arrière se coupent, jusqu'à ce qu'elles refroidissent. Température : page AIR, ligne MISSION RACKS.
+**COOLING** (à l'arrière du pylône, MISSION SYSTEMS) doit rester allumé. Éteint, l'alerte MISSION COOL OFF paraît ; après 6 minutes environ les baies sont trop chaudes et les postes arrière se coupent, jusqu'à ce qu'elles refroidissent. Température : page AIR, ligne MISSION RACKS.
 
 ## La nuit
 **Démarrage de nuit, avion éteint :** Alt gauche + L allume la lampe torche, qui suit ton regard, le temps de trouver les batteries. Même touche pour l'éteindre.
@@ -86,16 +91,16 @@ C'est à nous, pas le bloc-notes de DCS : les pages qu'une mission ajoute au blo
 Au démarrage à froid, chaque écran s'allume avec un autotest d'une dizaine de secondes, puis montre sa page. Les drapeaux rouges ATT et HDG restent tant que les centrales à inertie s'alignent : 20 secondes pour l'horizon, 2 minutes pour le cap.
 
 ## Les modes des feux
-Plafond, rangée 1. Chaque feu garde son interrupteur ; le rotatif A B C D à côté choisit sa façon d'éclairer. A est le réglage normal.
+Plafond, panneau EXTERNAL LIGHTS. Chaque feu a son interrupteur ; quatre modes A B C D se choisissent au clavier (touches à assigner, catégorie Systems). A est le réglage normal.
 
-| Rotatif | A | B | C | D |
+| Feu | A | B | C | D |
 |---|---|---|---|---|
-| NAV MODE | fixe | veilleuse | clignotant | clignotant en veilleuse |
-| BCN MODE | un éclat | deux éclats | rapide | lent |
-| STB MODE | deux éclats | un éclat | trois éclats | quatre éclats |
+| NAV | fixe | veilleuse | clignotant | clignotant en veilleuse |
+| BEACON | un éclat | deux éclats | rapide | lent |
+| STROBE | deux éclats | un éclat | trois éclats | quatre éclats |
 
 ## Les essuie-glaces
-Deux boutons au plafond, rangée 3, bloc 1, WIPERS / ANTI-ICE AIR (gauche puis droit) : arrêt, lent, rapide. Le balai dégage les gouttes sur son passage. Pas au-dessus de 250 kt.
+Une touche à assigner dans les réglages de DCS (Systems, « Essuie-glaces ») : arrêt, lents, rapides. Le balai dégage les gouttes sur son passage. Pas au-dessus de 250 kt.
 
 ## Ton corps dans le cockpit
 Tu vois ton propre corps : les mains suivent le volant, le buste suit ta tête (souris, TrackIR). **Maj droite + P** le cache ou le remontre, par exemple pour atteindre un bouton derrière le volant. Le siège d'à côté montre un pilote quand un autre joueur l'occupe ; sa tête et son buste suivent les siens. Aux postes arrière 1 et 2, c'est une opératrice.
@@ -116,7 +121,7 @@ Dans l'éditeur de mission, onglet des pannes de l'avion, 20 au choix : moteurs,
 Le palonnier braque la roue avant à fond à l'arrêt, puis de moins en moins avec la vitesse. Pour un virage serré : ralentir sous 10 nœuds.
 
 ## Je suis perdu
-- **Rien ne s'allume** : batteries et groupe auxiliaire, ou démarrage automatique (Windows gauche + Début).
+- **Rien ne s'allume** : `BATT MASTER` sur ON et groupe auxiliaire, ou démarrage automatique (Windows gauche + Début).
 - **Je veux revenir à la carte** : curseur RETOUR.
 - **Un clic fait tourner la vue** : Alt gauche + C.
 - **Une alerte sonne** : lire la liste de l'écran du milieu. Rouge = agir maintenant, orange = agir bientôt, bleu = information.

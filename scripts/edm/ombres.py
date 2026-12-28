@@ -6,7 +6,7 @@ import bpy, bmesh, os, pickle, time, math
 from array import array
 NOM, COUCHE, TAILLE, PORTEE = 'OMBRES_POSTE_roughmet', 'Ombres', 4096, 0.9
 BLANC = 2.5 / TAILLE                       # coin blanc de l'image : pièces sans ombre cuite
-SANS = ('INT_FIL', 'INT_ECRANS', 'INT_VERRE', 'INT_VERRE_VTH', 'VERRE_PB_EAU', 'INT_LUMIERE')
+SANS = ('INT_FIL', 'INT_ECRANS', 'INT_VERRE', 'INT_VERRE_VTH', 'INT_VERRE_FUME', 'VERRE_PB_EAU', 'INT_LUMIERE')
 def fichier(R): return os.path.join(R, 'textures', 'ombres_poste.bin')
 def mats(o): return [s.material.name if s.material else '' for s in o.material_slots]
 def couche(me):

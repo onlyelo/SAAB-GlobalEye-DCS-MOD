@@ -9,4 +9,4 @@ export function lister() {
 	dossier('Textures', f => util.has(f)); return L;
 }
 // Le fichier posé dans Scripts\Hooks réunit plusieurs sources, chacune isolée : la passerelle (unités, touches), le partage entre joueurs, l'IFF et la tête.
-export const passerelle = () => ['GlobalEyePasserelle.lua', 'GlobalEyePartage.lua', 'GlobalEyeIFF.lua', 'GlobalEyeTete.lua'].map(f => 'do\n' + fs.readFileSync(path.join(R, 'outils', 'passerelle', f), 'utf8').replace(/^\uFEFF/, '') + '\nend\n').join('');
+export const passerelle = () => ['GlobalEyePasserelle.lua', 'GlobalEyePartage.lua', 'GlobalEyeIFF.lua', 'GlobalEyeTete.lua', 'GlobalEyeZones.lua'].map(f => 'do\n' + fs.readFileSync(path.join(R, 'outils', 'passerelle', f), 'utf8').replace(/^\uFEFF/, '') + '\nend\n').join('');

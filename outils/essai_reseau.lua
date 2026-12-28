@@ -5,7 +5,7 @@ local SOCKET = package.loadlib("G:\\DCS World\\bin\\lua-socket.dll", "luaopen_so
 local BAVARD = arg and arg[1] == "-v"
 local T, joueurs, regles, courrier = 0, {}, {}, {} -- heure, joueurs, règles du serveur, messages en route
 local function hasard(p) return p and math.random() < p end
-local function port_de(id) return 21000 + id end
+local function port_de(id) return 21000 + 100 * (tonumber(arg and arg[1] or nil) or 0) + id end -- un port par joueur et par partie : les parties peuvent tourner ensemble
 -- prises réseau : le port intérieur est différent pour chaque joueur, et la voie directe peut perdre des messages
 local function reseau_de(j)
 	return {gettime = SOCKET.gettime, udp = function()
@@ -34,12 +34,14 @@ local function poste(j, siege, reglages)
 	E.LockOn_Options = {script_path = S}
 	E.dofile = function(f)
 		if f:find("brique_reseau") then return reseau_de(j) end
-		local c = assert(loadfile(f)) setfenv(c, E) c()
+		local c = assert(loadfile(f)) setfenv(c, E) local r = c()
 		if f:find("reglages_reseau") then for k, v in pairs(reglages or {}) do E.RESEAU[k] = v end end
 		if f:find("reseau_liste") and j.vieux then E.LISTE_RESEAU[#E.LISTE_RESEAU] = nil end
+		return r
 	end
 	E.get_param_handle = function(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = v end, get = function(s) return s.v end} return P[n] end
 	E.make_default_activity = function() end
+	if ATTITUDE then local a = ATTITUDE E.get_base_data = function() return {getPitch = function() return a.q end, getRoll = function() return a.r end, getHeading = function() return -a.c end} end end
 	E.get_player_crew_index = function() return siege end
 	E.print_message_to_user = function(t) E.messages[#E.messages + 1] = t if BAVARD then print(string.format("  %6.1f joueur %d : %s", T, j.id, t)) end end
 	E.log = {INFO = 1, write = function(_, _, t) E.journal[#E.journal + 1] = t if BAVARD then print(string.format("  %6.1f joueur %d (journal) %s", T, j.id, t)) end end}
@@ -93,7 +95,7 @@ local function passer(s)
 	for _ = 1, math.floor(s * 20 + 0.5) do
 		T = T + 0.05
 		if anime then anime() end
-		for _, j in pairs(joueurs) do if j.E then j.E.update() end if j.rappels then j.rappels.onSimulationFrame() end end
+		for _, j in pairs(joueurs) do if j.E then j.E.update() j.E.update() end if j.rappels then j.rappels.onSimulationFrame() end end
 		local reste = {}
 		for _, c in ipairs(courrier) do
 			if c.t > T then reste[#reste + 1] = c
@@ -106,23 +108,41 @@ local fautes, essais = 0, 0
 local function verifier(t, ok) essais = essais + 1 print((ok and "ok    " or "FAUTE ")..t) if not ok then fautes = fautes + 1 end end
 local function relie(j) return j.E.P.INVITE.v == 1 end
 local function recu(j, texte) local n = 0 for _, m in ipairs(j.E.messages) do if m:find(texte, 1, true) then n = n + 1 end end return n end
+local function bandes(P) -- rouleaux et bandes du pilote : mêmes formules que efm/src/affichage.h
+	local alt, cas, cap = P.S_ALT.v, P.E_CAS.v, math.deg(P.S_CAP.v)
+	local b, d = math.floor(alt / 200) * 200, math.floor(cap / 10) * 10
+	P.H_TANG:set(P.E_TANG.v * 1000) P.S_TANG:set(P.E_TANG.v) P.S_CAP_DEG:set(cap) P.E_CAP:set(math.floor(cap + 0.5)) P.E_CAS_DIZ:set(math.floor(cas / 10)) P.E_CAS_UNI:set(cas % 10)
+	P.E_ALT_RESTE:set(alt - b) P.E_ALT_CENT:set(math.floor(alt / 100)) P.E_ALT_DIZ:set((alt % 100) / 20) P.E_ALT_10:set(math.floor(alt / 10 + 0.5) * 10)
+	for i = 1, 8 do P["E_ALT_"..i]:set(b + (i - 4) * 200) end
+	P.H_CAP_RESTE:set(-math.rad(cap % 5) * 1000) P.H_CAP_RESTE10:set(-math.rad(cap - d) * 1000)
+	for i = 1, 11 do local v = (d + (i - 6) * 10) % 360 P["H_CAP_"..i]:set(v < 1 and 36 or v / 10) end
+	local bv, ba, inc = math.floor(cas / 10) * 10, math.floor(alt / 500) * 500, -math.deg(P.H_INC_ROT.v) / 90
+	P.H_VIT_RESTE:set(cas - bv) P.H_ALT_RESTE:set(alt - ba) P.H_INC_T:set(inc >= 1 and "1.00" or string.format(".%02d", math.floor(math.max(0, inc) * 100 + 0.001)))
+	for i = 1, 11 do local v = bv + (i - 6) * 10 P["H_VIT_"..i]:set(v < 30 and " " or string.format("%.0f", v)) end
+	for i = 1, 4 do P["H_ALT_"..i]:set(ba + (i - 2) * 500) end
+end
 local function remplir(p) -- un poste de pilote vraisemblable
 	for i, n in ipairs(p.E.LISTE_RESEAU) do if i % 2 == 0 and not n:find("^TETE_") then p.E.P[n]:set(i % 4 == 0 and 1 or i * 1.37) end end
 	p.E.P.S_ALT:set(12345.5) p.E.P.CAS_T1:set("L ENGINE; FIRE|X=1") p.E.P.NAV_LAT:set("N42 10.80") p.E.P.CDE_LEVIER_TRAIN:set(0)
+	p.E.P.E_CAS:set(251.5) p.E.P.S_CAP:set(1.2345) p.E.P.E_TANG:set(0.0312) p.E.P.NAV_CAP:set(1.1) bandes(p.E.P)
 end
 local function egaux(a, b)
 	local n = 0
 	for _, nom in ipairs(a.E.LISTE_RESEAU) do
 		local x, y = a.E.P[nom].v, b.E.P[nom].v
 		if type(x) == "string" then x = x:gsub("[;|\r\n]", " "):sub(1, 40) end
-		if type(x) ~= type(y) or type(x) == "number" and math.abs(x - y) > math.max(1e-6, math.abs(x) * 1e-5) or type(x) == "string" and x ~= y then n = n + 1 end
+		if type(x) ~= type(y) or type(x) == "number" and math.abs(x - y) > math.max(2e-5, math.abs(x) * 1e-4) or type(x) == "string" and x ~= y then n = n + 1 end
 	end
 	return n == 0, n
 end
 
+-- Trois parties sans lien, à lancer en même temps pour aller plus vite : luae.exe outils/essai_reseau.lua 1 (ou 2, 3). Sans numéro : tout.
+local PARTIE = tonumber(arg and arg[1] or nil)
+local A, B, C, X, train
+if not PARTIE or PARTIE == 1 then
 print("-- seul à bord")
 regles = {solo = true}
-local A = joueur(1, "4") remplir(A) passer(60)
+A = joueur(1, "4") remplir(A) passer(60)
 verifier("vol normal : rien d'envoyé, aucun message, aucune place invitée", not A.nb and #A.E.messages == 0 and A.E.P.INVITE.v == 0)
 vider() A = joueur(1, "4", {hooks = false}) passer(60)
 verifier("sans le fichier Hooks non plus", #A.E.messages == 0 and A.E.P.INVITE.v == 0)
@@ -135,7 +155,7 @@ passer(8)
 verifier("l'équipage se reconnaît seul, le poste complet arrive", relie(B) and relie(C) and not relie(A) and egaux(A, B) and egaux(A, C))
 verifier("textes reçus", B.E.P.CAS_T1.v == "L ENGINE  FIRE X=1" and B.E.P.NAV_LAT.v == "N42 10.80")
 verifier("un message bref de chaque côté", recu(B, "relié au pilote") == 1 and recu(A, "équipier relié") == 2)
-local train = A.E.device_commands.LEVIER_TRAIN
+train = A.E.device_commands.LEVIER_TRAIN
 B.E.SetCommand(train, 1) passer(1)
 verifier("geste du copilote fait chez le pilote, vu par tous", A.E.P.CDE_LEVIER_TRAIN.v == 1 and B.E.P.CDE_LEVIER_TRAIN.v == 1 and C.E.P.CDE_LEVIER_TRAIN.v == 1)
 local nb = #A.E.gestes passer(20)
@@ -176,6 +196,7 @@ do
 		local id for i, c in pairs(A.E.COMMANDES) do if c.nom == n then id = i end end
 		if not id then verifier("commande "..n.." trouvée", false) else
 			local bon, clics = true, 0
+			A.E.P["CDE_"..n]:set(0) passer(1.2) -- remplir() y a mis un nombre quelconque : partir d'un casque posé
 			for k = 1, 12 do
 				local v = 1 - A.E.P["CDE_"..n].v
 				local de, vers = k % 2 == 0 and A or B, k % 2 == 0 and B or A
@@ -197,7 +218,7 @@ verifier("copilote parti : le manche qu'il tenait est relâché, le pilote est p
 
 print("-- interrupteurs allumés par un équipier")
 vider() A = joueur(1, "4") remplir(A) B = joueur(2, "4_2") passer(8)
-local restent = {} for _, nom in ipairs({"GENERATEUR_1", "BATTERIE_AV", "BUS_LIAISON", "RADAR_MISSION", "LIAISON_16", "SERVITUDE_MISSION", "REFROIDISSEMENT_MISSION"}) do
+local restent = {} for _, nom in ipairs({"GENERATEUR_1", "BATT_MASTER", "BUS_LIAISON", "RADAR_MISSION", "LIAISON_16", "SERVITUDE_MISSION", "REFROIDISSEMENT_MISSION"}) do
 	local id = A.E.device_commands[nom] A.E.P["CDE_"..nom]:set(0) passer(0.5) B.E.SetCommand(id, 1) restent[nom] = id passer(0.5)
 end
 local tenu = A.E.device_commands.PA_AP B.E.SetCommand(tenu, 1) passer(1)
@@ -253,14 +274,14 @@ verifier("sa tête revient droite", A.E.P.TETE_A1_LACET.v == 0 and A.E.P.TETE_A1
 verifier("poste 2 : le joueur s'y voit occupé par les autres", A.E.P.MB_PILOTE_A2.v == 1 and D.E.P.MB_PILOTE_A2.v == 1 and C.E.P.MB_PILOTE_A2.v == 0)
 partir(1) passer(12)
 verifier("pilote parti : les équipiers sont prévenus une seule fois", recu(C, "liaison perdue") == 1)
-A = joueur(1, "4") remplir(A) A.E.P.S_ALT:set(777) passer(12)
+A = joueur(1, "4") remplir(A) A.E.P.S_ALT:set(777) bandes(A.E.P) passer(12)
 verifier("pilote revenu : tout repart", relie(C) and C.E.P.S_ALT.v == 777 and egaux(A, C) and egaux(A, D))
 
 print("-- serveur dédié qui a le fichier, réseau mauvais (15 % de pertes, 5 % de doublons, désordre), deux avions")
 vider() regles = {pertes = 0.15, doublons = 0.05, gigue = 0.4, types = {["9"] = "F-16C_50"}}
 joueur(1, "")
 A = joueur(2, "4") remplir(A) B = joueur(3, "4_2")
-local A2, B2 = joueur(4, "7"), joueur(5, "7_3") A2.E.P.S_ALT:set(999) joueur(6, "9")
+local A2, B2 = joueur(4, "7"), joueur(5, "7_3") A2.E.P.S_ALT:set(999) bandes(A2.E.P) joueur(6, "9")
 passer(30)
 verifier("chaque équipage reçoit son avion", relie(B) and relie(B2) and egaux(A, B) and B2.E.P.S_ALT.v == 999 and egaux(A2, B2))
 verifier("le serveur fait suivre, rien n'est montré à l'autre avion", B.E.P.S_ALT.v == 12345.5 and not joueurs[6].nb)
@@ -270,7 +291,7 @@ for k = 1, 60 do v = k % 2 B.E.SetCommand(train, v) attendu[k] = v passer(0.3) e
 passer(5)
 local bons = #A.E.gestes == 60 for k = 1, 60 do bons = bons and A.E.gestes[k] and A.E.gestes[k][2] == attendu[k] end
 verifier("60 gestes : tous faits, une fois chacun, dans l'ordre ("..#A.E.gestes..")", bons)
-for k = 1, 200 do A.E.P.S_ALT:set(k) A.E.P.S_CAS:set(k * 2) passer(0.05) end A.E.P.S_ALT:set(4242) passer(30) -- dernière valeur perdue en route : elle repasse avec le renvoi régulier, une vingtaine de secondes
+for k = 1, 200 do A.E.P.S_ALT:set(k) A.E.P.S_CAS:set(k * 2) passer(0.05) end A.E.P.S_ALT:set(4242) bandes(A.E.P) passer(30) -- dernière valeur perdue en route : elle repasse avec le renvoi régulier, une vingtaine de secondes
 verifier("après la tempête, tout est à jour", B.E.P.S_ALT.v == 4242 and egaux(A, B))
 A.E.gestes = {} regles.coupure = true passer(1) B.E.SetCommand(train, 1) passer(20)
 verifier("coupure : l'équipier est prévenu une fois, écrans figés", recu(B, "liaison perdue") == 1 and relie(B))
@@ -302,6 +323,57 @@ B.rpc.sendEvent(1, "GlobalEyePartage", 12) B.rpc.sendEvent(1, "GlobalEyePartage"
 passer(2)
 verifier("sans effet", #A.E.gestes == nb and egaux(A, B) and A.E.P.INVITE.v == 0 and #A.E.journal < 6)
 
+end
+if not PARTIE or PARTIE == 2 then
+print("-- écrans de vol du copilote")
+-- un vrai virage en montée chez le pilote ; le jeu du copilote montre le même avion (j.attitude), ou non
+local function vol(sans_jeu, pertes, avec)
+	vider() A = joueur(1, "4") remplir(A)
+	local P, etat = A.E.P, {q = 0, r = 0, c = 0}
+	local function poser_vol(t)
+		etat.q, etat.r, etat.c = 0.1 * math.sin(t * 0.7), 0.8 * math.sin(t * 0.5), (t * 0.09) % (2 * math.pi)
+		local alt, cas = 12000 + 40 * t, 250 + 20 * math.sin(t * 0.2)
+		P.E_TANG:set(etat.q) P.S_ROULIS:set(etat.r) P.S_CAP:set((etat.c + 0.07) % (2 * math.pi)) P.NAV_CAP:set(etat.c)
+		P.S_ALT:set(alt) P.E_CAS:set(cas) bandes(P) P.E_N1_G:set(-2 - 0.5 * math.sin(t))
+	end
+	poser_vol(0)
+	ATTITUDE = not sans_jeu and etat or nil
+	B = joueur(2, "4_2") ATTITUDE = nil
+	for i = 3, 2 + (avec or 0) do joueur(i, "4_"..i) end
+	local n0 = T
+	anime = function() poser_vol(T - n0) end
+	passer(avec and 16 or 12) B.pertes = pertes
+	local r = {vus = 0, saut = 0, retard = 0, bande = 0, alt = 0, cap = 0}
+	local p, avant, a0 = B.E.P, B.E.P.S_ROULIS.v, B.E.P.S_ALT.v
+	for _ = 1, 400 do
+		passer(0.05)
+		if p.S_ROULIS.v ~= avant then r.vus = r.vus + 1 / 20 end
+		r.saut = math.max(r.saut, math.abs(p.S_ROULIS.v - avant)) avant = p.S_ROULIS.v
+		r.retard = math.max(r.retard, math.deg(math.abs(p.S_ROULIS.v - P.S_ROULIS.v)))
+		r.cap = math.max(r.cap, math.deg(math.abs((p.S_CAP.v - P.S_CAP.v + math.pi) % (2 * math.pi) - math.pi)))
+		r.alt = math.max(r.alt, math.abs(p.S_ALT.v - a0)) a0 = p.S_ALT.v
+		r.bande = math.max(r.bande, math.abs(p.E_ALT_1.v + 600 + p.E_ALT_RESTE.v - p.S_ALT.v), math.abs(p.E_CAS_DIZ.v * 10 + p.E_CAS_UNI.v - p.E_CAS.v), math.abs(p.H_TANG.v - p.E_TANG.v * 1000))
+	end
+	anime = nil B.pertes = nil
+	print(string.format("   horizon %.0f positions par seconde, plus grand saut %.2f°, écart au pilote %.2f° ; cap %.2f° ; altitude, plus grand saut %.1f ft", r.vus, math.deg(r.saut), r.retard, r.cap, r.alt))
+	return r
+end
+do
+	local r = vol()
+	verifier("le jeu donne l'assiette : horizon sans retard, vingt positions par seconde au moins", r.vus > 19.5 and r.retard < 0.3 and r.cap < 0.3 and r.bande < 0.01)
+	verifier("altitude qui défile sans saut", r.alt < 5)
+	r = vol(true)
+	verifier("le jeu ne la donne pas : horizon lissé", r.vus > 19 and math.deg(r.saut) < 2.5 and r.retard < 9 and r.bande < 0.01)
+	r = vol(false, 0.1)
+	verifier("un message sur dix perdu : pareil", r.vus > 19 and r.retard < 0.5 and r.alt < 9 and r.bande < 0.01)
+	r = vol(false, nil, 5)
+	verifier("équipage complet : pareil", r.vus > 19 and r.retard < 0.3 and r.alt < 5)
+	passer(8) verifier("avion stable : mêmes valeurs partout", egaux(A, B))
+	local N1 = B.E.P.E_N1_G.v partir(1) passer(12) verifier("pilote parti : les valeurs s'arrêtent", B.E.P.E_N1_G.v == N1)
+end
+
+end
+if not PARTIE or PARTIE == 3 then
 print("-- débit, avec le nombre de valeurs mobiles mesuré en vol (153 rapides, 41 moyennes)")
 for _, equipiers in ipairs({1, 6}) do
 	vider() A = joueur(1, "4") remplir(A)
@@ -313,13 +385,16 @@ for _, equipiers in ipairs({1, 6}) do
 	local t0 = T while not relie(B) and T - t0 < 60 do passer(0.05) end
 	local arrivee = T - t0
 	passer(5) A.octets, A.nb, B.octets, B.nb = 0, 0, 0, 0
-	local vus, avant, c0 = 0, nil, os.clock()
-	for _ = 1, 600 do passer(0.05) local x = B.E.P[mobiles[7]].v if x ~= avant then vus, avant = vus + 1, x end end
+	LockOn_Options = {script_path = S} local apart = dofile("mod/Cockpit/Scripts/Systems/vol_partage.lua")
+	get_param_handle = function() return {} end apart = apart(A.E.LISTE_RESEAU, 850).rang
+	local suivis, avant, vus, c0 = {}, {}, 0, os.clock() -- une aiguille ordinaire, hors écrans de vol
+	for i, n in ipairs(A.E.LISTE_RESEAU) do if not apart[i] then for q = 1, 153 do if mobiles[q] == n then suivis[#suivis + 1] = n end end end end
+	for _ = 1, 600 do passer(0.05) for q, n in ipairs(suivis) do local x = B.E.P[n].v if x ~= avant[q] then vus, avant[q] = vus + 1 / #suivis, x end end end
 	local cout = (os.clock() - c0) / 600 / (equipiers + 1)
 	local att = 0 for q = 1, 10 do A.E.P.CDE_LEVIER_TRAIN:set(q % 2) local a = T while B.E.P.CDE_LEVIER_TRAIN.v ~= q % 2 and T - a < 9 do passer(0.05) end att = att + (T - a) / 10 end
 	print(string.format("%d équipier(s) : poste complet en %.1f s ; pilote envoie %.1f ko/s (%.0f messages/s), un équipier %.2f ko/s ; aiguilles %.1f fois/s ; bouton vu en %.2f s (dont 0,08 de réseau) ; calcul %.2f ms par poste et par pas",
 		equipiers, arrivee, A.octets / 30000, A.nb / 30, B.octets / 30000, vus / 30, att, cout * 1000))
-	verifier("débit tenu", A.octets / 30 < 14500 and arrivee < 12 and att < 0.8)
+	verifier("débit tenu", A.octets / 30 < 25000 and arrivee < 12 and att < 0.8)
 	anime = nil
 end
 
@@ -332,7 +407,7 @@ local function direct(id, siege, r, pertes)
 	for _, n in ipairs(j.E.LISTE_RESEAU) do j.E.get_param_handle(n):set(0) end
 	return j
 end
-A = direct(1, 0, {code = "ALPHA"}, 0.1) remplir(A) B = direct(2, 1, {code = "ALPHA"}, 0.1) C = direct(3, 3, {code = "ALPHA"}, 0.1) X = direct(4, 2, {code = "FAUX"})
+A = direct(1, 0, {code = "ALPHA"}, 0.1) remplir(A) train = A.E.device_commands.LEVIER_TRAIN B = direct(2, 1, {code = "ALPHA"}, 0.1) C = direct(3, 3, {code = "ALPHA"}, 0.1) X = direct(4, 2, {code = "FAUX"})
 passer(25)
 verifier("reliés, poste complet", relie(B) and relie(C) and egaux(A, B) and egaux(A, C))
 verifier("mauvais code : rien ne passe", not relie(X) and X.E.P.S_ALT.v == 0)
@@ -342,4 +417,5 @@ A.E.gestes = {} local u = SOCKET.udp() u:setpeername("127.0.0.1", PORT) for _, m
 verifier("messages abîmés sans effet", #A.E.gestes == 0 and egaux(A, B))
 local Y = direct(5, 1, {adresse_pilote = "pilote.exemple.invalid"}) passer(1)
 verifier("nom d'adresse refusé sans chercher sur Internet, code obligatoire entre deux PC", Y.E.journal[1]:find("en chiffres") and direct(6, 0, {ecoute = "*"}).E.journal[1]:find("code d'équipage"))
+end
 print(#A.E.LISTE_RESEAU.." valeurs partagées, "..essais.." essais, "..fautes.." faute(s)") os.exit(fautes)

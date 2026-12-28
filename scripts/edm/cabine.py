@@ -102,6 +102,7 @@ def pieds_des_mats():
 EQUIPAGE = os.path.join('blender', 'equipage', 'COMPLET_PILOTES.blend')
 # argument -> piece montree quand il vaut 1 : tete et casque pour un autre joueur, corps aussi pour le joueur lui-meme (Systems/corps.lua)
 import fils   # casques a mettre soi-meme et fil souple
+import jambes   # hanches, genoux et chevilles des deux pilotes
 VISIBLE_POSTE = {'EQUIPAGE_G_TETE': 7905, 'EQUIPAGE_D_TETE': 7906, 'EQUIPAGE_G_BOUCHE': 7905, 'EQUIPAGE_D_BOUCHE': 7906, 'EQUIPAGE_G_CORPS': 7911, 'EQUIPAGE_D_CORPS': 7912, 'EQUIPAGE_G_CASQUE': 7913, 'EQUIPAGE_D_CASQUE': 7914}
 # postes arriere occupes : fichier de PILOTE-3D, argument du corps, argument de la tete, premier des 4 arguments de la tete
 ARRIERE = {1: ('COMPLET_A1.blend', 7916, 7917, 1661), 2: ('COMPLET_A2.blend', 7918, 7919, 1665), 5: ('COMPLET_A5.blend', 7938, 7939, 1669),
@@ -209,6 +210,7 @@ def equipage(racine, parent, poste=False):
             arg = VISIBLE_POSTE[o.name]; o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{o.name}')
             for f, v in ((100, False), (149, False), (150, True), (200, True)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
         L += list(OS)
+        for c in 'GD': jambes.jambes(bpy.data.objects[f'EQUIPAGE_{c}_OS'], [bpy.data.objects[f'EQUIPAGE_{c}_CORPS']], c)
         for c in 'GD': L += fils.fil(racine, parent, c, bpy.data.objects[f'EQUIPAGE_{c}_CASQUE'])
     for o in L: o['equipage'] = 1
     print('EQUIPAGE', nom, [o.name for o in L], sum(len(p.vertices) - 2 for o in L if o.type == 'MESH' for p in o.data.polygons), 'triangles'); return L

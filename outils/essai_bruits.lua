@@ -57,6 +57,28 @@ end
 -- cinq minutes de croisière : craquements rares, jamais une suite
 depart(4) for k, v in pairs({S_N1_G = 85, S_N1_D = 85, S_N2_G = 90, S_N2_D = 90, S_CAS = 270, S_NZ = 1, S_PACK_G = 1, S_PACK_D = 1}) do get_param_handle(k).v = v end
 vol(300, {}) ligne("croisière, arrière") print("bruits courts en 5 minutes de croisière calme : "..#coups) voir("croisière calme : entre 3 et 25", #coups >= 3 and #coups <= 25, true)
+-- répétition : rien ne doit revenir à l'oreille (28/12/2026). Mesure complète : outils/sons/regimes.lua et mesurer.mjs
+do
+	local function wav(nom) local f = assert(io.open("mod/Sounds/Effects/GlobalEye_FR/"..nom..".wav", "rb")) local b = f:read("*a") f:close()
+		local function n(i, k) local v = 0 for j = k, 1, -1 do v = v * 256 + b:byte(i + j) end return v end
+		local hz, N = n(24, 4), n(40, 4) / 2 local function x(i) local v = n(44 + 2 * (i % N), 2) return v > 32767 and v - 65536 or v end
+		local marche = 0 for i = 1, 20000 do marche = marche + math.abs(x(i) - x(i - 1)) / 20000 end
+		voir(nom..".wav : taille annoncée exacte", #b, 44 + 2 * N) voir(nom.." : raccord sans saut", math.abs(x(0) - x(-1)) < 5 * marche, true) return N / hz end
+	local vus, durees = {}, {}
+	for _, s in ipairs(S) do if s.joue then voir(s.nom..": un fichier par son, sinon écho", vus[s.nom], nil) vus[s.nom] = true end end
+	for _, nom in ipairs({"reacteur_grave_1", "reacteur_grave_2", "reacteur_siffle_1", "reacteur_siffle_2", "air", "ventilation", "remous", "roulage", "apu"}) do durees[nom] = wav(nom) voir(nom.." : boucle d'au moins 30 s", durees[nom] >= 30, true) end wav("verins")
+	voir("moteurs : durées différentes", durees.reacteur_grave_1 ~= durees.reacteur_grave_2 and durees.reacteur_siffle_1 ~= durees.reacteur_siffle_2, true)
+	-- croisière stable : la hauteur flotte, mais par marches trop petites pour s'entendre
+	local mini, maxi, avant, marche = {}, {}, {}, 0
+	for _ = 1, 1200 do vol(0.05, {}) for _, s in ipairs(S) do if s.joue then local h = s.haut mini[s] = math.min(mini[s] or h, h) maxi[s] = math.max(maxi[s] or h, h) marche = math.max(marche, math.abs(h / (avant[s] or h) - 1)) avant[s] = h end end end
+	for s in pairs(mini) do local d = maxi[s] / mini[s] - 1 voir(s.nom.." : hauteur qui flotte un peu", d > 0.0005 and d < 0.025, true) end voir("croisière : pas de marche de hauteur", marche < 0.0005, true)
+	-- chez un équipier, N1 arrive par marches : le régime doit monter sans à-coups
+	local h, bas, haut = nil, 9, 0 vol(1.65, {S_N1_G = 70}, true)
+	local g for _, s in ipairs(S) do if s.nom == "reacteur_grave_1" then g = s end end
+	for i = 1, 120 do local n = 70 - 5 * math.floor(i / 11) * 0.55 P.S_N1_G.v = n vol(0.05, {}) if i > 44 then local d = h - g.haut bas, haut = math.min(bas, d), math.max(haut, d) end h = g.haut end
+	print(string.format("équipier, régime qui change : vitesse de la hauteur de 1 à %.1f", haut / bas)) voir("équipier : régime sans à-coups", bas > 0 and haut / bas < 2.5, true)
+	vol(8, {S_N1_G = 85})
+end
 -- casque : étouffe tout, en douceur, et seulement le sien
 do
 	local nu = niveau(".") P.CDE_CASQUE_OP3.v = 1 vol(0.05, {}) voir("casque mis : pas de coupure nette", niveau(".") > nu - 4, true) vol(2, {}) local mis = niveau(".")

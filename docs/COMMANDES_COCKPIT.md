@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-722 commandes, 42 écrans, 243 voyants.
+884 commandes, 42 écrans, 249 voyants.
 
 ## AIR
 
@@ -10,27 +10,42 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 |---|---|---|---|---|---|
 | 1469 | Chauffage poste (`PTR_CHAUFFAGE_POSTE`) | molette à butées | 0 à 1 |  | 0 |
 | 1502 | Chauffage sièges (`PTR_CHAUFFAGE_SIEGES`) | molette à butées | 0 à 1 |  | 0 |
-| 1713 | Oxygène équipage (`PTR_OXYGENE_EQUIPAGE`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3713 | 0 |
-| 1714 | Oxygène passagers (`PTR_OXYGENE_PASSAGERS`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3714 | 0 |
-| 1715 | Masques (`PTR_MASQUES`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3715 | 0 |
 | 1733 | Air moteur gauche (`PTR_AIR_MOTEUR_G`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0.1 |
 | 1734 | Air APU (`PTR_AIR_APU`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0.1 |
 | 1735 | Air moteur droite (`PTR_AIR_MOTEUR_D`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0.1 |
-| 1736 | Conditionnement gauche (`PTR_CONDITIONNEMENT_G`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0.1 |
+| 1736 | Conditionnement gauche (`PTR_CONDITIONNEMENT_G`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 | 9564 | 0.1 |
 | 1737 | Intercommunication (`PTR_INTERCOMMUNICATION`) | sélecteur à crans | FERMEE = 0, AUTO = 0.1, OUVERTE = 0.2 |  | 0.1 |
-| 1738 | Conditionnement droite (`PTR_CONDITIONNEMENT_D`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0.1 |
-| 1766 | Pressurisation mode (`PTR_PRESSURISATION_MODE`) | sélecteur à crans | AUTO 1 = 0, AUTO 2 = 0.1, MANUEL = 0.2 |  | 0 |
+| 1738 | Conditionnement droite (`PTR_CONDITIONNEMENT_D`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 | 9565 | 0.1 |
+| 1766 | Pressurisation mode (`PTR_PRESSURISATION_MODE`) | sélecteur à crans | AUTO 1 = 0, AUTO 2 = 0.1, MANUEL = 0.2 | 9566 | 0 |
 | 1772 | Refroidissement mission (`PTR_REFROIDISSEMENT_MISSION`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3772 | 0 |
-| 1773 | Masques largage (`PTR_MASQUES_LARGAGE`) | bascule 2 positions | AUTO = 0, LARGAGE = 1 |  | 0 |
+| 1773 | Masques largage (`PTR_MASQUES_LARGAGE`) | bascule 2 positions | AUTO = 0, LARGAGE = 1 | 9585 | 0 |
 | 1791 | Temp poste (`PTR_TEMP_POSTE`) | molette à butées | 0 à 1 |  | 0 |
-| 1792 | Temp repos (`PTR_TEMP_REPOS`) | molette à butées | 0 à 1 |  | 0 |
 | 1793 | Temp mission (`PTR_TEMP_MISSION`) | molette à butées | 0 à 1 |  | 0 |
 | 1794 | Temp arriere (`PTR_TEMP_ARRIERE`) | molette à butées | 0 à 1 |  | 0 |
-| 1795 | Pressurisation secours (`PTR_PRESSURISATION_SECOURS`) | bascule 2 positions | NORMAL = 0, SECOURS = 1 |  | 0 |
+| 1795 | Pressurisation secours (`PTR_PRESSURISATION_SECOURS`) | bascule 2 positions | NORMAL = 0, SECOURS = 1 | 9567 | 0 |
 | 1796 | Pressurisation manuel (`PTR_PRESSURISATION_MANUEL`) | bascule 3 positions, retour au centre | DESCENTE = -1, NEUTRE = 0, MONTEE = 1 |  | 0 |
-| 1797 | Vanne 1 (`PTR_VANNE_1`) | bascule 2 positions | FERMEE = 0, OUVERTE = 1 |  | 0 |
-| 1798 | Vanne 2 (`PTR_VANNE_2`) | bascule 2 positions | FERMEE = 0, OUVERTE = 1 |  | 0 |
+| 1797 | Vanne 1 (`PTR_VANNE_1`) | bascule 2 positions | FERMEE = 0, OUVERTE = 1 | 9568 | 0 |
+| 1798 | Vanne 2 (`PTR_VANNE_2`) | bascule 2 positions | FERMEE = 0, OUVERTE = 1 | 9569 | 0 |
 | 1813 | Cache masques largage (`PTR_MASQUES_LARGAGE_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 9367 | Air : recirculation (sans effet) (`PTR_AIR_RECIRC`) | poussoir maintenu | MARCHE = 0, ARRET = 1 | 9578 | 0 |
+| 9368 | Air : melange chaud (sans effet) (`PTR_AIR_MELANGE`) | poussoir maintenu | MARCHE = 0, ARRET = 1 | 9579 | 0 |
+| 9369 | Air dynamique de secours (sans effet) (`PTR_AIR_DYNAMIQUE`) | poussoir maintenu | FERME = 0, OUVERT = 1 | 9580 | 0 |
+| 9370 | Cache air dynamique (`PTR_AIR_DYNAMIQUE_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 9371 | Pressurisation auxiliaire (sans effet) (`PTR_AIR_PRESS_AUX`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 9581 | 0 |
+| 9372 | Cache pressurisation auxiliaire (`PTR_AIR_PRESS_AUX_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 9373 | Temperature manuelle gauche (sans effet) (`PTR_TEMP_MANUEL_G`) | bascule 3 positions, retour au centre | FROID = -1, NEUTRE = 0, CHAUD = 1 |  | 0 |
+| 9374 | Temperature manuelle droite (sans effet) (`PTR_TEMP_MANUEL_D`) | bascule 3 positions, retour au centre | FROID = -1, NEUTRE = 0, CHAUD = 1 |  | 0 |
+| 9375 | Groupes de conditionnement : debit (sans effet) (`PTR_AIR_GROUPES`) | sélecteur à crans | FAIBLE = 0, NORMAL = 0.1, FORT = 0.2, MANUEL = 0.3 |  | 0.1 |
+| 9376 | Altitude du terrain : FMS ou manuelle (sans effet) (`PTR_ALT_TERRAIN_MODE`) | bascule 2 positions | FMS = 0, MANUEL = 1 |  | 0 |
+| 9377 | Altitude du terrain : descendre, monter (sans effet) (`PTR_ALT_TERRAIN`) | bascule 3 positions, retour au centre | DESCENTE = -1, NEUTRE = 0, MONTEE = 1 |  | 0 |
+| 9378 | Pressurisation : vitesse normale ou rapide (sans effet) (`PTR_PRESSURISATION_TAUX`) | bascule 2 positions | NORMAL = 0, RAPIDE = 1 |  | 0 |
+| 9379 | Amerrissage : fermer les vannes (sans effet) (`PTR_AMERRISSAGE`) | poussoir maintenu | NORMAL = 0, FERME = 1 | 9582 | 0 |
+| 9380 | Cache amerrissage (`PTR_AMERRISSAGE_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 9383 | Cache depressurisation de secours (`PTR_PRESSURISATION_SECOURS_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 1713 | Oxygène équipage (sans bouton) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
+| 1714 | Oxygène passagers (sans bouton) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
+| 1715 | Masques (sans bouton) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
+| 1792 | Temp repos (sans bouton) | molette à butées | 0 à 1 |  | 0 |
 
 ## ALARMES
 
@@ -40,8 +55,12 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1067 | Alarme ambre gauche (`PTR_ALARME_AMBRE_G`) | poussoir à impulsion | 0 à 1 | 3067 | 0 |
 | 1080 | Alarme rouge droite (`PTR_ALARME_ROUGE_D`) | poussoir à impulsion | 0 à 1 | 3080 | 0 |
 | 1081 | Alarme ambre droite (`PTR_ALARME_AMBRE_D`) | poussoir à impulsion | 0 à 1 | 3081 | 0 |
-| 1729 | Essai alarmes (`PTR_ESSAI_ALARMES`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1732 | Essai GPWS (`PTR_ESSAI_GPWS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9353 | Alarmes sonores : couper la voie 1 (sans effet) (`PTR_ALARME_SONORE_1`) | poussoir maintenu | NORMAL = 0, COUPEE = 1 | 9571 | 0 |
+| 9354 | Alarmes sonores : couper la voie 2 (sans effet) (`PTR_ALARME_SONORE_2`) | poussoir maintenu | NORMAL = 0, COUPEE = 1 | 9572 | 0 |
+| 9355 | Cache alarme sonore, voie 1 (`PTR_ALARME_SONORE_1_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 9356 | Cache alarme sonore, voie 2 (`PTR_ALARME_SONORE_2_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 1729 | Essai alarmes (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1732 | Essai GPWS (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
 
 ## CABINE
 
@@ -49,19 +68,10 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 |---|---|---|---|---|---|
 | 1507 | Enregistreur (`PTR_ENREGISTREUR`) | poussoir à impulsion | 0 à 1 | 3507 | 0 |
 | 1516 | Imprimante (`PTR_IMPRIMANTE`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1609 | Accoudoir gauche gauche (`PTR_ACCOUDOIR_G_G`) | levier à crans | BAISSE = 0, RELEVE = 1 |  | 0 |
-| 1610 | Accoudoir gauche droite (`PTR_ACCOUDOIR_G_D`) | levier à crans | BAISSE = 0, RELEVE = 1 |  | 0 |
-| 1619 | Accoudoir droite gauche (`PTR_ACCOUDOIR_D_G`) | levier à crans | BAISSE = 0, RELEVE = 1 |  | 0 |
-| 1620 | Accoudoir droite droite (`PTR_ACCOUDOIR_D_D`) | levier à crans | BAISSE = 0, RELEVE = 1 |  | 0 |
 | 1755 | Balise ELT (`PTR_ELT`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3755 | 0 |
-| 1756 | Enregistreur CVR essai (`PTR_CVR_ESSAI`) | poussoir à impulsion | 0 à 1 | 3756 | 0 |
-| 1757 | Enregistreur CVR effacer (`PTR_CVR_EFFACER`) | poussoir à impulsion | 0 à 1 | 3757 | 0 |
-| 1774 | Balise secours (`PTR_BALISE_SECOURS`) | bascule 2 positions | AUTO = 0, EMISSION = 1 |  | 0 |
-| 1799 | Porte poste verrou (`PTR_PORTE_POSTE_VERROU`) | poussoir maintenu | DEVERROUILLE = 0, VERROUILLE = 1 |  | 0 |
-| 1800 | Porte poste appel (`PTR_PORTE_POSTE_APPEL`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1804 | Pare soleil gauche (`PTR_PARE_SOLEIL_G`) | levier continu | 0 à 1 |  | 0 |
-| 1806 | Pare soleil droite (`PTR_PARE_SOLEIL_D`) | levier continu | 0 à 1 |  | 0 |
-| 1814 | Cache balise secours (`PTR_BALISE_SECOURS_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 1799 | Porte poste verrou (`PTR_PORTE_POSTE_VERROU`) | poussoir maintenu | DEVERROUILLE = 0, VERROUILLE = 1 | 9584 | 0 |
+| 1804 | Vitre fumee du pilote (`PTR_PARE_SOLEIL_G`) | bascule 2 positions | RANGE = 0, POSE = 1 |  | 0 |
+| 1806 | Vitre fumee du copilote (`PTR_PARE_SOLEIL_D`) | bascule 2 positions | RANGE = 0, POSE = 1 |  | 0 |
 | 2011 | Tablette 1 (`PTR_TABLETTE_1`) | levier à crans | DEPLOYEE = 0, REPLIEE = 1 |  | 0 |
 | 2012 | Tablette 2 (`PTR_TABLETTE_2`) | levier à crans | DEPLOYEE = 0, REPLIEE = 1 |  | 0 |
 | 2013 | Tablette 3 (`PTR_TABLETTE_3`) | levier à crans | DEPLOYEE = 0, REPLIEE = 1 |  | 0 |
@@ -72,6 +82,15 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 2023 | Fauteuil 3 (`PTR_FAUTEUIL_3`) | levier continu | 0 à 1 |  | 0 |
 | 2024 | Fauteuil 4 (`PTR_FAUTEUIL_4`) | levier continu | 0 à 1 |  | 0 |
 | 2025 | Fauteuil 5 (`PTR_FAUTEUIL_5`) | levier continu | 0 à 1 |  | 0 |
+| 9357 | Cabine : prises electriques (sans effet) (`PTR_CABINE_PRISES`) | poussoir maintenu | MARCHE = 0, ARRET = 1 | 9570 | 0 |
+| 9540 | Store lateral gauche (`PTR_STORE_LATERAL_G`) | bascule 2 positions | REPLIE = 0, DEPLIE = 1 |  | 0 |
+| 9541 | Store lateral droit (`PTR_STORE_LATERAL_D`) | bascule 2 positions | REPLIE = 0, DEPLIE = 1 |  | 0 |
+| 9660 | Manette de la vitre laterale gauche (sans effet) (`PTR_VITRE_LATERALE_G`) | bascule 2 positions | FERMEE = 0, OUVERTE = 1 |  | 0 |
+| 9661 | Manette de la vitre laterale droite (sans effet) (`PTR_VITRE_LATERALE_D`) | bascule 2 positions | FERMEE = 0, OUVERTE = 1 |  | 0 |
+| 1756 | Enregistreur CVR essai (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1757 | Enregistreur CVR effacer (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1774 | Balise secours (sans bouton) | bascule 2 positions | AUTO = 0, EMISSION = 1 |  | 0 |
+| 1800 | Porte poste appel (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 7941 | Casque du pilote (mettre / reposer) (`PTR_CASQUE_G`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
 | 7942 | Casque du copilote (mettre / reposer) (`PTR_CASQUE_D`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
 | 7943 | Casque de l'opérateur 1 (mettre / reposer) (`PTR_CASQUE_OP1`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
@@ -95,11 +114,16 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 
 | Arg | Commande | Type | Valeurs | Voyant | Repos |
 |---|---|---|---|---|---|
-| 1747 | Largage carburant (`PTR_LARGAGE_CARB`) | bascule 2 positions | FERME = 0, LARGAGE = 1 |  | 0 |
-| 1758 | Pompe carburant gauche (`PTR_POMPE_CARB_G`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0 |
+| 1758 | Pompe carburant gauche (`PTR_POMPE_CARB_G`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 | 9562 | 0 |
 | 1759 | Transfert carburant (`PTR_TRANSFERT_CARB`) | sélecteur à crans | VERS GAUCHE = 0, ARRET = 0.1, VERS DROITE = 0.2 |  | 0.1 |
-| 1760 | Pompe carburant droite (`PTR_POMPE_CARB_D`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0 |
-| 1811 | Cache largage carburant (`PTR_LARGAGE_CARB_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 1760 | Pompe carburant droite (`PTR_POMPE_CARB_D`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 | 9563 | 0 |
+| 9358 | Carburant : pompe auxiliaire gauche (sans effet) (`PTR_POMPE_AUX_G`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 9573 | 0 |
+| 9359 | Carburant : pompe auxiliaire droite (sans effet) (`PTR_POMPE_AUX_D`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 9574 | 0 |
+| 9360 | Carburant : recirculation gauche (sans effet) (`PTR_CARB_RECIRC_G`) | poussoir maintenu | MARCHE = 0, ARRET = 1 | 9575 | 0 |
+| 9361 | Carburant : recirculation droite (sans effet) (`PTR_CARB_RECIRC_D`) | poussoir maintenu | MARCHE = 0, ARRET = 1 | 9576 | 0 |
+| 9362 | Carburant : robinet d'intercommunication (sans effet) (`PTR_CARB_INTERCOM`) | poussoir maintenu | FERME = 0, OUVERT = 1 | 9577 | 0 |
+| 9363 | Carburant : transfert arriere (sans effet) (`PTR_CARB_TRANSFERT_AR`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0.1 |
+| 1747 | Largage carburant (sans bouton) | bascule 2 positions | FERME = 0, LARGAGE = 1 |  | 0 |
 
 ## COMMANDES_VOL
 
@@ -122,24 +146,31 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1614 | Volant trim droite (`PTR_VOLANT_D_TRIM`) | bascule 3 positions, retour au centre | PIQUER = -1, NEUTRE = 0, CABRER = 1 |  | 0 |
 | 1615 | Volant alternat droite (`PTR_VOLANT_D_ALTERNAT`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1616 | Volant synchro droite (`PTR_VOLANT_D_SYNC`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1728 | Essai decrochage (`PTR_ESSAI_DECROCHAGE`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1815 | Cache stab coupure gauche (`PTR_STAB_COUPURE_G_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
 | 1816 | Cache stab coupure droite (`PTR_STAB_COUPURE_D_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 9221 | Aerofreins de roulis, commande gauche (sans effet) (`PTR_ROULIS_AEROFREINS_G`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9241 | Aerofreins de roulis, commande droite (sans effet) (`PTR_ROULIS_AEROFREINS_D`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9320 | Pousseur de manche gauche (sans effet) (`PTR_POUSSEUR_G`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 1 |
+| 9340 | Pousseur de manche droite (sans effet) (`PTR_POUSSEUR_D`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 1 |
+| 9400 | Aerofreins au sol, armement (sans effet) (`PTR_GND_LIFT_DUMP`) | bascule 3 positions | ARRET = -1, AUTO = 0, ARME MANUEL = 1 |  | 0 |
+| 9510 | Volant FPV CAGE gauche (sans effet) (`PTR_VOLANT_G_FPV`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9511 | Volant FPV CAGE droite (sans effet) (`PTR_VOLANT_D_FPV`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1728 | Essai decrochage (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
 
 ## DEGIVRAGE
 
 | Arg | Commande | Type | Valeurs | Voyant | Repos |
 |---|---|---|---|---|---|
-| 1705 | Dégivrage ailes (`PTR_DEGIVRAGE_AILES`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3705 | 0 |
-| 1706 | Dégivrage capot gauche (`PTR_DEGIVRAGE_CAPOT_G`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3706 | 0 |
-| 1707 | Dégivrage capot droite (`PTR_DEGIVRAGE_CAPOT_D`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3707 | 0 |
-| 1708 | Dégivrage pare-brise gauche (`PTR_DEGIVRAGE_PB_G`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3708 | 0 |
-| 1709 | Dégivrage pare-brise droite (`PTR_DEGIVRAGE_PB_D`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3709 | 0 |
-| 1710 | Dégivrage sondes (`PTR_DEGIVRAGE_SONDES`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3710 | 0 |
+| 1706 | Dégivrage capot gauche (`PTR_DEGIVRAGE_CAPOT_G`) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
+| 1707 | Dégivrage capot droite (`PTR_DEGIVRAGE_CAPOT_D`) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
+| 1708 | Dégivrage pare-brise gauche (`PTR_DEGIVRAGE_PB_G`) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
+| 1709 | Dégivrage pare-brise droite (`PTR_DEGIVRAGE_PB_D`) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
 | 1711 | Dégivrage source (`PTR_DEGIVRAGE_SOURCE`) | sélecteur à crans | GAUCHE = 0, NORMAL = 0.1, DROITE = 0.2 |  | 0.1 |
 | 1712 | Dégivrage mode (`PTR_DEGIVRAGE_MODE`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0.1 |
-| 1751 | Essuie glace gauche (`PTR_ESSUIE_GLACE_G`) | bascule 3 positions | ARRET = -1, LENT = 0, RAPIDE = 1 |  | -1 |
-| 1775 | Essuie glace droite (`PTR_ESSUIE_GLACE_D`) | bascule 3 positions | ARRET = -1, LENT = 0, RAPIDE = 1 |  | -1 |
+| 1751 | Essuie glace gauche (sans bouton) | bascule 3 positions | ARRET = -1, LENT = 0, RAPIDE = 1 |  | -1 |
+| 1775 | Essuie glace droite (sans bouton) | bascule 3 positions | ARRET = -1, LENT = 0, RAPIDE = 1 |  | -1 |
+| 1705 | Dégivrage ailes (sans bouton) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
+| 1710 | Dégivrage sondes (sans bouton) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
 
 ## ECLAIRAGE
 
@@ -156,8 +187,6 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1717 | Éclairage plafond (`PTR_ECLAIRAGE_PLAFOND`) | molette à butées | 0 à 1 |  | 0 |
 | 1718 | Éclairage liseuse gauche (`PTR_ECLAIRAGE_LISEUSE_G`) | molette à butées | 0 à 1 |  | 0 |
 | 1719 | Éclairage liseuse droite (`PTR_ECLAIRAGE_LISEUSE_D`) | molette à butées | 0 à 1 |  | 0 |
-| 1720 | Éclairage bandeau (`PTR_ECLAIRAGE_BANDEAU`) | molette à butées | 0 à 1 |  | 0 |
-| 1731 | Essai lampes (`PTR_ESSAI_LAMPES`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1776 | Signe ceinture (`PTR_SIGNE_CEINTURE`) | bascule 3 positions | ARRET = -1, AUTO = 0, MARCHE = 1 |  | -1 |
 | 1777 | Signe fumee (`PTR_SIGNE_FUMEE`) | bascule 3 positions | ARRET = -1, AUTO = 0, MARCHE = 1 |  | -1 |
 | 1778 | Issues secours (`PTR_ISSUES_SECOURS`) | bascule 3 positions | ARRET = -1, ARME = 0, MARCHE = 1 |  | -1 |
@@ -171,6 +200,19 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 9127 | VTH copilote : luminosité de l'image caméra (`PTR_VTH_D_ST_LUM`) | molette à butées | 0 à 1 |  | 0.6 |
 | 9128 | VTH copilote : contraste de l'image caméra (`PTR_VTH_D_ST_CTR`) | molette à butées | 0 à 1 |  | 0.75 |
 | 9129 | VTH copilote : image caméra (see through) (`PTR_VTH_D_ST_ON`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
+| 9206 | Luminosite des afficheurs du bandeau (`PTR_PA_LUM`) | molette à butées | 0 à 1 |  | 1 |
+| 9220 | Luminosite de l'ecran radio gauche (`PTR_RADIO_LUM_G`) | molette à butées | 0 à 1 |  | 1 |
+| 9240 | Luminosite de l'ecran radio droite (`PTR_RADIO_LUM_D`) | molette à butées | 0 à 1 |  | 1 |
+| 9405 | Luminosite ecran central (sans effet) (`PTR_ECLAIRAGE_ECRAN_CTR`) | molette à butées | 0 à 1 |  | 1 |
+| 9406 | Luminosite ecran du bas (sans effet) (`PTR_ECLAIRAGE_ECRAN_BAS`) | molette à butées | 0 à 1 |  | 1 |
+| 9407 | Eclairage des disjoncteurs (sans effet) (`PTR_ECLAIRAGE_DISJONCTEURS`) | molette à butées | 0 à 1 |  | 0 |
+| 9408 | Eclairage d'ambiance central (sans effet) (`PTR_ECLAIRAGE_FLOOD_CTR`) | molette à butées | 0 à 1 |  | 0 |
+| 9409 | Eclairage FBA (sans effet) (`PTR_FBA`) | bascule 2 positions | BRT = 0, DIM = 1 |  | 0 |
+| 9410 | Eclairage du repere des yeux (sans effet) (`PTR_EYE_REF`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
+| 9411 | Eclairage integre general (`PTR_MASTER_INTEG`) | bascule 3 positions | ARRET = -1, AUTO = 0, MARCHE = 1 |  | 0 |
+| 9412 | Eclairage des pieds (sans effet) (`PTR_FOOT`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
+| 1731 | Essai lampes (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1720 | Éclairage bandeau (sans bouton) | molette à butées | 0 à 1 |  | 0 |
 
 ## ECRANS
 
@@ -331,11 +373,39 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1500 | Page RAPPEL ALARMES (`PTR_SYSTEME_31`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1501 | Page EFFACER ALARMES (`PTR_SYSTEME_32`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1802 | Viseur bras (`PTR_VISEUR_BRAS`) | levier à crans | DEPLOYE = 0, RELEVE = 1 |  | 0 |
-| 9130 | Viseur bras copilote (`PTR_VISEUR_BRAS_D`) | levier à crans | DEPLOYE = 0, RELEVE = 1 |  | 0 |
 | 5564 | Clavier gauche : point précédent (`PTR_CLAVIER_G_PREV`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5565 | Clavier gauche : point suivant (`PTR_CLAVIER_G_NEXT`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5566 | Clavier droit : point précédent (`PTR_CLAVIER_D_PREV`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5567 | Clavier droit : point suivant (`PTR_CLAVIER_D_NEXT`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9130 | Viseur bras copilote (`PTR_VISEUR_BRAS_D`) | levier à crans | DEPLOYE = 0, RELEVE = 1 |  | 0 |
+| 9212 | Rose entiere / demi-rose gauche (sans effet) (`PTR_PFD_DEMI_G`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9213 | Carte sur le PFD gauche (sans effet) (`PTR_PFD_CARTE_G`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9214 | Portee - gauche (`PTR_PORTEE_MOINS_G`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9215 | Portee + gauche (`PTR_PORTEE_PLUS_G`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9232 | Rose entiere / demi-rose droite (sans effet) (`PTR_PFD_DEMI_D`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9233 | Carte sur le PFD droite (sans effet) (`PTR_PFD_CARTE_D`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9234 | Portee - droite (`PTR_PORTEE_MOINS_D`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9235 | Portee + droite (`PTR_PORTEE_PLUS_D`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9414 | Curseur gauche : ecran de gauche (sans effet) (`PTR_CURSEUR_G_GCH`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9415 | Curseur gauche : ecran du bas (sans effet) (`PTR_CURSEUR_G_BAS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9416 | Curseur droit : ecran de gauche (sans effet) (`PTR_CURSEUR_D_GCH`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9417 | Curseur droit : ecran du bas (sans effet) (`PTR_CURSEUR_D_BAS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9418 | Curseur gauche ENT (sans effet) (`PTR_CURSEUR_G_ENT`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9419 | Curseur droit ENT (sans effet) (`PTR_CURSEUR_D_ENT`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9420 | Clavier droit CNCL (sans effet) (`PTR_FMS_D_CNCL`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9421 | Clavier droit ENTER (sans effet) (`PTR_FMS_D_ENTER`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9422 | Clavier droit CAS (sans effet) (`PTR_FMS_D_CAS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9423 | Clavier droit CNS (sans effet) (`PTR_FMS_D_CNS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9424 | Clavier droit CHART (sans effet) (`PTR_FMS_D_CHART`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9425 | Clavier droit ECL/SYS (sans effet) (`PTR_FMS_D_ECL`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9426 | Clavier droit fleche haut (sans effet) (`PTR_FMS_D_HAUT`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9427 | Clavier droit fleche bas (sans effet) (`PTR_FMS_D_BAS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9428 | Clavier gauche MEM (sans effet) (`PTR_FMS_G_MEM`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9429 | Clavier droit MEM (sans effet) (`PTR_FMS_D_MEM`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9430 | Clavier gauche fleche gauche (sans effet) (`PTR_FMS_G_GCH`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9431 | Clavier droit fleche gauche (sans effet) (`PTR_FMS_D_GCH`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9432 | Clavier gauche fleche droite (sans effet) (`PTR_FMS_G_DRT`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9433 | Clavier droit fleche droite (sans effet) (`PTR_FMS_D_DRT`) | poussoir à impulsion | 0 à 1 |  | 0 |
 
 ## ELECTRIQUE
 
@@ -346,9 +416,6 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1771 | Servitude mission (`PTR_SERVITUDE_MISSION`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3771 | 0 |
 | 1779 | Servitude extérieure AC (`PTR_SERVITUDE_EXT_AC`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3779 | 0 |
 | 1780 | Servitude extérieure DC (`PTR_SERVITUDE_EXT_DC`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3780 | 0 |
-| 1781 | Batterie avant (`PTR_BATTERIE_AV`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3781 | 0 |
-| 1782 | Batterie arrière (`PTR_BATTERIE_AR`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3782 | 0 |
-| 1783 | Bus liaison (`PTR_BUS_LIAISON`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3783 | 0 |
 | 1784 | Bus secours (`PTR_BUS_SECOURS`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3784 | 0 |
 | 1785 | Générateur 1 (`PTR_GENERATEUR_1`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3785 | 0 |
 | 1786 | Générateur 2 (`PTR_GENERATEUR_2`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3786 | 0 |
@@ -356,17 +423,57 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1788 | Générateur 4 (`PTR_GENERATEUR_4`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3788 | 0 |
 | 1789 | Générateur APU (`PTR_GENERATEUR_APU`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3789 | 0 |
 | 1790 | Délestage (`PTR_DELESTAGE`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3790 | 0 |
-| 1801 | Disjoncteurs (`PTR_DISJONCTEURS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9302 | Disjoncteurs gauche, touche gauche 1 (sans effet) (`PTR_DISJ_G_G1`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9303 | Disjoncteurs gauche, touche gauche 2 (sans effet) (`PTR_DISJ_G_G2`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9304 | Disjoncteurs gauche, touche gauche 3 (sans effet) (`PTR_DISJ_G_G3`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9305 | Disjoncteurs gauche, touche gauche 4 (sans effet) (`PTR_DISJ_G_G4`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9306 | Disjoncteurs gauche, touche gauche 5 (sans effet) (`PTR_DISJ_G_G5`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9307 | Disjoncteurs gauche, touche gauche 6 (sans effet) (`PTR_DISJ_G_G6`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9308 | Disjoncteurs gauche, touche droite 1 (sans effet) (`PTR_DISJ_G_D1`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9309 | Disjoncteurs gauche, touche droite 2 (sans effet) (`PTR_DISJ_G_D2`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9310 | Disjoncteurs gauche, touche droite 3 (sans effet) (`PTR_DISJ_G_D3`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9311 | Disjoncteurs gauche, touche droite 4 (sans effet) (`PTR_DISJ_G_D4`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9312 | Disjoncteurs gauche, touche droite 5 (sans effet) (`PTR_DISJ_G_D5`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9313 | Disjoncteurs gauche, touche droite 6 (sans effet) (`PTR_DISJ_G_D6`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9314 | Luminosite de l'ecran des disjoncteurs gauche, plus (sans effet) (`PTR_DISJ_G_BRT_PLUS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9315 | Luminosite de l'ecran des disjoncteurs gauche, moins (sans effet) (`PTR_DISJ_G_BRT_MOINS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9316 | Disjoncteurs gauche : next page (sans effet) (`PTR_DISJ_G_SUIVANTE`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9317 | Disjoncteurs gauche : rearmer (`PTR_DISJ_G_CNTL`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9318 | Essai des voyants et des alarmes, gauche (`PTR_DISJ_G_ESSAI`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9319 | Commande de secours des barres gauche (sans effet) (`PTR_DISJ_G_SECOURS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9322 | Disjoncteurs droite, touche gauche 1 (sans effet) (`PTR_DISJ_D_G1`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9323 | Disjoncteurs droite, touche gauche 2 (sans effet) (`PTR_DISJ_D_G2`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9324 | Disjoncteurs droite, touche gauche 3 (sans effet) (`PTR_DISJ_D_G3`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9325 | Disjoncteurs droite, touche gauche 4 (sans effet) (`PTR_DISJ_D_G4`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9326 | Disjoncteurs droite, touche gauche 5 (sans effet) (`PTR_DISJ_D_G5`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9327 | Disjoncteurs droite, touche gauche 6 (sans effet) (`PTR_DISJ_D_G6`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9328 | Disjoncteurs droite, touche droite 1 (sans effet) (`PTR_DISJ_D_D1`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9329 | Disjoncteurs droite, touche droite 2 (sans effet) (`PTR_DISJ_D_D2`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9330 | Disjoncteurs droite, touche droite 3 (sans effet) (`PTR_DISJ_D_D3`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9331 | Disjoncteurs droite, touche droite 4 (sans effet) (`PTR_DISJ_D_D4`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9332 | Disjoncteurs droite, touche droite 5 (sans effet) (`PTR_DISJ_D_D5`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9333 | Disjoncteurs droite, touche droite 6 (sans effet) (`PTR_DISJ_D_D6`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9334 | Luminosite de l'ecran des disjoncteurs droite, plus (sans effet) (`PTR_DISJ_D_BRT_PLUS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9335 | Luminosite de l'ecran des disjoncteurs droite, moins (sans effet) (`PTR_DISJ_D_BRT_MOINS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9336 | Disjoncteurs droite : next page (sans effet) (`PTR_DISJ_D_SUIVANTE`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9337 | Disjoncteurs droite : rearmer (`PTR_DISJ_D_CNTL`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9338 | Essai des voyants et des alarmes, droite (`PTR_DISJ_D_ESSAI`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9339 | Commande de secours des barres droite (sans effet) (`PTR_DISJ_D_SECOURS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9350 | Batteries : arret, secours, marche (`PTR_BATT_MASTER`) | bascule 3 positions | ARRET = -1, SECOURS = 0, MARCHE = 1 |  | -1 |
+| 9381 | Cache alimentation continue de secours (`PTR_BUS_SECOURS_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 9382 | Cache generateur de la turbine de secours (`PTR_GENERATEUR_SECOURS_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 1783 | Bus liaison (sans bouton) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
+| 1801 | Disjoncteurs (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
 
 ## FEU
 
 | Arg | Commande | Type | Valeurs | Voyant | Repos |
 |---|---|---|---|---|---|
-| 1727 | Essai feu (`PTR_ESSAI_FEU`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1743 | Extincteur moteur gauche (`PTR_EXTINCTEUR_MOTEUR_G`) | poussoir maintenu | NORMAL = 0, TIRE = 1 | 3743 | 0 |
 | 1744 | Extincteur moteur droite (`PTR_EXTINCTEUR_MOTEUR_D`) | poussoir maintenu | NORMAL = 0, TIRE = 1 | 3744 | 0 |
 | 1745 | Extincteur APU (`PTR_EXTINCTEUR_APU`) | poussoir maintenu | NORMAL = 0, TIRE = 1 | 3745 | 0 |
-| 1746 | Extincteur bouteille (`PTR_EXTINCTEUR_BOUTEILLE`) | poussoir à impulsion | 0 à 1 | 3746 | 0 |
+| 1746 | Extincteur bouteille (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1727 | Essai feu (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
 
 ## FEUX_EXT
 
@@ -381,22 +488,24 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1726 | Phare droite (`PTR_PHARE_D`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
 | 1749 | Phare roulage (`PTR_PHARE_ROULAGE`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
 | 1750 | Feu dérive (`PTR_FEU_DERIVE`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
-| 7950 | Feux de formation (`PTR_FEU_FORMATION`) | molette à butées | 0 à 1 |  | 0 |
-| 7971 | Mode des feux de navigation (`PTR_FEU_NAV_MODE`) | sélecteur à crans | A = 0, B = 0.1, C = 0.2, D = 0.3 |  | 0 |
-| 7972 | Mode des feux anticollision rouges (`PTR_FEU_BALISE_MODE`) | sélecteur à crans | A = 0, B = 0.1, C = 0.2, D = 0.3 |  | 0 |
-| 7973 | Mode des feux à éclats blancs (`PTR_FEU_ECLAT_MODE`) | sélecteur à crans | A = 0, B = 0.1, C = 0.2, D = 0.3 |  | 0 |
+| 7950 | Feux de formation (sans bouton) | molette à butées | 0 à 1 |  | 0 |
+| 7971 | Mode des feux de navigation (sans bouton) | sélecteur à crans | A = 0, B = 0.1, C = 0.2, D = 0.3 |  | 0 |
+| 7972 | Mode des feux anticollision rouges (sans bouton) | sélecteur à crans | A = 0, B = 0.1, C = 0.2, D = 0.3 |  | 0 |
+| 7973 | Mode des feux à éclats blancs (sans bouton) | sélecteur à crans | A = 0, B = 0.1, C = 0.2, D = 0.3 |  | 0 |
 
 ## HYDRAULIQUE
 
 | Arg | Commande | Type | Valeurs | Voyant | Repos |
 |---|---|---|---|---|---|
 | 1514 | Hydraulique secours (`PTR_HYDRAULIQUE_SECOURS`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3514 | 0 |
-| 1748 | Hydraulique coupure (`PTR_HYD_COUPURE`) | bascule 2 positions | NORMAL = 0, COUPURE = 1 |  | 0 |
+| 1748 | Hydraulique coupure (`PTR_HYD_COUPURE`) | bascule 2 positions | NORMAL = 0, COUPURE = 1 | 9560 | 0 |
 | 1761 | Pompe hydraulique 1b (`PTR_POMPE_HYD_1B`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0 |
 | 1762 | Pompe hydraulique 2b (`PTR_POMPE_HYD_2B`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0 |
 | 1763 | Pompe hydraulique 3a (`PTR_POMPE_HYD_3A`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0 |
 | 1764 | Pompe hydraulique 3b (`PTR_POMPE_HYD_3B`) | sélecteur à crans | ARRET = 0, AUTO = 0.1, MARCHE = 0.2 |  | 0 |
 | 1812 | Cache hydraulique coupure (`PTR_HYD_COUPURE_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
+| 9351 | Hydraulique : robinet coupe-feu droit (sans effet) (`PTR_HYD_COUPURE_D`) | poussoir maintenu | NORMAL = 0, COUPURE = 1 | 9561 | 0 |
+| 9352 | Cache robinet coupe-feu droit (`PTR_HYD_COUPURE_D_CACHE`) | cache de sécurité | FERME = 0, OUVERT = 1 |  | 0 |
 
 ## MISSION
 
@@ -424,12 +533,15 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1519 | Inverseur gauche (`PTR_INVERSEUR_G`) | levier à crans | REPLIE = 0, INVERSION = 1 |  | 0 |
 | 1520 | Manette gaz droite (`PTR_MANETTE_GAZ_D`) | levier continu | 0 à 1 |  | 0 |
 | 1521 | Inverseur droite (`PTR_INVERSEUR_D`) | levier à crans | REPLIE = 0, INVERSION = 1 |  | 0 |
-| 1730 | Essai fuite (`PTR_ESSAI_FUITE`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1739 | Démarrage gauche (`PTR_DEMARRAGE_G`) | poussoir à impulsion | 0 à 1 | 3739 | 0 |
-| 1740 | Démarrage droite (`PTR_DEMARRAGE_D`) | poussoir à impulsion | 0 à 1 | 3740 | 0 |
 | 1741 | Allumage (`PTR_ALLUMAGE`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3741 | 0 |
-| 1742 | Ventilation moteur (`PTR_VENTILATION_MOTEUR`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3742 | 0 |
 | 1765 | APU marche (`PTR_APU_MARCHE`) | sélecteur, DEMARRAGE à rappel | ARRET = -1, MARCHE = 0, DEMARRAGE = 1 |  | -1 |
+| 9364 | Demarrage : brassage gauche, auto, brassage droite (`PTR_DEMARREUR`) | sélecteur à crans | BRASSAGE GAUCHE = 0, AUTO = 0.1, BRASSAGE DROITE = 0.2 |  | 0.1 |
+| 9365 | Regulation moteur gauche : EPR ou N1 (sans effet) (`PTR_MOTEUR_MODE_G`) | bascule 2 positions | EPR = 0, N1 = 1 |  | 0 |
+| 9366 | Regulation moteur droit : EPR ou N1 (sans effet) (`PTR_MOTEUR_MODE_D`) | bascule 2 positions | EPR = 0, N1 = 1 |  | 0 |
+| 1730 | Essai fuite (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1739 | Démarrage gauche (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1740 | Démarrage droite (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1742 | Ventilation moteur (sans bouton) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
 
 ## NAVIGATION
 
@@ -447,12 +559,29 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1463 | Radar météo site antenne (`PTR_RADAR_METEO_SITE`) | molette à butées, zéro au centre | -1 à 1 |  | 0 |
 | 1464 | Radar météo gain (`PTR_RADAR_METEO_GAIN`) | molette à butées | 0 à 1 |  | 0 |
 | 1465 | Radar météo mode (`PTR_RADAR_METEO_MODE`) | sélecteur à crans | ARRET = 0, VEILLE = 0.1, ESSAI = 0.2, METEO = 0.3, TURBULENCE = 0.4 |  | 0 |
-| 1721 | Calage IRS 1 (`PTR_CALAGE_IRS_1`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1722 | Calage IRS 2 (`PTR_CALAGE_IRS_2`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1723 | Calage IRS 3 (`PTR_CALAGE_IRS_3`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1752 | GPWS terrain (`PTR_GPWS_TERRAIN`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3752 | 0 |
 | 1753 | GPWS volets (`PTR_GPWS_VOLETS`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3753 | 0 |
 | 1754 | GPWS pente (`PTR_GPWS_PENTE`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3754 | 0 |
+| 9210 | Source de navigation NAV gauche (sans effet) (`PTR_NAV_SOURCE_NAV_G`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9211 | Source de navigation FMS gauche (sans effet) (`PTR_NAV_SOURCE_FMS_G`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9222 | Calage en pouces ou hectopascals gauche (sans effet) (`PTR_BARO_UNITE_G`) | sélecteur à crans | IN = 0, HPA = 0.1 |  | 0.1 |
+| 9230 | Source de navigation NAV droite (sans effet) (`PTR_NAV_SOURCE_NAV_D`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9231 | Source de navigation FMS droite (sans effet) (`PTR_NAV_SOURCE_FMS_D`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9242 | Calage en pouces ou hectopascals droite (sans effet) (`PTR_BARO_UNITE_D`) | sélecteur à crans | IN = 0, HPA = 0.1 |  | 0.1 |
+| 9341 | Montre gauche : selection (sans effet) (`PTR_MONTRE_G_SEL`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9342 | Montre gauche : temps ecoule (sans effet) (`PTR_MONTRE_G_ET`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9343 | Montre gauche : mode (sans effet) (`PTR_MONTRE_G_MODE`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9344 | Montre gauche : chronometre (sans effet) (`PTR_MONTRE_G_CHR`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9345 | Montre droite : selection (sans effet) (`PTR_MONTRE_D_SEL`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9346 | Montre droite : temps ecoule (sans effet) (`PTR_MONTRE_D_ET`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9347 | Montre droite : mode (sans effet) (`PTR_MONTRE_D_MODE`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9348 | Montre droite : chronometre (sans effet) (`PTR_MONTRE_D_CHR`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9384 | Compas de secours : ouvrir, refermer la trappe (`PTR_COMPAS_TRAPPE`) | bascule 2 positions | FERME = 0, OUVERT = 1 |  | 0 |
+| 9403 | Ecran droit, autre source ADC (sans effet) (`PTR_PFD_D_ADC`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9404 | Ecran droit, autre source IRS (sans effet) (`PTR_PFD_D_IRS`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1721 | Calage IRS 1 (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1722 | Calage IRS 2 (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1723 | Calage IRS 3 (sans bouton) | poussoir à impulsion | 0 à 1 |  | 0 |
 
 ## OPERATEURS
 
@@ -743,17 +872,23 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1045 | PA FD 1 (`PTR_PA_FD1`) | poussoir à impulsion | 0 à 1 | 3045 | 0 |
 | 1046 | PA AP (`PTR_PA_AP`) | poussoir à impulsion | 0 à 1 | 3046 | 0 |
 | 1047 | PA amortisseur de lacet (`PTR_PA_YD`) | poussoir à impulsion | 0 à 1 | 3047 | 0 |
-| 1048 | PA automanette (`PTR_PA_AT`) | poussoir à impulsion | 0 à 1 | 3048 | 0 |
 | 1049 | PA cap sélection (`PTR_PA_HDG_SEL`) | poussoir à impulsion | 0 à 1 | 3049 | 0 |
 | 1050 | PA NAV (`PTR_PA_NAV`) | poussoir à impulsion | 0 à 1 | 3050 | 0 |
 | 1051 | PA approche (`PTR_PA_APPR`) | poussoir à impulsion | 0 à 1 | 3051 | 0 |
 | 1052 | PA vitesse verticale (`PTR_PA_VS`) | poussoir à impulsion | 0 à 1 | 3052 | 0 |
 | 1053 | PA altitude maintien (`PTR_PA_ALT_HOLD`) | poussoir à impulsion | 0 à 1 | 3053 | 0 |
-| 1054 | PA vitesse manuelle (`PTR_PA_SPD_MAN`) | poussoir à impulsion | 0 à 1 | 3054 | 0 |
+| 1054 | PA vitesse FMS / manuelle (`PTR_PA_SPD_MAN`) | sélecteur à crans | FMS = 0, MAN = 0.1 |  | 0.1 |
 | 1055 | PA demi-inclinaison (`PTR_PA_BANK`) | poussoir à impulsion | 0 à 1 | 3055 | 0 |
 | 1056 | PA FD 2 (`PTR_PA_FD2`) | poussoir à impulsion | 0 à 1 | 3056 | 0 |
 | 1070 | FD reversion gauche (`PTR_FD_REVERSION_G`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3070 | 0 |
 | 1084 | FD reversion droite (`PTR_FD_REVERSION_D`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3084 | 0 |
+| 9200 | PA route inverse (sans effet) (`PTR_PA_BC`) | poussoir à impulsion | 0 à 1 | 9250 | 0 |
+| 9201 | PA couplage pilote / copilote (sans effet) (`PTR_PA_CPL`) | poussoir à impulsion | 0 à 1 | 9251 | 0 |
+| 9202 | PA descente de secours (sans effet) (`PTR_PA_EDM`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9203 | Cache EDM (`PTR_PA_EDM_CACHE`) | cache de sécurité | 0 à 1 |  | 0 |
+| 9204 | PA altitude en pieds ou en metres (sans effet) (`PTR_PA_ALT_UNITE`) | sélecteur à crans | FT = 0, M = 0.1 |  | 0 |
+| 9205 | PA molette de vitesse verticale (`PTR_PA_VS_MOLETTE`) | molette sans fin + appui | rotation ; appui (arg undefined) :  |  | 0 |
+| 9402 | Pilote automatique, calculateur 1 ou 2 (sans effet) (`PTR_AFCS_CANAL`) | poussoir à impulsion | 0 à 1 |  | 0 |
 
 ## RADIO
 
@@ -806,9 +941,34 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1505 | Appel cabine (`PTR_APPEL_CABINE`) | poussoir à impulsion | 0 à 1 | 3505 | 0 |
 | 1506 | Appel mission (`PTR_APPEL_MISSION`) | poussoir à impulsion | 0 à 1 | 3506 | 0 |
 | 1515 | ACARS (`PTR_ACARS`) | poussoir à impulsion | 0 à 1 |  | 0 |
-| 1716 | Radio secours (`PTR_RADIO_SECOURS`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3716 | 0 |
-| 7996 | Interphone gauche, à qui je parle (`PTR_LAT_G_INTERCOM`) | bascule 2 positions | TOUT L’AVION = 0, PILOTES SEULEMENT = 1 |  | 0 |
-| 7997 | Interphone droit, à qui je parle (`PTR_LAT_D_INTERCOM`) | bascule 2 positions | TOUT L’AVION = 0, PILOTES SEULEMENT = 1 |  | 0 |
+| 7996 | Interphone gauche, a qui je parle (`PTR_LAT_G_INTERCOM`) | bascule 2 positions | TOUT L'AVION = 0, POSTE SEUL = 1 |  | 0 |
+| 7997 | Interphone droite, a qui je parle (`PTR_LAT_D_INTERCOM`) | bascule 2 positions | TOUT L'AVION = 0, POSTE SEUL = 1 |  | 0 |
+| 9216 | Radio gauche : page suivante (`PTR_RADIO_G_PAGE`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9217 | Radio : menu gauche (sans effet) (`PTR_RADIO_MENU_G`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9218 | Transpondeur : identification gauche (`PTR_RADIO_IDENT_G`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9219 | Radio : poste 1 / 2 gauche (`PTR_RADIO_CROISE_G`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9236 | Radio droite : page suivante (`PTR_RADIO_D_PAGE`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9237 | Radio : menu droite (sans effet) (`PTR_RADIO_MENU_D`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9238 | Transpondeur : identification droite (`PTR_RADIO_IDENT_D`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9239 | Radio : poste 1 / 2 droite (`PTR_RADIO_CROISE_D`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9401 | Reglage radio de secours TUNE (`PTR_TUNE_RADIO`) | sélecteur à crans | VHF2 121.5 = 0, NORMAL = 0.1, ECRAN INHIBE = 0.2 |  | 0.1 |
+| 9413 | Emission SATCOM KA au sol (sans effet) (`PTR_KA_SAT`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9434 | Audio gauche ADF2 (sans effet) (`PTR_AUDIO_G_ADF2`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9435 | Audio gauche DME2 (sans effet) (`PTR_AUDIO_G_DME2`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9436 | Audio gauche ID / BOTH / V (sans effet) (`PTR_AUDIO_G_ID`) | sélecteur à crans | ID = 0, BOTH = 0.1, VOIX = 0.2 |  | 0.1 |
+| 9437 | Audio gauche ST (sans effet) (`PTR_AUDIO_G_ST`) | molette à butées | 0 à 1 |  | 0 |
+| 9438 | Audio gauche VOX (sans effet) (`PTR_AUDIO_G_VOX`) | molette à butées | 0 à 1 |  | 0 |
+| 9440 | Audio droit EMISSION VHF1 (sans effet) (`PTR_AUDIO_D_15`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9441 | Audio droit EMISSION VHF2 (sans effet) (`PTR_AUDIO_D_16`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9442 | Audio droit EMISSION VHF3 (sans effet) (`PTR_AUDIO_D_17`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9443 | Audio droit EMISSION UHF (sans effet) (`PTR_AUDIO_D_18`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9444 | Audio droit EMISSION HF (sans effet) (`PTR_AUDIO_D_19`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9445 | Audio droit EMISSION SATCOM (sans effet) (`PTR_AUDIO_D_20`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9446 | Audio droit EMISSION CABINE (sans effet) (`PTR_AUDIO_D_21`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9447 | Audio droit INTERPHONE (sans effet) (`PTR_AUDIO_D_07`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9448 | Audio droit HAUT-PARLEUR (sans effet) (`PTR_AUDIO_D_13`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9449 | Audio droit MASQUE (sans effet) (`PTR_AUDIO_D_14`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 1716 | Radio secours (sans bouton) | poussoir maintenu | ARRET = 0, MARCHE = 1 |  | 0 |
 
 ## RESEAU
 
@@ -830,8 +990,10 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1012 | Alarme train silence (`PTR_ALARME_TRAIN_MUTE`) | poussoir à impulsion | 0 à 1 | 3012 | 0 |
 | 1013 | Train secours (`PTR_TRAIN_SECOURS`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3013 | 0 |
 | 1200 | Levier train (`PTR_LEVIER_TRAIN`) | levier à crans | SORTI = 0, RENTRE = 1 |  | 0 |
-| 1509 | Orientation roue avant (`PTR_NOSE_STEER`) | sélecteur à crans | ARRET = 0, ARME = 0.1 |  | 0 |
+| 1509 | Orientation roue avant (`PTR_NOSE_STEER`) | bascule 2 positions | ARRET = 0, ARME = 0.1 |  | 0 |
 | 1524 | Frein parc (`PTR_FREIN_PARC`) | levier à crans | DESSERRE = 0, SERRE = 1 |  | 0 |
+| 9300 | Deverrouillage du levier de train (sans effet) (`PTR_TRAIN_VERROU`) | poussoir à impulsion | 0 à 1 |  | 0 |
+| 9301 | Annulation alarme freins chauds (sans effet) (`PTR_FREINS_SURCHAUFFE`) | poussoir à impulsion | 0 à 1 |  | 0 |
 
 ## Écrans
 

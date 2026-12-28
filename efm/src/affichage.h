@@ -2,8 +2,9 @@
 #pragma once
 #include "sorties.h"
 #include "piste.h"
+#include "relief.h"
 inline void affichage() {
-	Etat& e = A.e; double cas = std::max(0.0, e.cas * KT), alt = P.alt_baro, PV = 5, PA = 0.42, PXR = 15 * DEG;
+	Etat& e = A.e; double cas = A.protege[SOL_SONDES] ? 0 : std::max(0.0, e.cas * KT), alt = P.alt_baro, PV = 5, PA = 0.42, PXR = 15 * DEG;
 	auto lim = [](double v, double m) { return borner(v, -m, m); };
 	double tang = e.assiette * RAD, gite = e.gite * RAD, pente = (e.sol > 15 ? e.pente : 0) * RAD, der = (e.sol > 15 ? angle180(e.route - e.cap) : 0) * RAD, cg = cos(gite), sg = sin(gite);
 	ECRIRE("E_TANG", tang); ECRIRE("E_GITE_FORTE", fabs(e.gite) > 35);
@@ -43,6 +44,12 @@ inline void affichage() {
 	ECRIRE("H_CAP", e.cap * RAD * 1000); double base = floor(P.cap_mag / 5) * 5; ECRIRE("H_CAP_RESTE", -(P.cap_mag - base) * RAD * 1000); static Param* pc[11]; for (int i = 0; i < 11; i++) { if (!pc[i]) pc[i] = &param("H_CAP_" + std::to_string(i + 1)); double v = angle360(floor(P.cap_mag / 10) * 10 + (i - 5) * 10); pc[i]->ecrire(v < 1 ? 36 : v / 10); }
 	ECRIRE("H_CAP_RESTE10", -(P.cap_mag - floor(P.cap_mag / 10) * 10) * RAD * 1000); ECRIRE("H_BUG_CAP", lim(angle180(P.cap - P.cap_mag) * RAD * 1000, 150));
 	// piste dessinée sur le monde réel, repères de pente à 3°
-	piste_synthetique();
+	piste_synthetique(); relief_synthetique(tang, cg, sg, PXR);
+	// rubans de la VTH : vitesse de 10 en 10, altitude de 500 en 500 ; incidence de 0 à 1 ; limite du prochain cran de volets
+	{ double bv = floor(cas / 10) * 10, ba = floor(alt / 500) * 500, inc = A.sol || A.alpha_max < 1 ? 0 : borner(e.alpha * DEG / A.alpha_max, 0, 1); ECRIRE("H_VIT_RESTE", cas - bv); ECRIRE("H_ALT_RESTE", alt - ba);
+		static Param *pv[11], *pl[4]; char t[8]; for (int i = 0; i < 11; i++) { if (!pv[i]) pv[i] = &param("H_VIT_" + std::to_string(i + 1)); double v = bv + (i - 5) * 10; snprintf(t, sizeof t, v < 30 ? " " : "%.0f", v); pv[i]->ecrire((const char*)t); }
+		for (int i = 0; i < 4; i++) { if (!pl[i]) pl[i] = &param("H_ALT_" + std::to_string(i + 1)); pl[i]->ecrire(ba + (i - 1) * 500); }
+		ECRIRE("H_INC", !A.sol && e.sol > 15); ECRIRE("H_INC_ROT", -inc * 90 * RAD); snprintf(t, sizeof t, inc >= 1 ? "1.00" : ".%02d", (int)(inc * 100)); PARAM("H_INC_T").ecrire((const char*)t);
+		const double VFE[4] = {225, 210, 185, 0}; double vfe = A.cran < 3 ? VFE[A.cran] : 0; ECRIRE("H_VFE", vfe); ECRIRE("H_VFE_VU", vfe > 0 && !A.sol && cas < 260); }
 	ECRIRE("H_PENTE3", ils && !A.sol && (P.arme_loc || P.lat == LAT_LOC || P.ver == VER_GS || A.volets > 10));
 }

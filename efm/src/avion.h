@@ -21,7 +21,7 @@ struct Avion {
 	bool sol = true, sol_g = true, sol_d = true, sol_av = true; double t_sol = 0, t_vol = 0;
 	// ordres du joueur
 	double m_tan = 0, m_rou = 0, m_lac = 0, c_tan = 0, c_rou = 0, c_lac = 0; // manche et clavier
-	double p_frein[2] = {0, 0}; double gaz_axe[2] = {-1, -1}; bool gaz_bouge[2] = {false, false};
+	double p_frein[2] = {0, 0}; double pedale[2] = {}; double gaz_axe[2] = {-1, -1}; bool gaz_bouge[2] = {false, false};
 	double levier[2] = {0, 0};                     // manettes de gaz, 0 à 1
 	// commandes de vol
 	double tangage = 0, roulis = 0, lacet = 0;     // demandes finales −1 à 1
@@ -46,6 +46,7 @@ struct Avion {
 	// train
 	double jambe[3] = {1, 1, 1}, frein[2] = {}, roue = 0, frein_t[2] = {20, 20}, accu = 1; bool jambe_panne[3] = {}, autofrein = false; double arg_susp[3] = {}, susp[3] = {}, vroue[3] = {};
 	double frein_axe[2] = {}, ordre_frein = 0;
+	bool protege[3] = {}; double refus_cache = 0;    // posés par l'équipe au sol : caches de sondes, caches moteur, cales (sol.h)
 	// dégâts
 	double intact[60]; Avion() { std::fill(intact, intact + 60, 1.0); }   // état de chaque pièce, par numéro de cellule du jeu : 1 intacte, 0 perdue
 	// ce qu'il en reste pour le vol (calculé par bilan_degats) : portance de chaque aile, ailerons, stabilisateur, profondeur, dérive, gouverne de direction

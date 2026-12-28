@@ -5,6 +5,7 @@
 --   B (équipier) : place|session|dernier message reçu|1 si le poste est complet. G : session|numéro du premier geste|commande=valeur;...
 --   T (équipier) : tête du joueur, lacet|tangage|côté|avant (-1 à 1).
 --   E (pilote) : session|numéro|rang=valeur;valeur suivante;... K : session|dernier geste fait. V : « nous n'avons pas la même version ou le même code ».
+--   W (pilote, au copilote seulement) : session|numéro|valeurs de vol, dix fois par seconde (Systems/vol_partage.lua).
 --   M (copilote) : numéro|tangage|roulis|lacet|gaz, tant qu'il a les commandes. D (copilote) : numéro, il demande les commandes ou accepte de les rendre.
 -- Tant qu'un équipier n'a pas tout reçu, son poste calcule seul, comme sans partage. Rien de reçu n'est exécuté : numéros connus et valeurs vérifiées seulement.
 dofile(LockOn_Options.script_path.."devices.lua")
@@ -12,11 +13,11 @@ dofile(LockOn_Options.script_path.."command_defs.lua")
 dofile(LockOn_Options.script_path.."commandes.lua")
 dofile(LockOn_Options.script_path.."reglages_reseau.lua")
 dofile(LockOn_Options.script_path.."reseau_liste.lua") -- LISTE_RESEAU : noms des valeurs partagées, même ordre partout
-local dt = 0.05
+local dt = 0.025 -- quarante fois par seconde : l'horizon et la VTH du copilote glissent sans à-coups
 make_default_activity(dt)
 local N = #LISTE_RESEAU
 -- débit (octets par seconde et par équipier), taille d'un message, temps entre deux relevés, octets à réunir avant d'envoyer des aiguilles, messages en route au plus
-local V = RESEAU.voie == "direct" and {debit = 60000, total = 240000, taille = 1100, pas = 0.05, lot = 0, route = 200} or {debit = RESEAU.debit, total = 12000, taille = 850, pas = 0.2, lot = RESEAU.debit / 5, route = 40}
+local V = RESEAU.voie == "direct" and {debit = 60000, total = 240000, taille = 1100, pas = 0.05, lot = 0, route = 200} or {debit = RESEAU.debit, total = 16000, taille = 850, pas = 0.2, lot = RESEAU.debit / 5, route = 40}
 local SILENCE = 8 -- secondes sans rien recevoir : liaison perdue
 local invite = get_param_handle("INVITE")
 -- Qui pilote. QUI_PILOTE : 0 commandant, 1 copilote ; QUI_DEMANDE : 0 rien, 1 le copilote demande, 2 le commandant demande. Décidé à la place 1, partagé.
@@ -50,7 +51,7 @@ local PRESSES = {}
 for i, nom in ipairs(LISTE_RESEAU) do if nom:find("^TETE_") or nom:find("^TUR_B") or nom:find("^MANCHE_") or nom == "TUR_CAP" or nom == "TUR_SITE_FIN" or nom == "TUR_CHAMP" then PRESSES[#PRESSES + 1] = i end end
 
 -- version : empreinte des deux listes, elle change dès qu'une valeur ou un bouton change
-local version = 8
+local version = 9
 do
 	local l = {}
 	for id, c in pairs(COMMANDES) do l[#l + 1] = id..c.nom end
@@ -125,6 +126,8 @@ local function ouvrir()
 	if not r then u:close() return nil, "port "..RESEAU.port.." : "..tostring(e) end
 	return u, s.gettime and s.gettime() or 0
 end
+
+local VOL = dofile(LockOn_Options.script_path.."Systems/vol_partage.lua")(LISTE_RESEAU, V.taille)
 
 -- ---------------------------------------------------------------- place 1
 local clients, session, graine = {}, "0", 0
@@ -224,7 +227,8 @@ local function ecouter_equipier(a, genre, reste)
 	end
 end
 -- D'abord ce qui bouge rarement (boutons, modes, textes), puis un morceau de l'état complet, puis les aiguilles à tour de rôle.
-local function composer(presse)
+local function composer(presse, arriere)
+	local passe = arriere and VOL.ecran or VOL.rang -- parties à part vers le copilote ; les opérateurs n'ont pas ces écrans sous les yeux
 	local lot, taille, avant = {}, 0, -1
 	local function mettre(i, forcer, court)
 		local v = (court and ecrire_court or ecrire)(vue[i])
@@ -246,7 +250,7 @@ local function composer(presse)
 	if presse then
 		for _ = 1, N do
 			local i = tour + 1
-			if sale[i] and not mettre(i, false, true) then break end
+			if sale[i] and not passe[i] and not mettre(i, false, true) then break end
 			tour = i % N
 		end
 	end
@@ -270,6 +274,10 @@ local function pilote()
 	for _ in pairs(clients) do nb = nb + 1 end
 	surveiller_commandes()
 	if nb == 0 then credit = 0 return end
+	local arriere, w = false, copilote() and VOL.composer(dt)
+	for a, c in pairs(clients) do
+		if c.place ~= 1 then arriere = true elseif w and numero - c.recu <= V.route then envoyer(a, TETE.."W|"..session.."|"..w) end
+	end
 	credit = math.min(V.taille * 2, credit + math.min(V.debit, V.total / nb) * dt)
 	releve = releve + dt
 	if releve < V.pas - 0.001 then return end
@@ -280,7 +288,7 @@ local function pilote()
 	du = math.min(N, du + N * V.pas / math.max(2, RESEAU.renvoi))
 	for _ = 1, 8 do
 		if credit <= 0 then break end
-		local lot = composer(credit >= V.lot)
+		local lot = composer(credit >= V.lot, arriere)
 		if #lot == 0 then break end
 		credit = credit - diffuser(lot)
 	end
@@ -294,6 +302,7 @@ local bonjour, essais, raison, depuis = 0, 0, nil, 0
 local voulu = {} -- dernière position demandée ici pour un interrupteur, et quand
 local demande_n, demande_reste, demande_att = math.random(1, 9999), 0, 0 -- demande des commandes : envoyée trois fois, comptée une fois
 local manche_m, manche_t, manche_n = nil, 0, 0
+local vol_dit = 0
 local function envoyer_manche() -- vingt fois par seconde au plus, tant que le copilote a les commandes
 	manche_t = manche_t + dt
 	if qui:get() < 0.5 or get_player_crew_index() ~= 1 then manche_m = nil return end
@@ -329,7 +338,7 @@ local function ecouter_pilote(a, genre, reste)
 				local avant = recus[i]
 				rangs[i], recus[i] = n, v
 				if avant == nil then nb_recus = nb_recus + 1 end
-				if entier then poser(i, v, avant) end
+				if entier and not VOL.tient(i) then poser(i, v, avant) end
 			end
 		end
 		if not entier and nb_recus == N then
@@ -338,6 +347,9 @@ local function ecouter_pilote(a, genre, reste)
 			dire("poste reçu en entier")
 		end
 		if entier then raison = nil annoncer("relié au pilote") end
+	elseif genre == "W" then
+		local s, n, l = reste:match("^(%w+)|(%d+)|(.*)$")
+		if s == sa_session and a == maitre and entier then VOL.recevoir(tonumber(n), l, lire_valeur) end
 	elseif genre == "K" then
 		local s, n = reste:match("^(%w+)|(%d+)$")
 		if s == sa_session and a == maitre then vu = temps while #file > 0 and premier <= tonumber(n) do table.remove(file, 1) premier = premier + 1 end end
@@ -354,6 +366,8 @@ local function equipier()
 		envoyer(maitre, TETE.."G|"..sa_session.."|"..premier.."|"..table.concat(l, ";"))
 	end
 	if relie and entier then
+		VOL.avancer(dt)
+		if temps - vol_dit > 60 and get_player_crew_index() == 1 then vol_dit = temps dire("vol chez le copilote : "..VOL.bilan()) end
 		envoyer_manche()
 		demande_att = demande_att - dt
 		if demande_reste > 0 and demande_att <= 0 then demande_reste, demande_att = demande_reste - 1, 0.3 envoyer(maitre, TETE.."D|"..demande_n) end
@@ -452,7 +466,7 @@ local function changer_role() -- au départ, ou si le jeu change le joueur de pl
 	for a in pairs(clients) do oublier(a) end
 	ancien, clients, maitre, vu, depuis, entier, essais, bonjour, file = role, {}, nil, -99, temps, false, 0, 0, {}
 	recus, rangs, nb_recus, sa_session, dernier_recu = {}, {}, 0, "0", 0
-	invite:set(0)
+	invite:set(0) VOL.oublier() vol_dit = temps - 40
 	if role == "pilote" then
 		graine = graine + 1
 		session = string.format("%x%x", graine, math.random(1, 2 ^ 30))

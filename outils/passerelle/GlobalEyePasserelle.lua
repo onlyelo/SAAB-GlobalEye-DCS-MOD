@@ -165,8 +165,12 @@ local function touches(t)
 end
 
 local rappels = {}
+local images, images_t = 0, nil -- fluidité, dans le journal toutes les 30 s
 function rappels.onSimulationFrame()
 	local t = DCS.getRealTime()
+	images = images + 1
+	if not images_t or t - images_t > 40 or t < images_t then images, images_t = 0, t
+	elseif t - images_t >= 30 then log.write("GLOBALEYE", log.INFO, string.format("fluidité : %.0f images par seconde", images / (t - images_t))) images, images_t = 0, t end
 	if ecoute and prise then
 		local bon, e = pcall(laser, t)
 		if not bon then dire_laser("erreur, arrêt : "..tostring(e)) ecoute:close() ecoute = nil end

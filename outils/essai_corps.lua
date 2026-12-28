@@ -119,7 +119,7 @@ do
 	for c in ("G D A1 A2 A3 A4 A5"):gmatch("%S+") do n("TETE_"..c.."_PARLE").v = 0 end n("MB_REGARD_PARLE").v = 0 pas(4) suivre(1200)
 	for _, m in ipairs(L) do
 		voir("dans ses bornes : "..m.q, m.bas >= m.a - 0.001 and m.haut <= m.b + 0.001 and 1 or 0, 1)
-		if not m.n:find("^bouche") and not m.n:find("^main_repos") and actif[m.n] == nil and not m.n:find("^suivi") and not m.q:find("_G_PAUSE") then voir("bouge : "..m.q, m.haut - m.bas > 0.3 and 1 or 0, 1) end
+		if not m.n:find("^bouche") and not m.n:find("^main_repos") and actif[m.n] == nil and not m.n:find("^suivi") and not m.n:find("^pied") and not m.n:find("^frein") and m.n ~= "palonnier" and not m.q:find("_G_PAUSE") then voir("bouge : "..m.q, m.haut - m.bas > 0.3 and 1 or 0, 1) end
 	end
 	for _, m in ipairs(L) do if m.q:find("_G_PAUSE") then voir("jamais de petit geste pour le joueur : "..m.q, m.haut - m.bas, 0) end end
 	place, GLOBALEYE_PLACE = 1, 1 pas(4) suivre(300)
@@ -151,7 +151,15 @@ do
 	-- volant : tenu à deux mains par les deux au décollage et en approche, sur les cuisses du copilote sinon
 	voir("croisière : copilote mains sur les cuisses", v("VIE_D_MAIN_REPOS_GAUCHE"), 1) voir("croisière : ses bras ne suivent plus le volant", v("VIE_D_SUIVI_ROULIS_GAUCHE"), 0)
 	n("S_FMA_LAT").v = "LOC" pas(4) for _, c in ipairs({"G", "D"}) do for _, m in ipairs({"GAUCHE", "DROITE"}) do voir("approche : main "..c.." "..m, v("VIE_"..c.."_MAIN_REPOS_"..m), 0) voir("approche : bras "..c.." "..m, v("VIE_"..c.."_SUIVI_ROULIS_"..m), 0.4) voir("approche : bras "..c.." "..m, v("VIE_"..c.."_SUIVI_TANGAGE_"..m), -0.3) end end
-	n("S_FMA_LAT").v, n("VOLANT_ROULIS").v, n("VOLANT_TANGAGE").v = "", 0, 0
+	-- pieds : avec les mains. Sur les pédales en approche, au plancher pour le copilote en croisière ; ils suivent le palonnier et les freins seulement s'ils y sont
+	n("PALONNIER").v, n("S_PEDALE_FREIN_G").v, n("S_PEDALE_FREIN_D").v = -0.5, 0.8, 0.3 pas(3)
+	for _, c in ipairs({"G", "D"}) do voir("approche : pied gauche "..c, v("VIE_"..c.."_PIED_GAUCHE"), 1) voir("approche : pied droit "..c, v("VIE_"..c.."_PIED_DROIT"), 1) voir("approche : palonnier "..c, v("VIE_"..c.."_PALONNIER"), -0.5) voir("approche : frein gauche "..c, v("VIE_"..c.."_FREIN_GAUCHE"), 0.8) voir("approche : frein droit "..c, v("VIE_"..c.."_FREIN_DROIT"), 0.3) end
+	n("S_FMA_LAT").v = "" do local mal, saut, a = 0, 0, 1 for _ = 1, 400 do update() local m, p = v("VIE_D_MAIN_REPOS_GAUCHE"), v("VIE_D_PIED_GAUCHE") if m > 0.97 and p > 0 then mal = mal + 1 end saut, a = math.max(saut, math.abs(p - a)), p end voir("copilote : pieds rentrés avant que la main se pose", mal, 0) voir("pieds : sans saut", saut < 0.03 and 1 or 0, 1) end
+	voir("croisière : pied gauche du copilote au plancher", v("VIE_D_PIED_GAUCHE"), 0) voir("croisière : pied droit du copilote au plancher", v("VIE_D_PIED_DROIT"), 0) voir("croisière : il ne suit pas le palonnier", v("VIE_D_PALONNIER"), 0) voir("croisière : ni les freins", v("VIE_D_FREIN_GAUCHE"), 0)
+	do local bas = 1 for _ = 1, 30000 do update() bas = math.min(bas, v("VIE_G_PIED_GAUCHE")) if bas == 0 then break end end voir("pilote automatique : le commandant finit par poser les pieds", bas, 0) end
+	n("MANCHE_L").v = 0.3 pas(1) voir("palonnier poussé : pied gauche vite sur la pédale", v("VIE_G_PIED_GAUCHE"), 1) voir("palonnier poussé : pied droit aussi", v("VIE_G_PIED_DROIT"), 1) voir("palonnier poussé : les mains aussi", v("VIE_G_MAIN_REPOS_DROITE"), 0) n("MANCHE_L").v = 0
+	n("PALONNIER").v, n("S_PEDALE_FREIN_G").v, n("S_PEDALE_FREIN_D").v = 0, 0, 0
+	n("VOLANT_ROULIS").v, n("VOLANT_TANGAGE").v = 0, 0
 	EQUIPAGE_TOUJOURS_VISIBLE = false
 end
 update()

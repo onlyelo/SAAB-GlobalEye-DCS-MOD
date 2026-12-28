@@ -1,0 +1,7 @@
+{
+"INT_PEDALE": ["alu_brosse", "#606468", 0.7, 1.25, 160],
+"INT_PEDALE_POINTE": ["alu_brosse", "#c3c7ca", 0.5, 1.0, 160],
+"INT_REPOSE_TALON": ["plastique_bouton", "#2f3337", 0.9, 1.0, 90],
+"INT_BARRE": ["metal_poli", "#6a665e", 0.6, 3.6, 300],
+"INT_LEVRE": ["plastique_bouton", "#1c1c1d", 1, 1.15, 60]
+}

@@ -4,7 +4,7 @@ import bpy, json, math, os, re
 from itertools import permutations
 from mathutils import Vector, Matrix
 R0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-cmd = json.load(open(os.path.join(R0, 'cockpit/commandes.json'), encoding='utf-8'))['commandes']
+cmd = json.load(open(os.path.join(R0, 'cockpit/commandes.json'), encoding='utf-8'))['commandes']; cmd = [c for c in cmd if not c.get('virtuel')]
 S = bpy.data.scenes['Scene'] if 'Scene' in bpy.data.scenes else bpy.context.scene; bpy.context.window.scene = S; S.frame_set(100)   # commandes au repos, comme a l'export
 bpy.context.view_layer.update()
 def boite(inv, P):

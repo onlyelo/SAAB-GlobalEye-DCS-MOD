@@ -113,7 +113,7 @@ Tailles : 80, 40, 20, 10, 4,7, 3,3, 1,3 et 0,67 NM de côté. Chacune a sa dista
 Le bloc COUNTERMEASURES en haut à droite montre le mode, le programme, le stock, le brouilleur et le détecteur de missiles.
 - **Modes** : OFF (rien ne part), MAN (on largue à la main, au départ), SEMI (le poste demande **CONFIRM ?**), AUTO (largue seul).
 - **Programmes** : FLARES (leurres, missiles infrarouges), CHAFF (paillettes, missiles radar), MIXED (les deux, au départ), HEAVY (beaucoup des deux).
-- Il faut l'interrupteur SELF PROT du plafond, et être en vol. Les pilotes ont les mêmes commandes.
+- Il faut l'interrupteur SELF PROT, à l'arrière du pylône, et être en vol. Les pilotes ont les mêmes commandes.
 - **Menace** : la page ESM s'affiche seule au poste 3 dès qu'un radar nous verrouille (flèche ambre, LOCKED) ou qu'on nous tire dessus (flèche rouge, LAUNCH ou MISSILE). La page d'avant revient ensuite. Si l'opérateur change de page, elle ne s'impose plus jusqu'à la menace suivante.
 - **Conseil** : USE FLARES ou USE CHAFF en vert ; en ambre (SET), le programme choisi n'en contient pas ; en rouge, il n'en reste plus.
 - Radar ennemi éteint, ou missile d'épaule sans radar : rien avant le départ du missile.
@@ -239,6 +239,15 @@ Page écoute radar : la molette choisit un émetteur, l'appui choisit la piste p
 Dans la fiche de la piste, la ligne IFF donne les codes répondus (1, 2, 3, C) puis le mode 4 : VALID (ami), NO REPLY (pas de réponse), BAD REPLY (mauvaise clé), NO KEY (c'est notre clé qui manque). À droite, d'où vient la réponse ; « BY GAME: SIDE ONLY » : le jeu ne connaît que le camp, pas les codes. MENU, IFF SECTOR : interroger tout un côté. MENU, IFF AUTO ON / OFF : garder ou couper l'interrogation automatique.
 
 « NOTHING RECEIVED » : aucune piste sur cette page. « NOT DRAWN » : trop de pistes d'une même couleur, seules les plus proches sont dessinées ; la liste les garde toutes.
+
+## À la souris, dans l'écran et sur le clavier
+*Contrôlé hors du jeu, à confirmer en jeu.*
+
+- **En haut** : `AIR`, `SURF`, `ESM`, `EO`, `L16` changent de page ; `-` et `+` autour de `BRT` règlent la luminosité.
+- **Une piste**, sur la carte ou dans la liste : un clic la choisit. `LIST`, `COM`, `ACT` : pistes, radios, actions.
+- **D'un avion à l'autre** : cliquer le premier, puis le second. Le cadre `BRAA` donne direction et distance, la place par rapport au bullseye, et `INTERCEPT` le cap et le temps pour rejoindre. Clic droit : la piste reste la référence. Un clic sur le cadre efface.
+- **`ZONES`** : cache ou montre le bullseye et les zones dessinées dans l'éditeur de mission.
+- **Clavier** : taper un nom pour la piste choisie, un code, ou une fréquence comme `251.000`, puis ENTER.
 
 ## Au clavier (agit sur le poste où tu es assis)
 | Action | Touche |

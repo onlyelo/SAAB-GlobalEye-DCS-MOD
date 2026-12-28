@@ -1,11 +1,13 @@
 -- Qui tient le volant, et les petits gestes des deux pilotes : règles de Luke (28/12/2026).
 --   Décollage et approche : les deux pilotes ont les deux mains sur le volant. Le reste du temps, le copilote a les mains sur les genoux.
 --   Commandant : pilote automatique coupé, il garde toujours au moins une main sur le volant (il peut se gratter de l'autre) ; pilote automatique en marche, il peut lâcher une main ou les deux.
+--   Les pieds vont avec les mains : sur le palonnier quand les deux mains tiennent le volant, posés à plat devant le siège sinon.
 --   Dès qu'on manoeuvre ou que le pilote automatique se coupe, tout revient sur le volant très vite.
 --   local volant = dofile(LockOn_Options.script_path.."Systems/volant_pilotes.lua")
 --   local r = volant.pas(dt, t, lire, texte, plus)     à chaque pas, t = heure de la mission ; lire("S_RA") rend un nombre, texte("S_FMA_LAT") un texte
 --     plus (facultatif) = {casque = function(p) ... end, pilote = 0}     sans_geste(p) : vrai pour interdire les petits gestes à cette place ; casque(p) : geste du casque en cours à la place p (0 = G, 1 = D) ; pilote : place de celui qui tient le manche
---   r[0] (G) et r[1] (D) : main_repos_gauche, main_repos_droite (0 = volant, 1 = cuisse), suivi_roulis_*, suivi_tangage_* (-1 à 1), pause_tete, pause_menton (0 à 1)
+--   r[0] (G) et r[1] (D) : main_repos_gauche, main_repos_droite (0 = volant, 1 = cuisse), suivi_roulis_*, suivi_tangage_* (-1 à 1), pause_tete, pause_menton (0 à 1),
+--     pied_gauche, pied_droit (0 = au plancher, 1 = sur la pédale), palonnier (-1 à 1), frein_gauche, frein_droit (0 à 1)
 --   volant.phase : "SOL", "DECOLLAGE", "VOL", "APPROCHE"
 -- Noms des actions de Blender, sans numéro d'argument. Aucun nouvel échange réseau si les paramètres lus sont déjà partagés entre joueurs.
 local M = {phase = "SOL"}
@@ -17,10 +19,14 @@ local TOUR = 40                          -- toutes les 40 s, pilote automatique 
 local PAUSE = {ecart = 75, aller = 1.3, tenue = 2.4, retour = 1.1} -- un petit geste toutes les 75 s environ par pilote
 local MAINS, GESTES = {"gauche", "droite"}, {"pause_tete", "pause_menton"}
 local MAIN_PAUSE = {[0] = "droite", [1] = "droite"} -- main qui fait le petit geste ; G part du volant, D de sa cuisse
+local PIED = {gauche = {0.15, "S_PEDALE_FREIN_G"}, droit = {0.4, "S_PEDALE_FREIN_D"}} -- départ après les mains (s), pédale de frein
+local PIED_DUREE = 1.1                   -- s : la cuisse a fini de bouger avant que la main s'y pose
 local CASQUE_MAIN = {[0] = "gauche", [1] = "droite"} -- main qui va chercher le casque ; elle part du volant, sans le suivre
 M.pret_casque = {}                                                             -- pret_casque[p] : cette main est prête à partir
 local mains, gestes, calme, auto_avant = {}, {}, 99, false
 for p = 0, 1 do mains[p] = {gauche = {x = 0, v = 0, a = 0}, droite = {x = 0, v = 0, a = 0}} gestes[p] = {x = 0, l = 1} end
+local pieds = {}
+for p = 0, 1 do pieds[p] = {gauche = {x = 0, v = 0, a = 0}, droit = {x = 0, v = 0, a = 0}} end
 M.MAIN_PAUSE = MAIN_PAUSE
 
 local function hasard(a, b) local x = math.sin(a * 12.9898 + b * 78.233 + 4.1) * 43758.5453 return x - math.floor(x) end
@@ -49,7 +55,7 @@ function M.pas(dt, t, lire, texte, plus)
 	M.phase = phase(lire, texte)
 	local roulis, tangage, auto = lire("VOLANT_ROULIS"), lire("VOLANT_TANGAGE"), lire("PA_ENGAGE") > 0.5
 	local pilote = plus and plus.pilote or 0                                  -- 0 : le commandant ; 1 : le copilote, si c'est un joueur et qu'il tient le manche
-	if math.abs(lire("MANCHE_R")) > MANOEUVRE or math.abs(lire("MANCHE_T")) > MANOEUVRE or auto_avant and not auto then calme = 0 else calme = calme + dt end
+	if math.abs(lire("MANCHE_R")) > MANOEUVRE or math.abs(lire("MANCHE_T")) > MANOEUVRE or math.abs(lire("MANCHE_L")) > MANOEUVRE or auto_avant and not auto then calme = 0 else calme = calme + dt end
 	auto_avant = auto
 	local tient = calme < CALME or M.phase == "DECOLLAGE" or M.phase == "APPROCHE"
 	local sortie = {}
@@ -65,6 +71,7 @@ function M.pas(dt, t, lire, texte, plus)
 				if h < 0.35 then veut.droite = 1 elseif h < 0.6 then veut.gauche, veut.droite = 1, 1 end
 			end
 		end
+		local pedales = veut.gauche + veut.droite == 0 and 1 or 0                -- un petit geste ou le casque ne fait pas bouger les pieds
 		-- petit geste : la main part du volant (G) ou de la cuisse (D), l'autre ne bouge pas
 		local base, m = p, MAIN_PAUSE[p]
 		local presse = tient and (commande or M.phase ~= "VOL")
@@ -109,6 +116,17 @@ function M.pas(dt, t, lire, texte, plus)
 			if c == CASQUE_MAIN[p] then k = k * doux(g.l) end
 			r["main_repos_"..c], r["suivi_roulis_"..c], r["suivi_tangage_"..c] = x, roulis * (1 - x) * k, tangage * (1 - x) * k
 		end
+		local moyen = 0
+		for c, q in pairs(PIED) do
+			local e = pieds[p][c]
+			if e.v ~= pedales then e.v, e.a = pedales, pedales == 1 and calme >= 1 and q[1] or 0 end
+			if e.a > 0 then e.a = e.a - dt
+			elseif e.v > e.x then e.x = math.min(1, e.x + dt / (calme < 1 and commande and VITE or PIED_DUREE))
+			else e.x = math.max(e.v, e.x - dt / PIED_DUREE) end
+			r["pied_"..c], r["frein_"..c] = e.x, e.x * lire(q[2])                -- la montée et la descente du pied sont dans l'animation
+			moyen = moyen + e.x / 2
+		end
+		r.palonnier = moyen * lire("PALONNIER")
 		M.pret_casque[p] = occupe and g.l == 0 and not g.nom and mains[p][CASQUE_MAIN[p]].x == 0
 		sortie[p] = r
 	end

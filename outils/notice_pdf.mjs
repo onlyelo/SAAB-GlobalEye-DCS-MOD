@@ -5,7 +5,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } 
 import { ouvrir } from './textures/chrome.mjs';
 import { avant } from './notice_avant.mjs'; import { arriere } from './notice_arriere.mjs';
 const T = path.resolve('efm/build/notice'), IMG = path.resolve('docs/notice/img'); fs.mkdirSync(T, { recursive: true });
-const DATE = '28 décembre 2026';
+const DATE = '29 décembre 2026';
 
 // ---- mise en forme : [[touche]], `texte d'écran`, **gras**
 const f = s => String(s).replace(/\[\[(.+?)\]\]/g, '<kbd>$1</kbd>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -41,7 +41,7 @@ from PIL import Image
 for s,d,l in json.load(sys.stdin):
     im=Image.open(s).convert('RGB')
     if im.width>l: im=im.resize((l,round(im.height*l/im.width)),Image.LANCZOS)
-    im.save(d,quality=88,optimize=True,subsampling=0)`], { input: JSON.stringify(liste) });
+    im.save(d,quality=80,optimize=True,subsampling=0)`], { input: JSON.stringify(liste) });
 
 // ---- sommaire
 const som = [];

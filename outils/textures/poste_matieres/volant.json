@@ -1,0 +1,8 @@
+{
+"INT_VOLANT_SATIN": ["plastique_noir", "#1a1c1f", 0.35, 0.78, 260],
+"INT_VOLANT_GAINE": ["cuir_noir", "#1c1e21", 0.8, 0.86, 130],
+"INT_VOLANT_BAGUE": ["plastique_noir", "#8f918e", 0.2, 0.62, 260],
+"INT_VOLANT_LETTRE": ["plastique_noir", "#55585b", 0.2, 0.6, 260],
+"INT_VOLANT_BLANC": ["plastique_bouton", "#dedbd2", 0.4, 0.62, 40],
+"INT_VOLANT_CAOUTCHOUC": ["plastique_noir", "#151617", 0.6, 1.1, 200]
+}

@@ -28,13 +28,15 @@ local function allumer(q, dt)
 	q.boot:set(q.t and math.max(0.001, q.t / q.d[1]) or -1)
 end
 -- Réversions : ce que montre chaque grand écran. ECRAN_1 et 3 : 0 PFD, 1 EICAS, 2 carte. ECRAN_4 : 0 carte et pages, 1 PFD du côté en panne.
+get_param_handle("VUE_ECRAN_2"):set(0)
+local FENETRES -- Systems/fenetres.lua : écrans coupés, clics dans l'écran
 local vue1, vue3, vue4 = get_param_handle("VUE_ECRAN_1"), get_param_handle("VUE_ECRAN_3"), get_param_handle("VUE_ECRAN_4")
 local VISEURS = {}
 for c, a in pairs({[""] = "G", _D = "D"}) do VISEURS[#VISEURS + 1] = {bras = "VISEUR_BRAS"..c, alim = get_param_handle("ALIM_VERRE_VISEUR"..c), boot = get_param_handle("BOOT_VERRE_VISEUR"..c), assiette = get_param_handle("S_ATT_OK_"..a)} end
 function sur_temps(dt)
 	dt = dt or 0.05 vecu = vecu + dt
 	for _, q in ipairs(alim) do allumer(q, dt) end
-	forcer()
+	forcer() FENETRES.temps(dt)
 	local e, m = lire("REV_EICAS"), lire("REV_MFD")
 	vue1:set(e < 0.05 and 1 or m < 0.05 and 2 or 0)
 	vue3:set(e > 0.15 and 1 or m > 0.15 and 2 or 0)
@@ -43,11 +45,12 @@ function sur_temps(dt)
 end
 -- Un texte encore vide compte comme un nombre et fait planter le jeu : on les remplit tous dès le chargement.
 for _, k in ipairs({"NAV_LAT", "NAV_LON", "NAV_HEURE", "NAV_NOM", "S_FMA_AT", "S_FMA_LAT", "S_FMA_VER", "S_FMA_LAT_ARME", "S_FMA_VER_ARME"}) do get_param_handle(k):set(" ") end
+for i = 1, 11 do get_param_handle("H_VIT_"..i):set(" ") end get_param_handle("H_INC_T"):set(" ")
 for i = 1, 14 do get_param_handle("CAS_T"..i):set("-") get_param_handle("FPL_NOM"..i):set("-") end
 local page = get_param_handle("PAGE_BAS")
 local portee, voulu = get_param_handle("NAV_PORTEE"), get_param_handle("NAV_ACTIF_VOULU")
 local fond, force = get_param_handle("NAV_FOND"), get_param_handle("NAV_FOND_L")
-fond:set(1) force:set(FONDS_NAV[1])
+fond:set(3) force:set(FONDS_NAV[3])
 local touches_fms = get_param_handle("FMS_N") -- file lue par Systems/fms.lua
 touches_fms:set(0)
 -- Menu des pages de l'écran du bas : curseurs du pylône. MENU_CHOIX = numéro du bouton de page (16 = carte).
@@ -64,6 +67,18 @@ local function curseur(t)
 	elseif t == "ECRAN" then if ouvert then choix:set(suivre(choix:get(), 1)) else aller(suivre(en_cours(), 1)) end
 	elseif t == "RETOUR" then if ouvert then menu:set(0) else page:set(0) end end
 end
+local function changer_fond()
+	fond:set((fond:get() + 1) % (#FONDS_NAV + 1)) force:set(FONDS_NAV[fond:get()])
+end
+FENETRES = dofile(LockOn_Options.script_path.."Systems/fenetres.lua")({aller = aller, page = function() return page:get() end, menu = function() curseur("MENU") end, menu_ouvert = function() return menu:get() > 0.5 end, fond = changer_fond,
+	portee = function(s) -- un cran de plus ou de moins ; 0 : la suivante, en boucle
+		local k = 1
+		for i, p in ipairs(PORTEES) do if p == portee:get() then k = i end end
+		portee:set(PORTEES[s == 0 and k % #PORTEES + 1 or math.max(1, math.min(#PORTEES, k + s))])
+	end})
+function sur_ordre(id, v) -- envoyé par Systems/touches.lua
+	if id == device_commands["T_FACE_CLIC"] then FENETRES.clic(math.floor(v * 2000 + 0.5)) elseif id == device_commands["T_FACE_MOLETTE"] and v ~= 0 then FENETRES.molette(v > 0 and 1 or -1) end
+end
 function sur_commande(nom, v)
 	if v < 0.5 then return end
 	local touche = tonumber(nom:match("^CLAVIER_[GD]_(%d+)$") or "")
@@ -75,7 +90,14 @@ function sur_commande(nom, v)
 	end
 	local sens = nom:match("^CLAVIER_[GD]_(%a+)$") -- touches larges du clavier : point précédent ou suivant, menu des pages ouvert ou non
 	if sens then voulu:set(sens == "NEXT" and 1 or -1) return end
-	if nom == "CURSEUR_D_MENU" then fond:set((fond:get() + 1) % 3) force:set(FONDS_NAV[fond:get()]) return end -- carte aéronautique derrière la page de navigation
+	local vers = nom:match("^PORTEE_(%u+)_[GD]$") -- bandeau, touches RANGE : portée de la carte, un cran de plus ou de moins
+	if vers then
+		local k = 1
+		for i, p in ipairs(PORTEES) do if p == portee:get() then k = i end end
+		portee:set(PORTEES[math.max(1, math.min(#PORTEES, k + (vers == "PLUS" and 1 or -1)))])
+		return
+	end
+	if nom == "CURSEUR_D_MENU" then changer_fond() return end -- carte aéronautique derrière la page de navigation
 	if nom:find("^CURSEUR_") then curseur(nom:match("(%a+)$")) return end
 	local cote, k = nom:match("^LAT_([GD])_(%d)$") -- écrans latéraux : quatre pages, même bouton pour revenir au résumé
 	if cote then local p = get_param_handle("PAGE_LAT_"..cote) p:set(p:get() == tonumber(k) and 0 or tonumber(k)) return end
@@ -93,4 +115,16 @@ function sur_commande(nom, v)
 	elseif nom == "SYSTEME_27" then voulu:set(-1) -- PAGE PRECEDENTE : point précédent
 	end
 end
+-- Carte du relief (Systems/relief_carte.lua), sur chaque PC, même chez le copilote : calculée seulement si un écran allumé la montre.
+local relief = dofile(LockOn_Options.script_path.."Systems/relief_carte.lua")
+local a1, a3, a4 = get_param_handle("ALIM_ECRAN_1"), get_param_handle("ALIM_ECRAN_3"), get_param_handle("ALIM_ECRAN_4")
+local f1, f3 = get_param_handle("PFD_FOND_1"), get_param_handle("PFD_FOND_3")
+local nuit = get_param_handle("MB_NUIT")
+function sur_pas(dt)
+	force:set((FONDS_NAV[fond:get()] or 0) * (1 - 0.93 * nuit:get())) -- cartes papier claires : baissées la nuit
+	local vue = a4:get() > 0.5 and page:get() == 20
+	if f1:get() > 0.5 and (a1:get() > 0.5 or a4:get() > 0.5) or f3:get() > 0.5 and (a3:get() > 0.5 or a4:get() > 0.5) then vue = true end -- fond de l'horizon d'un écran de vol ; écran 4 : page de vol reportée
+	relief(dt, fond:get() > 2.5 and (a1:get() > 0.5 or a3:get() > 0.5 or a4:get() > 0.5), vue)
+end
+PAS_TEMPS = 0.025
 dofile(LockOn_Options.script_path.."Systems/commun.lua")

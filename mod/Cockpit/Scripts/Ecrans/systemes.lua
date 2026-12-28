@@ -54,7 +54,7 @@ PAGE(function()
 			for k, l in ipairs({{"N1", "S_N1", "%.1f %%", {{"vert", -9, 100.5}, {"ambre", 100.5, 103}, {"rouge", 103, 999}}}, {"N1 COMMAND", "S_N1_CDE", "%.1f %%", {{"cyan", -9, 999}}}, {"N2", "S_N2", "%.1f %%"}, {"ITT", "S_ITT", "%.0f C", {{"vert", -99, 850}, {"ambre", 850, 900}, {"rouge", 900, 9999}}}, {"FUEL FLOW", "S_FF", "%.0f KG/H"}, {"OIL PRESSURE", "S_HUILE_P", "%.0f PSI", {{"rouge", -9, 25}, {"vert", 25, 999}}}, {"OIL TEMP", "S_HUILE_T", "%.0f C"}, {"VIBRATION", "S_VIB", "%.1f", {{"vert", -1, 1.4}, {"ambre", 1.4, 99}}}}) do ligne(x + 40, 110 + k * 66, 560, l[1], l[2]..c, l[3], l[4], 42) end
 			for k, l in ipairs({{"RUNNING", "S_MARCHE", "vert"}, {"STARTER", "S_DEM", "cyan"}, {"REVERSER", "S_INV", "ambre"}, {"FIRE", "S_FEU", "rouge"}}) do
 				local bx = x + 24 + (k - 1) * 150
-				CADRE("trait", bx, 730, 142, 70, 3) TEXTE("trait", bx + 71, 766, 24, "m", l[1])
+				CADRE("trait", bx, 730, 142, 70, 3) TEXTE("inactif", bx + 71, 766, 24, "m", l[1])
 				SI(l[2]..c, 0.05, 1.5, function() BOITE("pan2", l[3], bx, 730, 142, 70, 4) TEXTE(l[3], bx + 71, 766, 24, "m", l[1]) end)
 			end
 			ligne(x + 40, 860, 560, "THRUST LEVER", "S_LEVIER"..c, "%.2f", nil, 36)
@@ -339,11 +339,15 @@ PAGE(function()
 		TEXTE("gris", 680, 720, 40, "m", "NO WEATHER RETURNS DISPLAYED")
 	end)
 	page(20, "TERRAIN", function()
-		BLOC(240, 200, 880, 420, "HEIGHT ABOVE GROUND")
-		SI("S_RA_VU", 0.5, 1.5, function() VAL("vert", 680, 380, 120, "m", "%.0f FT", "E_RA") end)
-		SI("S_RA_VU", -0.5, 0.5, function() TEXTE("gris", 680, 380, 60, "m", "ABOVE 2500 FT") end)
-		ligne(290, 540, 780, "ALTITUDE", "S_ALT", "%.0f FT", nil, 44)
-		TEXTE("gris", 680, 720, 28, "m", "NO TERRAIN MAP IN THIS VERSION")
+		dofile(LockOn_Options.script_path.."Ecrans/adi.lua") -- grand horizon artificiel sur le relief
+		FENETRE(BORDS(0, 57, 1360, 1020 - 57), function() ADI({x = 680, y = 500, rayon = 300, px = 15, bas = 640, cote = "_G"}) end)
+		RECT("plaque", 12, 72, 400, 176)
+		TEXTE("gris", 28, 104, 26, "g", "ALTITUDE") VAL("vert", 396, 104, 36, "d", "%.0f FT", "S_ALT")
+		TEXTE("gris", 28, 160, 26, "g", "ABOVE GROUND")
+		SI("S_RA_VU", 0.5, 1.5, function() VAL("vert", 396, 160, 36, "d", "%.0f FT", "E_RA") end)
+		SI("S_RA_VU", -0.5, 0.5, function() TEXTE("gris", 396, 160, 30, "d", "> 2500 FT") end)
+		TEXTE("gris", 28, 216, 26, "g", "HEADING") VAL("vert", 396, 216, 36, "d", "%03.0f", "NAV_CAP_TXT")
+		SI("RCV_M", -0.5, 0.5, function() TEXTE("gris", 680, 960, 28, "m", "TERRAIN LOADING") end)
 	end)
 	page(21, "CAMERA", function()
 		BLOC(240, 200, 880, 400, "FORWARD CAMERA")
@@ -354,12 +358,13 @@ PAGE(function()
 	page(27, "XPDR / IFF", dofile(LockOn_Options.script_path.."Ecrans/page_iff.lua"))
 	-- menu des pages, par-dessus tout : curseurs du pylône
 	SI("MENU_BAS", 0.5, 1.5, function()
-		BOITE("pan", "cyan", 210, 130, 940, 760, 4) RECT("pan2", 214, 134, 932, 56) TEXTE("blanc", 680, 163, 34, "m", "PAGE SELECT")
+		BOITE("pan", "cyan", 150, 170, 1060, 670, 4) RECT("pan2", 154, 174, 1052, 56) TEXTE("blanc", 680, 203, 34, "m", "PAGE SELECT")
 		for i = 1, 27 do
-			local x, y = i <= 14 and 230 or 700, 220 + (i - 1) % 14 * 45
-			SI("MENU_CHOIX", i - 0.5, i + 0.5, function() BOITE("choix", "cyan", x, y - 21, 430, 42, 3) end)
-			TEXTE("gris", x + 44, y, 24, "d", tostring(i).." ") TEXTE("blanc", x + 60, y, 26, "g", TITRES[i])
+			local x, y = 170 + math.floor((i - 1) / 9) * 340, 270 + (i - 1) % 9 * 60 -- mêmes places dans reglages_fenetres.lua, MENU : chaque ligne se clique
+			BOITE("fond", "trait", x + 4, y - 26, 332, 52, 2)
+			SI("MENU_CHOIX", i - 0.5, i + 0.5, function() BOITE("choix", "cyan", x + 4, y - 26, 332, 52, 4) end)
+			TEXTE("gris", x + 44, y, 22, "d", tostring(i)) TEXTE("blanc", x + 56, y, #TITRES[i] > 18 and 20 or 24, "g", TITRES[i])
 		end
-		TEXTE("gris", 680, 860, 24, "m", "DISPLAY NEXT   ENTER SELECT   BACK CLOSE")
+		TEXTE("gris", 680, 810, 24, "m", "CLICK A PAGE     DISPLAY NEXT   ENTER SELECT   BACK CLOSE")
 	end)
 end)

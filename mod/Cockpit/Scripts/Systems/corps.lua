@@ -25,7 +25,7 @@ local PLACES = {
 EQUIPAGE_CHEMIN = LockOn_Options.script_path.."Systems/"
 local vivant = dofile(EQUIPAGE_CHEMIN.."equipage_vivant.lua")
 local TOUS = "clignement bouche_ouverture bouche_forme regard_lacet regard_tangage respiration casque_mettre "
-local ACTIONS = {pilote = TOUS.."main_repos_gauche main_repos_droite suivi_tangage_gauche suivi_tangage_droite suivi_roulis_gauche suivi_roulis_droite pause_tete pause_menton",
+local ACTIONS = {pilote = TOUS.."main_repos_gauche main_repos_droite suivi_tangage_gauche suivi_tangage_droite suivi_roulis_gauche suivi_roulis_droite pause_tete pause_menton pied_gauche pied_droit palonnier frein_gauche frein_droit",
 	arriere = TOUS.."frappe souris clic pause clavier frappe_droite", [4] = " cafe", [5] = " cafe", [6] = " cigare"}
 local AUTOMATIQUE = {LACET = "tete_lacet", TANGAGE = "tete_tangage", COTE = "tete_gauche_droite", AVANT = "tete_avant_arriere"} -- tête d'une place vide
 local valeurs = {}

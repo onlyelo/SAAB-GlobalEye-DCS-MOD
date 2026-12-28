@@ -69,7 +69,7 @@ for nom, e in pairs(elements) do
 	for i, l in ipairs(e.arg_lim) do
 		if type(l) ~= "table" or l[1] >= l[2] then faute(nom, "butees fausses") end
 		if type(e.action[i]) ~= "number" then faute(nom, "commande absente") end
-		if args[e.arg[i]] and args[e.arg[i]] ~= nom then faute(nom, "argument deja pris par", args[e.arg[i]]) end
+		if args[e.arg[i]] and args[e.arg[i]] ~= nom and not (nom:find("^PTR_[EK][ABC]_") and args[e.arg[i]]:find("^PTR_[EK][ABC]_")) then faute(nom, "argument deja pris par", args[e.arg[i]]) end -- zones des écrans et des claviers arrière : un seul argument factice pour toutes, exprès
 		args[e.arg[i]] = nom
 	end
 end
@@ -263,7 +263,7 @@ for id, c in pairs(creators) do
 		local function clic(k) SetCommand(N[k], 1) SetCommand(N[k], 0) update() end
 		for i = 1, 60 do update() end
 		for _, k in ipairs({"ALIM_BARRE_1", "ALIM_BARRE_2", "S_ATT_OK_G", "S_ATT_OK_D"}) do get_param_handle(k):set(1) end
-		local function secondes(s) for i = 1, s * 20 do update() end end
+		local function secondes(s) for i = 1, s * 40 do update() end end
 		secondes(2) voir("mise en route : ecran pas encore pret", v("ALIM_VERRE_VISEUR"), 0) voir("mise en route : mire", v("BOOT_VERRE_VISEUR") > 0 and v("BOOT_VERRE_VISEUR") < 0.3, true)
 		secondes(10) voir("mise en route finie", v("ALIM_VERRE_VISEUR"), 1) voir("mise en route : mire enlevee", v("BOOT_VERRE_VISEUR"), -1)
 		get_param_handle("ALIM_BARRE_SEC"):set(0) secondes(0.5) voir("coupure : ecran noir", v("ALIM_ECRAN_4"), 0) get_param_handle("ALIM_BARRE_SEC"):set(1) update() voir("coupure courte : revient aussitot", v("ALIM_ECRAN_4"), 1)
@@ -275,6 +275,34 @@ for id, c in pairs(creators) do
 		clic("CURSEUR_G_MENU") voir("menu", v("MENU_BAS"), 1) voir("sur la carte", v("MENU_CHOIX"), 16) clic("CURSEUR_D_ECRAN") clic("SYSTEME_28") clic("SYSTEME_27") voir("choix", v("MENU_CHOIX"), 17) voir("pas encore change", v("PAGE_BAS"), 0)
 		clic("CURSEUR_G_VALIDE") voir("page choisie", v("PAGE_BAS"), 17) voir("menu ferme", v("MENU_BAS"), 0) clic("CURSEUR_G_ECRAN") voir("page suivante", v("PAGE_BAS"), 18) clic("CURSEUR_G_RETOUR") voir("retour carte", v("PAGE_BAS"), 0)
 		clic("LAT_G_3") voir("page laterale", v("PAGE_LAT_G"), 3) clic("LAT_G_3") voir("resume", v("PAGE_LAT_G"), 0)
+		-- clics dans les ecrans : fenetres, choix, eclat, menu, portee (point en pixels de l'ecran e)
+		local function touche(e, x, y) sur_ordre(device_commands.T_FACE_CLIC, ((e - 1) * 340 + math.floor(y / 60) * 20 + math.floor(x / 68) + 1) / 2000) update() end
+		touche(1, 700, 300) voir("fenetres : horizon, rien", v("FEN_1"), 0) touche(1, 100, 995) voir("fenetres : vol coupe", v("FEN_1"), 1) voir("fenetres : l'autre pilote garde le sien", v("FEN_3"), 0) voir("fenetres : situation aerienne", v("FEN_1_1"), 9)
+		touche(1, 640, 690) voir("fenetres : fleche suivante", v("FEN_1_1"), 10) touche(1, 640, 690) voir("fenetres : en boucle", v("FEN_1_1"), 1) touche(1, 30, 690) voir("fenetres : fleche precedente", v("FEN_1_1"), 10)
+		touche(1, 1000, 690) voir("fenetres : liste", v("FEN_1_2"), 0) touche(1, 860, 790) voir("fenetres : choix carburant", v("FEN_1_2"), 2) touche(1, 1000, 690) touche(1, 1200, 1000) voir("fenetres : choix autoprotection", v("FEN_1_2"), 10)
+		touche(1, 340, 690) touche(1, 60, 690) voir("eclat : moins", v("ECL_1"), 0.9) voir("eclat : les autres restent", v("ECL_2") + v("ECL_3") + v("ECL_4"), 3) for i = 1, 12 do touche(1, 60, 690) end voir("eclat : jamais noir", v("ECL_1"), 0.2) for i = 1, 12 do touche(1, 200, 690) end voir("eclat : plein", v("ECL_1"), 1)
+		touche(1, 600, 690) voir("fenetres : retour", v("FEN_1_1"), 10) touche(1, 340, 690) touche(1, 370, 690) voir("fenetres : ecran entier", v("FEN_1"), 0) voir("fenetres : le choix est garde", v("FEN_1_1"), 10)
+		touche(3, 1130, 995) voir("eclat : copilote", v("ECL_3"), 0.9) touche(3, 1290, 995) voir("eclat : copilote remis", v("ECL_3"), 1) touche(2, 235, 810) voir("eclat : moteurs", v("ECL_2"), 0.9) touche(2, 370, 810) voir("eclat : moteurs remis", v("ECL_2"), 1)
+		touche(2, 1250, 600) voir("fenetres : moteurs coupes", v("FEN_2"), 1) touche(2, 1330, 630) voir("fenetres : moteurs, suivante", v("FEN_2_1"), 7) touche(2, 1000, 300) voir("fenetres : alertes intactes", v("FEN_2_1"), 7) touche(2, 1000, 630) touche(2, 1100, 630) voir("fenetres : moteurs entiers", v("FEN_2"), 0)
+		touche(4, 470, 40) voir("fenetres : carte et deux", v("FEN_4"), 1) touche(4, 1330, 150) voir("fenetres : etroite", v("FEN_4_5"), 10) touche(4, 1170, 570) voir("fenetres : etroite, liste", v("FEN_4_6"), 0) touche(4, 1300, 650) voir("fenetres : etroite, choix", v("FEN_4_6"), 6)
+		touche(4, 470, 40) voir("fenetres : quatre", v("FEN_4"), 2) touche(4, 1330, 500) voir("fenetres : la quatrieme", v("FEN_4_4"), 3) touche(4, 300, 990) voir("fenetres : moitie-moitie en bas", v("FEN_4"), 3) voir("fenetres : carte a gauche", v("FEN_4_7"), 11) touche(4, 650, 30) voir("fenetres : retour au debut", v("FEN_4_7"), 1) touche(4, 30, 30) touche(4, 1330, 30) voir("fenetres : l'autre moitie n'a pas la carte", v("FEN_4_8"), 9) touche(4, 1330, 30) touche(4, 1330, 30) voir("fenetres : l'autre moitie, en boucle", v("FEN_4_8"), 1) voir("fenetres : carte revenue", v("FEN_4_7"), 11)
+		touche(4, 300, 990) voir("fenetres : carte entiere", v("FEN_4"), 0)
+		-- fond de carte et relief
+		get_param_handle("NAV_FOND"):set(3) get_param_handle("NAV_PORTEE"):set(40)
+		do local f = v("NAV_FOND") touche(4, 100, 920) voir("relief : fond suivant", v("NAV_FOND"), (f + 1) % 5) for _ = 1, 4 do touche(4, 100, 920) end voir("relief : en boucle", v("NAV_FOND"), f) end
+		touche(1, 170, 995) touche(1, 1270, 210) voir("relief : bouton de la fenetre haute", v("NAV_FOND"), 4) get_param_handle("NAV_FOND"):set(3) touche(1, 1330, 30) voir("fenetre haute : apres la carte, la boucle repart", v("FEN_1_3"), 1) touche(1, 720, 30) voir("relief : retour a la carte", v("FEN_1_3"), 11)
+		touche(1, 170, 995) voir("ADI : 3D en moitie d'ecran", v("PFD_FOND_1"), 1) touche(1, 30, 995) voir("ADI : retour en entier", v("FEN_1"), 0) secondes(12) voir("ADI : image du relief", v("RCV_M"), 2) voir("ADI : autre pilote, son choix", v("PFD_FOND_3"), 0) touche(1, 290, 995) voir("ADI : fond uni", v("PFD_FOND_1"), 0) secondes(0.2) voir("ADI : calcul arrete", v("RCV_M"), 0) touche(3, 290, 995) voir("ADI : copilote", v("PFD_FOND_3"), 1) touche(3, 290, 995)
+		get_param_handle("PAGE_BAS"):set(20) secondes(12) voir("page TERRAIN : image du relief", v("RCV_M"), 2) get_param_handle("PAGE_BAS"):set(0) secondes(0.2)
+		touche(1, 170, 995) voir("fenetres : moitie-moitie", v("FEN_1"), 2) voir("fenetres : la carte d'abord", v("FEN_1_3"), 11) do local n = v("NAV_PORTEE") touche(1, 1270, 90) voir("fenetres : portee de la carte", v("NAV_PORTEE") ~= n, true) end
+		touche(1, 1000, 500) voir("fenetres : clic dans la carte, rien", v("FEN_1_3"), 11) touche(1, 1000, 30) voir("fenetres : liste haute", v("FEN_1_3"), 0) touche(1, 1200, 800) voir("fenetres : choix de la carte", v("FEN_1_3"), 11)
+		touche(1, 30, 995) voir("fenetres : ecran de vol entier", v("FEN_1"), 0) touche(3, 170, 995) voir("fenetres : moitie-moitie a droite", v("FEN_3"), 2) touche(3, 720, 995) voir("fenetres : a droite, ecran entier", v("FEN_3"), 0)
+		touche(4, 340, 40) voir("menu : ouvert d'un clic", v("MENU_BAS"), 1) touche(4, 300, 570) voir("menu : page 6", v("PAGE_BAS"), 6) voir("menu : referme", v("MENU_BAS"), 0) touche(4, 470, 300) voir("page : rien", v("PAGE_BAS"), 6) touche(4, 950, 20) voir("page : retour carte", v("PAGE_BAS"), 0)
+		touche(4, 340, 40) touche(4, 1000, 750) voir("menu : page 27", v("PAGE_BAS"), 27) touche(4, 1090, 20) touche(4, 1330, 900) voir("menu : clic a cote", v("MENU_BAS"), 0) voir("menu : page gardee", v("PAGE_BAS"), 27) touche(4, 950, 20)
+		local avant = v("NAV_PORTEE") touche(4, 850, 40) voir("portee : clic", v("NAV_PORTEE") ~= avant, true) for i = 1, 9 do sur_ordre(device_commands.T_FACE_MOLETTE, 1) end avant = v("NAV_PORTEE") sur_ordre(device_commands.T_FACE_MOLETTE, -1) voir("portee : molette", v("NAV_PORTEE") < avant, true)
+		for i, q in ipairs({{2, 1, 0, 18520, "F-16C"}, {3, 1, 92600, 0, "MIG-29S"}, {3, 1, 0, -37040, "SU-27"}, {1, 2, 0, 9000, "SHIP"}}) do for k, c in ipairs({"ID", "CAT", "X", "Y", "NOM"}) do get_param_handle("PST"..i.."_"..c):set(q[k]) end get_param_handle("PST"..i.."_ALT"):set(25000) end
+		get_param_handle("PST_CAP"):set(0) get_param_handle("NAV_CAP"):set(0) secondes(1.2) voir("pistes : trois en l'air", v("FEN_PN"), 3) voir("pistes : l'ennemie la plus proche d'abord", v("FEN_PT1"), "SU-27") voir("pistes : relevement", v("FEN_PC1"), 180) voir("pistes : distance", math.floor(v("FEN_PD1") + 0.5), 20) voir("pistes : niveau", v("FEN_PA1"), 250)
+		voir("pistes : puis la suivante", v("FEN_PT2"), "MIG-29S") voir("pistes : amie en dernier", v("FEN_PT3").." "..v("FEN_PC3"), "F-16C 360") voir("pistes : ligne vide", v("FEN_P4"), 0) for i = 1, 4 do get_param_handle("PST"..i.."_ID"):set(0) end secondes(1.2) voir("pistes : plus rien", v("FEN_PN") + v("FEN_P1"), 0)
+		get_param_handle("ALIM_BARRE_SEC"):set(0) secondes(0.3) touche(1, 100, 995) voir("sans courant : pas de clic", v("FEN_1"), 0) get_param_handle("ALIM_BARRE_SEC"):set(1) update()
 	end
 	if c[2]:find("cabine") then
 		local texte get_param_handle("NAV_HEURE"):set("10:00") get_param_handle("CAS_N1"):set(3) get_param_handle("CAS_T1"):set("ESSAI") print_message_to_user = function(t) texte = t end
@@ -375,6 +403,16 @@ for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*e
 			end
 			Add = function(e) if not e.name or not (e.material or e.type == "ceSimple") then error("element incomplet") end if e.screenspace then if e.h_clip_relation ~= h_clip_relations.NULL then error("voile découpé") end objets = objets + 1 elseif e.h_clip_relation == 1 then FOND = e.level elseif e.h_clip_relation == 3 then if e.level ~= FOND then error("decoupe : niveau") end FOND = FOND + 1 return elseif e.h_clip_relation == 5 then if e.level ~= FOND then error("decoupe : niveau") end FOND = FOND - 1 return elseif e.level ~= FOND then error("élément masqué : niveau "..tostring(e.level).." au lieu de "..FOND) end objets = objets + 1
 				if e.type == "ceMeshPoly" and not e.cercle and #(e.indices or {}) < 3 then error("forme sans triangles : "..e.name) end
+				-- un écran de vol noir (28/12/2026) : un fond qui couvre presque toute la dalle doit avoir une condition, sauf le tout premier
+				if e.type == "ceMeshPoly" and not e.cercle and not e.parent_element and ECRAN:find("^ECRAN_[1-4]$") and e.isvisible ~= false then
+					local v, x1, x2, y1, y2 = e.vertices, 9, -9, 9, -9
+					for _, p in ipairs(v) do x1, x2, y1, y2 = math.min(x1, p[1]), math.max(x2, p[1]), math.min(y1, p[2]), math.max(y2, p[2]) end
+					if x2 - x1 > 0.2 and y2 - y1 > 0.15 then
+						local seul = true
+						for _, p in ipairs(e.element_params or {}) do if not p:find("^ALIM_") and not p:find("^VUE_") then seul = false end end
+						if seul then FONDS = FONDS or {} FONDS[ECRAN] = (FONDS[ECRAN] or 0) + 1 if os.getenv("FONDS") then print("FOND", ECRAN, e.name) elseif FONDS[ECRAN] > (({ECRAN_1 = 3, ECRAN_2 = 2, ECRAN_3 = 3, ECRAN_4 = 2})[ECRAN]) then error("fond opaque sans condition : "..e.name) end end
+					end
+				end
 				-- un format %s sur un paramètre encore à zéro fait planter DCS dès la première image
 				if e.formats and e.formats[1]:find("%%s") and DEPART[e.element_params[1]] ~= "string" then error("texte vide au depart : "..e.element_params[1]) end
 				if e.formats then n.textes = (n.textes or 0) + 1 end end
@@ -431,7 +469,7 @@ do
 	tous.S_ESSUIE_M_G, tous.S_ESSUIE_M_D = true, true
 	for _, e in ipairs({"croisiere", "froid", "demarrage", "sol", "approche", "panne"}) do local f = io.open("efm/build/etats/"..e..".txt") if f then for l in f:lines() do local nom = l:match("^([%w_]+)") if nom then tous[nom] = true end end f:close() end end
 	local l = {}
-	for nom in pairs(tous) do if not nom:find("^NB_") and not nom:find("^S_ESSUIE_[GD]$") and not nom:find("^S_ESSUYE_") and not nom:find("^MB_") and nom ~= "S_CAMERA" and not nom:find("^EOP") and not nom:find("^ENT_") and not nom:find("^ESSAI") and not nom:find("^R%u+_CONTACT_%d") and not nom:find("^SCAN_ZONE") and not nom:find("^RADAR_%u+_?%u*_STABILIZATION") and nom ~= "RADAR_MODE" and nom ~= "IFF_INTERROGATOR_STATUS" and nom ~= "INVITE" and nom ~= "DEPART" and nom ~= "POSTE_PRET" and nom ~= "SON_ROUGE_ACQUITTE" then l[#l + 1] = nom end end
+	for nom in pairs(tous) do if not nom:find("^NB_") and not nom:find("^RL%d_") and not nom:find("^RC[PRV]_") and not nom:find("^[EH]_R[LSB]%d") and nom ~= "H_RELIEF" and not nom:find("^S_ESSUIE_[GD]$") and not nom:find("^S_ESSUYE_") and not nom:find("^MB_") and nom ~= "S_CAMERA" and not nom:find("^EOP") and not nom:find("^ENT_") and not nom:find("^ESSAI") and not nom:find("^R%u+_CONTACT_%d") and not nom:find("^SCAN_ZONE") and not nom:find("^RADAR_%u+_?%u*_STABILIZATION") and nom ~= "RADAR_MODE" and nom ~= "IFF_INTERROGATOR_STATUS" and nom ~= "INVITE" and nom ~= "DEPART" and nom ~= "POSTE_PRET" and nom ~= "SON_ROUGE_ACQUITTE" then l[#l + 1] = nom end end
 	table.sort(l)
 	local t = "-- Fichier généré par outils/essai_dcs.lua liste : ne pas modifier à la main.\nLISTE_RESEAU = {\n\t\""..table.concat(l, "\", \"").."\"}\n"
 	n.partagees = #l

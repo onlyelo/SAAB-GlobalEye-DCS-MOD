@@ -1,0 +1,11 @@
+{
+"INT_CUIR_SIEGE": ["cuir_noir", "#c6bba6", 0.45, 0.95, 130],
+"INT_CUIR_VOLANT": ["cuir_noir", "#1f2023", 1, 0.95, 230],
+"INT_VOLANT_NOIR": ["plastique_bouton", "#1c1d20", 0.9, 0.85, 45],
+"INT_VOLANT_ANNEAU": ["plastique_bouton", "#686a69", 0.5, 0.62, 60],
+"INT_SANGLE_SIEGE": ["sangle", "#24262a", 1, 1.0, 100],
+"INT_SIEGE_COQUE": ["plastique_bouton", "#2a2b2d", 0.8, 1.05, 60],
+"INT_CLOISON_NOIRE": ["panneau_noir", "#4b4f55", 0.7, 0.95, 200],
+"INT_DISJ_VERT": ["plastique_bouton", "#2a9a7c", 0.6, 0.9, 40],
+"INT_BOUTON_BLANC": ["plastique_bouton", "#cfccc4", 0.4, 0.7, 40]
+}

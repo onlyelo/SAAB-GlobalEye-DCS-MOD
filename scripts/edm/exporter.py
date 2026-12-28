@@ -30,6 +30,9 @@ def zone(o, m):
     for debut, z in (('PL_BANDEAU', 'BANDEAU'), ('PL_VTH_D', 'PLANCHE_D'), ('PL_COLONNE_TRAIN', 'PLANCHE_D'), ('PL_LATERAL_DROIT', 'PLANCHE_D'), ('PL_PLAFOND', 'PLAFOND'), ('PL_PYLONE', 'PYLONE'), ('PL_', 'PLANCHE_G')):
         if m.startswith(debut): return RETRO[z]
     a = int(o.get('arg') or 0)
+    if 9200 <= a < 9300: return RETRO['BANDEAU']        # commandes neuves du poste (scripts/blender/poste)
+    if 9350 <= a < 9400: return RETRO['PLAFOND']
+    if 9400 <= a < 9450: return RETRO['PYLONE']
     if a >= 1700 and a < 1800: return RETRO['PLAFOND']
     if a >= 1100 and a < 1600: return RETRO['PYLONE']
     if a >= 1040 and a < 1100: return RETRO['BANDEAU']
@@ -99,7 +102,7 @@ def convertir(m, descriptions):
     if t.animation_data: t.animation_data_clear()
     t.nodes.clear()
     sortie = t.nodes.new('ShaderNodeOutputMaterial')
-    glace = trans and QUOI == 'cockpit' and m.name in ('INT_VERRE', 'INT_VERRE_VTH', 'EQUIPAGE_P4_FUMEE')   # le jeu met de la pluie sur toute matière « verre » du poste : les glaces intérieures sont en matière ordinaire transparente
+    glace = trans and QUOI == 'cockpit' and m.name in ('INT_VERRE', 'INT_VERRE_FUME', 'INT_VERRE_VTH', 'EQUIPAGE_P4_FUMEE')   # le jeu met de la pluie sur toute matière « verre » du poste : les glaces intérieures sont en matière ordinaire transparente
     verre = trans and 'VERRE' in m.name and not glace
     g = t.nodes.new('EdmGlassShaderNodeType' if verre else 'EdmDefaultShaderNodeType')
     g.post_init(descriptions['EDM_Glass_Material' if verre else 'EDM_Default_Material'])
@@ -113,11 +116,13 @@ def convertir(m, descriptions):
         if m.name == 'VERRE_PB_EAU': g.glass_type = 'GLASS_COCKPIT'   # les gouttes de pluie du jeu se posent sur ce type de verre
         lier('col', 'Diffuse Color (Dirt)'); lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal/Scratches (Non-Color)')
         return
-    if glace:
+    if glace or m.name == 'GE_GRILLAGE':   # grillage : melange, pas de seuil, pour un voile regulier de loin
         g.transparency, g.shadow_caster = 'ALPHA_BLENDING', 'SHADOW_CASTER_NO'
         n = t.nodes.new('ShaderNodeTexImage'); n.image = image(images['col']); t.links.new(n.outputs['Color'], g.inputs['Base Color']); t.links.new(n.outputs['Alpha'], next(i for i in g.inputs if i.name.startswith('Base Alpha')))
         lier('roughmet', 'RoughMet (Non-Color)'); lier('nrm', 'Normal (Non-Color)')
         return
+    veille = next((c for n, c in VEILLEUSES.items() if m.name.endswith(f'_VEIL_{n}_LAMPE')), None)      # alarme : toute la fenetre s'allume, le texte reste sombre
+    if veille: images.pop('emi', None); cemi, force = (*veille, 1), 1.0
     barre = m.name in ('INT_JAUNE_LAMPE', 'INT_JAUNE_ATT_LAMPE', 'INT_VERT_LAMPE', 'INT_BLEU_LAMPE', 'INT_VERT_IRS_LAMPE')   # barres de voyant : sans leur peinture vive, sinon elles ont l'air allumees tout le temps
     if m.name.startswith('INT_JAUNE') and barre: cemi, force = (1.0, 0.42, 0.0, 1), 1.2
     if barre: images['col'], images['roughmet'] = 'INT_NOIR_col', 'INT_NOIR_roughmet'   # une couleur sans image devient beige dans le jeu
@@ -139,7 +144,7 @@ def convertir(m, descriptions):
         if QUOI == 'cockpit' and not m.name.endswith('_LAMPE'): v *= CLARTE_POSTE; print('lumineux', m.name, round(v, 2))
         e = g.inputs['Emissive Value']; e.default_value = v
         if m.name.endswith('_LAMPE'):
-            for f, x in ((100, 0.0), (200, 1.5 if m.name.startswith('INT_VERT') else 4.0)):   # éteint, puis allumé ; le rétroéclairage envoie une petite valeur entre les deux
+            for f, x in ((100, 0.0), (200, 1.5 if m.name.startswith('INT_VERT') or veille else 4.0)):   # éteint, puis allumé ; le rétroéclairage envoie une petite valeur entre les deux
                 e.default_value = x; e.keyframe_insert('default_value', frame=f)
         elif QUOI == 'cockpit' and (retro(m.name) or m.name == 'INT_ECRANS_OP'):
             for f, x in ((100, 0.0), (200, v if m.name == 'INT_ECRANS_OP' else v * RETRO_FORCE)):
@@ -155,11 +160,16 @@ def matieres():
         if m.users and m.use_nodes: convertir(m, d)
     if 'GE_PEINTURE' in bpy.data.materials: pass
 
+VEILLEUSES = {'ROUGE': (1.0, .03, .02), 'AMBRE': (1.0, .36, 0.0)}
 def separer(n):
     # le meme pupitre a des boutons a voyant et d'autres sans : matiere a part pour ceux qui s'allument
     for s in n.material_slots:
-        m = s.material
-        if not m or m.name.endswith('_LAMPE') or m.name not in ('INT_POUSSOIRS', 'INT_TOUCHES', 'INT_VERT') + (('INT_JAUNE',) if n.name.startswith('CB_OP') else ()): continue   # INT_VERT : barre verte au-dessus des touches des operateurs
+        m = s.material; veil = n.get('veilleuse')
+        if m and m.name.startswith('PL_') and not m.name.endswith('_LAMPE'):      # legende ou fenetre dessinee sur une feuille du poste
+            nom = m.name + (f'_VEIL_{veil}' if veil else '') + '_LAMPE'; s.link = 'OBJECT'; q = bpy.data.materials.get(nom)
+            if not q: q = m.copy(); q.name = nom
+            s.material = q; continue
+        if not m or m.name.endswith('_LAMPE') or m.name not in ('INT_POUSSOIRS', 'INT_TOUCHES', 'INT_VERT') + (('INT_JAUNE',) if n.name.startswith(('CB_OP', 'LED_')) else ()): continue   # INT_VERT : barre verte au-dessus des touches des operateurs
         nom = m.name + ('_ATT_LAMPE' if n.name.endswith('_ATT') else '_LAMPE')
         s.link = 'OBJECT'; s.material = bpy.data.materials.get(nom) or m.copy()
         if not s.material.name.endswith('_LAMPE'): s.material.name = nom
@@ -190,7 +200,9 @@ for o in list(S.collection.objects): bpy.data.objects.remove(o)
 if QUOI == 'exterieur':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import tablettes; tablettes.en_portrait()
     vider(['CONNECTEURS_COCKPIT'])
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cabine, degats, lod
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cabine, degats, lod, sol
+    SOL = sol.construire(NIVEAU, degats.matiere, cabine.visible)   # grillage des hublots, caches, cales : mesures avant l'allegement
+    import exterieur; exterieur.construire(NIVEAU)   # trains, volets sur rails fixes, saumons
     if NIVEAU: lod.alleger(NIVEAU, C, vider)
     for o in objets('LUMIERES_INT'):
         if o.get('arg_lum') not in (1710,): bpy.data.objects.remove(o)
@@ -212,7 +224,7 @@ if QUOI == 'exterieur':
     degats.preparer(NIVEAU in ('', 'lod1', 'lod2')); SOUPLE = NIVEAU in ('', 'lod1', 'lod2')
     if SOUPLE: aile_souple.monter(C['AILES'])
     C['LOD_0_300'].name = 'EXTERIEUR'
-    import essuie; NIVEAU or essuie.monter(C['EXTERIEUR'], (1724, 1725))
+    import essuie; NIVEAU or essuie.monter(C['EXTERIEUR'], (1724, 1725)); sol.placer(SOL, C['EXTERIEUR'], loin)
     ancre.animation_data_create()
     a = bpy.data.actions.new('114_INTERIEUR'); ancre.animation_data.action = a
     for f, v in ((100, True), (199, True), (200, False)):
@@ -266,12 +278,12 @@ elif QUOI == 'cockpit':
     garde += objets('CB_CONSOLES') + [bpy.data.objects[n] for n in ('PAROI_CABINE', 'PLANCHER_CABINE', 'CASQUETTE_MISSION_D', 'CASQUETTE_MISSION_G', 'PLAFOND_MISSION', 'LUMIERE_MISSION_D', 'LUMIERE_MISSION_G', 'CLOISON_REPOS', 'RIDEAU_REPOS', 'CLOISON_ARRIERE', 'PORTE_ARRIERE', 'EQUIPEMENT_MISSION', 'CB_EQUIPEMENT_PLAFOND', 'CB_SORTIES', 'ARMOIRE_MISSION')]
     garde += [o for o in objets('CONNECTEURS_COCKPIT') if racine(o) in garde]
     garde += [o for o in objets('LUMIERES_INT') if o['arg_lum'] > 3000 or o.name.startswith('LUM_MISSION')]
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import boutons, cabine, essuie, tablettes; tablettes.en_portrait(); garde += cabine.completer(garde); cabine.porte_arriere(7904); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import boutons, cabine, ecran_clic, essuie, tablettes; tablettes.en_portrait(); garde += cabine.completer(garde); cabine.porte_arriere(7904); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
     import pare_brise; eau = bpy.data.materials['GE_VERRE_POSTE'].copy(); eau.name = 'VERRE_PB_EAU'; garde += pare_brise.monter(C['Export'], eau)
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
     garde += cabine.equipage(RACINE, C['Export'], True) + cabine.equipage_arriere(RACINE, C['Export']) + cabine.prenoms(RACINE, C['Export']) + cabine.joints(C['Export']); cabine.souris()   # les pilotes : corps du joueur, voisin si sa place est occupee
     import fils, planchettes; garde += fils.poses(C['Export']) + planchettes.poser(RACINE, C['Export'])
-    garde += boutons.irs(C['Export']) + boutons.toga(C['Export']) + boutons.fms(C['Export']) + boutons.intercom(C['Export'])
+    garde += boutons.irs(C['Export']) + boutons.toga(C['Export'])
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile
     ancre = bpy.data.objects.new('POSTE', None); C['Export'].objects.link(ancre)
@@ -315,6 +327,7 @@ elif QUOI == 'cockpit':
         if o.type != 'MESH': continue
         if o.get('equipage'): continue   # garde ses poids et ses matieres
         for v in list(o.vertex_groups): o.vertex_groups.remove(v)
+        if o.get('voyant') and o.get('lampe'): del o['lampe']       # son voyant est une piece a part (LED_)
         if o.get('lampe'): separer(o)
         if o.name == 'PYLONE_CENTRAL':   # fenetre au-dessus des claviers : verre noir, pas une barre verte
             for s in o.material_slots:
@@ -327,7 +340,7 @@ elif QUOI == 'cockpit':
     for o in ptr:
         x, y, z, *c = ZONES[o.name[4:]]; q = Matrix((c[3:6], c[6:9], c[9:12])).to_quaternion(); c = [k / 2 for k in c[:3]]   # le jeu prend l'echelle comme une demi-taille (mesure a la souris en jeu : boite deux fois trop grande sinon)
         o.matrix_world = Matrix.LocRotScale((x - OEIL[0], y - OEIL[1], z - OEIL[2]), q, c)
-    garde += tablettes.zones(C['Export'], OEIL) + boutons.zones(C['Export'], OEIL) + fils.zones(C['Export'], OEIL) + planchettes.zones(C['Export']) + cabine.zones(C['Export'])
+    garde += tablettes.zones(C['Export'], OEIL) + boutons.zones(C['Export'], OEIL) + fils.zones(C['Export'], OEIL) + planchettes.zones(C['Export']) + cabine.zones(C['Export']) + ecran_clic.zones(C['Export'], OEIL)
     print('ZONES', len(ptr))
     bpy.context.view_layer.update()
     garde = [p for o in garde for p in (eclater(o) if o.type == 'MESH' else [o])]

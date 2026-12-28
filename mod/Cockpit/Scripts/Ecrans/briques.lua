@@ -5,12 +5,18 @@ dofile(LockOn_Options.common_script_path.."elements_defs.lua")
 -- viseur (HUD) : un pixel = un milliradian, zéro au centre, dessin vu à l'infini (il reste posé sur le monde quand la tête bouge)
 if HUD then SetScale(MILLYRADIANS) else SetCustomScale(1.0) end -- sinon : mètres
 K = HUD and 1 or DALLE_L / LARGEUR
+-- DEMI : page serrée dans une moitié d'écran. {x = bord gauche en pixels de la dalle, e = réduction du dessin}
+local BORD = DEMI and DEMI.x * K or 0
+if DEMI then K = K * DEMI.e end
+local DECX, DECY = 0, 0 -- DECALER : déplace ce qui est posé directement sur la dalle
 local MOUV = HUD and 1 / 3000 or 1 -- viseur : gain mesuré en jeu avec une mire (100 demandés = 300 vus avec 1/1000)
 local HAUTEUR = DALLE_H / K
 HUD = HUD or false
-local TEINTES = {fond = {5, 9, 13}, pan = {12, 21, 28}, pan2 = {23, 39, 51}, trait = {58, 80, 95}, gris = {154, 169, 180}, blanc = {240, 244, 246}, vert = {65, 227, 116},
+local TEINTES = {fond = {5, 9, 13}, pan = {12, 21, 28}, pan2 = {23, 39, 51}, trait = {58, 80, 95}, inactif = {112, 132, 146}, gris = {154, 169, 180}, blanc = {240, 244, 246}, vert = {65, 227, 116},
 	cyan = {65, 205, 245}, mag = {242, 112, 232}, ambre = {255, 178, 46}, rouge = {255, 74, 61}, ciel = {37, 115, 196}, terre = {116, 72, 31}, noir = {0, 0, 0}, choix = {31, 86, 115},
-	piste = {85, 96, 106}, vtf = {18, 61, 36}, rgf = {74, 20, 16}, ruban = {11, 24, 34}, jaune = {255, 225, 90}, bleu = {92, 200, 255}, voile = {0, 0, 0, 70}, eclat = {255, 253, 245}, halo = {255, 253, 245, 120}, eclat_v = {150, 255, 160}, halo_v = {150, 255, 160, 120}}
+	piste = {85, 96, 106}, vtf = {18, 61, 36}, rgf = {74, 20, 16}, ruban = {11, 24, 34}, jaune = {255, 225, 90}, bleu = {92, 200, 255}, voile = {0, 0, 0, 70}, eclat = {255, 253, 245}, halo = {255, 253, 245, 120}, eclat_v = {150, 255, 160}, halo_v = {150, 255, 160, 120},
+	svs_ciel = {8, 84, 238}, svs_1 = {56, 122, 50}, svs_2 = {54, 94, 46}, svs_3 = {48, 74, 44}, svs_4 = {42, 60, 42}, svs_mont = {104, 108, 62}, vitre = {4, 12, 52, 165}, plaque = {6, 14, 40, 242}, sol_uni = {92, 78, 50}, bandeau = {18, 46, 150},
+	relief_1 = {226, 44, 32}, relief_2 = {240, 132, 26}, relief_3 = {226, 204, 44}, relief_4 = {58, 146, 60}, relief_5 = {40, 72, 46}, relief_ciel = {10, 34, 84}, relief_ciel1 = {16, 48, 108}, relief_ciel2 = {24, 64, 130}, relief_ciel3 = {36, 82, 150}, relief_ciel4 = {54, 102, 166}, relief_ciel5 = {78, 124, 180}}
 COTE_VTH = HUD and ECRAN:find("_D$") and "_D" or "" -- viseur du copilote : ses propres réglages
 if HUD then TEINTES.vert = {50, 255, 116, 255} end
 local M, F, COUL = {}, {}, {}
@@ -39,7 +45,7 @@ local function finir(e, o)
 	local g = o.dans or GROUPE
 	if g then e.parent_element = g.name end
 	local x, y = o.x or 0, o.y or 0
-	if g or HUD then e.init_pos = {x * K, -y * K, 0} else e.init_pos = {x * K - DALLE_L / 2, DALLE_H / 2 - y * K, 0} end
+	if g or HUD then e.init_pos = {x * K, -y * K, 0} else e.init_pos = {(x + DECX) * K + BORD - DALLE_L / 2, DALLE_H / 2 - (y + DECY) * K, 0} end
 	if o.rot then e.init_rot = {o.rot, 0, 0} end
 	local p, c = {}, {}
 	for _, v in ipairs(o.p or {}) do p[#p + 1] = v end
@@ -247,6 +253,7 @@ function FENETRE(points, dessin, formes)
 	masque(h_clip_relations.DECREASE_IF_LEVEL)
 	NIVEAU = NIVEAU - 1
 end
+function DECALER(dx, dy, dessin) vider() DECX, DECY = DECX + dx, DECY + dy dessin() vider() DECX, DECY = DECX - dx, DECY - dy end
 function BORDS(x, y, w, h) return {{x, y}, {x + w, y}, {x + w, y + h}, {x, y + h}} end
 -- condition commune à tout ce que la fonction dessine
 function SI(nom, mini, maxi, dessin)
@@ -278,7 +285,7 @@ function TAMBOUR(coul, x, y, w, h, taille, pas, p, textes, a)
 	end)
 end
 -- fond noir de toute la dalle
-if not HUD and not SANS_FOND then RECT("fond", 0, 0, LARGEUR, HAUTEUR) end
+if not HUD and not SANS_FOND and not DEMI then RECT("fond", 0, 0, LARGEUR, HAUTEUR) end -- DEMI : la page entière l'a déjà posé
 -- écran sans courant : rien n'est dessiné (chaque page est dans un SI("ALIM_<écran>", …))
 -- viseur : seul celui de la place où est assis le joueur est dessiné (VTH_AILLEURS, Systems/boule.lua) ; vu de l'autre siège, il serait faux et coûterait pour rien
 function PAGE(dessin)

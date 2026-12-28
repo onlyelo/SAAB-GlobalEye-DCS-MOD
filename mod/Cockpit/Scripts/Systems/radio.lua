@@ -136,6 +136,10 @@ function sur_commande(nom, v)
 		elseif rang == 13 then haut_parleur[a] = not haut_parleur[a]
 		elseif rang == 14 then masque[a] = not masque[a]
 		else choisir_emission(a, rang - 14) end
+	elseif nom:find("^RADIO_IDENT_") then if v > 0.5 then ident = 18 end -- bandeau, touche IDENT
+	elseif nom:find("^RADIO_CROISE_") then -- touche 1/2 : l'autre poste du même genre
+		if v > 0.5 then local d = nom:sub(-1) page[d] = page[d] % 2 == 1 and page[d] + 1 or page[d] - 1 end
+	elseif c and suite == "PAGE" then if v > 0.5 then page[c] = page[c] % 6 + 1 end
 	elseif nom == "RADIO_SECOURS" then
 		if v > 0.5 then secours = {com[1].act, com[2].act} com[1].act, com[2].act = 121500, 243000
 		elseif secours then com[1].act, com[2].act, secours = secours[1], secours[2], nil end
@@ -338,7 +342,11 @@ function update()
 	maj_commun()
 	local invite = P.INVITE:get() > 0.5
 	local k = alternat(0.05)
-	if not invite then for i = 1, 2 do publier("RADIO"..i.."_PAROLE", k == i and 1 or 0) end end
+	if not invite then for i = 1, 2 do
+		publier("RADIO"..i.."_PAROLE", k == i and 1 or 0)
+		local f = P["ORD_FREQ"..i]:get() -- fréquence tapée à un poste arrière (Systems/ecran_clic.lua) : l'ancienne passe en attente
+		if f > 0 then P["ORD_FREQ"..i]:set(0) if dans_bande(f) and f ~= com[i].act then com[i].att, com[i].act, com[i].canal, secours = com[i].act, f, 0, nil montrer() end end
+	end end
 	radios_du_jeu(invite)
 	pour_srs(k)
 	-- mode 4 pas prêt : un carillon, à toutes les places

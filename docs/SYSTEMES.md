@@ -265,11 +265,12 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Écrans** : vol (×2), moteurs et alertes, navigation, 14 pages systèmes sur l'écran du bas (10 vues en jeu), secours, bandeau, VTH, 5 consoles opérateurs.
 - **Petits systèmes du poste** (`poste.h`, au banc : `banc.exe boutons` ; pas encore essayés en jeu) : trois centrales à inertie (OFF, NAV, ATT, OFF à chaque appui ; assiette après 20 s, cap après 2 min à l'arrêt), trois sources de données air dont les sondes givrent, réversions, instrument de secours autonome, oxygène et hypoxie, vitres et essuie-glaces, générateur et barre de secours, disjoncteurs, allumage continu, ventilation moteur, signaux cabine, enregistreurs, balises, porte du poste, réglages du radar météo, état de la liaison de données. Noms de panne ajoutés pour l'éditeur : `irs_1` à `irs_3`, `adc_1`, `adc_2`.
 - **IRS** : un clic = état suivant (OFF, NAV, ATT). Voyants bleu NAV (3721 à 3723) et vert ATT (8721 à 8723), écrits par `Systems/navigation.lua` d'après `S_IRS_MODEi`. `S_IRS_RESTEi` = secondes restantes.
+- **Fonctions sans bouton** (`Systems/renvois.lua`, liste `cockpit/virtuelles.json`) : le vrai avion n'a pas ces boutons. Un vrai bouton s'en charge (démarreurs et sondes par ENGINE RUN, IRS et oxygène par BATT MASTER, bouteille par les poignées FIRE, essais par TEST des écrans latéraux…), ou une touche du clavier (essuie-glaces, largage, formation, modes des feux). Les commandes gardent nom, numéro et effet. Essai : `luae outils/essai_renvois.lua`.
 - **Suivi du démarrage** : bandeau APU et IRS de l'écran moteurs (`S_SUIVI`), à la place des lignes 11 à 14 des alertes, qui passent alors en page 2.
 - **APU** : `S_APU` va de 0 à 100 (jamais 0 à 1) ; `S_APU_PHASE` 0 arrêt, 1 démarrage, 2 prêt, 3 s'arrête, 4 panne. L'écran du bas est sur la barre de secours, pour montrer la page APU avant l'APU. Bruit en cabine : voir Bruits.
 - **Vitesses** : VMO 340 kt indiqués ; en palier à fond, 842 à 874 km/h vrais du FL300 au FL410 (banc `vmax`).
 - **Réversions d'écrans** : `Systems/ecrans.lua` choisit la vue (`VUE_ECRAN_1`, `3`, `4`), `Ecrans/commun_page.lua` charge toutes les vues de l'écran. Menu des pages de l'écran du bas : touches MENU, DISPLAY, BACK, ENTER du pylône.
-- **Bruits de cabine** (`Systems/bruits.lua`, volumes dans `reglages_bruits.lua`, sons calculés par `outils/sons/cabine.mjs` et `apu.mjs`) : réacteurs, APU, air, remous (train, volets, aérofreins), ventilation, roulage, vérins, verrou de train, toucher des roues, craquements et vibrations. Joués sur chaque PC d'après les valeurs partagées : chez un équipier, DCS ne fait aucun bruit de réacteur. Contrôle et extrait à écouter : `outils/essai_bruits.lua`, `outils/sons/ecouter.mjs`. Pas encore écoutés en jeu.
+- **Bruits de cabine** (`Systems/bruits.lua`, volumes dans `reglages_bruits.lua`, sons calculés par `outils/sons/cabine.mjs`) : réacteurs, APU, air, remous (train, volets, aérofreins), ventilation, roulage, vérins, verrou de train, toucher des roues, craquements et vibrations. Joués sur chaque PC d'après les valeurs partagées : chez un équipier, DCS ne fait aucun bruit de réacteur. Contrôle et extrait à écouter : `outils/essai_bruits.lua`, `outils/sons/ecouter.mjs`. Pas encore écoutés en jeu.
 - **Sons** : 22 annonces en anglais (sol, décrochage, pente, hauteurs de 1000 à 10 ft…), carillons rouge et ambre, coupure du pilote auto, altitude choisie. Fabriqués par `node outils/sons/generer.mjs` (voix de Windows), joués par `Systems/alarmes.lua`. Le jeu confirme leur lecture ; volume et rendu jamais écoutés.
 - **Casque** (28/12/2026, hors jeu seulement) : `CDE_CASQUE_G/D/OP1..OP5`, clic sur le casque posé (arguments 7941 à 7947) ou ordre `T_CASQUE`, sans touche par défaut. Posé : volumes radio à 0, pas d'alternat, SRS muet (`radio.lua`). Porté : bruits de cabine x `BRUITS.casque` (-8 dB). Reposé quand un joueur arrive à une place ou la quitte (`cabine.lua`). Moteurs tournants : pilote déjà casqué. Alarmes et haut-parleur restent entendus ; les réacteurs de DCS chez le pilote et Discord ne sont pas atténués.
 - **Interphone** (28/12/2026, hors jeu seulement) : pilotes, interrupteur INTERCOM du panneau latéral (`LAT_G/D_INTERCOM`, 7996 et 7997, posé à l'export par `scripts/edm/boutons.py`) : ALL ou COCKPIT. Postes arrière, touches `INT_L1` à `L4` : AFT, CKPT, ALL (au départ), OFF. Règle : chacun entend ce qui est dit à tout l'avion et à sa cabine ; un opérateur sur CKPT rejoint les pilotes, il leur parle et les entend. `radio.lua` publie `MB_SRS_RESEAU` (0 tous, 1 poste, 2 arrière, -1 coupé), `MB_SRS_CABINE`, `MB_SRS_CASQUE` ; `mod/SRS/autoload.lua` en fait un numéro d'interphone par cabine (`IntercomUnitId`, SRS 2.5 au moins) et une quatrième radio en écoute seule. Casque posé : toutes les radios de SRS sont retirées, sa propre touche ne parle plus. Ordres : `T_PARLER_INTER` (Ctrl droite + Maj droite + *), `T_PARLER_RADIO` (arrière, Ctrl droite + *), `T_INTER_CHOIX`. Écrans : « HEARD BY » donne ceux qui m'entendent (P pilote, C copilote, 1 à 5).
@@ -324,6 +325,7 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Planchettes de vol** (28/12/2026) : une par place, `CDE_PLANCHETTE_G/D/OP1..OP5`, arguments 7984 à 7990. 0 / 0,5 / 1 : pilotes = tableau de bord / volant / côté ; arrière = au-dessus de l'écran / bureau / cuisses. Clic gauche : place suivante ; clic droit : précédente. La zone de clic `PTR_PLANCHETTE_*` est attachée à la planchette et la suit. Pose : `scripts/edm/planchettes.py`, modèle `blender/equipage/PLANCHETTES.blend` (projet PILOTE-3D). La feuille porte l'image `mfd3`, celle du bloc-notes du jeu : vu en jeu le 28/12/2026 aux postes pilote, copilote et opérateur 1, pages tournées avec les touches habituelles. Pas vu : la planchette pendant un mouvement du volant, le multijoueur.
 - **Un seul pilote à la fois** (28/12/2026, essayé hors du jeu, pas encore à deux) : `QUI_PILOTE` (0 place gauche, 1 place droite) et `QUI_DEMANDE`, décidés par la place 1 dans `Systems/reseau.lua`. Clic au centre du volant (`PTR_VOLANT_G/D_CENTRE`) ou ordre `T_DEMANDE_COMMANDES` : celui qui n'a pas la main demande, celui qui l'a accepte par le même clic. Sans réponse en 12 s, la demande de la droite tombe, celle de la gauche (qui fait voler l'avion) aboutit. Équipier parti : la main revient à gauche.
   - Le manche de la droite voyage par nos messages (`M`, 20 fois par seconde au plus) et le modèle de vol (`suivre_mains`, `efm/src/dcs_entrees.h`) n'écoute que celui qui a la main ; passage adouci sur 0,6 s, gaz sans saut. La demande du jeu (1672) ne part plus que si rien n'entend le manche sur le PC de la droite. Le journal DCS le dit toutes les 20 s (« manche du copilote : … »). Essais : `essai_reseau.lua`, `banc.exe mains`.
+- **Pieds des pilotes** (28/12/2026) : `scripts/edm/jambes.py` ajoute hanches, genoux et chevilles au squelette de PILOTE-3D au moment de l'export du poste, et calcule les mouvements d'après la place des pédales (chiffres en haut du fichier : à reprendre si le palonnier bouge). Arguments 4218 à 4222 (gauche) et 4318 à 4322 (droite), dans `cockpit/equipage_actions.json`. Règle dans `volant_pilotes.lua` (notre copie est en avance sur celle de PILOTE-3D) : deux mains sur le volant = pieds sur les pédales. Freins des pédales : `S_PEDALE_FREIN_G` et `_D`. Vu du dehors, les pieds restent au plancher.
 - **Vie à bord** (28/12/2026) : visages, mains, casque, frappe, pause, café, cigare. `Systems/equipage_vivant.lua` (avec `vie_equipage.lua` et `volant_pilotes.lua`, fournis par PILOTE-3D, ne pas modifier ici) rend toutes les valeurs ; `corps.lua` l'appelle et écrit `MB_VIE_<place>_<ACTION>`.
   - Liste et numéros (4200 à 4899) : `cockpit/equipage_actions.json`, lue par `outils/generer_cockpit.mjs`. En plus : 4890 cigare au cendrier, 4891 en main, 4892 bouffée.
   - Rien de nouveau sur le réseau, sauf « je parle » (`MB_REGARD_PARLE` -> `TETE_<place>_PARLE`) : tout dépend de l'heure de la mission. Un personnage caché ne fait rien.
@@ -353,6 +355,12 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Pannes de l'éditeur** : table `Failures` du même fichier, reçues par `ed_fm_on_planned_failure`. Mission `GLOBALEYE_ESSAI_PANNES` : feu gauche, hydraulique 2 et générateur 3 vus en jeu.
 - **Nuit** (mission `GLOBALEYE_ESSAI_PISTE_NUIT`) : gravures, écrans, VTH, phares et salle arrière vérifiés.
 
+### Relief sur les écrans avant (28/12/2026)
+- **Vue de dessus** : fond de la carte de navigation, couleurs selon l'altitude, ombres. `Ecrans/relief_dessin.lua`, calcul dans `Systems/relief_carte.lua`.
+- **Vue 3D** : fond de l'horizon artificiel (`Ecrans/adi.lua`), au choix, bouton `3D` de l'écran de vol. Page TERRAIN : le même horizon, en grand. Calculée depuis l'avion, seulement si un écran la montre.
+- **Portée 75 km au plus** : lire le sol plus loin force DCS à charger le terrain (3 s d'arrêt). Au-delà, une bande de brume unie rejoint l'horizon.
+- Réglages : `Cockpit/Scripts/relief_carte.lua`. Vu en jeu en montagne : 67 à 72 images par seconde.
+
 ### Limites connues
 - Boutons : liste complète et classement dans `docs/BOUTONS.md` (`node outils/essai/audit_boutons.mjs`, 2 à 6 min). Sur 705 commandes : 474 agissent, 209 ne font qu'afficher ou allumer un voyant, 22 sont du mobilier. L'ancien contrôle `boutons_sans_effet.mjs` regarde seulement si le nom est cité : ne pas s'y fier seul.
 - Modèle de vol : coefficients estimés à partir des chiffres publiés du Global 6500, sans données de soufflerie. Vitesses de décrochage calculées, sans source officielle. Vrille et décrochage profond simplifiés.
@@ -362,7 +370,7 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - Radios : COM 1 et COM 2 reliées à DCS (`Radios/`, classe `avDefaultLuaRadio`, réglées par `Systems/radio.lua`). Le menu de la tour s'ouvre en jeu ; voix entre joueurs jamais essayée. En cas de plantage au chargement : `RADIOS_DU_JEU = false` dans `Radios/reglages_radio.lua`.
 - VHF 3, HF, SATCOM, DME, MKR, ADF, haut-parleur, masque : choix publiés et affichés, sans effet dans DCS.
 - Transpondeur et IFF : pas encore essayés en jeu. DCS n'a pas de transpondeur : les autres voient le nôtre par SRS (et LotATC) ; nous voyons le leur si le serveur du jeu a notre fichier et le fichier de clients de SRS (`docs/CONTRAT_CAPTEURS.md`).
-- Laser et passerelle : essayés en solo seulement. Page TERRAIN : hauteur seulement, pas de carte du relief.
+- Laser et passerelle : essayés en solo seulement.
 - Boutons « ALARME / ATTENTION » du bandeau : écrits en français dans la texture 3D.
 
 ### Contrat entre la DLL et les scripts
@@ -373,6 +381,9 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - Voie « jeu » (défaut) : messages internes de DCS (`Scripts/RPC.lua`), portés par `outils/passerelle/GlobalEyePartage.lua`, posé avec la passerelle. Équipage reconnu par les places du serveur. L'hôte fait suivre s'il a le fichier, sinon essai de joueur à joueur (**non prouvé**). 4 ko/s par équipier, 12 au total. Cette voie n'est pas dans l'API publique : une mise à jour de DCS peut la casser.
 - Voie « direct » : UDP vers l'adresse du pilote, réseau local ou VPN de jeu, avec un code d'équipage.
 - Décision de Luke (27/12/2026) : pas de serveur à nous.
+- Écrans de vol du copilote : message `W` à part (`Systems/vol_partage.lua`), une centaine de valeurs 10 fois par seconde, lissées à 40 Hz chez lui. Débit mesuré hors jeu : 9 ko/s pour un équipier, 22 pour six. Le journal du jeu dit toutes les minutes d'où vient l'assiette (« vol chez le copilote »).
+- Bullseye et zones de l'éditeur : `outils/passerelle/GlobalEyeZones.lua` lit la mission chez chaque joueur (port 10322) et l'envoie au poste (`Systems/dessins.lua`, port 10323). Rien ne passe entre joueurs. Essai : `luae outils/essai_zones.lua [mission extraite d'un .miz]`.
+- Protections au sol : état dans `efm/src/sol.h` (`S_SOL_*`), modèle `scripts/edm/sol.py` (arguments extérieurs 1728 à 1730), menu dans `mod/comm.lua`, où les numéros d'ordres 3849 à 3853 sont écrits en dur. Essai : `luae outils/essai_sol.lua`.
 - `reseau_liste.lua` est généré : `luae outils/essai_dcs.lua liste` après tout ajout de valeur.
 - Essayé dans DCS des deux côtés avec un joueur simulé sur le même PC. Vol à deux PC le 28/12/2026 (1 h 30, chacun son tour en place 1) : le partage marche ; commandes et casques à revoir, corrigés depuis, à revérifier à deux.
 
@@ -381,6 +392,8 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - Dans le jeu : `outils/essai/telecommande.lua` appuie sur les boutons et relève les valeurs du vrai jeu, par le partage (mettre `voie = "direct"` dans la copie installée, puis réinstaller).
 
 ### Pièges de DCS
+- Un essai hors jeu qui ouvre une vraie prise réseau parle au DCS ouvert sur le même PC (vu : touches qui basculent avant/arrière chaque seconde). `outils/ecrans/lfs_faux.lua` rend ces prises muettes.
+- Un nouveau son (`sdef`) n'est lu qu'au lancement de DCS, pas au rechargement de la mission.
 - Fiche de l'avion : une erreur Lua fait disparaître l'avion, remplacé par un A-10C. Lancer `essai_avion.lua`. Les cellules de dégâts des lignes de contact `Line_…` se donnent en **numéros**.
 - Le modèle de collision doit porter les palpeurs `FRONT_WHEEL`, `LEFT_WHEEL`, `RIGHT_WHEEL`, sinon l'avion traverse le sol.
 - Une seule page de dessin par écran ; chaque page est lue à part et repose ses propres réglages.
@@ -405,6 +418,10 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - Numéros de commande (`command_defs.lua`) : jamais au-delà de 3999. Au-dessus, DCS transmet une valeur fausse (20,375 à l'appui, 20,25 au relâchement) : le relâchement passe pour un deuxième appui.
 - Créer un calque de touches depuis le Hook : appeler d'abord `Input.Data.initialize`, sinon le calque existe mais reste vide.
 - Portée du bras : variable `arm_length` (mètres) dans `clickable_defs.lua`. Sans elle, environ 1 m : les bords des consoles ne répondent pas. Ici 5.
+- **Zone de clic sur une pièce mobile** (mesuré en jeu le 28/12/2026) : DCS la garde à sa place du chargement, même avec `updatable = true` ou `arg` = l'argument de la pièce. Il faut des zones fixes.
+- **Écrans cliquables** : `scripts/edm/ecran_clic.py` pose une grille par écran. Arrière : `PTR_EC_<poste>_NNNN` (30 x 34) et `PTR_KB_<poste>_NN`, vers `Systems/ecran_clic.lua`. Avant : `PTR_EA_<écran>_NNN` (20 x 17, ECRAN_1 à 4), ordre `T_FACE_CLIC` (rang / 2000), `Systems/touches.lua` puis `Systems/fenetres.lua` ; molette sur l'écran du bas : `T_FACE_MOLETTE`, portée.
+- **Écrans avant découpables** : places, boutons et vues dans `Ecrans/reglages_fenetres.lua` ; dessin `Ecrans/fenetres.lua`. Partagés : `FEN_<écran>` (disposition), `FEN_<écran>_<fenêtre>` (vue, 0 = liste), `ECL_<écran>` (éclat 0,2 à 1, multiplie la molette de l'écran dans `eclairage.lua`), `FEN_P*` (pistes les plus proches : ennemies, inconnues, puis les autres). Un écran en secours d'un autre (`VUE_ECRAN_n` non nul) ne répond pas aux clics.
+- Images par seconde : `GlobalEyePasserelle.lua` les écrit dans `dcs.log` toutes les 30 s (`fluidité :`).
 - `avSimpleRadar` ajoute une case `RADAR_CONTACT_xx` à chaque passage du faisceau, sans dire quel avion c'est ; `TIME` est l'âge de l'écho. Les gisements de `avSimpleRWR` sont inversés (`ECOUTE_JEU.sens = -1`).
 - `Terrain` n'est pas une variable du jeu : `require("terrain")` dans chaque fichier.
 - Police maison (`fonts`, image TGA) : la hauteur dessinée vaut 0,25 x le premier nombre de `stringdefs`. Prévoir dans l'image une marge qui prolonge chaque dessin, sinon les lettres voisines bavent. L'accolade `{` ne s'affiche pas.
@@ -421,7 +438,6 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 1. Avis de Luke sur le vol, les écrans et la VTH.
 2. À deux PC : passation des commandes et geste du casque.
 3. Tablettes des pilotes, balais d'essuie-glaces.
-4. VTH de nuit (verre tout vert, relief en lignes).
 
 ## À vérifier dans le jeu
 - Le nombre d'écrans actifs en même temps et leur coût en images par seconde (page la plus lourde : 226 formes).

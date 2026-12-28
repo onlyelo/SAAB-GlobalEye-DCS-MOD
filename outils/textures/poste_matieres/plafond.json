@@ -1,0 +1,10 @@
+{
+"INT_CARBONE": ["carbone", "#2a2c2f", 1.0, 0.85, 60],
+"INT_PLAF_PUITS": ["plastique_bouton", "#4a1210", 0.8, 0.8, 40],
+"INT_PLAF_GRIS": ["panneau_noir", "#403e39", 0.8, 0.92, 200],
+"INT_PLAF_ACRYL": ["plastique_bouton", "#3f4546", 0.6, 0.4, 40],
+"INT_PLAF_PEINT": ["plastique_bouton", "#1d1f22", 0.6, 0.4, 40],
+"INT_PLAF_LEVIER": ["plastique_bouton", "#84878a", 0.5, 0.38, 40],
+"INT_PLAF_JAUNE": ["plastique_bouton", "#c8960f", 0.7, 0.8, 40],
+"INT_PLAF_BUSE": ["plastique_bouton", "#777a7e", 0.6, 0.45, 40]
+}

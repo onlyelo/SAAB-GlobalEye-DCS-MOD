@@ -51,6 +51,9 @@ Dans les réglages DCS, ce sont deux avions : « GlobalEye France » et « Globa
 
 Cap, vitesse et altitude choisis : molettes du bandeau, à la souris (assignables aussi aux manettes).
 
+## Sans bouton dans le poste, à assigner (catégorie Systems)
+Essuie-glaces, largage carburant, feux de formation, modes A B C D des feux de navigation, anticollision et à éclats.
+
 ## Navigation, vues, places
 | Action | Touche |
 |---|---|

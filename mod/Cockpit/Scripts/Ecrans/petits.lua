@@ -1,19 +1,36 @@
 -- Petits afficheurs : fenêtres du pilote auto, fréquences radio, écrans latéraux.
 local genre = ECRAN:match("^AFF_PA") and "pa" or ECRAN:match("^AFF_RADIO") and "radio" or "lat"
-if genre == "pa" then DALLE_L, DALLE_H, LARGEUR = 0.046, 0.013, 460 elseif genre == "radio" then DALLE_L, DALLE_H, LARGEUR = 0.052, 0.044, 520 else DALLE_L, DALLE_H, LARGEUR = 0.09, 0.055, 900 end
+if genre == "pa" then DALLE_L, DALLE_H, LARGEUR = 0.052, 0.0142, 520 elseif genre == "radio" then DALLE_L, DALLE_H, LARGEUR = 0.070, 0.070, 520 else DALLE_L, DALLE_H, LARGEUR = 0.09, 0.055, 900 end
 dofile(LockOn_Options.script_path.."Ecrans/briques.lua")
 PAGE(function()
+	-- fenêtres du bandeau : nom puis valeur, en chiffres à segments (police_afficheur.lua)
+	local A = genre == "pa" and dofile(LockOn_Options.script_path.."Ecrans/police_afficheur.lua")
+	local police = A and MakeFont(A.police, {223, 232, 236, 255})
+	local function nom(t) -- lettres hautes de 48 pixels, centrées sur la ligne
+		local e = 48 / A.haut
+		for k = 1, #t do for _, p in ipairs(A.traces[t:byte(k)]) do
+			local q = {} for i, s in ipairs(p) do q[i] = {8 + (s[1] + (k - 1) * A.avance) * e, 71 + (s[2] - A.unites / 2) * e} end
+			POLY("blanc", q)
+		end end
+	end
+	local function valeur(f, p) -- chiffres hauts de 84 pixels ; sans paramètre : texte fixe
+		local e = CreateElement "ceStringPoly"
+		local t = 84 / A.haut * A.unites * K
+		e.material, e.stringdefs, e.alignment = police, {t, t, 0, 0}, "RightCenter"
+		if p then e.formats = {f} poser(e, {x = 514, y = 71, p = {p}, c = {{"text_using_parameter", 0, 0}}}) else e.value = f poser(e, {x = 514, y = 71}) end
+	end
 	if ECRAN == "AFF_PA_1" then
-		SI("S_EN_MACH", -0.5, 0.5, function() VAL("ambre", 230, 65, 118, "m", "%.0f", "S_SEL_IAS") end) SI("S_EN_MACH", 0.5, 1.5, function() VAL("ambre", 230, 65, 112, "m", ".%02.0f", "E_SEL_MACH100") end)
-	elseif ECRAN == "AFF_PA_2" then VAL("ambre", 230, 65, 118, "m", "%03.0f", "S_SEL_CAP")
-	elseif ECRAN == "AFF_PA_3" then
-		SI("E_VS_MODE", 0.5, 1.5, function() VAL("ambre", 230, 65, 112, "m", "%+.0f", "S_SEL_VS") end) SI("E_VS_MODE", -0.5, 0.5, function() TEXTE("ambre", 230, 65, 112, "m", "----") end)
-	elseif ECRAN == "AFF_PA_4" then VAL("ambre", 230, 65, 118, "m", "%.0f", "S_SEL_ALT")
+		SI("S_EN_MACH", -0.5, 0.5, function() nom("SPD") valeur("%.0f", "S_SEL_IAS") end) SI("S_EN_MACH", 0.5, 1.5, function() nom("MACH") valeur(".%02.0f", "E_SEL_MACH100") end)
+	elseif ECRAN == "AFF_PA_2" then nom("HDG") valeur("%03.0f", "S_SEL_CAP")
+	elseif ECRAN == "AFF_PA_3" then nom("V/S")
+		SI("E_VS_MODE", 0.5, 1.5, function() valeur("%+05.0f", "S_SEL_VS") end) SI("E_VS_MODE", -0.5, 0.5, function() valeur("----") end)
+	elseif ECRAN == "AFF_PA_4" then nom("ALT") valeur("%.0f", "S_SEL_ALT")
 	elseif genre == "radio" then
 		-- six pages choisies par les touches du poste (Systems/radio.lua) ; "TX" : ce côté émet sur cette radio, ambre quand l'alternat est tenu
 		local c = ECRAN == "AFF_RADIO_G" and "G" or "D"
 		local function feuille(p, dessin) SI("RADIO_"..c.."_PAGE", p - 0.5, p + 0.5, dessin) end
 		SI("RADIO_"..c.."_PAGE", 0.5, 5.5, function() RECT("trait", 0, 225, 520, 4) TEXTE("gris", 20, 262, 40, "g", "STBY") end)
+		RECT("trait", 0, 466, 520, 3) TEXTE("blanc", 20, 493, 36, "g", "NEXT PAGE") -- touche en face
 		SI("RADIO_"..c.."_PAGE", 0.5, 5.5, function() SI("XPDR_ALERTE", 0.5, 2.5, function() TEXTE("ambre", 250, 40, 40, "m", "M4") end) end) -- mode 4 pas prêt : le détail est page IFF (touche ATC2)
 		for k = 1, 2 do
 			local r, n, a = "RADIO"..k, "NAV"..k, "ATC"..k
@@ -49,11 +66,11 @@ PAGE(function()
 			SI("XPDR_CLE", -0.5, 0.5, function() TEXTE("ambre", 190, 34, 40, "m", "NO KEY") end)
 			RECT("trait", 0, 62, 520, 4)
 			for i, t in ipairs({"M4", "M1", "M2", "M3", "C", "EMER"}) do
-				local y = 98 + (i - 1) * 62
+				local y = 96 + (i - 1) * 61
 				SI("XPDR_LIGNE", i - 0.5, i + 0.5, function() RECT("choix", 4, y - 30, 512, 60) end)
 				TEXTE("gris", 20, y, 44, "g", t)
 			end
-			local function y(i) return 98 + (i - 1) * 62 end
+			local function y(i) return 96 + (i - 1) * 61 end
 			local SEL = {"OFF", "ON", "HOLD", "ZERO"}
 			for v, t in ipairs(SEL) do
 				SI("XPDR_SEL4", v - 0.5, v + 0.5, function() TEXTE(v == 2 and "vert" or "ambre", 300, y(1), 46, "d", t) end)

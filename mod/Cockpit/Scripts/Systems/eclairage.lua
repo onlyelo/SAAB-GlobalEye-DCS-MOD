@@ -47,7 +47,12 @@ function sur_temps(dt)
 			sortie[c.nom]:set(n)
 		end
 	end
-	for e, c in pairs(VOILES) do get_param_handle("VOILE_"..e):set((1 - lire("LAT_"..c.."_ECLAIRAGE_ECRANS") * (1 - NUIT[e:find("TABLETTE") and "tablette" or "ecran"] * noir)) * 0.94) end
-	for z, molette in pairs(ZONES) do retro[z]:set(niveau[molette] or 0) end
+	for e, c in pairs(VOILES) do
+		local n = e:match("^ECRAN_(%d)$") -- écran avant : son propre réglage en plus, touché dans l'écran (Systems/fenetres.lua)
+		get_param_handle("VOILE_"..e):set((1 - (n and get_param_handle("ECL_"..n):get() or 1) * lire("LAT_"..c.."_ECLAIRAGE_ECRANS") * (1 - NUIT[e:find("TABLETTE") and "tablette" or "ecran"] * noir)) * 0.94)
+	end
+	for k = 1, 4 do get_param_handle("VOILE_AFF_PA_"..k):set((1 - lire("PA_LUM")) * 0.94) end -- molettes DIM du bandeau et BRT des écrans radio
+	for _, c in ipairs({"G", "D"}) do get_param_handle("VOILE_AFF_RADIO_"..c):set(1 - lire("RADIO_LUM_"..c)) end
+	for z, molette in pairs(ZONES) do retro[z]:set(lire("MASTER_INTEG") > -0.5 and niveau[molette] or 0) end -- MASTER INTEG sur OFF : toutes les inscriptions éteintes
 end
 dofile(LockOn_Options.script_path.."Systems/commun.lua")

@@ -2,7 +2,18 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
-## Prochaine version (en préparation)
+## 0.3.2 (29/12/2026, version d'essai)
+- Nouveau poste de pilotage, refait en entier d'après l'avion réel : bandeau du pilote automatique, planche, consoles, pylône, plafond, volants, palonniers, sièges, viseurs. *À vérifier en jeu.*
+- Batterie : un seul interrupteur `BATT MASTER` à trois positions (OFF, EMS, ON). Sur ON, les centrales à inertie s'alignent et l'oxygène s'ouvre.
+- Démarrage : lever `ENGINE RUN` suffit, le démarreur part tout seul. *À vérifier en jeu.*
+- Tirer une poignée coupe-feu vide aussi une bouteille d'extincteur.
+- Plafond : les douze panneaux du fond n'existent pas sur le vrai avion, ils sont partis. Leurs fonctions sont sur les vrais boutons ; `COCKPIT DOOR` et `PAX OXYGEN` sont dans `CABIN SYSTEMS`.
+- Essuie-glaces, largage carburant, feux de formation et modes des feux : au clavier, touches à assigner (catégorie Systems).
+- Pilote automatique : `SPD`, `HDG`, `ALT` et `V/S` écrits devant les chiffres ; vitesse verticale à la molette.
+- Viseurs à relever contre le plafond ; pare-soleil en verre fumé.
+- Compas de secours qui marche sans courant, derrière sa trappe au plafond : un clic pour l'ouvrir. *À vérifier en jeu.*
+- Témoin bleu `AVAIL` quand un groupe de parc est disponible.
+- Poignées des fenêtres latérales : elles tournent, sans effet pour l'instant.
 - Un seul pilote à la fois : l'autre demande au centre du volant, celui qui pilote accepte du même clic. *À vérifier à deux.*
 - Volant : il tourne du bon côté.
 - Casques à deux : le geste part à chaque clic et se voit sur les deux PC. *À vérifier à deux.*
@@ -18,6 +29,21 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 - Empennage et gouvernes de profondeur souples, comme les ailes. *À vérifier en jeu.*
 - Spoilers : message `HI SPD USE SPOILERS` quand l'automanette a déjà tout réduit et que l'avion va encore trop vite.
 - Touches : cherchez « trim » ou « spoilers », les deux noms sont dans la liste.
+- Écrans des opérateurs cliquables : pages, pistes, luminosité, radios.
+- Écrans avant découpables d'un clic (SPLIT) : dix vues au choix, dont moteurs, carburant, électricité, plan de vol, situation aérienne et autoprotection. Luminosité (BRT), menu des pages et portée de la carte directement dans l'écran. *À vérifier en jeu.*
+- Relief en 3D derrière l'horizon artificiel, au choix (bouton `3D` de l'écran de vol) ; relief vu de dessus sur la carte de navigation.
+- VTH refaite, et son mode de nuit : symboles sur l'image infrarouge.
+- Bruit des moteurs refait : plus de boucle audible, un son par moteur. *À écouter en jeu.*
+- Trains avant et principaux détaillés, volets sur leurs rails, feux de bout d'aile refaits.
+- Cartes des opérateurs assombries la nuit.
+- Clavier des opérateurs cliquable, lettre par lettre. *À vérifier en jeu.*
+- Cliquez une piste puis une autre (clic droit : garder la première comme référence) : distance et relèvement de l'une à l'autre, position par rapport au bullseye, cap et temps d'interception.
+- Bullseye de la mission et zones dessinées dans l'éditeur, sur les cartes des opérateurs et sur la carte de navigation. Seulement les calques de votre camp et le calque commun. Touche « ` » ou clic sur ZONES pour les cacher.
+- Radar des opérateurs : le curseur se conduit aussi avec les axes de la caméra.
+- Copilote : horizon, VTH et bandes de vitesse et d'altitude fluides, même quand l'autre pilote héberge l'avion. *À vérifier à deux ; tout l'équipage doit réinstaller la même version.*
+- Départ à froid : caches sur les sondes et les moteurs, broches de train à flamme rouge, cales aux roues. L'équipe au sol les enlève ou les remet : menu radio F8 ou F10 « Caches et cales », ou Win+Suppr et Win+Inser. Oubliés, ils se paient : vitesse à zéro, démarrage refusé, avion bloqué. Le démarrage automatique les fait enlever. *À vérifier en jeu.*
+- Pieds des pilotes : sur les pédales quand les deux mains tiennent le volant, au plancher sinon. Ils suivent le palonnier et les freins. *À vérifier en jeu.*
+- Hublots des opérateurs : fin grillage métallique, façon cage de Faraday. *À vérifier en jeu.*
 - Installeur 1.1 : missions d'essai au choix (case décochée), et mise à jour de l'installeur lui-même.
 
 ## 0.3.1 (28/12/2026, essai privé)

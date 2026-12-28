@@ -80,6 +80,7 @@ local function recevoir()
 			pistes[#pistes + 1] = p
 		end
 	end
+	if CLIC then CLIC.nommer(pistes) end
 	deriver()
 	table.sort(pistes, function(a, b) if a.dist ~= b.dist then return a.dist < b.dist end return a.NUM < b.NUM end)
 	for k = 1, 12 do
@@ -780,6 +781,14 @@ function manette(i, v)
 	if axes[i][k] then axes[i][k] = a * math.abs(a) end -- fin autour du centre
 end
 
+-- écran et clavier cliquables, BRAA, bullseye, interception (Systems/ecran_clic.lua)
+CLIC = dofile(LockOn_Options.script_path.."Systems/ecran_clic.lua")({OP = OP, h = h, lire = function(n) return lire(n) end, lire_param = lire_param, geste = function(n, v) return geste(n, v) end, dire = dire, mettre = mettre, texte = texte, borner = borner, cap360 = cap360, msg_t = msg_t, curseur_t = curseur_t, neuve = neuve, pan = pan,
+	page = page, saisie = saisie, directs = DIRECTS, actions = ACTIONS, recevoir = recevoir, trouver = trouver, de_page = de_page, placer = function(...) return placer(...) end, image_sol = image_sol, eventail = eventail, vers_monde = vers_monde, vers_vrai = vers_vrai, ici = ici, portee = portee, diriger = diriger, pointer = pointer,
+	montrer_saisie = montrer_saisie, effacer_saisie = effacer_saisie, valider_saisie = valider_saisie, altitude = function(p) return ALTITUDE(p) end, ecart = function() return ecart end, emetteurs = function() return emetteurs end})
+CLIC.depart()
+DESSINS = dofile(LockOn_Options.script_path.."Systems/dessins.lua")({h = h, mettre = mettre, lire_param = lire_param, texte = texte})
+DESSINS.depart()
+
 function sur_commande(nom, v)
 	local i, suf = tonumber(nom:sub(3, 3)), nom:sub(5)
 	local c = liste[nom]
@@ -814,6 +823,7 @@ function sur_commande(nom, v)
 	elseif suf == "RAD_CANAL_APPUI" then
 		if v > 0.99 then appuyer(i)
 		elseif v > 0.005 then local f = DIRECTS[math.floor(v / 0.01 + 0.5)] if f then f(i, true) end
+		elseif v < -0.5 then CLIC.recevoir(i, math.floor((-v - 0.5) / 0.0002 + 0.5)) -- écran et clavier cliquables
 		elseif v < -0.05 then manette(i, -v)
 		else
 			-- 0 : tout relâché ; -0,01 : le zoom ; -0,02 : la direction
@@ -877,6 +887,7 @@ function sur_temps(dt)
 				dire(i, n > 0 and "LOCKED ON TRK "..n or lire_param("TUR_MODE") == 4 and "GROUND POINT HELD" or "NOTHING UNDER CROSS")
 			end
 		end
+		if axes[i] and sur_carte(i) and not a_la_main(i) then CLIC.manette(i, axes[i], dt) end -- manette : curseur du radar et portée
 		if pan[i] and pan[i].curseur then
 			local q = pan[i]
 			q.depuis, q.t = q.depuis + dt, q.t - dt
@@ -955,6 +966,7 @@ local function source(s)
 end
 local function altitude(p) if p.CAT == 2 then return "SEA" elseif p.CAT == 3 then return "GND" end return p.ALT >= 10000 and string.format("FL%03d", math.floor(p.ALT / 100 + 0.5)) or string.format("%d FT", math.floor(p.ALT / 100 + 0.5) * 100) end
 local AIDES = {"RADIO    PUSH: TRANSMIT ON IT", "RANGE    PUSH: 160 NM", "TRACK    PUSH: INTERROGATE IFF", "ACTION    PUSH: EXECUTE"}
+ALTITUDE = altitude
 local function aide(m, pg)
 	if pg == 3 and m == 3 then return "EMITTER    PUSH: SELECT ITS TRACK" end
 	if pg == 4 and m == 2 then return "ZOOM    PUSH: SLAVE / RELEASE" end
@@ -1131,7 +1143,7 @@ local function ecran(i)
 	-- place de l'avion et sens de la carte, pour le fond et la rose
 	local ax, ay, rp, nez, cadre = vue_poste(i, pg)
 	mettre(E.."VUE", cadre and 1 or 0) mettre(E.."AX", ax) mettre(E.."AY", ay) mettre(E.."NEZ", -math.rad(nez)) mettre(E.."DCLT", decluttee(i, pg)) mettre(E.."ECH", por * OP.r / rp)
-	mettre(E.."FOND", OP.fonds[lire_param(O.."FOND")] or 0)
+	mettre(E.."FOND", (OP.fonds[lire_param(O.."FOND")] or 0) * (1 - 0.93 * lire_param("MB_NUIT")))
 	local limite = cadre or OP.r
 	-- points marqués
 	for k = 1, OP.marques do
@@ -1181,6 +1193,7 @@ local function ecran(i)
 	for id = 1, 4 do for k = pris[id] + 1, OP.places[id] do mettre(E.."S"..(base[id] + k), 0) mettre(E.."S"..(base[id] + k).."V", 0) end end
 	if pg == 3 then
 		local places = CARTE_SITES.montrer(E, por, lire_param(O.."EMET"), emetteurs, cap_vrai, OP.r, mettre)
+		CLIC.sites[i] = places
 		for k = 1, 12 do mettre(E.."K"..k, 0) end
 		for _, e in ipairs(emetteurs) do
 			local s = places[e.k] -- situé et dans la carte : à sa place ; sinon au bord, dans sa direction
@@ -1204,7 +1217,18 @@ local function ecran(i)
 			mettre(E.."CURT", string.format("AZ %03.0f%s  R %.1f", math.abs(rel), rel < 0 and "L" or "R", d))
 		else mettre(E.."CURT", string.format(image and "CUR %03d/%5.1f" or "CUR %03d/%3.0f", cap360(math.deg(math.atan2(e, n)) + ecart), d)) end
 	end
-	if not avant then zones(i, pg, por) end
+	if not avant then
+		zones(i, pg, por)
+		if pg <= 2 or pg == 5 then
+			if image then CLIC.calculer(i, pg)
+			else
+				local proj, x0, z0 = vue_carte(rp / por / 1852, ax, ay, nez), ici()
+				DESSINS.carte(i, lire_param(O.."DZ") < 0.5 and function(x, z) local a, b = proj(vers_vrai(x - x0, z - z0)) return a, -b end, cadre and {-cadre, -cadre, cadre, cadre} or OP.r, x0, z0, por * 1852 * (cadre and 2.9 or 1)) -- la carte carrée va plus loin que la portée
+				CLIC.calculer(i, pg, vue_carte(rp / por / 1852, ax, ay, nez), function(x, y) if cadre then return math.abs(x) <= cadre and math.abs(y) <= cadre end return x * x + y * y <= OP.r * OP.r end)
+			end
+		else CLIC.calculer(i, pg) end
+		if image or not (pg <= 2 or pg == 5) then DESSINS.carte(i) end
+	end
 	mettre(E.."NB", pg == 3 and #emetteurs or #montrees) mettre(E.."CACHES", caches)
 	-- piste choisie
 	local p = trouver(sel)
@@ -1219,10 +1243,11 @@ local function ecran(i)
 	local l, cle, choix = pg == 3 and emetteurs or montrees, pg == 3 and "k" or "NUM", pg == 3 and lire_param(O.."EMET") or sel
 	local rang = 0
 	for q, x in ipairs(l) do if x[cle] == choix then rang = q end end
-	local debut = borner(rang - math.floor(OP.lignes / 2), 0, math.max(0, #l - OP.lignes))
+	local lignes = not avant and CLIC.actif(i) and lire_param(E.."LARGE") < 0.5 and OP.lignes_braa or OP.lignes -- le bloc BRAA prend le bas de la liste
+	local debut = borner(rang - math.floor(lignes / 2), 0, math.max(0, #l - lignes))
 	mettre(E.."RANG", rang > 0 and rang - debut or 0)
 	for r = 1, OP.lignes do
-		local x, L = l[debut + r], E.."L"..r
+		local x, L = r <= lignes and l[debut + r] or nil, E.."L"..r
 		mettre(L, not x and 0 or pg == 3 and ({4, 1, 3})[x.etat] or x.id)
 		if x then
 			mettre(L.."N", x[cle]) mettre(L.."NOM", pg == 3 and (x.nom:sub(1, 8):gsub("%s+$", "")) or x.nom)   -- emetteurs : le relevement est plus large
@@ -1350,6 +1375,14 @@ function update()
 	if au_poste then communs() ecran(assis) elseif tour == 1 then communs() end
 	if tour % 2 == 0 and tour / 2 ~= assis then ecran(tour / 2) end
 	if tour == 5 then ecran(6) end
+	DESSINS.maj(RADAR_IMAGE.pas)
+	if assis < 1 and impair and capteurs then -- carte de navigation des pilotes : mêmes repères que Systems/navigation.lua
+		if not CARTE then dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua") end
+		local x0, _, z0 = capteurs.getSelfCoordinates()
+		local a, loin = -capteurs.getHeading(), math.max(1, lire_param("NAV_PORTEE")) * 1852
+		local c, s, e = math.cos(a), math.sin(a), CARTE.rayon / loin
+		DESSINS.carte(7, lire_param("PAGE_BAS") < 0.5 and function(x, z) x, z = x - x0, z - z0 return (z * c - x * s) * e, (x * c + z * s) * e end, {CARTE.x1 - CARTE.x, CARTE.y1 - CARTE.y, CARTE.x2 - CARTE.x, CARTE.y2 - CARTE.y - 0.010}, x0, z0, loin * 1.7)
+	end
 	local a = lire_param("ALERTE_OP")
 	if a ~= alerte_vue then
 		alerte_vue = a

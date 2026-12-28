@@ -31,7 +31,7 @@ page('Installer le mod',
 page('Souris, vues et clavier',
 	g('1fr 1fr', [
 		h('Cliquer dans le poste') + l(['[[Alt gauche]] [[C]] : la souris passe du regard au clic, et retour.', 'Reste une seconde sur un bouton : une bulle en français dit ce qu’il fait.', 'Clic gauche : appuyer ou cran suivant. Clic droit : cran précédent.', 'Molette de la souris : tourner un bouton rotatif.']),
-		i('jeu/bulle_apu.jpg', 'La bulle d’aide, ici sur le bouton de l’APU.')]),
+		i('blocs/sel_apu.jpg', 'Le sélecteur de l’APU, au plafond : clic gauche vers START, clic droit vers OFF.')]),
 	h('Regarder au bon endroit'),
 	t(['Vue', 'Touche'], [
 		['Planche, navigation, pylône, console gauche, plafond, écran de vol', '[[Ctrl gauche]] [[1]] à [[6]], garder appuyé'],
@@ -47,15 +47,15 @@ page('Souris, vues et clavier',
 );
 
 page('Le poste de pilotage',
-	r('jeu/poste_sol.jpg', 84, 'Le poste vu de la place du pilote.'),
+	r('jeu/poste_planche.jpg', 84, 'Le poste vu de la place du pilote, en jeu, sur la piste.'),
 	h('Quel écran montre quoi'),
 	t(['Écran', 'Contenu', 'Page'], [
 		['Devant chaque pilote', 'Le vol : horizon, vitesse, altitude, cap', 'Écran de vol'],
 		['Au milieu', 'Moteurs, volets, train, carburant, et la liste des alertes', 'Écran moteurs'],
 		['En bas, au milieu', 'Le seul qui a un menu : la carte, le plan de vol, ou une page de l’avion', 'Écran du bas'],
 		['La vitre devant les yeux (VTH)', 'Les informations de vol en vert, et la caméra avant', 'VTH'],
-		['Sous le pare-brise (bandeau)', 'Vitesse, cap, altitude choisis pour le pilote automatique', 'Pilote automatique'],
-		['Petits afficheurs du bandeau', 'Radios, balises, transpondeur', 'Radios'],
+		['Quatre afficheurs du bandeau', 'Vitesse, cap, altitude et vario choisis pour le pilote automatique', 'Pilote automatique'],
+		['Deux écrans du bandeau', 'Radios, balises, transpondeur', 'Radios'],
 		['Petit horizon à côté du train', 'Horizon de secours, s’il ne reste que lui', ''],
 		['Tablettes, une par pilote', 'Cinq fiches, une carte, et tes propres images', ''],
 	], [30, 50, 20]),
@@ -64,48 +64,45 @@ page('Le poste de pilotage',
 );
 
 page('Le plafond',
-	g('112mm 1fr', [i('poste/plan_plafond.jpg'),
-		p('Toute la notice donne l’adresse d’un bouton ainsi : **rangée, bloc**. La rangée 1 est contre le pare-brise, la 7 est au-dessus de ta tête.') +
-		t(['Où', 'Quoi'], [
-			['1, bloc 1', 'Feux de position, avec leur mode. `FORM` : molette des bandes de vol en formation'],
-			['1, bloc 2', 'Feux anticollision : `BEACON` rouge, `STROBE` blanc, chacun avec son mode'],
-			['1, bloc 3', 'Phares et feu de roulage'],
-			['1, bloc 4', 'Éclairage de l’aile, signaux cabine'],
-			['2, bloc 1', 'Chauffage des vitres et des sondes, dégivrage'],
-			['2, bloc 4', 'Batteries et prise de parc'],
-			['3, bloc 1', 'Essuie-glaces, air de dégivrage'],
-			['3, bloc 3', 'Pompes à carburant et transfert'],
-			['3, bloc 4', 'Générateurs'],
-			['4, bloc 1', 'Oxygène'],
-			['4, bloc 3', 'Pompes hydrauliques'],
-			['5, bloc 2', 'Démarrage des moteurs'],
-			['5, bloc 3', 'APU (petit moteur de bord)'],
-			['5, bloc 4', 'Pressurisation à la main'],
-			['6, bloc 2', 'Extincteurs'],
-			['6, bloc 3', 'Radar, caméra, Liaison 16'],
-			['7, bloc 1', 'Centrales à inertie'],
-		], [30, 70]) +
-		n('Les capots rouges se soulèvent d’un premier clic.')], 5),
+	g('108mm 1fr', [i('poste/plan_plafond.jpg', 'Le pare-brise est en bas de l’image, l’arrière en haut.'),
+		p('Toute la notice donne l’adresse d’un bouton avec le **numéro** de son panneau sur ce plan. Les panneaux sont ceux du vrai avion ; seuls `COCKPIT DOOR` et `PAX OXYGEN` (n° 8) sont ajoutés.') +
+		t(['N°', 'Quoi'], [
+			['1', 'Batteries, générateurs, prise de parc'],
+			['2', 'Robinets et pompes hydrauliques'],
+			['3', 'Balise de détresse `ELT`'],
+			['4, 5', 'APU (petit moteur de bord), allumage, brassage `START`'],
+			['6', 'Pompes à carburant et transfert'],
+			['7', 'Alarmes sonores'],
+			['8', 'Cabine : courant, porte du poste, masques des passagers'],
+			['9', 'Dégivrage des ailes et des moteurs'],
+			['10, 11', 'Air des moteurs, climatisation, température'],
+			['12', 'Signaux cabine, éclairage de secours'],
+			['13', 'Tous les feux et phares'],
+			['14', 'Pare-brise chauffant'],
+			['15', 'Pressurisation'],
+			['16', 'Tirettes coupe-feu et extincteurs'],
+		], [26, 74])], 5),
+	n('Les capots se soulèvent d’un premier clic. **Compas de secours** : clique sur la trappe `STANDBY COMPASS`, tout devant ; il se déplie et marche sans courant.'),
 );
 
 page('Le pylône central',
-	g('118mm 1fr', [i('poste/plan_pylone.jpg'),
+	g('112mm 1fr', [i('poste/plan_pylone.jpg', 'L’avant de l’avion est en haut de l’image.'),
 		t(['Bloc', 'Rôle'], [
-			['Claviers', 'Taper dans le calculateur de vol (FMS). Un par pilote, mêmes effets'],
-			['CURSOR', 'Menu de l’écran du bas'],
-			['SYSTEM PAGES', 'Un bouton par page'],
-			['REVERSION', 'Secours si un écran ou une centrale tombe'],
-			['THRUST', 'Gaz, aérofreins, L ENG et R ENG'],
-			['MONITOR, TRANSMIT', 'Pilote : radios écoutées, radio d’émission'],
-			['COUNTER-<br>MEASURES', 'Leurres, paillettes, brouilleur : partie 6'],
-			['TRIM', 'Trim (compensateurs)'],
-			['RADAR / LIGHTING', 'TCAS et éclairage'],
-			['PARK BRAKE, FLAPS', 'Frein de parc, volets 0, 6, 16, 30'],
-			['STAB / NOSE WHEEL', 'Direction de la roue avant'],
-			['EMERGENCY', 'Éolienne RAT, générateur et hydraulique de secours'],
-			['DATALINK', 'Liaison de données'],
-		], [38, 62]) +
-		n('À gauche du siège et à droite, les consoles portent l’éclairage : planche, écrans, sol.')], 5),
+			['A', 'Claviers du calculateur de vol (FMS). Un par pilote ; `CAS`, `CNS`, `CHART`, `ECL/SYS` et les flèches ne marchent que sur celui de gauche'],
+			['B', 'Curseur : menu de l’écran du bas'],
+			['C, E', 'Radios écoutées, radio d’émission, volume'],
+			['D', 'Éclat des écrans ; `ADC` et `IRS` de secours'],
+			['F', 'Gaz, aérofreins, inverseurs'],
+			['G', 'ENGINE RUN : carburant des moteurs, L et R'],
+			['H, I', 'Frein de parc, volets 0, 6, 16, 30'],
+			['J', 'Trims (compensateurs), coupure du stabilisateur'],
+			['K', 'Éclairage du poste, appel cabine'],
+			['L', 'Trappe `OPEN` : éolienne `RAT` et train de secours `LG MAN REL`'],
+			['M', 'SYSTEM PAGES : un bouton par page'],
+			['N', 'Systèmes de mission, contre-mesures, messages'],
+			['O', 'Radar météo, TCAS, écrans de secours, trim de secours, chauffage'],
+		], [18, 82]) +
+		n('Les blocs M, N et O, derrière les accoudoirs, n’existent pas sur le vrai avion : ils portent nos commandes de mission.')], 5),
 );
 
 // =============================================================== 2
@@ -116,11 +113,11 @@ page('Démarrage automatique',
 	p('Le même raccourci pendant la séquence l’interrompt. Pour tout éteindre au parking : [[Windows gauche]] [[Fin]].'),
 	p('**De nuit, avion éteint :** Alt gauche + L allume la lampe torche. Elle suit ton regard et marche sans batterie. Même touche pour l’éteindre.'),
 	h('Vérifier que tout est prêt'),
-	p('Écran du bas : bouton `SUMRY` pour le résumé, puis `CHECK LIST`. Chaque ligne faite passe en vert toute seule. Une ligne blanche avec un mot bleu reste à faire.'),
+	p('Écran du bas : bouton `SUMMARY` pour le résumé, puis la touche `ECL/SYS` du clavier pour la check-list. Chaque ligne faite passe en vert toute seule. Une ligne blanche avec un mot bleu reste à faire.'),
 	g(2, [E('bas_01_status', 'STATUS : l’avion en un coup d’œil.'), E('sol_check', 'CHECKLIST : avant démarrage, après démarrage, décollage, atterrissage.')]),
 	h('Ce que fait la séquence'),
 	t(['Ordre', 'Étape', 'Résultat à l’écran'], [
-		['1', 'Batteries, centrales à inertie, feux', 'Les écrans s’allument et font leur autotest, une dizaine de secondes'],
+		['1', 'Batteries (les centrales à inertie s’alignent seules), feux', 'Les écrans s’allument et font leur autotest, une dizaine de secondes'],
 		['2', 'APU, son générateur, les pompes', '`APU ON` dans la liste de l’écran moteurs'],
 		['3', 'Moteur droit, puis moteur gauche', '`R ENG START`, puis N2 qui monte vers 62 %'],
 		['4', 'Quatre générateurs, APU coupé', 'GEN 1 à 4 en vert'],
@@ -129,39 +126,53 @@ page('Démarrage automatique',
 	n('Au départ, `ATT` et `HDG` sont en rouge : c’est normal. L’horizon revient après 20 secondes, le cap après 2 minutes, avion immobile.'),
 );
 
+page('Avant de démarrer : caches et cales',
+	p('Au **départ à froid**, l’avion est protégé comme sur un vrai parking. Il faut tout retirer avant de partir.'),
+	t(['Protection', 'Si tu l’oublies'], [
+		['Caches des sondes, à flamme rouge', 'La vitesse reste à zéro'],
+		['Caches des moteurs', 'Le démarrage est refusé'],
+		['Cales aux roues et broches de train', 'L’avion ne bouge pas, même gaz à fond'],
+	], [48, 52]),
+	h('Les faire enlever'),
+	s(['Ouvrir le menu radio de l’équipe au sol, puis **F8** ou **F10**, « Caches et cales ».', 'Choisir tout enlever, ou une protection à la fois. L’équipe met quelques secondes.', 'Au clavier : [[Windows gauche]] [[Suppr]] enlève tout, [[Windows gauche]] [[Inser]] remet tout.']),
+	n('Le démarrage automatique les fait enlever tout seul. Avion qui roule ou moteur qui tourne : l’équipe refuse de les remettre.'),
+	h('Le train, vu de près'),
+	g(2, [i('vues/v11_train_avant.jpg', 'Train avant (image du modèle 3D).'), i('vues/v12_train_principal.jpg', 'Train principal (image du modèle 3D).')]),
+	w('Page encore à vérifier en jeu : protections, menu radio et touches n’ont été contrôlés que hors du jeu.'),
+);
+
 page('À la main, 1 : le courant et l’APU',
 	g('88mm 1fr', [i('poste/p1_courant.jpg'),
-		s(['**FWD BATT** et **AFT BATT** sur ON. Les écrans s’allument.',
-			'**IRS 1, 2, 3** : un seul clic sur chacune, à la suite. Le bouton s’allume en **bleu, NAV**. Horizon après 20 s, cap après 2 min : ne pas rouler avant.',
+		s(['**BATT MASTER** sur ON : deux clics gauches (OFF, EMS, ON). Les écrans s’allument, l’oxygène s’ouvre et les trois **centrales à inertie** s’alignent toutes seules : horizon après 20 s, cap après 2 min. Ne pas rouler avant.',
 			'Feux **NAV** et **BEACON** : on prévient que l’avion vit.',
-			'**APU** : un clic gauche. Le bouton passe par START puis revient seul sur ON. Attendre `APU ON`, environ 25 s.',
+			'**APU** : un clic gauche. Le sélecteur passe par START puis revient seul sur RUN. Attendre `APU ON`, environ 25 s.',
 			'**APU GEN** sur ON : l’avion a son propre courant.',
-			'Pompes sur **AUTO** : L PUMP et R PUMP (carburant), PUMP 1B, 2B, 3A, 3B (hydraulique).']) +
+			'Pompes sur **AUTO** : les deux `PRI PUMPS` (carburant, un seul clic : à moitié enfoncées), puis 1B, 3A, 3B, 2B (hydraulique).']) +
 		h('Aussi, si ce n’est pas déjà fait') +
-		l(['Oxygène **CREW** et **PAX** sur ON (rangée 4, bloc 1).', '**X-BLEED** sur AUTO (rangée 4, bloc 2) : il amène l’air de l’APU aux moteurs.', 'Frein de parc : déjà serré au départ.']) +
+		l(['**XBLEED** sur AUTO (n° 10) : il amène l’air de l’APU aux moteurs.', 'Frein de parc : déjà serré au départ.']) +
 		h('L’APU, c’est quoi ?') + p('Un petit moteur dans la queue. Il donne le courant et l’air comprimé qui lancent les deux grands moteurs. On le coupe ensuite.') +
-		p('**IRS, trois états** : bleu = NAV, vert = ATT (horizon seul, sans cap), éteint = OFF. Chaque clic passe au suivant. En vert par erreur ? Deux clics ramènent en bleu, l’attente recommence.')], 5),
-	g(2, [E('eicas_demarrage', 'Écran central : l’APU qui monte et le décompte de chaque centrale. `READY` : prête. Ici, IRS 3 est en ATT.'), E('sol_apu', 'Page APU, bouton `APU` de SYSTEM PAGES : elle marche dès les batteries. Prêt après le trait, à 95 %.')]),
+		p('**Batterie recoupée plus de dix secondes ?** L’alignement recommence à zéro.')], 5),
+	g(2, [E('eicas_demarrage', 'Écran central : l’APU qui monte et le décompte de chaque centrale. `READY` : prête.'), E('sol_apu', 'Page APU, bouton `APU` de SYSTEM PAGES : elle marche dès les batteries. Prêt après le trait, à 95 %.')]),
 );
 
 page('À la main, 2 : les moteurs',
-	i('poste/p2_moteurs.jpg', '', 92),
-	s(['**R START** : un appui. `IN PROG` s’allume, le démarreur tourne.',
-		'Regarder **N2** sur l’écran moteurs. À **20 %**, lever **R ENG** sur ON (pylône, sous les manettes). Le carburant arrive, le moteur s’allume.',
-		'Attendre que N2 se stabilise vers **62 %**.',
-		'Même chose à gauche : **L START**, puis **L ENG** à 20 % de N2.'], 7),
+	i('poste/p2_moteurs.jpg', '', 100),
+	s(['Lever **R** du bloc ENGINE RUN sur ON (pylône G, sous les manettes). Le démarreur part tout seul, comme sur le vrai avion.',
+		'Regarder **N2** sur l’écran moteurs : le carburant et l’allumage arrivent sans rien toucher.',
+		'Attendre que N2 se stabilise vers **62 %**. Le chauffage des sondes s’est mis en route.',
+		'Même chose à gauche : **L** sur ON.'], 6),
 	g('1fr 62mm', [E('eicas_sol', 'Les deux moteurs au ralenti : N2 vers 62 %, huile en pression, aucune alerte orange.'),
-		n('**IN PROG** veut dire « démarrage en cours ». Il s’éteint tout seul quand le moteur tourne. S’il s’éteint sans que le moteur tourne, il manquait R ENG ou L ENG.') +
-		w('**Rien ne bouge après START ?** Il manque de l’air ou du courant : `APU ON` est-il affiché, et X-BLEED sur AUTO ?') +
-		w('Le démarreur s’arrête au bout de 60 secondes. Attendre un peu, puis recommencer.')], 5),
+		n('**Changer d’avis** : remettre R ou L sur OFF arrête le démarreur. Le sélecteur **START** (n° 5) sur `L CRANK` ou `R CRANK` fait tourner le moteur sans l’allumer ; le laisser sur `AUTO`.') +
+		w('**Rien ne bouge ?** Il manque de l’air ou du courant : `APU ON` est-il affiché, et XBLEED sur AUTO ?') +
+		w('Le démarreur s’arrête au bout de 60 secondes. Remettre sur OFF, attendre un peu, puis ON.')], 5),
 );
 
 page('À la main, 3 : avant de rouler',
 	g('88mm 1fr', [i('poste/p3_fin.jpg'),
-		s(['**GEN 1, 2, 3, 4** sur ON.', '**APU GEN** sur OFF, puis **APU** : un clic droit pour l’arrêter.', '**PROBES**, **L WSHLD** et **R WSHLD** sur ON : sondes et vitres chauffées.', '**NOSE STEER** sur ARM : le palonnier braque la roue avant.', '**YD** : amortisseur de lacet, sur le bandeau.', '**Volets 16** : [[F]] deux fois, ou le levier.'], 11) +
-		h('Givre') + p('Dans un nuage entre 5 et −25 °C, la glace se forme sur les moteurs et les ailes. **MODE** du bloc WIPERS / ANTI-ICE AIR (rangée 3, bloc 1) sur AUTO s’en occupe tout seul en vol.') +
+		s(['**GEN 1, 2, 3, 4** sur ON.', '**APU GEN** sur OFF, puis **APU** : un clic droit pour l’arrêter.', 'Les deux **WINDSHIELD HEAT** sur ON : vitres chauffées.', '**NOSE STEER** sur ARM : le palonnier braque la roue avant.', '**YD** : amortisseur de lacet, sur le bandeau.', '**Volets 16** : [[F]] deux fois, ou le levier.'], 10) +
+		h('Givre') + p('Dans un nuage entre 5 et −25 °C, la glace se forme sur les moteurs et les ailes. Le sélecteur **WING** du bloc ANTI-ICE (n° 9) sur AUTO s’en occupe tout seul en vol. À la main : `WING`, `L COWL` et `R COWL` sur ON, au même endroit.') +
 		h('Les systèmes de mission') + i('poste/p5_mission.jpg') +
-		s(['**MSN PWR** et **COOLING** sur ON.', '**RADAR**, **EO/IR** (caméra), **LINK 16** et **SELF PROT** sur ON.']) +
+		s(['**MSN PWR** et **COOLING** sur ON.', '**RADAR**, **EO/IR** (caméra), **LINK 16** et **SELF PROT** sur ON.'], 16) +
 		w('Il faut au moins deux générateurs moteur. Sans COOLING, les postes arrière se coupent après environ 6 minutes.')], 5),
 );
 
@@ -173,8 +184,8 @@ page('Rouler et décoller',
 	s(['Feux **TAXI** et **STROBE** sur ON.',
 		'Frein de parc desserré : [[Maj gauche]] [[Z]]. Un peu de gaz, puis revenir au ralenti dès que l’avion roule.',
 		'Virages : ralentir sous **10 nœuds**. La roue avant braque de moins en moins avec la vitesse.',
-		'Molette **ALTITUDE** : choisir l’altitude à atteindre.',
-		'Aligné sur la piste : bouton **TO/GA** des manettes ou [[Alt gauche]] [[T]] (mode décollage), **puis** bouton rouge des manettes, bouton **AT** du bandeau ou [[Maj gauche]] [[Q]] (automanette). Les gaz avancent tout seuls. À la main : gaz à fond.',
+		'Molette **ALT** : choisir l’altitude à atteindre. Elle s’affiche juste au-dessus.',
+		'Aligné sur la piste : bouton **TO/GA** des manettes ou [[Alt gauche]] [[T]] (mode décollage), **puis** bouton d’automanette des manettes ou [[Maj gauche]] [[Q]] (automanette). Les gaz avancent tout seuls. À la main : gaz à fond.',
 		'Vers **115 nœuds** à 34 tonnes, tirer doucement jusqu’à 12° de cabré.',
 		'Le vario est positif : train rentré, [[G]].',
 		'20 nœuds de plus : volets rentrés, [[Ctrl gauche]] [[F]] deux fois.',
@@ -185,25 +196,25 @@ page('Rouler et décoller',
 );
 
 page('Le pilote automatique',
-	i('blocs/bandeau_centre.jpg', 'Le milieu du bandeau, sous le pare-brise. Une petite barre s’allume sur chaque mode en marche.'),
+	i('blocs/bandeau_centre.jpg', 'Le milieu du bandeau. Un point vert s’allume à côté de chaque mode en marche.'),
 	t(['Je veux…', 'Touche', 'Bouton'], [
 		['Engager ou couper le pilote auto', '[[Q]]', 'AP'],
 		['Le couper d’un coup, comme sur le volant', '[[Alt gauche]] [[Q]]', 'bouton du volant'],
-		['Laisser l’avion gérer les gaz', '[[Maj gauche]] [[Q]]', 'AT'],
-		['Tenir le cap de la molette HEADING', '[[Alt gauche]] [[1]]', 'HDG'],
+		['Laisser l’avion gérer les gaz', '[[Maj gauche]] [[Q]]', 'manettes'],
+		['Tenir le cap de la molette HDG', '[[Alt gauche]] [[1]]', 'HDG'],
 		['Suivre la route du plan de vol', '[[Alt gauche]] [[2]]', 'NAV'],
 		['Faire l’approche ILS', '[[Alt gauche]] [[3]]', 'APPR'],
 		['Rester à cette altitude', '[[Alt gauche]] [[4]]', 'ALT'],
-		['Monter ou descendre à un vario choisi', '[[Alt gauche]] [[5]]', 'V/S'],
+		['Monter ou descendre à un vario choisi (roulette)', '[[Alt gauche]] [[5]]', 'VS'],
 		['Monter ou descendre en gardant la vitesse', '[[Alt gauche]] [[6]]', 'FLC'],
 		['Suivre les altitudes du plan de vol', '[[Alt gauche]] [[7]]', 'VNAV'],
-		['Voir les barres roses à suivre à la main', '[[Alt gauche]] [[8]]', 'FD 1, FD 2'],
+		['Voir les barres roses à suivre à la main', '[[Alt gauche]] [[8]]', 'FD'],
 		['Décollage ou remise des gaz', '[[Alt gauche]] [[T]]', 'manettes'],
 	], [48, 28, 24]),
 	h('Changer d’altitude en deux gestes'),
-	s(['Tourner la molette **ALTITUDE** (elle s’affiche en rose en haut de l’écran de vol).', 'Presser [[Alt gauche]] [[6]]. L’avion y va, puis s’y arrête tout seul.']),
+	s(['Tourner la molette **ALT** (le chiffre est sur le bandeau, et en rose en haut de l’écran de vol).', 'Presser [[Alt gauche]] [[6]]. L’avion y va, puis s’y arrête tout seul.']),
 	h('Qui choisit la vitesse ?'),
-	p('Le bouton **SPD** change de main. Sous le chiffre en haut à gauche de l’écran de vol : `MAN`, c’est toi avec la molette SPEED ; `FMS`, c’est l’avion : 250 nœuds sous 10 000 pieds, puis 300 nœuds et Mach 0,76, puis la vitesse d’approche quand les volets sortent. Tourner la molette te rend la main.'),
+	p('La bague **FMS / MAN**, autour de la molette SPD, change de main. Sous le chiffre en haut à gauche de l’écran de vol : `MAN`, c’est toi avec la molette SPD ; `FMS`, c’est l’avion : 250 nœuds sous 10 000 pieds, puis 300 nœuds et Mach 0,76, puis la vitesse d’approche quand les volets sortent. Tourner la molette te rend la main.'),
 	w('**Trop lent pour monter ?** Le pilote auto baisse le nez pour garder la vitesse, mais il ne touche pas aux gaz. `LOW SPEED - ADD THRUST` s’affiche dans l’écran de vol et dans la VTH : pousse les gaz, ou mets l’automanette avec [[Maj gauche]] [[Q]].'),
 	n('VNAV ne dépasse jamais l’altitude choisie à la molette. Pour descendre avec lui, baisse d’abord cette altitude.'),
 );
@@ -248,38 +259,54 @@ page('Se déplacer dans l’écran du bas',
 	t(['Méthode', 'Comment'], [
 		['**La plus rapide : un bouton par page**', 'Bloc `SYSTEM PAGES`. Un appui ouvre la page. Un deuxième appui sur le même bouton revient à la carte'],
 		['**Au clavier**', '[[Alt gauche]] [[↓]] ouvre la liste, puis [[↓]] et [[↑]] choisissent, [[→]] ouvre, [[←]] revient à la carte'],
-		['**Avec le curseur du pylône**', '**1** MENU ouvre la liste. **2** DISPLAY descend d’une ligne. **3** ENTER ouvre. **4** BACK referme'],
+		['**Avec le curseur du pylône**', '**1** MENU ouvre la liste. **2** La flèche droite descend d’une ligne. **3** Appuyer sur DATA ouvre. **4** ESC referme'],
 	], [34, 66]),
 	g('104mm 1fr', [E('bas_menu', 'La liste des 27 pages.'), n('Ta saisie au clavier du FMS s’écrit toujours en bas de cet écran, quelle que soit la page.') + p('**Exemple.** Pour voir le carburant : bouton `FUEL` du bloc SYSTEM PAGES. Pour revenir à la carte : `FUEL` encore.')], 5),
+);
+
+page('Couper un écran en deux, voir le relief',
+	p('Les quatre grands écrans avant se commandent aussi **en cliquant dedans**. Les boutons sont dessinés dans l’image.'),
+	t(['Bouton', 'Effet'], [
+		['`SPLIT`', 'Change le découpage. Encore un appui : le suivant, puis retour à l’écran entier'],
+		['`1/2`', 'Écran de vol : moitié vol, moitié autre vue, par exemple la carte'],
+		['`FULL`', 'Revient à l’écran entier'],
+		['`3D`', 'Écran de vol : relief derrière l’horizon, ou fond bleu et vert'],
+		['`BRT-` `BRT+`', 'Luminosité de cet écran'],
+		['`MENU`', 'Écran du bas : la liste des pages'],
+	], [26, 74]),
+	g(2, [E('fen_moitie', 'Écran de vol en `1/2` : le vol à gauche, la carte à droite.'), E('fen_bas_quatre', 'Écran du bas en quatre fenêtres.')]),
+	p('**Changer le contenu d’une fenêtre** : les flèches de son titre passent à la vue suivante. Un clic sur le titre ouvre la liste : moteurs, carburant, électricité, hydraulique, cabine, commandes, air, plan de vol, avions autour, autoprotection.'),
+	h('Le relief'),
+	g('88mm 1fr', [E('relief_pfd'), l(['Bouton `3D` : le terrain devant l’avion, jusqu’à 75 km. Plus loin, une brume unie.', 'Chaque pilote choisit pour son écran.', 'Page `TERRAIN` : le même horizon, en grand.', 'Écran du bas : le relief vu de dessus, sous la route.']) + n('C’est une aide pour se situer, pas pour éviter le relief à vue.')], 5),
 );
 
 page('La carte, et quelle page ouvrir',
 	E('bas_carte', 'La carte : l’avion au centre, la route en blanc, le prochain point en rose. Les points marqués par les opérateurs sont en orange.', 66),
 	h('Sur la carte'),
 	t(['Action', 'Commande'], [
-		['Changer la portée', '[[Alt gauche]] [[V]], ou bouton `MAP` quand la carte est affichée'],
+		['Changer la portée', '[[Alt gauche]] [[V]], ou touche `CHART` du clavier quand la carte est affichée'],
 		['Vraie carte aéronautique derrière la route : douce, claire, éteinte', '[[N]], ou MENU du curseur droit'],
 		['Point suivant, point précédent', '[[Alt gauche]] [[N]], [[Alt gauche]] [[Maj gauche]] [[N]]'],
 		['Mieux voir l’écran', '[[Alt gauche]] [[J]], retour [[Alt gauche]] [[H]]'],
 	], [50, 50]),
 	h('Quelle page ouvrir ?'),
-	t(['Question', 'Page'], [['L’avion est-il prêt ?', 'SUMRY, puis CHECK LIST'], ['Pourquoi n’ai-je plus de courant ?', 'ELEC AC et ELEC DC : suivre la ligne éteinte'], ['Pourquoi le train ou les freins ne répondent pas ?', 'HYD, puis GEAR'], ['Pourquoi les postes arrière s’éteignent ?', 'AIR, ligne MISSION RACKS : température des baies'], ['Suis-je sur la bonne fréquence, l’ILS est-il reçu ?', 'CNS']], [52, 48]),
+	t(['Question', 'Page'], [['L’avion est-il prêt ?', 'SUMMARY, puis ECL/SYS'], ['Pourquoi n’ai-je plus de courant ?', 'AC ELEC et DC ELEC : suivre la ligne éteinte'], ['Pourquoi le train ou les freins ne répondent pas ?', 'HYD, puis GEAR'], ['Pourquoi les postes arrière s’éteignent ?', 'AIR, ligne MISSION RACKS : température des baies'], ['Suis-je sur la bonne fréquence, l’ILS est-il reçu ?', 'CNS']], [52, 48]),
 );
 
 const V = (l3) => g(3, l3.map(([x, a]) => E(x, a)), 4);
 page('Les pages de l’avion',
-	V([['bas_02_engines', '**ENG.** Moteurs en détail, air, démarreur.'], ['bas_03_ac', '**ELEC AC.** Qui produit le courant alternatif, qui le reçoit.'], ['bas_04_dc', '**ELEC DC.** Batteries et courant continu.'],
+	V([['bas_02_engines', '**ENGINE.** Moteurs en détail, air, démarreur.'], ['bas_03_ac', '**AC ELEC.** Qui produit le courant alternatif, qui le reçoit.'], ['bas_04_dc', '**DC ELEC.** Batteries et courant continu.'],
 		['bas_05_hyd', '**HYD.** Les trois circuits et ce qu’ils font bouger.'], ['bas_06_fuel', '**FUEL.** Réservoirs, pompes, transfert.'], ['bas_07_bleed', '**AIR.** Air chaud, pressurisation, baies de mission.'],
-		['bas_08_antiice', '**ANTI ICE.** Ce qui est chauffé.'], ['bas_09_flt', '**FLT CTRL.** Position des gouvernes.'], ['bas_10_doors', '**DOORS.** Portes.'],
-		['bas_11_gear', '**GEAR.** Train, freins et leur température.'], ['bas_12_oxy', '**OXY.** Oxygène et cabine.'], ['bas_13_apu', '**APU.** Régime, température.']]),
+		['bas_08_antiice', '**ANTI-ICE.** Ce qui est chauffé.'], ['bas_09_flt', '**FLT CTRL.** Position des gouvernes.'], ['bas_10_doors', '**DOORS.** Portes.'],
+		['bas_11_gear', '**GEAR.** Train, freins et leur température.'], ['bas_12_oxy', '**OXYGEN.** Oxygène et cabine.'], ['bas_13_apu', '**APU.** Régime, température.']]),
 );
 
 page('Les pages de navigation et de mission',
-	'<div style="width:91%;margin:0 auto">' + V([['bas_14_comnav', '**CNS.** Radios, balises, ILS, position.'], ['fms_plan', '**FLT PLAN.** La route, partie 5.'], ['bas_18_wxr', '**WX.** Radar météo : la page s’affiche, sans image de pluie.'],
-		['bas_19_traffic', '**TFC.** Les avions autour.'], ['bas_20_terrain', '**TERR.** Hauteur et alarme de sol, sans carte du relief.'], ['bas_21_camera', '**CAM.** État de la caméra avant.'],
-		['bas_22_erieye', '**MSN RADAR.** Toutes les pistes du radar.'], ['bas_23_eo', '**EO/IR.** Où regarde la caméra des opérateurs.'], ['bas_24_esm', '**ESM.** Les radars qui nous éclairent.'],
-		['bas_25_l16', '**L16.** Les amis sur la Liaison 16.'], ['bas_26_autoprot', '**SELF PROT.** Leurres, paillettes, brouilleur : partie 6.'], ['bas_27_iff', '**XPDR / IFF.** Transpondeur, partie 5.']]) + '</div>',
-	p('Les pages TFC, MSN RADAR et ESM montrent aux pilotes ce que voient les opérateurs. Leur portée est celle de la carte : la régler avant de les ouvrir, avec [[Alt gauche]] [[V]].'),
+	'<div style="width:91%;margin:0 auto">' + V([['bas_14_comnav', '**CNS.** Radios, balises, ILS, position.'], ['fms_plan', '**FPLN.** La route, partie 5.'], ['bas_18_wxr', '**WEATHER.** Radar météo : la page s’affiche, sans image de pluie.'],
+		['bas_19_traffic', '**TRAFFIC.** Les avions autour.'], ['bas_20_terrain', '**TERRAIN.** Hauteur et alarme de sol, sans carte du relief.'], ['bas_21_camera', '**CAMERA.** État de la caméra avant.'],
+		['bas_22_erieye', '**RADAR.** Toutes les pistes du radar.'], ['bas_23_eo', '**EO/IR.** Où regarde la caméra des opérateurs.'], ['bas_24_esm', '**ESM.** Les radars qui nous éclairent.'],
+		['bas_25_l16', '**LINK 16.** Les amis sur la Liaison 16.'], ['bas_26_autoprot', '**SELF PROT.** Leurres, paillettes, brouilleur : partie 6.'], ['bas_27_iff', '**XPDR / IFF.** Transpondeur, partie 5.']]) + '</div>',
+	p('Les pages TRAFFIC, RADAR et ESM montrent aux pilotes ce que voient les opérateurs. Leur portée est celle de la carte : la régler avant de les ouvrir, avec [[Alt gauche]] [[V]].'),
 	n('Les pilotes regardent, les opérateurs commandent : pour choisir ou classer une piste, il faut être assis à l’arrière.'),
 );
 
@@ -287,40 +314,41 @@ page('Les pages de navigation et de mission',
 chapitre('Naviguer et communiquer', 'vues/v03_mer.jpg', 'Le FMS, c’est le calculateur de vol : on lui donne une route, il la suit et prépare l’atterrissage.');
 
 page('Le FMS en cinq minutes',
-	g('96mm 1fr', [i('poste/clavier_fms.jpg', 'Le clavier du pilote, en haut à gauche du pylône. En bas, les deux touches pour choisir une ligne.'),
-		p('On clique les touches à la souris. Ce que tu tapes s’affiche en bas de l’écran. Les deux claviers font la même chose.') +
+	g('96mm 1fr', [i('blocs/clavier_fms.jpg', 'Le clavier du pilote, à l’avant gauche du pylône. En bas, PREV et NEXT choisissent une ligne.'),
+		p('On clique les touches à la souris. Ce que tu tapes s’affiche en bas de l’écran. Les deux claviers écrivent au même endroit.') +
 		h('Aller quelque part, tout de suite') +
 		s(['Taper `KUTAISI` (le début du nom suffit).', '**EXEC** : l’avion a sa destination.', '[[Alt gauche]] [[2]] : le pilote auto y va.']) +
-		n('Faute de frappe : **CLR**. Tout l’écran du bas donne les touches utiles, en bleu.')], 5),
+		n('Faute de frappe : **CLR/DEL**. Tout l’écran du bas donne les touches utiles, en bleu.')], 5),
 	h('Les touches de fonction'),
 	t(['Touche', 'Effet'], [
-		['FPL', 'Ouvre la page FLIGHT PLAN. Dans un formulaire : annuler'],
+		['ROUTE', 'Ouvre la page FLIGHT PLAN. Dans un formulaire : annuler'],
 		['EXEC', 'Valider. Après un nom tapé : aller droit dessus. Sans rien de tapé : actions sur la ligne choisie'],
-		['LEGS', 'Après un nom : l’ajouter en fin de route. Sans rien de tapé : formulaire d’un nouveau point'],
+		['D barré d’une flèche', 'Après un nom : l’ajouter en fin de route. Sans rien de tapé : formulaire d’un nouveau point'],
 		['DEP / ARR', 'Se poser : liste des terrains, pistes, ILS et TACAN'],
-		['VNAV', 'Altitude du point actif : taper `8000` avant, ou `0` pour l’enlever'],
-		['NAV DATA', 'Terrain le plus proche, puis le suivant. Dans un formulaire : passer de LAT/LON à MGRS'],
-		['CLR', 'Effacer un caractère, puis revenir en arrière'],
+		['VNAV (bloc M)', 'Altitude du point actif : taper `8000` avant, ou `0` pour l’enlever'],
+		['NAV DATA (bloc M)', 'Terrain le plus proche, puis le suivant. Dans un formulaire : passer de LAT/LON à MGRS'],
+		['CLR/DEL', 'Effacer un caractère, puis revenir en arrière'],
 		['MSG', 'Relire le dernier message, puis l’effacer'],
-		['PERF, MENU', 'Page STATUS, retour à la carte'],
-		['PREV WPT, NEXT WPT', 'Choisir une ligne : point d’avant, point d’après'],
+		['PERF (bloc M), FMS', 'Page STATUS, retour à la carte'],
+		['CAS, CNS, CHART, ECL/SYS', 'Suite des alertes, page CNS, carte, check-list'],
+		['PREV, NEXT', 'Choisir une ligne : point d’avant, point d’après'],
 	], [25, 75]),
 	h('Lire la page FLIGHT PLAN'),
-	p('Bouton `FLT PLAN` ou touche FPL. En rose, le point vers lequel vole l’avion. Colonnes : `COURSE` cap de la branche, `LEG NM` sa longueur, `TOTAL NM` la distance depuis l’avion, `ALT FT` l’altitude demandée. Sous la liste, la position du point choisi.'),
+	p('Bouton `FPLN` ou touche ROUTE. En rose, le point vers lequel vole l’avion. Colonnes : `COURSE` cap de la branche, `LEG NM` sa longueur, `TOTAL NM` la distance depuis l’avion, `ALT FT` l’altitude demandée. Sous la liste, la position du point choisi.'),
 );
 
 page('Créer un point avec le formulaire',
 	g(2, [E('fms_vide', 'Aucune route : EXEC ouvre le formulaire.'), E('fms_formulaire', 'Une case à la fois. L’exemple est écrit sous chaque case.')]),
-	s(['Ouvrir la page : **FPL**, puis **LEGS** (ou EXEC si la route est vide).', '**NAME** : une lettre d’abord, 10 caractères au plus, puis **EXEC**.', '**LAT** : `N 42 10.50` ou `N4210.50`, puis **EXEC**.', '**LON** : `E 042 24.30` ou `E 42 24.30`, puis **EXEC**.', '**ALT** : facultative, `8000` ou `FL180`. **EXEC** enregistre le point.']),
+	s(['Ouvrir la page : **ROUTE**, puis la touche **D fléché** (ou EXEC si la route est vide).', '**NAME** : une lettre d’abord, 10 caractères au plus, puis **EXEC**.', '**LAT** : `N 42 10.50` ou `N4210.50`, puis **EXEC**.', '**LON** : `E 042 24.30` ou `E 42 24.30`, puis **EXEC**.', '**ALT** : facultative, `8000` ou `FL180`. **EXEC** enregistre le point.']),
 	n('Le nom d’un terrain ou d’une balise connue remplit la position tout seul : tape `KUTAISI` dans NAME, EXEC, et vérifie.'),
 	h('Coordonnées militaires (MGRS)'),
 	p('Dans le formulaire, **NAV DATA** remplace les deux cases LAT et LON par une seule case MGRS. Ce que tu avais déjà tapé est converti. Accepté : 2 à 10 chiffres, espaces ou non.'),
 	g(2, [E('fms_mgrs', 'Un point en MGRS.'), E('fms_erreur', 'Une erreur : la case passe en rouge et la phrase dit quoi corriger. Rien n’est perdu.')]),
-	p('**CLR** efface, puis revient à la case d’avant. **SP** fait une espace. **FPL** abandonne sans rien changer.'),
+	p('**CLR/DEL** efface, puis revient à la case d’avant. **SP** fait une espace. **ROUTE** abandonne sans rien changer.'),
 );
 
 page('Modifier la route',
-	g('1fr 78mm', [s(['**FPL** pour ouvrir la page.', '**PREV WPT** ou **NEXT WPT** pour choisir une ligne (rien ne doit être tapé en bas).', '**EXEC** ouvre les actions sur cette ligne.', 'Presser le **chiffre** de l’action, ou la choisir puis EXEC.', '**CLR** referme sans rien faire.']) +
+	g('1fr 78mm', [s(['**ROUTE** pour ouvrir la page.', '**PREV** ou **NEXT** pour choisir une ligne (rien ne doit être tapé en bas).', '**EXEC** ouvre les actions sur cette ligne.', 'Presser le **chiffre** de l’action, ou la choisir puis EXEC.', '**CLR** referme sans rien faire.']) +
 		w('**DELETE** demande confirmation : EXEC supprime, CLR annule.'), E('fms_actions', 'Les neuf actions.')], 5),
 	t(['N°', 'Action', 'Effet'], [
 		['1', 'NEW POINT AFTER', 'Insère un point juste après la ligne'],
@@ -341,14 +369,14 @@ page('Modifier la route',
 		['`/090/25`', 'À 25 NM au cap 090 de l’avion'],
 		['`MARK1` à `MARK9`', 'Un point marqué par les opérateurs'],
 		['`DEL` puis EXEC', 'Supprimer le point actif'],
-		['Puis **EXEC** ou **LEGS**', 'Y aller droit, ou l’ajouter en fin de route'],
+		['Puis **EXEC** ou **D fléché**', 'Y aller droit, ou l’ajouter en fin de route'],
 	], [36, 64]),
 	g('38mm 1fr', [E('fms_inconnu'), n('**Nom inconnu.** L’écran demande un second appui (`EXEC AGAIN TO CREATE`), puis ouvre le formulaire avec ce nom.') + p('Le pilote auto en mode NAV suit aussitôt la nouvelle route. Avec VNAV, il respecte aussi la colonne `ALT FT`.')], 5),
 );
 
 page('Se poser à l’ILS : préparer',
 	p('L’ILS guide l’avion dans l’axe de la piste et sur la bonne pente. Le FMS règle tout : fréquence, axe, points de la route. Il reste deux boutons à presser.'),
-	s(['**DEP / ARR** : la liste des terrains, du plus proche au plus loin. Choisir avec PREV WPT et NEXT WPT, puis **EXEC**.', 'La liste des pistes. `SUGGESTED` est la meilleure selon le vent. **EXEC** : tout est réglé.', 'Suivre la ligne **WHAT TO DO NOW** : elle change toute seule au fil du vol.']),
+	s(['**DEP / ARR** : la liste des terrains, du plus proche au plus loin. Choisir avec PREV et NEXT, puis **EXEC**.', 'La liste des pistes. `SUGGESTED` est la meilleure selon le vent. **EXEC** : tout est réglé.', 'Suivre la ligne **WHAT TO DO NOW** : elle change toute seule au fil du vol.']),
 	g(2, [E('fms_terrains', '1. Terrains, avec leur nombre d’ILS.'), E('fms_pistes', '2. Pistes. HEADWIND : vent de face. CROSSWIND : vent de travers.'),
 		E('fms_ils_loin', '3. Encore trop loin : presser NAV, [[Alt gauche]] [[2]].'), E('fms_ils_recu', '4. Signal reçu : presser APPR, [[Alt gauche]] [[3]].')]),
 	t(['Ce que le FMS a réglé', 'Détail'], [['NAV 1 et la course', 'Fréquence et axe de l’ILS'], ['Point `FA`', 'À 9 NM de la piste, 2500 pieds au-dessus d’elle. Absent si tu es déjà en finale'], ['Point `RW`', 'Le seuil de piste']], [32, 68]),
@@ -378,7 +406,7 @@ page('Se poser à l’ILS : voler',
 
 page('Le TACAN',
 	p('Une balise militaire : elle donne une direction et une distance. Utile pour rejoindre une base ou attendre à un endroit précis.'),
-	s(['**DEP / ARR**, puis **NAV DATA** : la liste des stations.', 'Choisir avec PREV WPT et NEXT WPT. **EXEC** règle la station.', '**EXEC** encore : l’avion va droit dessus. Puis NAV, [[Alt gauche]] [[2]].']),
+	s(['**DEP / ARR**, puis **NAV DATA** : la liste des stations.', 'Choisir avec PREV et NEXT. **EXEC** règle la station.', '**EXEC** encore : l’avion va droit dessus. Puis NAV, [[Alt gauche]] [[2]].']),
 	g(2, [E('fms_stations', 'Les stations, de la plus proche à la plus loin.'), E('fms_tacan', 'Station reçue. FLY RIGHT 10 DEG : tourner de 10° à droite pour rejoindre l’axe choisi.')]),
 	t(['Ligne', 'Sens'], [['BEARING', 'Direction de la station'], ['DISTANCE', 'En milles nautiques'], ['COURSE TO / FROM', 'L’axe choisi, vers la station ou en s’en éloignant'], ['FLY LEFT / RIGHT', 'De quel côté tourner, et de combien']], [28, 72]),
 	l(['**Raccourci** : taper le canal, `53X`, puis EXEC.', 'La portée dépend de l’altitude : très loin en croisière, 200 NM au plus, presque rien au ras du sol.', 'Les TACAN des navires et des ravitailleurs ne sont pas disponibles.']),
@@ -388,47 +416,47 @@ page('Le TACAN',
 );
 
 page('Les modes des feux',
-	p('Chaque feu garde son interrupteur ON / OFF. Le petit rotatif à côté choisit sa façon d’éclairer. **A** est le réglage normal.') +
-	t(['Rotatif', 'A', 'B', 'C', 'D'], [
-		['`NAV MODE` (bloc 1)', 'Fixe', 'Fixe, en veilleuse', 'Clignotant', 'Clignotant, en veilleuse'],
-		['`BCN MODE` (bloc 2)', 'Un éclat', 'Deux éclats', 'Rapide', 'Lent'],
-		['`STB MODE` (bloc 2)', 'Deux éclats', 'Un éclat', 'Trois éclats', 'Quatre éclats'],
+	p('Chaque feu garde son interrupteur ON / OFF. Quatre façons d’éclairer se choisissent au clavier : le vrai avion n’a pas de bouton pour ça. **A** est le réglage normal. Les touches s’assignent dans les réglages de DCS, catégorie `Systems` : « Feux de navigation : mode A B C D », et les deux autres.') +
+	t(['Feu', 'A', 'B', 'C', 'D'], [
+		['`NAV`', 'Fixe', 'Fixe, en veilleuse', 'Clignotant', 'Clignotant, en veilleuse'],
+		['`BEACON`', 'Un éclat', 'Deux éclats', 'Rapide', 'Lent'],
+		['`STROBE`', 'Deux éclats', 'Un éclat', 'Trois éclats', 'Quatre éclats'],
 	], [24, 16, 20, 18, 22]) +
-	g('1fr 1fr', [i('blocs/plafond_avant_0.jpg', 'Rangée 1, bloc 1.'), i('blocs/plafond_avant_1.jpg', 'Rangée 1, bloc 2.')], 5),
-	n('`FORM` règle à part les bandes lumineuses de vol en formation, de éteint à plein éclat.'),
+	i('blocs/feux_ext.jpg', 'Les interrupteurs, n° 13.', 90),
+	n('Même catégorie, même façon de faire : « Feux de formation » (un cran de plus à chaque appui, puis éteints), « Essuie-glaces » (arrêt, lents, rapides) et « Largage carburant ».'),
 );
 
 page('La VTH et la caméra avant',
 	g('1fr 84mm', [p('La VTH est la vitre devant tes yeux. Elle s’allume une vingtaine de secondes après les centrales à inertie. Il y en a **une pour chaque pilote**, avec ses propres boutons.') +
-		t(['Commande, sur le côté de la VTH', 'Effet'], [['Luminosité, contraste des symboles', 'Les chiffres et les traits verts'], ['Luminosité, contraste de l’image', 'La caméra seulement'], ['Bouton image caméra', 'Allume ou coupe la caméra']], [52, 48]) +
+		t(['Commande', 'Effet'], [['`HUD`, `CONTRAST` : au bout du bandeau et au panneau latéral', 'Les chiffres et les traits verts'], ['`EVS`, `EVS CTRST`, à côté', 'La caméra seulement']], [52, 48]) +
 		p('Au clavier : [[Alt gauche]] [[,]] allume ou coupe la caméra **de ta place**.'), i('ecrans/vth_croisiere.jpg', 'En croisière : vitesse à gauche, altitude à droite, cap et modes en haut. Les petits repères posés sur les échelles sont la vitesse et l’altitude choisies.')], 5),
 	h('Ce que montre la caméra'),
-	l(['Le devant de l’avion, en vert, posé sur le paysage. Elle est fixe, dans l’axe du nez ; près du sol, l’image paraît un peu trop basse.', 'La piste dessinée apparaît toute seule près d’un terrain, même sans caméra.', '**Caméra infrarouge**, pour naviguer de nuit. Le chaud est clair.', 'La page `CAM` du pylône dit si elle est prête (`INFRARED CAMERA`).', 'Elle coûte des images par seconde : l’éteindre quand elle ne sert pas.']),
-	r('jeu/poste_vol.jpg', 88, 'La VTH en vol, au-dessus de la planche de bord.', '50% 20%'),
+	l(['Le devant de l’avion, en vert, posé sur le paysage. Elle est fixe, dans l’axe du nez ; près du sol, l’image paraît un peu trop basse.', 'La piste dessinée apparaît toute seule près d’un terrain, même sans caméra.', '**Caméra infrarouge**, pour naviguer de nuit. Le chaud est clair.', 'La page `CAMERA` du bloc M dit si elle est prête (`INFRARED CAMERA`).', 'Elle coûte des images par seconde : l’éteindre quand elle ne sert pas.']),
+	r('jeu/poste_plafond.jpg', 88, 'En jeu : à gauche la VTH du pilote, à droite celle du copilote, et le plafond. Un clic sur le bras la replie.', '50% 50%'),
 	n('Rien dans la VTH ? Vérifier les centrales à inertie, puis la molette de luminosité des symboles.'),
 );
 
 page('Les radios',
-	g('46mm 46mm 1fr', [E('radio_com', 'Page COM'), E('radio_nav', 'Page NAV'), p('Deux afficheurs, un par pilote, sur le bandeau. En vert la fréquence **active**, en bleu celle **en attente**.') + p('Autour : les touches `COM1`, `COM2`, `NAV1`, `NAV2`, `ATC1`, `ATC2`, la molette `VOL` et la molette `FREQ`.')], 5),
+	g('46mm 46mm 1fr', [E('radio_com', 'Page COM'), E('radio_nav', 'Page NAV'), p('Deux afficheurs, un par pilote, sur le bandeau. En vert la fréquence **active**, en bleu celle **en attente**.') + p('Touches sans nom, de haut en bas. À gauche : **COM 1, NAV 1, ATC 1**, page suivante. À droite : **COM 2, NAV 2, ATC 2**. Volume : `HDPH`, au pylône (bloc C).')], 5),
 	h('Changer de fréquence'),
-	s(['Presser `COM1` (ou COM2).', 'Tourner `FREQ` jusqu’à la bonne valeur en bleu. Tourner vite avance par mégahertz.', 'Appui court sur `FREQ` : la bleue devient active.', 'Presser `COM1` encore : on émet sur cette radio, `TX` s’affiche.']),
-	t(['Appui long sur FREQ', 'Effet'], [['Page COM', 'Passe d’un canal de la mission au suivant (`CH 3`)'], ['Page NAV', 'Rend la main au FMS : `AUTO`'], ['Page ATC', 'Envoie IDENT au contrôle']], [35, 65]),
+	s(['Presser la touche COM 1 (ou COM 2).', 'Tourner `TUNE/DATA` jusqu’à la bonne valeur en bleu. Tourner vite avance par mégahertz.', 'Appui court sur `TUNE/DATA` : la bleue devient active.', 'Presser COM 1 encore : on émet sur cette radio, `TX` s’affiche.']),
+	t(['Appui long sur TUNE/DATA', 'Effet'], [['Page COM', 'Passe d’un canal de la mission au suivant (`CH 3`)'], ['Page NAV', 'Rend la main au FMS : `AUTO`'], ['Page ATC', 'Envoie IDENT au contrôle ; la touche `IDENT` aussi']], [35, 65]),
 	h('Parler'),
-	t(['Action', 'Commande'], [['Menu radio de DCS (tour, ravitailleur…)', '[[*]]'], ['Alternat : tenu, on parle ; coup bref, menu radio', '[[Ctrl droite]] [[*]], ou bouton du volant'], ['Volume', 'Molette VOL : COM 1 à gauche, COM 2 à droite']], [55, 45]),
+	t(['Action', 'Commande'], [['Menu radio de DCS (tour, ravitailleur…)', '[[*]]'], ['Alternat : tenu, on parle ; coup bref, menu radio', '[[Ctrl droite]] [[*]], ou bouton du volant']], [55, 45]),
 	h('Le casque'),
 	p('**Clique sur ton casque**, posé à côté du siège, pour le mettre. Pour le reposer, clique sur son crochet. Sans casque : ni radio, ni parole. Avec : les bruits de l’avion baissent. Moteurs déjà en marche, le pilote l’a sur la tête.'),
 	p('**La planchette** : un clic la fait passer du tableau de bord au volant, puis sur le côté ; clic droit pour revenir. Elle montre le bloc-notes de DCS, avec ses touches habituelles pour tourner les pages.'),
-	p('**Passer les commandes** : un seul pilote tient l’avion à la fois. Celui qui veut piloter clique au centre du volant ; l’autre accepte en cliquant au centre du sien. Sans réponse du copilote, le commandant reprend au bout de 12 secondes. Une touche peut aussi être choisie dans les réglages (« Demander ou donner les commandes »).'),
+	p('**Passer les commandes** : un seul pilote tient l’avion à la fois. Celui qui veut piloter clique au centre du volant ; l’autre accepte en cliquant au centre du sien. Sans réponse du copilote, le commandant reprend au bout de 12 secondes. Touche à choisir : « Demander ou donner les commandes ».'),
 	h('SRS, la radio entre joueurs'),
-	p('Le mod donne à SRS ses radios COM 1 et COM 2, l’interphone et son transpondeur, si SRS 2.5 (ou plus récent) est installé chez toi.')+p('**Interphone** : interrupteur `INTERCOM` du panneau latéral, à côté de `SPKR`. `ALL` : tout l’avion. `COCKPIT` : les deux pilotes seulement. Parler : [[Ctrl droite]] [[Maj droite]] [[*]]. Casque posé, rien ne passe.'),
+	p('Le mod donne à SRS ses radios COM 1 et COM 2, l’interphone et son transpondeur, si SRS 2.5 (ou plus récent) est installé chez toi.')+p('**Interphone** : interrupteur `INTERCOM` du panneau latéral. `ALL` : tout l’avion. `COCKPIT` : les deux pilotes seulement. Parler : [[Ctrl droite]] [[Maj droite]] [[*]]. Casque posé, rien ne passe.'),
 	w('VHF 3, HF et SATCOM sont des indicateurs : les boutons s’allument, mais aucune de ces radios n’existe dans DCS.'),
 );
 
 page('Transpondeur et IFF',
 	p('Le transpondeur répond aux radars qui nous interrogent : « qui es-tu, à quelle altitude ? » Le **mode 4** est la réponse secrète entre amis. L’IFF des opérateurs pose la même question aux autres.'),
-	g('98mm 1fr', [E('bas_27_iff', 'Page XPDR / IFF : à gauche ce que nous répondons, à droite notre interrogateur.'), E('radio_atc2', 'L’afficheur radio, touche ATC2.')], 5),
+	g('98mm 1fr', [E('bas_27_iff', 'Page XPDR / IFF : à gauche ce que nous répondons, à droite notre interrogateur.'), E('radio_atc2', 'L’afficheur radio, touche ATC 2.')], 5),
 	h('Régler un code'),
-	s(['`ATC2` ouvre la page, puis passe à la ligne suivante.', 'La molette `FREQ` prépare la valeur en bleu.', 'Appui court : la valeur est envoyée. Même code une deuxième fois : le mode s’allume ou s’éteint.', 'Appui long : IDENT.']),
+	s(['La touche ATC 2 ouvre la page, puis passe à la ligne suivante.', 'La molette `TUNE/DATA` prépare la valeur en bleu.', 'Appui court : la valeur est envoyée. Même code une deuxième fois : le mode s’allume ou s’éteint.', 'Appui long : IDENT.']),
 	t(['Ligne', 'Sens'], [
 		['MODE 1, 2', 'Codes militaires de mission'], ['MODE 3/A', 'Code du contrôle aérien, 4 chiffres'], ['MODE C', 'Notre altitude. Il faut le bouton TCAS sur ALT, TA ou TA/RA'], ['EMERGENCY', 'Détresse, code 7700'],
 	], [24, 76]),
@@ -444,16 +472,16 @@ chapitre('Alertes et pannes', 'vues/v04_nuit_pluie.jpg', 'Une alarme sonne : quo
 page('Une alarme sonne',
 	g('1fr 84mm', [s(['**Garder l’avion en vol** : ailes à plat, vitesse, altitude.', 'Lire la liste en haut à droite de l’écran moteurs.', 'Presser `WARNING` ou `CAUTION` devant toi pour faire taire le carillon.', 'Traiter d’abord le **rouge**, puis l’orange.', 'Ouvrir la page du système touché.']) +
 		t(['Couleur', 'Sens'], [['Rouge', 'Agir maintenant'], ['Orange', 'Agir bientôt'], ['Bleu ou blanc', 'Information']], [35, 65]), E('eicas_panne', 'Quatre lignes : trois à traiter, une information.')], 5),
-	p('Plus de 14 lignes : `CAS RECALL` montre la suite. `CAS CLEAR` acquitte tout. Une ligne disparaît quand la cause a disparu.'),
+	p('Plus de 14 lignes : la touche `CAS` du clavier montre la suite. `CLR CAS` (bloc M) acquitte tout. Une ligne disparaît quand la cause a disparu.'),
 	h('Les alertes rouges'),
 	t(['Alerte', 'Que faire'], [
-		['L ENGINE FIRE, R ENGINE FIRE', 'Voir la page suivante : gaz réduits, FIRE, DISCH'],
-		['APU FIRE', '`FIRE APU`, puis `DISCH` (rangée 6, bloc 2)'],
-		['DUAL ENGINE FAIL', 'Garder plus de 200 nœuds, `IGNITION` sur ON, L ENG et R ENG sur OFF puis ON. Sinon l’APU, puis START. L’éolienne RAT sort seule'],
-		['CABIN ALTITUDE, DON OXY MASKS', '`MASKS` et `CREW` sur ON (rangée 4, bloc 1), descendre sous 10 000 pieds'],
-		['HYD 1-2-3 LO PRESS', 'Plus de pression : `RAT` puis `EMER HYD` au bas du pylône, plus de 125 nœuds'],
+		['L ENGINE FIRE, R ENGINE FIRE', 'Voir la page suivante : gaz réduits, tirette'],
+		['APU FIRE', 'Tirette `PULL` du milieu (n° 16) : elle vide aussi une bouteille'],
+		['DUAL ENGINE FAIL', 'Garder plus de 200 nœuds, `IGNITION` (n° 5) sur ON, L et R d’ENGINE RUN sur OFF puis ON. Sinon l’APU, puis encore OFF et ON. L’éolienne RAT sort seule'],
+		['CABIN ALTITUDE, DON OXY MASKS', '`MIC` sur `MASK` à côté de toi (masque sur le visage), `PAX OXYGEN` (n° 8, sous capot) pour la cabine, descendre sous 10 000 pieds'],
+		['HYD 1-2-3 LO PRESS', 'Plus de pression : `RAT` (trappe L) puis `EMER HYD` (bloc O), plus de 125 nœuds'],
 		['L ENG OIL PRESS, R ENG OIL PRESS', 'Réduire ce moteur, le couper si la pression ne revient pas'],
-		['BATTERY ONLY', 'Remettre un générateur ou l’APU, vite. Sinon `EMER GEN` ou `RAT`'],
+		['BATTERY ONLY', 'Remettre un générateur ou l’APU, vite. Sinon `RAT GEN` (n° 1) ou `RAT`'],
 		['GEAR DISAGREE', 'Le train n’est pas où il devrait. Rentrer et ressortir, sinon sortie de secours (page suivante)'],
 		['CONFIG FLAPS', 'Au décollage : volets 6 ou 16'],
 		['CONFIG STAB TRIM', 'Au décollage : stabilisateur dans la zone verte'],
@@ -465,10 +493,10 @@ page('Une alarme sonne',
 page('Un missile arrive : les contre-mesures',
 	g('1fr 84mm', [p('Sous chaque flanc, derrière les ailes : quatre blocs de 30 cases. En tout 120 leurres (rouges, contre les missiles infrarouges) et 120 paillettes (contre les missiles radar).') +
 		h('Avant la zone dangereuse') +
-		s(['`SELF PROT` sur ON, au plafond. Sans lui, rien ne part.', '`MODE` au pylône, ou [[Alt gauche]] [[A]].', '`PROGRAM`, ou [[Ctrl gauche]] [[A]].', '`JAMMER`, ou [[E]] : brouilleur.']) +
+		s(['`SELF PROT` sur ON, au pylône (bloc N). Sans lui, rien ne part.', '`MODE` au pylône, ou [[Alt gauche]] [[A]].', '`PROGRAM`, ou [[Ctrl gauche]] [[A]].', '`JAMMER`, ou [[E]] : brouilleur.']) +
 		h('Quand la voix dit « MISSILE »') +
 		s(['Presser `PGM`, ou [[A]] : le programme choisi part.', 'Virer pour mettre le missile sur le côté, descendre.']),
-		i('blocs/contre_mesures.jpg', 'Le panneau, au pylône côté copilote.', 84) + E('pfd_missile', 'Le bandeau rouge : sorte, direction en heures, distance.')], 5),
+		i('blocs/contre_mesures.jpg', 'Le panneau, à l’arrière du pylône (bloc N).', 84) + E('pfd_missile', 'Le bandeau rouge : sorte, direction en heures, distance.')], 5),
 	t(['Mode', 'Ce qu’il fait'], [['**OFF**', 'Rien ne part'], ['**MAN** (au départ)', 'Alerte seulement. C’est toi qui largues'], ['**SEMI**', '`CONFIRM ?` s’affiche à l’alerte : [[A]] pour accepter'], ['**AUTO**', 'Largue seul tant que la menace dure : toutes les 5 secondes, cinq programmes au plus. Un nouveau missile relance le compte']], [26, 74]),
 	t(['Programme', 'Contenu'], [['FLARES', '8 leurres en 2 secondes'], ['CHAFF', '8 paillettes en 2 secondes'], ['**MIXED** (au départ)', '8 de chaque'], ['HEAVY', '24 de chaque en 2 secondes : cinq fois, et c’est vide']], [26, 74]),
 	p('Une seule cartouche : `FLARE` ou [[Suppr]], un leurre ; `CHAFF` ou [[Inser]], une paillette. `PGM` clignote quand le mode SEMI attend ta réponse.'),
@@ -484,40 +512,40 @@ page('Qui me vise, et que lancer ?',
 );
 
 page('Les urgences, geste par geste',
-	g(2, [h('Feu moteur') + s(['Manette de ce moteur au ralenti.', '`FIRE L ENG` ou `FIRE R ENG` : coupe son carburant.', '`DISCH` : vide une bouteille. Il y en a deux.', 'Encore du feu : `DISCH` une deuxième fois.', 'Se poser au plus près.']) + i('blocs/plafond_arriere_6.jpg', '', 74),
-		h('Le train ne sort pas') + s(['Vérifier la vitesse (moins de 250 nœuds) et la page HYD.', 'Presser `EMER`, au-dessus du levier de train.', 'Attendre une quinzaine de secondes : les roues tombent par leur poids.', 'Trois indications vertes, sinon atterrissage très doux.']) + i('blocs/colonne_train.jpg', '', 41)], 6),
-	g(2, [h('Plus de courant') + s(['Page ELEC AC : quels générateurs manquent ?', 'Remettre `GEN 1` à `GEN 4` sur ON.', 'Lancer l’APU, puis `APU GEN`.', 'Rien ne revient : `EMER GEN` si un moteur tourne encore, ou `RAT` en gardant plus de 125 nœuds.']),
-		h('Fuite de carburant') + s(['Page FUEL : quel réservoir se vide ?', '`XFER` (rangée 3, bloc 3) vers le côté qui manque, seulement si la fuite est petite.', '`XFER` sur OFF une fois l’équilibre revenu.', '`FUEL LO QTY` : moins de 1500 kg, se poser.'])], 6),
+	g(2, [h('Feu moteur') + s(['Manette de ce moteur au ralenti.', 'Tirer sa poignée rayée jaune et noir (n° 16) : coupe son carburant et, une seconde après, vide une bouteille d’extincteur. À gauche le moteur gauche, à droite le droit.', 'Encore du feu : repousser la poignée, puis la tirer à nouveau. Il y a deux bouteilles.', 'Se poser au plus près.']) + i('blocs/tirettes_feu.jpg', '', 74),
+		h('Le train ne sort pas') + s(['Vérifier la vitesse (moins de 250 nœuds) et la page HYD.', 'Tirer `LG MAN REL`, poignée rouge de la trappe du pylône (bloc L).', 'Attendre une quinzaine de secondes : les roues tombent par leur poids.', 'Trois indications vertes, sinon atterrissage très doux.']) + i('blocs/trappe_secours.jpg', '', 74)], 6),
+	g(2, [h('Plus de courant') + s(['Page ELEC AC : quels générateurs manquent ?', 'Remettre `GEN 1` à `GEN 4` sur ON.', 'Lancer l’APU, puis `APU GEN`.', 'Rien ne revient : `RAT GEN` (n° 1) si un moteur tourne encore, ou `RAT` en gardant plus de 125 nœuds.']),
+		h('Fuite de carburant') + s(['Page FUEL : quel réservoir se vide ?', '`WING XFER` (n° 6) vers le côté qui manque, seulement si la fuite est petite.', '`WING XFER` sur OFF une fois l’équilibre revenu.', '`FUEL LO QTY` : moins de 1500 kg, se poser.'])], 6),
 	h('Avion trop lourd pour se poser'),
-	p('Capot `FUEL JETTISON` (rangée 7, bloc 2), puis le bouton. Le carburant part en vol seulement, et le largage s’arrête à 1500 kg par aile. `FUEL JETTISON ON` reste affiché : ne pas l’oublier.'),
+	p('Touche « Largage carburant : ouvrir / fermer », à assigner dans les réglages de DCS (`Systems`). Le carburant part en vol seulement, et le largage s’arrête à 1500 kg par aile. `FUEL JETTISON ON` reste affiché : ne pas l’oublier.'),
 	h('Stabilisateur qui s’emballe'),
-	p('Couper `L STAB CUTOUT` et `R STAB CUTOUT` au bas du pylône (deux capots rouges), puis piloter avec les gaz et la profondeur. En remettre un à la fois.'),
+	p('Couper `STAB CH1` et `CH2` au pylône (bloc J, sous leurs capots transparents), puis piloter avec les gaz et la profondeur. En remettre un à la fois.'),
 );
 
 page('Les alertes orange et les avis',
 	t(['Alerte orange', 'Que faire'], [
-		['L ENG FAIL, R ENG FAIL', 'Vol sur un moteur. Relancer si rien n’a brûlé : plus de 200 nœuds, `IGNITION` sur ON, L ENG ou R ENG sur OFF puis ON'],
+		['L ENG FAIL, R ENG FAIL', 'Vol sur un moteur. Relancer si rien n’a brûlé : plus de 200 nœuds, `IGNITION` sur ON, son interrupteur ENGINE RUN sur OFF puis ON'],
 		['ENG VIB, COWL ICE', 'Réduire ce moteur ; givre : `L COWL`, `R COWL` sur ON'],
 		['HYD 1, 2, 3 LO PRESS, HYD LO QTY', 'Pompe du circuit sur ON ; prévoir train de secours si c’est le circuit 3'],
 		['GEN 1 à 4 OFF, GEN OVERLOAD', 'Remettre le bouton ; sinon APU et `APU GEN`'],
-		['BATT LO CHARGE, BATT MASTER OFF', 'Batteries sur ON, un générateur en marche'],
-		['FUEL LO PRESS, FUEL PUMP OFF', 'L PUMP, R PUMP sur ON'],
-		['FUEL IMBALANCE', 'Plus de 450 kg d’écart : `XFER`'],
-		['PACK OFF, CABIN DIFF PRESS', 'L PACK, R PACK sur AUTO ; `PRESS` sur AUTO 1 ou 2'],
+		['BATT LO CHARGE, BATT MASTER OFF', '`BATT MASTER` sur ON, un générateur en marche'],
+		['FUEL LO PRESS, FUEL PUMP OFF', 'Les deux `PRI PUMPS` (n° 6) sur ON'],
+		['FUEL IMBALANCE', 'Plus de 450 kg d’écart : `WING XFER`'],
+		['PACK OFF, CABIN DIFF PRESS', 'L PACK, R PACK sur AUTO ; `AUTO/MAN` (n° 15) éteint'],
 		['FLAP OVERSPEED, GEAR OVERSPEED', 'Ralentir ou rentrer'],
 		['HI SPD USE SPOILERS', 'Trop vite, gaz déjà réduits par l’automanette : sortir les spoilers, [[B]]'],
 		['FLAPS FAIL', 'Volets bloqués : approche plus rapide, piste longue'],
 		['BRAKES OVHT', 'Freins au-dessus de 420 °C : laisser refroidir avant de repartir'],
-		['WING ICE, WSHLD ICE, PITOT HEAT OFF', '`WING`, `WSHLD`, `PROBES` sur ON (rangée 2, bloc 1)'],
-		['IRS 1 à 3 FAIL, ADC 1 à 3 FAIL', '`IRS` ou `ADC` du bloc REVERSION : les écrans prennent une autre source'],
+		['WING ICE, WSHLD ICE, PITOT HEAT OFF', '`WING` (n° 9) et `WINDSHIELD HEAT` (n° 14) sur ON ; sondes : `ENGINE RUN` sur ON'],
+		['IRS 1 à 3 FAIL, ADC 1 à 3 FAIL', '`IRS` ou `ADC` au pylône (bloc D) : les écrans prennent une autre source'],
 		['YAW DAMPER OFF, AP DISCONNECT', 'Remettre `YD` ; reprendre l’avion en main'],
 		['MISSION OVHT', '`COOLING` sur ON, attendre que les baies refroidissent'],
 		['CREW OXY LO PRESS, PAX MASKS DOWN', 'Descendre sous 10 000 pieds'],
-		['BLEED LEAK', 'Air chaud qui fuit : L ENG ou R ENG du bloc BLEED AIR sur OFF'],
+		['BLEED LEAK', 'Air chaud qui fuit : `L ENG BLEED` ou `R ENG BLEED` (n° 10) sur OFF'],
 		['DOOR OPEN, SPOILERS EXTENDED, RAT DEPLOYED', 'Porte ouverte, aérofreins sortis près du sol, éolienne sortie'],
 	], [42, 58]),
 	h('Avis bleus courants'),
-	t(null, [['MISSION PWR SHED', 'Pas assez de courant : il faut deux générateurs moteur, et `LOAD SHED` relâché'], ['MISSION COOL OFF', '`COOLING` est coupé'], ['NOSE STEER OFF', '`NOSE STEER` sur ARM pour tourner au sol'], ['HYD PUMPS NOT AUTO', 'Une pompe est restée sur OFF'], ['EMER BUS ON BATT', 'Le secours vit sur les batteries : le temps est compté']], [42, 58]),
+	t(null, [['MISSION PWR SHED', 'Pas assez de courant : il faut deux générateurs moteur, et `CABIN POWER` (n° 8) sans `OFF` allumé'], ['MISSION COOL OFF', '`COOLING` est coupé'], ['NOSE STEER OFF', '`NOSE STEER` sur ARM pour tourner au sol'], ['HYD PUMPS NOT AUTO', 'Une pompe est restée sur OFF'], ['EMER BUS ON BATT', 'Le secours vit sur les batteries : le temps est compté']], [42, 58]),
 );
 
 page('S’entraîner aux pannes, dégâts',
@@ -526,7 +554,7 @@ page('S’entraîner aux pannes, dégâts',
 	t(['Famille', 'Pannes'], [
 		['Moteurs', 'Moteur gauche, moteur droit, feu gauche, feu droit, APU'], ['Courant', 'Générateurs 1, 2, 3, 4'], ['Hydraulique', 'Fuites 1, 2, 3'], ['Carburant', 'Fuite'], ['Commandes', 'Volets bloqués, train principal gauche bloqué'], ['Instruments', 'Centrales à inertie 1, 2, 3 ; données air 1, 2'],
 	], [24, 76]),
-	g(3, [E('panne_ac', 'ELEC AC avec des générateurs perdus.'), E('panne_hyd', 'HYD avec un circuit en fuite.'), E('panne_eng', 'ENG avec un moteur arrêté.')]),
+	g(3, [E('panne_ac', 'AC ELEC avec des générateurs perdus.'), E('panne_hyd', 'HYD avec un circuit en fuite.'), E('panne_eng', 'ENGINE avec un moteur arrêté.')]),
 	h('Si l’avion est touché'),
 	t(['Pièce perdue', 'Ce qui se passe'], [
 		['Bout d’aile', 'Il bascule de ce côté : manche à l’opposé, garder de la vitesse. On peut rentrer'],
@@ -542,19 +570,19 @@ page('S’entraîner aux pannes, dégâts',
 page('Si quelque chose ne marche pas',
 	t(['Ce que je vois', 'Ce qu’il faut faire'], [
 		['Un clic fait tourner la vue', '[[Alt gauche]] [[C]]'],
-		['Rien ne s’allume', 'FWD BATT et AFT BATT, ou le démarrage automatique'],
+		['Rien ne s’allume', '`BATT MASTER` sur ON (n° 1), ou le démarrage automatique'],
 		['Les touches du clavier ne pilotent pas', 'Tu es assis à l’arrière : [[1]]'],
-		['L’APU ne démarre pas', 'Batteries sur ON ; bouton `FIRE APU` relâché ; attendre 30 s après le clic'],
+		['L’APU ne démarre pas', '`BATT MASTER` sur ON ; tirette coupe-feu du milieu rentrée ; attendre 30 s après le clic'],
 		['Le démarrage automatique s’arrête', 'Le relancer : [[Windows gauche]] [[Début]]. Il reprend ce qui manque'],
-		['START n’a aucun effet', '`APU ON` affiché ? X-BLEED sur AUTO ? Bouton FIRE relâché ?'],
-		['Le moteur tourne sans s’allumer', 'L ENG ou R ENG sur ON à 20 % de N2 ; pompes carburant sur AUTO ; `CRANK` éteint'],
+		['START n’a aucun effet', '`APU ON` affiché ? XBLEED sur AUTO ? Tirette coupe-feu rentrée ?'],
+		['Le moteur tourne sans s’allumer', 'L ou R d’ENGINE RUN sur ON à 20 % de N2 ; pompes carburant sur AUTO ; `CRANK` éteint'],
 		['HDG ou ATT en rouge', 'Centrales en cours d’alignement : 2 minutes, avion immobile'],
 		['L’avion ne tourne pas au sol', 'NOSE STEER sur ARM, vitesse sous 10 nœuds'],
 		['L’avion n’avance pas', 'Frein de parc : [[Maj gauche]] [[Z]]'],
 		['Le pilote auto ne suit pas la route', 'Il faut AP **et** NAV : [[Q]], puis [[Alt gauche]] [[2]]'],
-		['L’avion ne monte pas', 'Régler ALTITUDE, puis [[Alt gauche]] [[6]]'],
+		['L’avion ne monte pas', 'Régler ALT, puis [[Alt gauche]] [[6]]'],
 		['La VTH est vide', 'Luminosité des symboles, centrales à inertie'],
-		['Les postes arrière sont noirs', 'MSN PWR et COOLING sur ON, deux générateurs moteur, LOAD SHED relâché, interrupteur du poste'],
+		['Les postes arrière sont noirs', 'MSN PWR et COOLING sur ON, deux générateurs moteur, `CABIN POWER` sans `OFF`, interrupteur du poste'],
 		['Pas de véhicules ni de navires sur le radar', 'Le fichier GlobalEyePasserelle.lua manque, ou le serveur interdit d’exporter les objets'],
 		['L’avion n’est pas dans la liste de DCS', 'Rouvrir l’installeur : il répare les fichiers manquants'],
 	], [42, 58]),

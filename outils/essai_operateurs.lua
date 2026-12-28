@@ -83,6 +83,61 @@ clic("OP2_PAGE_AIR", 1) clic("OP2_PAGE_MER", 1) voir("surf : revenir à la page 
 clic("OP2_PAGE_MER", 0) voir("surf : de nouveau tout", v("EOP2_NB"), 2) voir("surf : rien de caché", v("EOP2_CACHES"), 0)
 place = 2 TOU.SetCommand(cmd.T_EO_SURF, 1) TOU.SetCommand(cmd.T_EO_SURF, 0) passer(0.5) voir("surf : refusé ailleurs", v("OPS1_MSG"), "SURFACE PAGE ONLY") voir("surf : inchangé", v("OPS1_SURF"), 1) place = 2
 
+-- écran et clavier cliquables : zones de 1360/30 x 892,5/34 pixels, codes envoyés comme le fait Systems/touches.lua
+function sur_ecran(i, x, y, droit) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], -(0.5 + ((droit and 1100 or 0) + math.floor(y / 26.25) * 30 + math.floor(x / 45.3333) + 1) * 0.0002)) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], 0) passer(0.3) end
+local TOUCHES = OPE.CLIC.TOUCHES
+function frapper(i, ...) for _, t in ipairs({...}) do for n, u in ipairs(TOUCHES) do if u == t then OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], -(0.5 + (2200 + n) * 0.0002)) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], 0) break end end end passer(0.3) end
+function taper_mot(i, s) for c in s:gmatch(".") do frapper(i, c) end end
+do
+	local g0 = {} for k, p in pairs(P) do g0[k] = p.v end
+	do -- bullseye et zones de l'éditeur, comme si GlobalEyeZones.lua les envoyait
+		local D, x, z = OPE.DESSINS, 0, 0
+		if OPE.get_base_data then local d = OPE.get_base_data() if d and d.getSelfCoordinates then local a, _, b = d.getSelfCoordinates() x, z = a, b end end
+		local b0, x0, z0 = v("EOP_BULL_ON"), v("EOP_BULL_X"), v("EOP_BULL_Z")
+		D.lire(string.format("GEZ1|7|1|1|P,2,1,%d,%d,%d,%d,%d,%d;T,1,%d,%d,ZONE", x + 20000, z, x, z + 20000, x - 20000, z, x + 5000, z + 5000)) passer(1)
+		voir("zone : dessinée au poste 1", v("EOP1_D2_1") == 1 and v("EOP1_D2_3") == 1, true) voir("zone : son nom", v("EOP1_DT1T"), "ZONE")
+		sur_ecran(1, 70, 662) voir("zones : cachées d'un clic", v("OPS1_DZ") == 1 and v("EOP1_D2_1") == 0, true) voir("zones : l'autre poste les garde", v("OPS2_DZ"), 0)
+		frapper(1, "`") passer(0.5) voir("zones : remises au clavier", v("OPS1_DZ") == 0 and v("EOP1_D2_1") == 1, true)
+		D.lire("GEZ1|8|1|1|") passer(1) voir("zones : mission sans dessin", v("EOP1_D2_1"), 0)
+		P.EOP_BULL_ON.v, P.EOP_BULL_X.v, P.EOP_BULL_Z.v = b0, x0, z0
+	end
+	sur_ecran(1, 410, 350) voir("clic : inconnue devant choisie", v("OPS1_SEL"), 101) voir("clic : pas encore de BRAA", v("EOP1_BR"), 0)
+	sur_ecran(1, 575, 432) voir("clic : seconde piste", v("OPS1_SEL"), 102) voir("clic : la première devient la référence", v("OPS1_REF"), 101) voir("BRAA affiché", v("EOP1_BR"), 1)
+	voir("BRAA : titre", v("EOP1_BRT"), "TRK 101 TO TRK 102") voir("BRAA : relèvement et distance", v("EOP1_BRV"), "212/89") voir("BRAA : aspect", tostring(v("EOP1_BRA")):find("HOT") ~= nil or tostring(v("EOP1_BRA")):find("FLANK") ~= nil, true)
+	voir("BRAA : trait de l'une", math.abs(v("EOP1_BTX1")) < 1 and math.abs(v("EOP1_BTY1") - 82.5) < 1, true) voir("BRAA : à l'autre", math.abs(v("EOP1_BTX2") - 165) < 1 and math.abs(v("EOP1_BTY2")) < 1, true)
+	voir("BRAA : sans bullseye reçu", v("EOP1_BRB") + v("EOP1_BUM"), 0) voir("BRAA : liste raccourcie", v("EOP1_L7"), 0)
+	-- interception : 101 à 450 kt vers 102 qui monte au nord à 420 kt ; la rencontre est au même instant pour les deux
+	do
+		local t, vit, e, n = OPE.CLIC.interception({X = 40 * 1852, Y = 0, VIT = 450, RTE = 270}, {X = 0, Y = -80 * 1852, VIT = 420, RTE = 0})
+		voir("interception : distance parcourue juste", math.abs(math.sqrt(e * e + n * n) - vit * 0.514444 * t) < 5, true) voir("interception : la cible y est", math.abs(-80 * 1852 + 420 * 0.514444 * t - n) < 5 and math.abs(e + 40 * 1852) < 1, true)
+		t = OPE.CLIC.interception({X = 0, Y = 0, VIT = 300, RTE = 0}, {X = 0, Y = 50 * 1852, VIT = 500, RTE = 0}) voir("interception : cible qui s'éloigne plus vite, impossible", t, nil)
+		t, vit = OPE.CLIC.interception({X = 0, Y = 0, VIT = 0, RTE = 0}, {X = 0, Y = 60 * 1852, VIT = 450, RTE = 180}) voir("interception : face à face, 60 NM à 900 kt en 4 min", math.abs(t - 240) < 1 and vit == 450, true)
+	end
+	voir("interception : affichée", v("EOP1_ITE"), 1) voir("interception : trait et point", v("EOP1_IT") + v("EOP1_IP"), 2)
+	poser("EOP_BULL_X", 10 * 1852) poser("EOP_BULL_Z", 40 * 1852) poser("EOP_BULL_ON", 1) passer(0.3)
+	voir("bullseye : repère devant à gauche", v("EOP1_BU") == 1 and math.abs(v("EOP1_BUX") + 10 * 330 / 160) < 0.5 and math.abs(v("EOP1_BUY") + 82.5) < 0.5, true) voir("bullseye : notre place", v("EOP1_BUMT"), "BULL 261/41") voir("bullseye : la piste", v("EOP1_BUST"), "BULL 209/98") voir("bullseye : la référence", v("EOP1_BRB1"), "BULL 185/10")
+	sur_ecran(1, 286, 184, true) voir("clic droit : référence fixée", v("OPS1_REF"), 103) sur_ecran(1, 410, 350) voir("clic droit : elle reste quand on change de piste", v("OPS1_REF") * 1000 + v("OPS1_SEL"), 103101)
+	sur_ecran(1, 200, 600, true) voir("clic droit dans le vide : effacé", v("EOP1_BR"), 0)
+	sur_ecran(1, 300, 600) voir("clic dans le vide : curseur", v("OPS1_CUR"), 1) voir("curseur au bon endroit", math.abs(v("OPS1_CX") + 110) < 23 and math.abs(v("OPS1_CY") - 168) < 14, true) frapper(1, "ESC") voir("ESC : curseur rangé", v("OPS1_CUR"), 0)
+	sur_ecran(1, 1000, 387) voir("clic dans la liste : première ligne", v("OPS1_SEL"), v("EOP1_L1N"))
+	-- onglets, luminosité, radios
+	sur_ecran(1, 7.5 * 45.33, 20) voir("onglet SURF", v("PAGE_OP1"), 2) sur_ecran(1, 5.5 * 45.33, 20) voir("onglet AIR", v("PAGE_OP1"), 1)
+	do local a = v("CDE_OP1_LUM_ECRAN") sur_ecran(1, 2.5 * 45.33, 20) voir("luminosité moins", v("CDE_OP1_LUM_ECRAN"), a - 0.1) sur_ecran(1, 4.5 * 45.33, 20) voir("luminosité plus", v("CDE_OP1_LUM_ECRAN"), a) end
+	sur_ecran(1, 24.5 * 45.33, 340) voir("onglet COM", v("OPS1_MENU"), 1) sur_ecran(1, 1000, 326 + 24 + 120) voir("radio choisie : UHF 1", v("OPS1_RADIO"), 4)
+	taper_mot(1, "251000") frapper(1, "ENTER") voir("clavier : fréquence", v("ORD_FREQ2"), 251000) voir("clavier : fréquence dite", v("OPS1_MSG"), "UHF 1 SET 251.000")
+	taper_mot(1, "127.500") frapper(1, "ENTER") voir("clavier : avec un point", v("ORD_FREQ2"), 127500) taper_mot(1, "140.000") frapper(1, "ENTER") voir("clavier : hors bande refusée", v("ORD_FREQ2"), 127500) frapper(1, "ESC")
+	sur_ecran(1, 1300, 326 + 24 + 30) voir("émettre sur VHF 1", v("OPS1_EMIS"), 1) voir("émettre : dit", v("OPS1_MSG"), "TRANSMIT ON VHF 1")
+	sur_ecran(1, 26.5 * 45.33, 340) voir("onglet ACT", v("OPS1_MENU"), 4) sur_ecran(1, 22.5 * 45.33, 340) voir("onglet LIST", v("OPS1_MENU"), 3)
+	-- nom donné à une piste, partagé entre les postes
+	sur_ecran(1, 410, 350) taper_mot(1, "VIPER 1") voir("clavier : saisie montrée", v("OPS1_MSG"), "ENTRY VIPER.1_") frapper(1, "BKSP", "2", "ENTER") voir("clavier : piste nommée", v("EOP1_DNOM"), "VIPER 2")
+	OPE.SetCommand(cmd.OP2_PAGE_AIR, 1) passer(0.5) sur_ecran(2, 410, 350) voir("nom vu au poste 2", v("EOP2_DNOM"), "VIPER 2") frapper(1, "DEL") voir("DEL : nom retiré", v("EOP1_DNOM"), "UNK")
+	frapper(1, "F2") voir("F2 : page SURF", v("PAGE_OP1"), 2) frapper(1, "F1") voir("F1 : page AIR", v("PAGE_OP1"), 1) frapper(1, "PGUP") voir("PG UP : portée", v("OPS1_PORTEE") ~= 160, true) frapper(1, "HOME") voir("HOME : portée d'origine", v("OPS1_PORTEE"), 160)
+	frapper(1, "F12") voir("F12 : référence", v("OPS1_REF"), 101) frapper(1, "END") voir("END : effacé", v("OPS1_REF"), 0)
+	-- poste sans courant : rien ne répond
+	poser("OP1_ALIM", 0) local avant = v("OPS1_SEL")
+	poser("OP1_ALIM", g0.OP1_ALIM or 1) OPE.SetCommand(cmd.OP2_PAGE_MER, 1) passer(0.5)
+	poser("EOP_BULL_ON", 0) poser("OPS1_SEL", 0) poser("OPS2_SEL", 0) poser("OPS1_REF", 0) poser("OPS2_REF", 0) poser("OPS1_RADIO", g0.OPS1_RADIO) poser("OPS1_EMIS", g0.OPS1_EMIS) poser("ORD_FREQ2", 0) poser("OPS1_CX", 0) poser("OPS1_CY", 0) passer(9)
+end
 cran(1, 1) voir("première piste choisie", v("OPS1_SEL"), 101) voir("relèvement magnétique", v("EOP1_DBRG"), 95) voir("distance", v("EOP1_DDIST"), 40) voir("source", v("EOP1_DSRC"), "MAIN") voir("repère", v("EOP1_SELV"), 1)
 cran(1, 2) voir("troisième piste", v("OPS1_SEL"), 103) voir("ligne en évidence", v("EOP1_RANG"), 3) cran(1, 2) voir("retour au début", v("OPS1_SEL"), 101) cran(1, -1) voir("en arrière", v("OPS1_SEL"), 106)
 poser("CDE_RADAR_MISSION", 1) cran(1, 1) clic("OP1_RAD_CANAL_APPUI") voir("IFF", v("ORD_IFF"), 1) voir("IFF : piste", v("ORD_IFF_PISTE"), 101) voir("message", v("OPS1_MSG"), "IFF SENT TO TRK 101") passer(7) voir("message effacé", v("OPS1_MSG"), "---")
@@ -189,6 +244,9 @@ if arg[1] then
 	for k, x in pairs({CM_ETAT = 4, CM_MODE = 2, CM_PROG_NOM = "MIXED", CM_LEURRES = 112, CM_PAILLETTES = 28, CM_BROUILLEUR = 1, MAW_ETAT = 2, CM_ALERTE = 2, CM_ALERTE_T = "MISSILE IR  7 H  3.2 NM", CM_CONSEIL = 1, CM_CONSEIL_T = "FLARES", CM_CONSEIL_R = "IR MISSILE", CM_CONSEIL_OK = 1, CM_M1_ETAT = 3, CM_M1_REL = -150, CM_M1_DIST = 3.2, CM_M1_NOM = "IR", CM_M2_ETAT = 1, CM_M2_REL = 60, CM_M2_DIST = 24, CM_M2_NOM = "SU-27"}) do poser(k, x) end -- contre-mesures : missile en vue, mode SEMI
 	poser("RADIO1_ACTIVE", 127.5) poser("RADIO2_ACTIVE", 260) poser("NAV_CAP_TXT", 95) poser("PAGE_BAS", tonumber(arg[2]) or 0) passer(1) -- arg[2] : page de l'écran du bas
 	for i = 1, 5 do poser("ALIM_ECRAN_OP_"..i, 1) end
+	if arg[3] == "clic" then -- vue avec bullseye, BRAA et interception
+		poser("EOP_BULL_X", 25 * 1852) poser("EOP_BULL_Z", 55 * 1852) poser("EOP_BULL_ON", 1) poser("OPS1_SEL", 102) poser("OPS1_REF", 101) poser("OPS5_SEL", 103) poser("OPS5_REF", 106) poser("OPS2_REF", 101) passer(1)
+	end
 	for nom, p in pairs(P) do f:write(nom, "\t", tostring(p.v), "\n") end
 	f:close()
 end

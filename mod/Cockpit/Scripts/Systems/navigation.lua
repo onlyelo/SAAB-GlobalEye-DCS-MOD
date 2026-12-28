@@ -174,6 +174,7 @@ local function ils(dt, x, alt, z, cap)
 end
 
 local pistes = dofile(LockOn_Options.script_path.."Systems/pistes.lua") -- piste synthétique de la VTH
+local relief = dofile(LockOn_Options.script_path.."Systems/relief.lua") -- crêtes de la vision synthétique
 local ecart_mag = 0
 -- avancement sur la branche qui mène au point k : chemin fait, longueur, écart de côté (mètres) ; rien si elle n'existe pas
 local function le_long(k, x, z)
@@ -232,12 +233,24 @@ local function voyants_irs()
 	end
 end
 
+-- Compas de secours, derrière sa trappe du plafond : sans courant ni centrale. La rose flotte (elle suit avec un léger balancement) et se trompe un peu en virage près du nord et du sud, comme un vrai.
+local rose, elan, ROSE, ROULIS = nil, 0, get_param_handle("COMPAS_ROSE"), get_param_handle("S_ROULIS")
+local function compas(dt, cap_mag)
+	local vrai = cap_mag - math.max(-20, math.min(20, deg(ROULIS:get()) * 0.5 * math.cos(math.rad(cap_mag))))
+	rose = rose or vrai
+	local e = (vrai - rose + 180) % 360 - 180
+	if math.abs(e) > 60 then rose, elan, e = vrai, 0, 0 end
+	elan = elan + (e * 6 - elan * 2.4) * math.min(dt, 0.1)
+	rose = (rose + elan * math.min(dt, 0.1)) % 360
+	ROSE:set(rose / 360)
+end
 function sur_temps(dt)
 	voyants_irs()
 	if not pret then charger() end
 	local x, alt, z = capteurs.getSelfCoordinates()
 	local cap = (360 - deg(capteurs.getHeading())) % 360          -- par rapport à la grille du jeu
 	local cap_mag = deg(capteurs.getMagneticHeading()) % 360
+	compas(dt, cap_mag)
 	local ecart = cap_mag - cap                                    -- passe de la grille au nord magnétique
 
 	ecart_mag = (ecart + 180) % 360 - 180
@@ -283,6 +296,7 @@ function sur_temps(dt)
 	P.ECART_MAG:set((ecart + 180) % 360 - 180)
 	ils(dt, x, alt, z, cap)
 	pistes(dt, x, alt, z, cap, choisie)
+	relief(x, alt, z, cap)
 	local maintenant = get_absolute_model_time()
 	P.HEURE:set(heure(maintenant))
 	local portee = P.PORTEE:get()

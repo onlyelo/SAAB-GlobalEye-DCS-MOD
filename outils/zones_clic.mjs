@@ -27,7 +27,7 @@ for (const z of D) {
 	const d = dims(b).sort((x, y) => y - x); z.special = max < 1 || /^(INVERSEUR|LEVIER_TRAIN)/.test(z.nom);
 	z.c = milieu(b); z.s = Math.max(MINI, Math.min(max, d[0])); z.mini = Math.min(z.s, Math.max(MINI, d[1] * .85));
 	const poser = (x, y, h, s) => { z.c = T(z.R, sub([x, y, h], z.t)); z.s = s; z.mini = Math.min(z.mini, s) }, w = monde(z, z.c);
-	if (/^MANETTE_GAZ/.test(z.nom)) poser(11.452, w[1], -.262, .040); // devant et sous l'inverseur
+	if (/^MANETTE_GAZ/.test(z.nom)) poser(11.4168, /G$/.test(z.nom) ? .0114 : -.0584, -.1664, .040); // le barillet, sous le bouton TO/GA (scripts/edm/boutons.py)
 	if (/^INVERSEUR/.test(z.nom)) poser(w[0], w[1], w[2], .026);
 	if (z.nom === 'LEVIER_TRAIN') poser(11.892, w[1], w[2], .045); // la boule, au bout du levier
 	if (/^FAUTEUIL/.test(z.nom)) z.c = T(z.R, [0, .26, .02 - z.t[2] - .33]); // bord avant de l'assise, vers la console

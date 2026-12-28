@@ -24,11 +24,11 @@ Liste de travail, dans l'ordre proposé. « Vu » : ce que dit le code avant tou
 
 ## Lot 3 : postes opérateurs
 - [ ] **Écrans cliquables** : essai technique d'abord. Si oui : distance et relèvement entre deux avions cliqués, par rapport au bullseye, etc. ; puis les écrans avant, écrans scindés, luminosité dans l'écran.
-- [ ] **Clavier arrière cliquable** : noms, touches, fréquences radio.
-- [ ] **Bullseye**.
-- [ ] **Trajectoire d'interception** la meilleure entre deux avions (poste aérien).
-- [ ] **Axes** pour le radar, comme pour la caméra.
-- [ ] **Zones dessinées dans l'éditeur de mission** : les lire et les montrer sur les cartes.
+- [x] **Clavier arrière cliquable** : noms, touches, fréquences radio.
+- [x] **Bullseye**.
+- [x] **Trajectoire d'interception** la meilleure entre deux avions (poste aérien).
+- [x] **Axes** pour le radar, comme pour la caméra.
+- [x] **Zones dessinées dans l'éditeur de mission** : les lire et les montrer sur les cartes.
 
 ## Lot 4 : aspect
 - [ ] **Pare-soleil** : enlever l'actuel, le remplacer par une vitre fumée posée à la main devant la VTH (images reçues le 28/12).
@@ -36,8 +36,11 @@ Liste de travail, dans l'ordre proposé. « Vu » : ce que dit le code avant tou
 - [ ] **Lettrages et boutons** : plus grands, plus visibles, sans exagérer ; couleur qui ressort plus.
 - [ ] **Usure et grain** des textures : assise des sièges, volant là où sont les mains, etc.
 - [ ] **Verre** sur les écrans.
-- [ ] **Cage de Faraday** aux places opérateurs.
-- [ ] **Au sol, moteurs froids** : flammes rouges, caches des sondes, des pitots et des moteurs, cales de roues, enlevés par le menu F10 de l'équipe au sol.
+- [x] **Cage de Faraday** aux places opérateurs.
+- [x] **Au sol, moteurs froids** : flammes rouges, caches des sondes, des pitots et des moteurs, cales de roues, enlevés par le menu F10 de l'équipe au sol.
 
 ## Plus tard
-- [ ] Animation des pieds des pilotes sur le palonnier.
+- [x] Animation des pieds des pilotes sur le palonnier (à voir en jeu après le nouveau poste).
+
+## Ajouté le soir du 28/12
+- [x] **Copilote (pas hôte de l'avion)** : écrans et VTH qui ralentissent. Vu : c'était notre partage, chaque aiguille n'arrivait que 1,7 fois par seconde. Les valeurs de vol passent maintenant à part, 10 fois par seconde, et sont lissées à 40 images par seconde. À vérifier à deux.

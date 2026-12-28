@@ -7,8 +7,8 @@ COMMANDES[device_commands["BRT_MOINS"]] = {nom = "BRT_MOINS", systeme = "ECRANS"
 COMMANDES[device_commands["SECOURS_REGLAGE"]] = {nom = "SECOURS_REGLAGE", systeme = "NAVIGATION", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["SECOURS_REGLAGE_APPUI"]] = {nom = "SECOURS_REGLAGE_APPUI", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["AUTOBRAKE"]] = {nom = "AUTOBRAKE", systeme = "TRAIN", typ = "SELECTEUR", defaut = 0}
-COMMANDES[device_commands["ALARME_TRAIN_MUTE"]] = {nom = "ALARME_TRAIN_MUTE", systeme = "TRAIN", typ = "BOUTON", defaut = 0, lampe = true, zone = "PLANCHE_D", voy = true}
-COMMANDES[device_commands["TRAIN_SECOURS"]] = {nom = "TRAIN_SECOURS", systeme = "TRAIN", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLANCHE_D"}
+COMMANDES[device_commands["ALARME_TRAIN_MUTE"]] = {nom = "ALARME_TRAIN_MUTE", systeme = "TRAIN", typ = "BOUTON", defaut = 0, lampe = true, zone = "PLANCHE_D", sombre = true, voy = true}
+COMMANDES[device_commands["TRAIN_SECOURS"]] = {nom = "TRAIN_SECOURS", systeme = "TRAIN", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLANCHE_D", sombre = true}
 COMMANDES[device_commands["LAT_G_1"]] = {nom = "LAT_G_1", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["LAT_G_2"]] = {nom = "LAT_G_2", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["LAT_G_3"]] = {nom = "LAT_G_3", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
@@ -37,20 +37,19 @@ COMMANDES[device_commands["PA_CRS2"]] = {nom = "PA_CRS2", systeme = "PILOTE_AUTO
 COMMANDES[device_commands["PA_CRS2_APPUI"]] = {nom = "PA_CRS2_APPUI", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["PA_ALT"]] = {nom = "PA_ALT", systeme = "PILOTE_AUTO", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["PA_ALT_APPUI"]] = {nom = "PA_ALT_APPUI", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["PA_FLC"]] = {nom = "PA_FLC", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_VNAV"]] = {nom = "PA_VNAV", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_FD1"]] = {nom = "PA_FD1", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_AP"]] = {nom = "PA_AP", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_YD"]] = {nom = "PA_YD", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_AT"]] = {nom = "PA_AT", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_HDG_SEL"]] = {nom = "PA_HDG_SEL", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_NAV"]] = {nom = "PA_NAV", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_APPR"]] = {nom = "PA_APPR", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_VS"]] = {nom = "PA_VS", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_ALT_HOLD"]] = {nom = "PA_ALT_HOLD", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_SPD_MAN"]] = {nom = "PA_SPD_MAN", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_BANK"]] = {nom = "PA_BANK", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["PA_FD2"]] = {nom = "PA_FD2", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
+COMMANDES[device_commands["PA_FLC"]] = {nom = "PA_FLC", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_VNAV"]] = {nom = "PA_VNAV", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_FD1"]] = {nom = "PA_FD1", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_AP"]] = {nom = "PA_AP", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_YD"]] = {nom = "PA_YD", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_HDG_SEL"]] = {nom = "PA_HDG_SEL", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_NAV"]] = {nom = "PA_NAV", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_APPR"]] = {nom = "PA_APPR", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_VS"]] = {nom = "PA_VS", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_ALT_HOLD"]] = {nom = "PA_ALT_HOLD", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_SPD_MAN"]] = {nom = "PA_SPD_MAN", systeme = "PILOTE_AUTO", typ = "SELECTEUR", defaut = 0.1}
+COMMANDES[device_commands["PA_BANK"]] = {nom = "PA_BANK", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["PA_FD2"]] = {nom = "PA_FD2", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
 COMMANDES[device_commands["RADIO_G_COM"]] = {nom = "RADIO_G_COM", systeme = "RADIO", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["RADIO_G_COM2"]] = {nom = "RADIO_G_COM2", systeme = "RADIO", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["RADIO_G_NAV"]] = {nom = "RADIO_G_NAV", systeme = "RADIO", typ = "BOUTON", defaut = 0}
@@ -60,13 +59,13 @@ COMMANDES[device_commands["RADIO_G_ATC2"]] = {nom = "RADIO_G_ATC2", systeme = "R
 COMMANDES[device_commands["RADIO_G_VOL"]] = {nom = "RADIO_G_VOL", systeme = "RADIO", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["RADIO_G_FREQ"]] = {nom = "RADIO_G_FREQ", systeme = "RADIO", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["RADIO_G_FREQ_APPUI"]] = {nom = "RADIO_G_FREQ_APPUI", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ALARME_ROUGE_G"]] = {nom = "ALARME_ROUGE_G", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["ALARME_AMBRE_G"]] = {nom = "ALARME_AMBRE_G", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
+COMMANDES[device_commands["ALARME_ROUGE_G"]] = {nom = "ALARME_ROUGE_G", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["ALARME_AMBRE_G"]] = {nom = "ALARME_AMBRE_G", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
 COMMANDES[device_commands["BARO_G"]] = {nom = "BARO_G", systeme = "NAVIGATION", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["BARO_G_APPUI"]] = {nom = "BARO_G_APPUI", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["MINIMA_G"]] = {nom = "MINIMA_G", systeme = "NAVIGATION", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["MINIMA_G_APPUI"]] = {nom = "MINIMA_G_APPUI", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["FD_REVERSION_G"]] = {nom = "FD_REVERSION_G", systeme = "PILOTE_AUTO", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "BANDEAU"}
+COMMANDES[device_commands["FD_REVERSION_G"]] = {nom = "FD_REVERSION_G", systeme = "PILOTE_AUTO", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true}
 COMMANDES[device_commands["RADIO_D_COM"]] = {nom = "RADIO_D_COM", systeme = "RADIO", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["RADIO_D_COM2"]] = {nom = "RADIO_D_COM2", systeme = "RADIO", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["RADIO_D_NAV"]] = {nom = "RADIO_D_NAV", systeme = "RADIO", typ = "BOUTON", defaut = 0}
@@ -76,13 +75,13 @@ COMMANDES[device_commands["RADIO_D_ATC2"]] = {nom = "RADIO_D_ATC2", systeme = "R
 COMMANDES[device_commands["RADIO_D_VOL"]] = {nom = "RADIO_D_VOL", systeme = "RADIO", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["RADIO_D_FREQ"]] = {nom = "RADIO_D_FREQ", systeme = "RADIO", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["RADIO_D_FREQ_APPUI"]] = {nom = "RADIO_D_FREQ_APPUI", systeme = "RADIO", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ALARME_ROUGE_D"]] = {nom = "ALARME_ROUGE_D", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
-COMMANDES[device_commands["ALARME_AMBRE_D"]] = {nom = "ALARME_AMBRE_D", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", voy = true}
+COMMANDES[device_commands["ALARME_ROUGE_D"]] = {nom = "ALARME_ROUGE_D", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
+COMMANDES[device_commands["ALARME_AMBRE_D"]] = {nom = "ALARME_AMBRE_D", systeme = "ALARMES", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true, voy = true}
 COMMANDES[device_commands["BARO_D"]] = {nom = "BARO_D", systeme = "NAVIGATION", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["BARO_D_APPUI"]] = {nom = "BARO_D_APPUI", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["MINIMA_D"]] = {nom = "MINIMA_D", systeme = "NAVIGATION", typ = "MOLETTE_P", defaut = 0}
 COMMANDES[device_commands["MINIMA_D_APPUI"]] = {nom = "MINIMA_D_APPUI", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["FD_REVERSION_D"]] = {nom = "FD_REVERSION_D", systeme = "PILOTE_AUTO", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "BANDEAU"}
+COMMANDES[device_commands["FD_REVERSION_D"]] = {nom = "FD_REVERSION_D", systeme = "PILOTE_AUTO", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true}
 COMMANDES[device_commands["LEVIER_TRAIN"]] = {nom = "LEVIER_TRAIN", systeme = "TRAIN", typ = "LEVIER", defaut = 0}
 COMMANDES[device_commands["CLAVIER_G_01"]] = {nom = "CLAVIER_G_01", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["CLAVIER_G_02"]] = {nom = "CLAVIER_G_02", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
@@ -215,14 +214,14 @@ COMMANDES[device_commands["CURSEUR_D_RETOUR"]] = {nom = "CURSEUR_D_RETOUR", syst
 COMMANDES[device_commands["CURSEUR_D_VALIDE"]] = {nom = "CURSEUR_D_VALIDE", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["CM_SEL_MODE"]] = {nom = "CM_SEL_MODE", systeme = "MISSION", typ = "SELECTEUR", defaut = 0.1}
 COMMANDES[device_commands["CM_SEL_PROG"]] = {nom = "CM_SEL_PROG", systeme = "MISSION", typ = "SELECTEUR", defaut = 0.2}
-COMMANDES[device_commands["CM_BROUILLAGE"]] = {nom = "CM_BROUILLAGE", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", voy = true}
-COMMANDES[device_commands["CM_TIR_PROG"]] = {nom = "CM_TIR_PROG", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", voy = true}
-COMMANDES[device_commands["CM_TIR_LEURRE"]] = {nom = "CM_TIR_LEURRE", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", voy = true}
-COMMANDES[device_commands["CM_TIR_PAILLETTE"]] = {nom = "CM_TIR_PAILLETTE", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", voy = true}
-COMMANDES[device_commands["REV_ECRAN_G"]] = {nom = "REV_ECRAN_G", systeme = "ECRANS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE"}
-COMMANDES[device_commands["REV_ECRAN_D"]] = {nom = "REV_ECRAN_D", systeme = "ECRANS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE"}
-COMMANDES[device_commands["REV_ADC"]] = {nom = "REV_ADC", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE"}
-COMMANDES[device_commands["REV_IRS"]] = {nom = "REV_IRS", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE"}
+COMMANDES[device_commands["CM_BROUILLAGE"]] = {nom = "CM_BROUILLAGE", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", sombre = true, voy = true}
+COMMANDES[device_commands["CM_TIR_PROG"]] = {nom = "CM_TIR_PROG", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", sombre = true, voy = true}
+COMMANDES[device_commands["CM_TIR_LEURRE"]] = {nom = "CM_TIR_LEURRE", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", sombre = true, voy = true}
+COMMANDES[device_commands["CM_TIR_PAILLETTE"]] = {nom = "CM_TIR_PAILLETTE", systeme = "MISSION", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", sombre = true, voy = true}
+COMMANDES[device_commands["REV_ECRAN_G"]] = {nom = "REV_ECRAN_G", systeme = "ECRANS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE", sombre = true}
+COMMANDES[device_commands["REV_ECRAN_D"]] = {nom = "REV_ECRAN_D", systeme = "ECRANS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE", sombre = true}
+COMMANDES[device_commands["REV_ADC"]] = {nom = "REV_ADC", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE", sombre = true}
+COMMANDES[device_commands["REV_IRS"]] = {nom = "REV_IRS", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE", sombre = true}
 COMMANDES[device_commands["REV_EICAS"]] = {nom = "REV_EICAS", systeme = "ECRANS", typ = "SELECTEUR", defaut = 0.1}
 COMMANDES[device_commands["REV_MFD"]] = {nom = "REV_MFD", systeme = "ECRANS", typ = "SELECTEUR", defaut = 0.1}
 COMMANDES[device_commands["MOTEUR_G_MARCHE"]] = {nom = "MOTEUR_G_MARCHE", systeme = "MOTEURS", typ = "BASCULE2", defaut = 0}
@@ -273,16 +272,16 @@ COMMANDES[device_commands["SYSTEME_32"]] = {nom = "SYSTEME_32", systeme = "ECRAN
 COMMANDES[device_commands["CHAUFFAGE_SIEGES"]] = {nom = "CHAUFFAGE_SIEGES", systeme = "AIR", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["SATCOM_VOL"]] = {nom = "SATCOM_VOL", systeme = "RADIO", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["CABINE_VOL"]] = {nom = "CABINE_VOL", systeme = "RADIO", typ = "AXE", defaut = 0}
-COMMANDES[device_commands["APPEL_CABINE"]] = {nom = "APPEL_CABINE", systeme = "RADIO", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE"}
-COMMANDES[device_commands["APPEL_MISSION"]] = {nom = "APPEL_MISSION", systeme = "RADIO", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE"}
-COMMANDES[device_commands["ENREGISTREUR"]] = {nom = "ENREGISTREUR", systeme = "CABINE", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", voy = true}
+COMMANDES[device_commands["APPEL_CABINE"]] = {nom = "APPEL_CABINE", systeme = "RADIO", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", sombre = true}
+COMMANDES[device_commands["APPEL_MISSION"]] = {nom = "APPEL_MISSION", systeme = "RADIO", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", sombre = true}
+COMMANDES[device_commands["ENREGISTREUR"]] = {nom = "ENREGISTREUR", systeme = "CABINE", typ = "BOUTON", defaut = 0, lampe = true, zone = "PYLONE", sombre = true, voy = true}
 COMMANDES[device_commands["STAB_CANAL"]] = {nom = "STAB_CANAL", systeme = "COMMANDES_VOL", typ = "SELECTEUR", defaut = 0.1}
-COMMANDES[device_commands["NOSE_STEER"]] = {nom = "NOSE_STEER", systeme = "TRAIN", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["NOSE_STEER"]] = {nom = "NOSE_STEER", systeme = "TRAIN", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["STAB_COUPURE_G"]] = {nom = "STAB_COUPURE_G", systeme = "COMMANDES_VOL", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["STAB_COUPURE_D"]] = {nom = "STAB_COUPURE_D", systeme = "COMMANDES_VOL", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["RAT"]] = {nom = "RAT", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE"}
-COMMANDES[device_commands["GENERATEUR_SECOURS"]] = {nom = "GENERATEUR_SECOURS", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE"}
-COMMANDES[device_commands["HYDRAULIQUE_SECOURS"]] = {nom = "HYDRAULIQUE_SECOURS", systeme = "HYDRAULIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE"}
+COMMANDES[device_commands["RAT"]] = {nom = "RAT", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE", sombre = true}
+COMMANDES[device_commands["GENERATEUR_SECOURS"]] = {nom = "GENERATEUR_SECOURS", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE", sombre = true}
+COMMANDES[device_commands["HYDRAULIQUE_SECOURS"]] = {nom = "HYDRAULIQUE_SECOURS", systeme = "HYDRAULIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PYLONE", sombre = true}
 COMMANDES[device_commands["ACARS"]] = {nom = "ACARS", systeme = "RADIO", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["IMPRIMANTE"]] = {nom = "IMPRIMANTE", systeme = "CABINE", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["LIAISON_DONNEES"]] = {nom = "LIAISON_DONNEES", systeme = "MISSION", typ = "BOUTON", defaut = 0}
@@ -297,122 +296,84 @@ COMMANDES[device_commands["VOLANT_G_PA_COUPURE"]] = {nom = "VOLANT_G_PA_COUPURE"
 COMMANDES[device_commands["VOLANT_G_TRIM"]] = {nom = "VOLANT_G_TRIM", systeme = "COMMANDES_VOL", typ = "BASCULE3R", defaut = 0}
 COMMANDES[device_commands["VOLANT_G_ALTERNAT"]] = {nom = "VOLANT_G_ALTERNAT", systeme = "COMMANDES_VOL", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["VOLANT_G_SYNC"]] = {nom = "VOLANT_G_SYNC", systeme = "COMMANDES_VOL", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ACCOUDOIR_G_G"]] = {nom = "ACCOUDOIR_G_G", systeme = "CABINE", typ = "LEVIER", defaut = 0}
-COMMANDES[device_commands["ACCOUDOIR_G_D"]] = {nom = "ACCOUDOIR_G_D", systeme = "CABINE", typ = "LEVIER", defaut = 0}
 COMMANDES[device_commands["VOLANT_D_PA_COUPURE"]] = {nom = "VOLANT_D_PA_COUPURE", systeme = "COMMANDES_VOL", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["VOLANT_D_TRIM"]] = {nom = "VOLANT_D_TRIM", systeme = "COMMANDES_VOL", typ = "BASCULE3R", defaut = 0}
 COMMANDES[device_commands["VOLANT_D_ALTERNAT"]] = {nom = "VOLANT_D_ALTERNAT", systeme = "COMMANDES_VOL", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["VOLANT_D_SYNC"]] = {nom = "VOLANT_D_SYNC", systeme = "COMMANDES_VOL", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ACCOUDOIR_D_G"]] = {nom = "ACCOUDOIR_D_G", systeme = "CABINE", typ = "LEVIER", defaut = 0}
-COMMANDES[device_commands["ACCOUDOIR_D_D"]] = {nom = "ACCOUDOIR_D_D", systeme = "CABINE", typ = "LEVIER", defaut = 0}
 COMMANDES[device_commands["FEU_NAV"]] = {nom = "FEU_NAV", systeme = "FEUX_EXT", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["FEU_BALISE"]] = {nom = "FEU_BALISE", systeme = "FEUX_EXT", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["FEU_ECLAT"]] = {nom = "FEU_ECLAT", systeme = "FEUX_EXT", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["FEU_AILE"]] = {nom = "FEU_AILE", systeme = "FEUX_EXT", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["DEGIVRAGE_AILES"]] = {nom = "DEGIVRAGE_AILES", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["DEGIVRAGE_CAPOT_G"]] = {nom = "DEGIVRAGE_CAPOT_G", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["DEGIVRAGE_CAPOT_D"]] = {nom = "DEGIVRAGE_CAPOT_D", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["DEGIVRAGE_PB_G"]] = {nom = "DEGIVRAGE_PB_G", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["DEGIVRAGE_PB_D"]] = {nom = "DEGIVRAGE_PB_D", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["DEGIVRAGE_SONDES"]] = {nom = "DEGIVRAGE_SONDES", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
+COMMANDES[device_commands["DEGIVRAGE_CAPOT_G"]] = {nom = "DEGIVRAGE_CAPOT_G", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0}
+COMMANDES[device_commands["DEGIVRAGE_CAPOT_D"]] = {nom = "DEGIVRAGE_CAPOT_D", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0}
+COMMANDES[device_commands["DEGIVRAGE_PB_G"]] = {nom = "DEGIVRAGE_PB_G", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0}
+COMMANDES[device_commands["DEGIVRAGE_PB_D"]] = {nom = "DEGIVRAGE_PB_D", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0}
 COMMANDES[device_commands["DEGIVRAGE_SOURCE"]] = {nom = "DEGIVRAGE_SOURCE", systeme = "DEGIVRAGE", typ = "SELECTEUR", defaut = 0.1}
 COMMANDES[device_commands["DEGIVRAGE_MODE"]] = {nom = "DEGIVRAGE_MODE", systeme = "DEGIVRAGE", typ = "SELECTEUR", defaut = 0.1}
-COMMANDES[device_commands["OXYGENE_EQUIPAGE"]] = {nom = "OXYGENE_EQUIPAGE", systeme = "AIR", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["OXYGENE_PASSAGERS"]] = {nom = "OXYGENE_PASSAGERS", systeme = "AIR", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["MASQUES"]] = {nom = "MASQUES", systeme = "AIR", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["RADIO_SECOURS"]] = {nom = "RADIO_SECOURS", systeme = "RADIO", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
 COMMANDES[device_commands["ECLAIRAGE_PLAFOND"]] = {nom = "ECLAIRAGE_PLAFOND", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["ECLAIRAGE_LISEUSE_G"]] = {nom = "ECLAIRAGE_LISEUSE_G", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["ECLAIRAGE_LISEUSE_D"]] = {nom = "ECLAIRAGE_LISEUSE_D", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
-COMMANDES[device_commands["ECLAIRAGE_BANDEAU"]] = {nom = "ECLAIRAGE_BANDEAU", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
-COMMANDES[device_commands["CALAGE_IRS_1"]] = {nom = "CALAGE_IRS_1", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["CALAGE_IRS_2"]] = {nom = "CALAGE_IRS_2", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["CALAGE_IRS_3"]] = {nom = "CALAGE_IRS_3", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["PHARE_G"]] = {nom = "PHARE_G", systeme = "FEUX_EXT", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["PHARE_NEZ"]] = {nom = "PHARE_NEZ", systeme = "FEUX_EXT", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["PHARE_D"]] = {nom = "PHARE_D", systeme = "FEUX_EXT", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["ESSAI_FEU"]] = {nom = "ESSAI_FEU", systeme = "FEU", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ESSAI_DECROCHAGE"]] = {nom = "ESSAI_DECROCHAGE", systeme = "COMMANDES_VOL", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ESSAI_ALARMES"]] = {nom = "ESSAI_ALARMES", systeme = "ALARMES", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ESSAI_FUITE"]] = {nom = "ESSAI_FUITE", systeme = "MOTEURS", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ESSAI_LAMPES"]] = {nom = "ESSAI_LAMPES", systeme = "ECLAIRAGE", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["ESSAI_GPWS"]] = {nom = "ESSAI_GPWS", systeme = "ALARMES", typ = "BOUTON", defaut = 0}
 COMMANDES[device_commands["AIR_MOTEUR_G"]] = {nom = "AIR_MOTEUR_G", systeme = "AIR", typ = "SELECTEUR", defaut = 0.1}
 COMMANDES[device_commands["AIR_APU"]] = {nom = "AIR_APU", systeme = "AIR", typ = "SELECTEUR", defaut = 0.1}
 COMMANDES[device_commands["AIR_MOTEUR_D"]] = {nom = "AIR_MOTEUR_D", systeme = "AIR", typ = "SELECTEUR", defaut = 0.1}
-COMMANDES[device_commands["CONDITIONNEMENT_G"]] = {nom = "CONDITIONNEMENT_G", systeme = "AIR", typ = "SELECTEUR", defaut = 0.1}
+COMMANDES[device_commands["CONDITIONNEMENT_G"]] = {nom = "CONDITIONNEMENT_G", systeme = "AIR", typ = "SELECTEUR", defaut = 0.1, lampe = true, zone = "PLAFOND", sombre = true}
 COMMANDES[device_commands["INTERCOMMUNICATION"]] = {nom = "INTERCOMMUNICATION", systeme = "AIR", typ = "SELECTEUR", defaut = 0.1}
-COMMANDES[device_commands["CONDITIONNEMENT_D"]] = {nom = "CONDITIONNEMENT_D", systeme = "AIR", typ = "SELECTEUR", defaut = 0.1}
-COMMANDES[device_commands["DEMARRAGE_G"]] = {nom = "DEMARRAGE_G", systeme = "MOTEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["DEMARRAGE_D"]] = {nom = "DEMARRAGE_D", systeme = "MOTEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["ALLUMAGE"]] = {nom = "ALLUMAGE", systeme = "MOTEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["VENTILATION_MOTEUR"]] = {nom = "VENTILATION_MOTEUR", systeme = "MOTEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["EXTINCTEUR_MOTEUR_G"]] = {nom = "EXTINCTEUR_MOTEUR_G", systeme = "FEU", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["EXTINCTEUR_MOTEUR_D"]] = {nom = "EXTINCTEUR_MOTEUR_D", systeme = "FEU", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["EXTINCTEUR_APU"]] = {nom = "EXTINCTEUR_APU", systeme = "FEU", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["EXTINCTEUR_BOUTEILLE"]] = {nom = "EXTINCTEUR_BOUTEILLE", systeme = "FEU", typ = "BOUTON", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["LARGAGE_CARB"]] = {nom = "LARGAGE_CARB", systeme = "CARBURANT", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["HYD_COUPURE"]] = {nom = "HYD_COUPURE", systeme = "HYDRAULIQUE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["CONDITIONNEMENT_D"]] = {nom = "CONDITIONNEMENT_D", systeme = "AIR", typ = "SELECTEUR", defaut = 0.1, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["ALLUMAGE"]] = {nom = "ALLUMAGE", systeme = "MOTEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["EXTINCTEUR_MOTEUR_G"]] = {nom = "EXTINCTEUR_MOTEUR_G", systeme = "FEU", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["EXTINCTEUR_MOTEUR_D"]] = {nom = "EXTINCTEUR_MOTEUR_D", systeme = "FEU", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["EXTINCTEUR_APU"]] = {nom = "EXTINCTEUR_APU", systeme = "FEU", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["HYD_COUPURE"]] = {nom = "HYD_COUPURE", systeme = "HYDRAULIQUE", typ = "BASCULE2", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
 COMMANDES[device_commands["PHARE_ROULAGE"]] = {nom = "PHARE_ROULAGE", systeme = "FEUX_EXT", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["FEU_DERIVE"]] = {nom = "FEU_DERIVE", systeme = "FEUX_EXT", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["ESSUIE_GLACE_G"]] = {nom = "ESSUIE_GLACE_G", systeme = "DEGIVRAGE", typ = "BASCULE3", defaut = -1}
-COMMANDES[device_commands["GPWS_TERRAIN"]] = {nom = "GPWS_TERRAIN", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["GPWS_VOLETS"]] = {nom = "GPWS_VOLETS", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["GPWS_PENTE"]] = {nom = "GPWS_PENTE", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["ELT"]] = {nom = "ELT", systeme = "CABINE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["CVR_ESSAI"]] = {nom = "CVR_ESSAI", systeme = "CABINE", typ = "BOUTON", defaut = 0, lampe = true, zone = "PLAFOND", voy = true}
-COMMANDES[device_commands["CVR_EFFACER"]] = {nom = "CVR_EFFACER", systeme = "CABINE", typ = "BOUTON", defaut = 0, lampe = true, zone = "PLAFOND", voy = true}
-COMMANDES[device_commands["POMPE_CARB_G"]] = {nom = "POMPE_CARB_G", systeme = "CARBURANT", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["GPWS_TERRAIN"]] = {nom = "GPWS_TERRAIN", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["GPWS_VOLETS"]] = {nom = "GPWS_VOLETS", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["GPWS_PENTE"]] = {nom = "GPWS_PENTE", systeme = "NAVIGATION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["ELT"]] = {nom = "ELT", systeme = "CABINE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["POMPE_CARB_G"]] = {nom = "POMPE_CARB_G", systeme = "CARBURANT", typ = "SELECTEUR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
 COMMANDES[device_commands["TRANSFERT_CARB"]] = {nom = "TRANSFERT_CARB", systeme = "CARBURANT", typ = "SELECTEUR", defaut = 0.1}
-COMMANDES[device_commands["POMPE_CARB_D"]] = {nom = "POMPE_CARB_D", systeme = "CARBURANT", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["POMPE_CARB_D"]] = {nom = "POMPE_CARB_D", systeme = "CARBURANT", typ = "SELECTEUR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
 COMMANDES[device_commands["POMPE_HYD_1B"]] = {nom = "POMPE_HYD_1B", systeme = "HYDRAULIQUE", typ = "SELECTEUR", defaut = 0}
 COMMANDES[device_commands["POMPE_HYD_2B"]] = {nom = "POMPE_HYD_2B", systeme = "HYDRAULIQUE", typ = "SELECTEUR", defaut = 0}
 COMMANDES[device_commands["POMPE_HYD_3A"]] = {nom = "POMPE_HYD_3A", systeme = "HYDRAULIQUE", typ = "SELECTEUR", defaut = 0}
 COMMANDES[device_commands["POMPE_HYD_3B"]] = {nom = "POMPE_HYD_3B", systeme = "HYDRAULIQUE", typ = "SELECTEUR", defaut = 0}
 COMMANDES[device_commands["APU_MARCHE"]] = {nom = "APU_MARCHE", systeme = "MOTEURS", typ = "SELECTEUR_R", defaut = -1}
-COMMANDES[device_commands["PRESSURISATION_MODE"]] = {nom = "PRESSURISATION_MODE", systeme = "AIR", typ = "SELECTEUR", defaut = 0}
-COMMANDES[device_commands["RADAR_MISSION"]] = {nom = "RADAR_MISSION", systeme = "MISSION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["OPTRONIQUE_MISSION"]] = {nom = "OPTRONIQUE_MISSION", systeme = "MISSION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["LIAISON_16"]] = {nom = "LIAISON_16", systeme = "MISSION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["AUTOPROTECTION"]] = {nom = "AUTOPROTECTION", systeme = "MISSION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["SERVITUDE_MISSION"]] = {nom = "SERVITUDE_MISSION", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["REFROIDISSEMENT_MISSION"]] = {nom = "REFROIDISSEMENT_MISSION", systeme = "AIR", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["MASQUES_LARGAGE"]] = {nom = "MASQUES_LARGAGE", systeme = "AIR", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["BALISE_SECOURS"]] = {nom = "BALISE_SECOURS", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["ESSUIE_GLACE_D"]] = {nom = "ESSUIE_GLACE_D", systeme = "DEGIVRAGE", typ = "BASCULE3", defaut = -1}
+COMMANDES[device_commands["PRESSURISATION_MODE"]] = {nom = "PRESSURISATION_MODE", systeme = "AIR", typ = "SELECTEUR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["RADAR_MISSION"]] = {nom = "RADAR_MISSION", systeme = "MISSION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["OPTRONIQUE_MISSION"]] = {nom = "OPTRONIQUE_MISSION", systeme = "MISSION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["LIAISON_16"]] = {nom = "LIAISON_16", systeme = "MISSION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["AUTOPROTECTION"]] = {nom = "AUTOPROTECTION", systeme = "MISSION", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["SERVITUDE_MISSION"]] = {nom = "SERVITUDE_MISSION", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["REFROIDISSEMENT_MISSION"]] = {nom = "REFROIDISSEMENT_MISSION", systeme = "AIR", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["MASQUES_LARGAGE"]] = {nom = "MASQUES_LARGAGE", systeme = "AIR", typ = "BASCULE2", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
 COMMANDES[device_commands["SIGNE_CEINTURE"]] = {nom = "SIGNE_CEINTURE", systeme = "ECLAIRAGE", typ = "BASCULE3", defaut = -1}
 COMMANDES[device_commands["SIGNE_FUMEE"]] = {nom = "SIGNE_FUMEE", systeme = "ECLAIRAGE", typ = "BASCULE3", defaut = -1}
 COMMANDES[device_commands["ISSUES_SECOURS"]] = {nom = "ISSUES_SECOURS", systeme = "ECLAIRAGE", typ = "BASCULE3", defaut = -1}
-COMMANDES[device_commands["SERVITUDE_EXT_AC"]] = {nom = "SERVITUDE_EXT_AC", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["SERVITUDE_EXT_DC"]] = {nom = "SERVITUDE_EXT_DC", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["BATTERIE_AV"]] = {nom = "BATTERIE_AV", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["BATTERIE_AR"]] = {nom = "BATTERIE_AR", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["BUS_LIAISON"]] = {nom = "BUS_LIAISON", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["BUS_SECOURS"]] = {nom = "BUS_SECOURS", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["GENERATEUR_1"]] = {nom = "GENERATEUR_1", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["GENERATEUR_2"]] = {nom = "GENERATEUR_2", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["GENERATEUR_3"]] = {nom = "GENERATEUR_3", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["GENERATEUR_4"]] = {nom = "GENERATEUR_4", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["GENERATEUR_APU"]] = {nom = "GENERATEUR_APU", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
-COMMANDES[device_commands["DELESTAGE"]] = {nom = "DELESTAGE", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND"}
+COMMANDES[device_commands["SERVITUDE_EXT_AC"]] = {nom = "SERVITUDE_EXT_AC", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["SERVITUDE_EXT_DC"]] = {nom = "SERVITUDE_EXT_DC", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["BUS_SECOURS"]] = {nom = "BUS_SECOURS", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["GENERATEUR_1"]] = {nom = "GENERATEUR_1", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["GENERATEUR_2"]] = {nom = "GENERATEUR_2", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["GENERATEUR_3"]] = {nom = "GENERATEUR_3", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["GENERATEUR_4"]] = {nom = "GENERATEUR_4", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["GENERATEUR_APU"]] = {nom = "GENERATEUR_APU", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["DELESTAGE"]] = {nom = "DELESTAGE", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
 COMMANDES[device_commands["TEMP_POSTE"]] = {nom = "TEMP_POSTE", systeme = "AIR", typ = "AXE", defaut = 0}
-COMMANDES[device_commands["TEMP_REPOS"]] = {nom = "TEMP_REPOS", systeme = "AIR", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["TEMP_MISSION"]] = {nom = "TEMP_MISSION", systeme = "AIR", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["TEMP_ARRIERE"]] = {nom = "TEMP_ARRIERE", systeme = "AIR", typ = "AXE", defaut = 0}
-COMMANDES[device_commands["PRESSURISATION_SECOURS"]] = {nom = "PRESSURISATION_SECOURS", systeme = "AIR", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["PRESSURISATION_SECOURS"]] = {nom = "PRESSURISATION_SECOURS", systeme = "AIR", typ = "BASCULE2", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
 COMMANDES[device_commands["PRESSURISATION_MANUEL"]] = {nom = "PRESSURISATION_MANUEL", systeme = "AIR", typ = "BASCULE3R", defaut = 0}
-COMMANDES[device_commands["VANNE_1"]] = {nom = "VANNE_1", systeme = "AIR", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["VANNE_2"]] = {nom = "VANNE_2", systeme = "AIR", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["PORTE_POSTE_VERROU"]] = {nom = "PORTE_POSTE_VERROU", systeme = "CABINE", typ = "POUSSOIR", defaut = 0}
-COMMANDES[device_commands["PORTE_POSTE_APPEL"]] = {nom = "PORTE_POSTE_APPEL", systeme = "CABINE", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["DISJONCTEURS"]] = {nom = "DISJONCTEURS", systeme = "ELECTRIQUE", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["VANNE_1"]] = {nom = "VANNE_1", systeme = "AIR", typ = "BASCULE2", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["VANNE_2"]] = {nom = "VANNE_2", systeme = "AIR", typ = "BASCULE2", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["PORTE_POSTE_VERROU"]] = {nom = "PORTE_POSTE_VERROU", systeme = "CABINE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
 COMMANDES[device_commands["VISEUR_BRAS"]] = {nom = "VISEUR_BRAS", systeme = "ECRANS", typ = "LEVIER", defaut = 0}
-COMMANDES[device_commands["PARE_SOLEIL_G"]] = {nom = "PARE_SOLEIL_G", systeme = "CABINE", typ = "LEVIER_AXE", defaut = 0}
-COMMANDES[device_commands["PARE_SOLEIL_D"]] = {nom = "PARE_SOLEIL_D", systeme = "CABINE", typ = "LEVIER_AXE", defaut = 0}
-COMMANDES[device_commands["LARGAGE_CARB_CACHE"]] = {nom = "LARGAGE_CARB_CACHE", systeme = "CARBURANT", typ = "CACHE", defaut = 0, ferme = "LARGAGE_CARB"}
+COMMANDES[device_commands["PARE_SOLEIL_G"]] = {nom = "PARE_SOLEIL_G", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["PARE_SOLEIL_D"]] = {nom = "PARE_SOLEIL_D", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["HYD_COUPURE_CACHE"]] = {nom = "HYD_COUPURE_CACHE", systeme = "HYDRAULIQUE", typ = "CACHE", defaut = 0, ferme = "HYD_COUPURE"}
 COMMANDES[device_commands["MASQUES_LARGAGE_CACHE"]] = {nom = "MASQUES_LARGAGE_CACHE", systeme = "AIR", typ = "CACHE", defaut = 0, ferme = "MASQUES_LARGAGE"}
-COMMANDES[device_commands["BALISE_SECOURS_CACHE"]] = {nom = "BALISE_SECOURS_CACHE", systeme = "CABINE", typ = "CACHE", defaut = 0, ferme = "BALISE_SECOURS"}
 COMMANDES[device_commands["STAB_COUPURE_G_CACHE"]] = {nom = "STAB_COUPURE_G_CACHE", systeme = "COMMANDES_VOL", typ = "CACHE", defaut = 0, ferme = "STAB_COUPURE_G"}
 COMMANDES[device_commands["STAB_COUPURE_D_CACHE"]] = {nom = "STAB_COUPURE_D_CACHE", systeme = "COMMANDES_VOL", typ = "CACHE", defaut = 0, ferme = "STAB_COUPURE_D"}
 COMMANDES[device_commands["TABLETTE_1"]] = {nom = "TABLETTE_1", systeme = "CABINE", typ = "LEVIER", defaut = 0}
@@ -700,10 +661,12 @@ COMMANDES[device_commands["OP5_CAMERA"]] = {nom = "OP5_CAMERA", systeme = "OPERA
 COMMANDES[device_commands["OP5_LASER"]] = {nom = "OP5_LASER", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}
 COMMANDES[device_commands["OP5_CAM_LUM"]] = {nom = "OP5_CAM_LUM", systeme = "OPERATEURS", typ = "AXE", defaut = 0.5}
 COMMANDES[device_commands["OP5_CAM_CTR"]] = {nom = "OP5_CAM_CTR", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
-COMMANDES[device_commands["FEU_FORMATION"]] = {nom = "FEU_FORMATION", systeme = "FEUX_EXT", typ = "AXE", defaut = 0}
-COMMANDES[device_commands["FEU_NAV_MODE"]] = {nom = "FEU_NAV_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0}
-COMMANDES[device_commands["FEU_BALISE_MODE"]] = {nom = "FEU_BALISE_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0}
-COMMANDES[device_commands["FEU_ECLAT_MODE"]] = {nom = "FEU_ECLAT_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["CLAVIER_G_PREV"]] = {nom = "CLAVIER_G_PREV", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["CLAVIER_G_NEXT"]] = {nom = "CLAVIER_G_NEXT", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["CLAVIER_D_PREV"]] = {nom = "CLAVIER_D_PREV", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["CLAVIER_D_NEXT"]] = {nom = "CLAVIER_D_NEXT", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["LAT_G_INTERCOM"]] = {nom = "LAT_G_INTERCOM", systeme = "RADIO", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["LAT_D_INTERCOM"]] = {nom = "LAT_D_INTERCOM", systeme = "RADIO", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["VTH_LUM"]] = {nom = "VTH_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
 COMMANDES[device_commands["VTH_CTR"]] = {nom = "VTH_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["VTH_ST_LUM"]] = {nom = "VTH_ST_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.6}
@@ -715,10 +678,124 @@ COMMANDES[device_commands["VTH_D_ST_LUM"]] = {nom = "VTH_D_ST_LUM", systeme = "E
 COMMANDES[device_commands["VTH_D_ST_CTR"]] = {nom = "VTH_D_ST_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.75}
 COMMANDES[device_commands["VTH_D_ST_ON"]] = {nom = "VTH_D_ST_ON", systeme = "ECLAIRAGE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["VISEUR_BRAS_D"]] = {nom = "VISEUR_BRAS_D", systeme = "ECRANS", typ = "LEVIER", defaut = 0}
-COMMANDES[device_commands["CLAVIER_G_PREV"]] = {nom = "CLAVIER_G_PREV", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["CLAVIER_G_NEXT"]] = {nom = "CLAVIER_G_NEXT", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["CLAVIER_D_PREV"]] = {nom = "CLAVIER_D_PREV", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
-COMMANDES[device_commands["CLAVIER_D_NEXT"]] = {nom = "CLAVIER_D_NEXT", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["SANS_EFFET_PILOTE_AUTO"]] = {nom = "SANS_EFFET_PILOTE_AUTO", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0, lampe = true, zone = "BANDEAU", sombre = true}
+COMMANDES[device_commands["PA_EDM"]] = {nom = "PA_EDM", systeme = "PILOTE_AUTO", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["PA_EDM_CACHE"]] = {nom = "PA_EDM_CACHE", systeme = "PILOTE_AUTO", typ = "CACHE", defaut = 0, ferme = "PA_EDM"}
+COMMANDES[device_commands["PA_ALT_UNITE"]] = {nom = "PA_ALT_UNITE", systeme = "PILOTE_AUTO", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["PA_VS_MOLETTE"]] = {nom = "PA_VS_MOLETTE", systeme = "PILOTE_AUTO", typ = "MOLETTE_P", defaut = 0}
+COMMANDES[device_commands["PA_LUM"]] = {nom = "PA_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
+COMMANDES[device_commands["SANS_EFFET_NAVIGATION"]] = {nom = "SANS_EFFET_NAVIGATION", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["SANS_EFFET_ECRANS"]] = {nom = "SANS_EFFET_ECRANS", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["PORTEE_MOINS_G"]] = {nom = "PORTEE_MOINS_G", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["PORTEE_PLUS_G"]] = {nom = "PORTEE_PLUS_G", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["RADIO_G_PAGE"]] = {nom = "RADIO_G_PAGE", systeme = "RADIO", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["SANS_EFFET_RADIO"]] = {nom = "SANS_EFFET_RADIO", systeme = "RADIO", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["RADIO_IDENT_G"]] = {nom = "RADIO_IDENT_G", systeme = "RADIO", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["RADIO_CROISE_G"]] = {nom = "RADIO_CROISE_G", systeme = "RADIO", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["RADIO_LUM_G"]] = {nom = "RADIO_LUM_G", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
+COMMANDES[device_commands["SANS_EFFET_COMMANDES_VOL"]] = {nom = "SANS_EFFET_COMMANDES_VOL", systeme = "COMMANDES_VOL", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["BARO_UNITE_G"]] = {nom = "BARO_UNITE_G", systeme = "NAVIGATION", typ = "SELECTEUR", defaut = 0.1}
+COMMANDES[device_commands["PORTEE_MOINS_D"]] = {nom = "PORTEE_MOINS_D", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["PORTEE_PLUS_D"]] = {nom = "PORTEE_PLUS_D", systeme = "ECRANS", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["RADIO_D_PAGE"]] = {nom = "RADIO_D_PAGE", systeme = "RADIO", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["RADIO_IDENT_D"]] = {nom = "RADIO_IDENT_D", systeme = "RADIO", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["RADIO_CROISE_D"]] = {nom = "RADIO_CROISE_D", systeme = "RADIO", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["RADIO_LUM_D"]] = {nom = "RADIO_LUM_D", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
+COMMANDES[device_commands["BARO_UNITE_D"]] = {nom = "BARO_UNITE_D", systeme = "NAVIGATION", typ = "SELECTEUR", defaut = 0.1}
+COMMANDES[device_commands["SANS_EFFET_TRAIN"]] = {nom = "SANS_EFFET_TRAIN", systeme = "TRAIN", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["SANS_EFFET_ELECTRIQUE"]] = {nom = "SANS_EFFET_ELECTRIQUE", systeme = "ELECTRIQUE", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["DISJ_G_CNTL"]] = {nom = "DISJ_G_CNTL", systeme = "ELECTRIQUE", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["DISJ_G_ESSAI"]] = {nom = "DISJ_G_ESSAI", systeme = "ELECTRIQUE", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["POUSSEUR_G"]] = {nom = "POUSSEUR_G", systeme = "COMMANDES_VOL", typ = "BASCULE2", defaut = 1}
+COMMANDES[device_commands["DISJ_D_CNTL"]] = {nom = "DISJ_D_CNTL", systeme = "ELECTRIQUE", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["DISJ_D_ESSAI"]] = {nom = "DISJ_D_ESSAI", systeme = "ELECTRIQUE", typ = "BOUTON", defaut = 0}
+COMMANDES[device_commands["POUSSEUR_D"]] = {nom = "POUSSEUR_D", systeme = "COMMANDES_VOL", typ = "BASCULE2", defaut = 1}
+COMMANDES[device_commands["BATT_MASTER"]] = {nom = "BATT_MASTER", systeme = "ELECTRIQUE", typ = "BASCULE3", defaut = -1}
+COMMANDES[device_commands["HYD_COUPURE_D"]] = {nom = "HYD_COUPURE_D", systeme = "HYDRAULIQUE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["HYD_COUPURE_D_CACHE"]] = {nom = "HYD_COUPURE_D_CACHE", systeme = "HYDRAULIQUE", typ = "CACHE", defaut = 0, ferme = "HYD_COUPURE_D"}
+COMMANDES[device_commands["ALARME_SONORE_1"]] = {nom = "ALARME_SONORE_1", systeme = "ALARMES", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["ALARME_SONORE_2"]] = {nom = "ALARME_SONORE_2", systeme = "ALARMES", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["ALARME_SONORE_1_CACHE"]] = {nom = "ALARME_SONORE_1_CACHE", systeme = "ALARMES", typ = "CACHE", defaut = 0, ferme = "ALARME_SONORE_1"}
+COMMANDES[device_commands["ALARME_SONORE_2_CACHE"]] = {nom = "ALARME_SONORE_2_CACHE", systeme = "ALARMES", typ = "CACHE", defaut = 0, ferme = "ALARME_SONORE_2"}
+COMMANDES[device_commands["CABINE_PRISES"]] = {nom = "CABINE_PRISES", systeme = "CABINE", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["POMPE_AUX_G"]] = {nom = "POMPE_AUX_G", systeme = "CARBURANT", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["POMPE_AUX_D"]] = {nom = "POMPE_AUX_D", systeme = "CARBURANT", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["CARB_RECIRC_G"]] = {nom = "CARB_RECIRC_G", systeme = "CARBURANT", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["CARB_RECIRC_D"]] = {nom = "CARB_RECIRC_D", systeme = "CARBURANT", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["CARB_INTERCOM"]] = {nom = "CARB_INTERCOM", systeme = "CARBURANT", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["CARB_TRANSFERT_AR"]] = {nom = "CARB_TRANSFERT_AR", systeme = "CARBURANT", typ = "SELECTEUR", defaut = 0.1}
+COMMANDES[device_commands["DEMARREUR"]] = {nom = "DEMARREUR", systeme = "MOTEURS", typ = "SELECTEUR", defaut = 0.1}
+COMMANDES[device_commands["MOTEUR_MODE_G"]] = {nom = "MOTEUR_MODE_G", systeme = "MOTEURS", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["MOTEUR_MODE_D"]] = {nom = "MOTEUR_MODE_D", systeme = "MOTEURS", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["AIR_RECIRC"]] = {nom = "AIR_RECIRC", systeme = "AIR", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["AIR_MELANGE"]] = {nom = "AIR_MELANGE", systeme = "AIR", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["AIR_DYNAMIQUE"]] = {nom = "AIR_DYNAMIQUE", systeme = "AIR", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["AIR_DYNAMIQUE_CACHE"]] = {nom = "AIR_DYNAMIQUE_CACHE", systeme = "AIR", typ = "CACHE", defaut = 0, ferme = "AIR_DYNAMIQUE"}
+COMMANDES[device_commands["AIR_PRESS_AUX"]] = {nom = "AIR_PRESS_AUX", systeme = "AIR", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["AIR_PRESS_AUX_CACHE"]] = {nom = "AIR_PRESS_AUX_CACHE", systeme = "AIR", typ = "CACHE", defaut = 0, ferme = "AIR_PRESS_AUX"}
+COMMANDES[device_commands["TEMP_MANUEL_G"]] = {nom = "TEMP_MANUEL_G", systeme = "AIR", typ = "BASCULE3R", defaut = 0}
+COMMANDES[device_commands["TEMP_MANUEL_D"]] = {nom = "TEMP_MANUEL_D", systeme = "AIR", typ = "BASCULE3R", defaut = 0}
+COMMANDES[device_commands["AIR_GROUPES"]] = {nom = "AIR_GROUPES", systeme = "AIR", typ = "SELECTEUR", defaut = 0.1}
+COMMANDES[device_commands["ALT_TERRAIN_MODE"]] = {nom = "ALT_TERRAIN_MODE", systeme = "AIR", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["ALT_TERRAIN"]] = {nom = "ALT_TERRAIN", systeme = "AIR", typ = "BASCULE3R", defaut = 0}
+COMMANDES[device_commands["PRESSURISATION_TAUX"]] = {nom = "PRESSURISATION_TAUX", systeme = "AIR", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["AMERRISSAGE"]] = {nom = "AMERRISSAGE", systeme = "AIR", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "PLAFOND", sombre = true}
+COMMANDES[device_commands["AMERRISSAGE_CACHE"]] = {nom = "AMERRISSAGE_CACHE", systeme = "AIR", typ = "CACHE", defaut = 0, ferme = "AMERRISSAGE"}
+COMMANDES[device_commands["BUS_SECOURS_CACHE"]] = {nom = "BUS_SECOURS_CACHE", systeme = "ELECTRIQUE", typ = "CACHE", defaut = 0, ferme = "BUS_SECOURS"}
+COMMANDES[device_commands["GENERATEUR_SECOURS_CACHE"]] = {nom = "GENERATEUR_SECOURS_CACHE", systeme = "ELECTRIQUE", typ = "CACHE", defaut = 0, ferme = "GENERATEUR_SECOURS"}
+COMMANDES[device_commands["PRESSURISATION_SECOURS_CACHE"]] = {nom = "PRESSURISATION_SECOURS_CACHE", systeme = "AIR", typ = "CACHE", defaut = 0, ferme = "PRESSURISATION_SECOURS"}
+COMMANDES[device_commands["COMPAS_TRAPPE"]] = {nom = "COMPAS_TRAPPE", systeme = "NAVIGATION", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["GND_LIFT_DUMP"]] = {nom = "GND_LIFT_DUMP", systeme = "COMMANDES_VOL", typ = "BASCULE3", defaut = 0}
+COMMANDES[device_commands["TUNE_RADIO"]] = {nom = "TUNE_RADIO", systeme = "RADIO", typ = "SELECTEUR", defaut = 0.1}
+COMMANDES[device_commands["ECLAIRAGE_ECRAN_CTR"]] = {nom = "ECLAIRAGE_ECRAN_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
+COMMANDES[device_commands["ECLAIRAGE_ECRAN_BAS"]] = {nom = "ECLAIRAGE_ECRAN_BAS", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
+COMMANDES[device_commands["ECLAIRAGE_DISJONCTEURS"]] = {nom = "ECLAIRAGE_DISJONCTEURS", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
+COMMANDES[device_commands["ECLAIRAGE_FLOOD_CTR"]] = {nom = "ECLAIRAGE_FLOOD_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
+COMMANDES[device_commands["FBA"]] = {nom = "FBA", systeme = "ECLAIRAGE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["EYE_REF"]] = {nom = "EYE_REF", systeme = "ECLAIRAGE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["MASTER_INTEG"]] = {nom = "MASTER_INTEG", systeme = "ECLAIRAGE", typ = "BASCULE3", defaut = 0}
+COMMANDES[device_commands["FOOT"]] = {nom = "FOOT", systeme = "ECLAIRAGE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["AUDIO_G_ID"]] = {nom = "AUDIO_G_ID", systeme = "RADIO", typ = "SELECTEUR", defaut = 0.1}
+COMMANDES[device_commands["AUDIO_G_ST"]] = {nom = "AUDIO_G_ST", systeme = "RADIO", typ = "AXE", defaut = 0}
+COMMANDES[device_commands["AUDIO_G_VOX"]] = {nom = "AUDIO_G_VOX", systeme = "RADIO", typ = "AXE", defaut = 0}
+COMMANDES[device_commands["STORE_LATERAL_G"]] = {nom = "STORE_LATERAL_G", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["STORE_LATERAL_D"]] = {nom = "STORE_LATERAL_D", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["VITRE_LATERALE_G"]] = {nom = "VITRE_LATERALE_G", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["VITRE_LATERALE_D"]] = {nom = "VITRE_LATERALE_D", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["EXTINCTEUR_BOUTEILLE"]] = {nom = "EXTINCTEUR_BOUTEILLE", systeme = "FEU", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["ESSAI_FEU"]] = {nom = "ESSAI_FEU", systeme = "FEU", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["OXYGENE_EQUIPAGE"]] = {nom = "OXYGENE_EQUIPAGE", systeme = "AIR", typ = "POUSSOIR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["OXYGENE_PASSAGERS"]] = {nom = "OXYGENE_PASSAGERS", systeme = "AIR", typ = "POUSSOIR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["MASQUES"]] = {nom = "MASQUES", systeme = "AIR", typ = "POUSSOIR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["RADIO_SECOURS"]] = {nom = "RADIO_SECOURS", systeme = "RADIO", typ = "POUSSOIR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["ESSUIE_GLACE_G"]] = {nom = "ESSUIE_GLACE_G", systeme = "DEGIVRAGE", typ = "BASCULE3", defaut = -1, virtuel = true}
+COMMANDES[device_commands["ESSUIE_GLACE_D"]] = {nom = "ESSUIE_GLACE_D", systeme = "DEGIVRAGE", typ = "BASCULE3", defaut = -1, virtuel = true}
+COMMANDES[device_commands["DEGIVRAGE_AILES"]] = {nom = "DEGIVRAGE_AILES", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["DEGIVRAGE_SONDES"]] = {nom = "DEGIVRAGE_SONDES", systeme = "DEGIVRAGE", typ = "POUSSOIR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["ESSAI_DECROCHAGE"]] = {nom = "ESSAI_DECROCHAGE", systeme = "COMMANDES_VOL", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["ESSAI_ALARMES"]] = {nom = "ESSAI_ALARMES", systeme = "ALARMES", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["ESSAI_LAMPES"]] = {nom = "ESSAI_LAMPES", systeme = "ECLAIRAGE", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["ESSAI_FUITE"]] = {nom = "ESSAI_FUITE", systeme = "MOTEURS", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["ESSAI_GPWS"]] = {nom = "ESSAI_GPWS", systeme = "ALARMES", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["DEMARRAGE_G"]] = {nom = "DEMARRAGE_G", systeme = "MOTEURS", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["DEMARRAGE_D"]] = {nom = "DEMARRAGE_D", systeme = "MOTEURS", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["VENTILATION_MOTEUR"]] = {nom = "VENTILATION_MOTEUR", systeme = "MOTEURS", typ = "POUSSOIR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["CVR_ESSAI"]] = {nom = "CVR_ESSAI", systeme = "CABINE", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["CVR_EFFACER"]] = {nom = "CVR_EFFACER", systeme = "CABINE", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["CALAGE_IRS_1"]] = {nom = "CALAGE_IRS_1", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["CALAGE_IRS_2"]] = {nom = "CALAGE_IRS_2", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["CALAGE_IRS_3"]] = {nom = "CALAGE_IRS_3", systeme = "NAVIGATION", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["BUS_LIAISON"]] = {nom = "BUS_LIAISON", systeme = "ELECTRIQUE", typ = "POUSSOIR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["TEMP_REPOS"]] = {nom = "TEMP_REPOS", systeme = "AIR", typ = "AXE", defaut = 0, virtuel = true}
+COMMANDES[device_commands["ECLAIRAGE_BANDEAU"]] = {nom = "ECLAIRAGE_BANDEAU", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0, virtuel = true}
+COMMANDES[device_commands["FEU_FORMATION"]] = {nom = "FEU_FORMATION", systeme = "FEUX_EXT", typ = "AXE", defaut = 0, virtuel = true}
+COMMANDES[device_commands["FEU_NAV_MODE"]] = {nom = "FEU_NAV_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["FEU_BALISE_MODE"]] = {nom = "FEU_BALISE_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["FEU_ECLAT_MODE"]] = {nom = "FEU_ECLAT_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0, virtuel = true}
+COMMANDES[device_commands["LARGAGE_CARB"]] = {nom = "LARGAGE_CARB", systeme = "CARBURANT", typ = "BASCULE2", defaut = 0, virtuel = true}
+COMMANDES[device_commands["BALISE_SECOURS"]] = {nom = "BALISE_SECOURS", systeme = "CABINE", typ = "BASCULE2", defaut = 0, virtuel = true}
+COMMANDES[device_commands["PORTE_POSTE_APPEL"]] = {nom = "PORTE_POSTE_APPEL", systeme = "CABINE", typ = "BOUTON", defaut = 0, virtuel = true}
+COMMANDES[device_commands["DISJONCTEURS"]] = {nom = "DISJONCTEURS", systeme = "ELECTRIQUE", typ = "BOUTON", defaut = 0, virtuel = true}
 COMMANDES[device_commands["CASQUE_G"]] = {nom = "CASQUE_G", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["CASQUE_D"]] = {nom = "CASQUE_D", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["CASQUE_OP1"]] = {nom = "CASQUE_OP1", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
@@ -737,5 +814,3 @@ COMMANDES[device_commands["CAFE_OP3"]] = {nom = "CAFE_OP3", systeme = "CABINE", 
 COMMANDES[device_commands["CAFE_OP4"]] = {nom = "CAFE_OP4", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["CIGARE_OP5"]] = {nom = "CIGARE_OP5", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["BOITE_CIGARES_OP5"]] = {nom = "BOITE_CIGARES_OP5", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["LAT_G_INTERCOM"]] = {nom = "LAT_G_INTERCOM", systeme = "RADIO", typ = "BASCULE2", defaut = 0}
-COMMANDES[device_commands["LAT_D_INTERCOM"]] = {nom = "LAT_D_INTERCOM", systeme = "RADIO", typ = "BASCULE2", defaut = 0}

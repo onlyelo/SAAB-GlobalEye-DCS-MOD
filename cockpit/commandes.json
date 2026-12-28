@@ -13,6 +13,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Secours baro",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -28,6 +29,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Secours cage",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -43,6 +45,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Luminosité +",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -58,6 +61,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Luminosité -",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -76,6 +80,7 @@
     "CALAGE STANDARD"
    ],
    "titre": "Secours réglage",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -96,6 +101,7 @@
     "FORT"
    ],
    "titre": "Autobrake",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -112,6 +118,7 @@
    "positions": [],
    "titre": "Alarme train silence",
    "lampe": 3012,
+   "sombre": true,
    "zone": "PLANCHE_D"
   },
   {
@@ -131,6 +138,7 @@
    ],
    "titre": "Train secours",
    "lampe": 3013,
+   "sombre": true,
    "zone": "PLANCHE_D"
   },
   {
@@ -146,6 +154,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "1 gauche",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -161,6 +170,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "2 gauche",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -176,6 +186,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "3 gauche",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -191,6 +202,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "4 gauche",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -206,7 +218,8 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage planche gauche",
-   "zone": "PLANCHE_G"
+   "sombre": false,
+   "zone": "PLANCHE_D"
   },
   {
    "nom": "LAT_G_ECLAIRAGE_ECRANS",
@@ -221,6 +234,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage ecrans gauche",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -236,7 +250,8 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage sol gauche",
-   "zone": "PLANCHE_G"
+   "sombre": false,
+   "zone": "PLANCHE_D"
   },
   {
    "nom": "LAT_G_MICRO_MASQUE",
@@ -254,6 +269,7 @@
     "MASQUE"
    ],
    "titre": "Micro masque gauche",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -272,6 +288,7 @@
     "MARCHE"
    ],
    "titre": "Haut parleur gauche",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -287,6 +304,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "1 droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -302,6 +320,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "2 droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -317,6 +336,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "3 droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -332,6 +352,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "4 droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -347,6 +368,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage planche droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -362,7 +384,8 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage ecrans droite",
-   "zone": "PLANCHE_D"
+   "sombre": false,
+   "zone": "PLANCHE_G"
   },
   {
    "nom": "LAT_D_ECLAIRAGE_SOL",
@@ -377,6 +400,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage sol droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -395,6 +419,7 @@
     "MASQUE"
    ],
    "titre": "Micro masque droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -413,6 +438,7 @@
     "MARCHE"
    ],
    "titre": "Haut parleur droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -431,6 +457,7 @@
     "DIRECT"
    ],
    "titre": "PA route 1",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -449,6 +476,7 @@
     "IAS/MACH"
    ],
    "titre": "PA vitesse",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -467,6 +495,7 @@
     "SYNCHRO"
    ],
    "titre": "PA cap",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -485,6 +514,7 @@
     "DIRECT"
    ],
    "titre": "PA route 2",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -503,6 +533,7 @@
     "PAS 100/1000"
    ],
    "titre": "PA altitude",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -519,6 +550,7 @@
    "positions": [],
    "titre": "PA FLC",
    "lampe": 3043,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -535,6 +567,7 @@
    "positions": [],
    "titre": "PA VNAV",
    "lampe": 3044,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -551,6 +584,7 @@
    "positions": [],
    "titre": "PA FD 1",
    "lampe": 3045,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -567,6 +601,7 @@
    "positions": [],
    "titre": "PA AP",
    "lampe": 3046,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -583,22 +618,7 @@
    "positions": [],
    "titre": "PA amortisseur de lacet",
    "lampe": 3047,
-   "zone": "BANDEAU"
-  },
-  {
-   "nom": "PA_AT",
-   "objet": "CK_PA_AT",
-   "connecteur": "PTR_PA_AT",
-   "typ": "BOUTON",
-   "systeme": "PILOTE_AUTO",
-   "arg": 1048,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "PA automanette",
-   "lampe": 3048,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -615,6 +635,7 @@
    "positions": [],
    "titre": "PA cap sélection",
    "lampe": 3049,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -631,6 +652,7 @@
    "positions": [],
    "titre": "PA NAV",
    "lampe": 3050,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -647,6 +669,7 @@
    "positions": [],
    "titre": "PA approche",
    "lampe": 3051,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -663,6 +686,7 @@
    "positions": [],
    "titre": "PA vitesse verticale",
    "lampe": 3052,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -679,22 +703,26 @@
    "positions": [],
    "titre": "PA altitude maintien",
    "lampe": 3053,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
    "nom": "PA_SPD_MAN",
    "objet": "CK_PA_SPD_MAN",
    "connecteur": "PTR_PA_SPD_MAN",
-   "typ": "BOUTON",
+   "typ": "SELECTEUR",
    "systeme": "PILOTE_AUTO",
    "arg": 1054,
    "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "PA vitesse manuelle",
-   "lampe": 3054,
+   "vmax": 0.1,
+   "pas": 0.1,
+   "defaut": 0.1,
+   "positions": [
+    "FMS",
+    "MAN"
+   ],
+   "titre": "PA vitesse FMS / manuelle",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -711,6 +739,7 @@
    "positions": [],
    "titre": "PA demi-inclinaison",
    "lampe": 3055,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -727,6 +756,7 @@
    "positions": [],
    "titre": "PA FD 2",
    "lampe": 3056,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -742,6 +772,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio COM 1 gauche",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -757,6 +788,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio COM 2 gauche",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -772,6 +804,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio NAV gauche",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -787,6 +820,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio NAV 2 gauche",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -802,6 +836,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio ATC 1 gauche",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -817,6 +852,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio ATC 2 gauche",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -832,6 +868,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio volume gauche",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -850,6 +887,7 @@
     "PERMUTER"
    ],
    "titre": "Radio fréquence gauche",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -866,6 +904,7 @@
    "positions": [],
    "titre": "Alarme rouge gauche",
    "lampe": 3066,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -882,6 +921,7 @@
    "positions": [],
    "titre": "Alarme ambre gauche",
    "lampe": 3067,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -900,6 +940,7 @@
     "CALAGE STANDARD"
    ],
    "titre": "Baro gauche",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -918,6 +959,7 @@
     "RADIO/BARO"
    ],
    "titre": "Minima gauche",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -937,6 +979,7 @@
    ],
    "titre": "FD reversion gauche",
    "lampe": 3070,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -952,6 +995,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio COM 1 droite",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -967,6 +1011,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio COM 2 droite",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -982,6 +1027,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio NAV droite",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -997,6 +1043,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio NAV 2 droite",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -1012,6 +1059,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio ATC 1 droite",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -1027,6 +1075,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio ATC 2 droite",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -1042,6 +1091,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radio volume droite",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -1060,6 +1110,7 @@
     "PERMUTER"
    ],
    "titre": "Radio fréquence droite",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -1076,6 +1127,7 @@
    "positions": [],
    "titre": "Alarme rouge droite",
    "lampe": 3080,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -1092,6 +1144,7 @@
    "positions": [],
    "titre": "Alarme ambre droite",
    "lampe": 3081,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -1110,6 +1163,7 @@
     "CALAGE STANDARD"
    ],
    "titre": "Baro droite",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -1128,6 +1182,7 @@
     "RADIO/BARO"
    ],
    "titre": "Minima droite",
+   "sombre": false,
    "zone": "BANDEAU"
   },
   {
@@ -1147,6 +1202,7 @@
    ],
    "titre": "FD reversion droite",
    "lampe": 3084,
+   "sombre": true,
    "zone": "BANDEAU"
   },
   {
@@ -1165,6 +1221,7 @@
     "RENTRE"
    ],
    "titre": "Levier train",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1180,6 +1237,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche MENU",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1195,6 +1253,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche FPL",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1210,6 +1269,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche LEGS",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1225,6 +1285,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche DEP/ARR",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1240,6 +1301,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche PERF",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1255,6 +1317,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche VNAV",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1270,6 +1333,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche NAVDATA",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1285,6 +1349,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche MSG",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1300,6 +1365,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche CLR",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1315,6 +1381,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche EXEC",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1330,6 +1397,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche A",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1345,6 +1413,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche B",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1360,6 +1429,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche C",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1375,6 +1445,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche D",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1390,6 +1461,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche E",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1405,6 +1477,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche F",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1420,6 +1493,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche G",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1435,6 +1509,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche 1",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1450,6 +1525,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche 2",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1465,6 +1541,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche 3",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1480,6 +1557,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche H",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1495,6 +1573,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche I",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1510,6 +1589,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche J",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1525,6 +1605,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche K",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1540,6 +1621,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche L",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1555,6 +1637,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche M",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1570,6 +1653,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche N",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1585,6 +1669,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche 4",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1600,6 +1685,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche 5",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1615,6 +1701,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche 6",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1630,6 +1717,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche O",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1645,6 +1733,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche P",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1660,6 +1749,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche Q",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1675,6 +1765,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche R",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1690,6 +1781,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche S",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1705,6 +1797,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche T",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1720,6 +1813,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche U",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1735,6 +1829,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche 7",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1750,6 +1845,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche 8",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1765,6 +1861,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche 9",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1780,6 +1877,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche V",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1795,6 +1893,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche W",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1810,6 +1909,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche X",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1825,6 +1925,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche Y",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1840,6 +1941,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche Z",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1855,6 +1957,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche /",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1870,6 +1973,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche ESPACE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1885,6 +1989,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche +/-",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1900,6 +2005,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche 0",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1915,6 +2021,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier gauche .",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1930,6 +2037,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Curseur menu gauche",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1945,6 +2053,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Curseur ecran gauche",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1960,6 +2069,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Curseur retour gauche",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1975,6 +2085,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Curseur valide gauche",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -1990,6 +2101,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche VHF1",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2005,6 +2117,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche VHF2",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2020,6 +2133,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche VHF3",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2035,6 +2149,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche UHF",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2050,6 +2165,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche HF",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2065,6 +2181,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche SATCOM",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2080,6 +2197,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche INTERPHONE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2095,6 +2213,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche NAV1",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2110,6 +2229,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche NAV2",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2125,6 +2245,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche DME",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2140,6 +2261,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche MKR",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2155,6 +2277,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche ADF",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2170,6 +2293,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche HAUT-PARLEUR",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2185,6 +2309,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche MASQUE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2200,6 +2325,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche EMISSION VHF1",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2215,6 +2341,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche EMISSION VHF2",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2230,6 +2357,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche EMISSION VHF3",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2245,6 +2373,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche EMISSION UHF",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2260,6 +2389,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche EMISSION HF",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2275,6 +2405,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche EMISSION SATCOM",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2290,6 +2421,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Audio gauche EMISSION CABINE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2305,6 +2437,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit MENU",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2320,6 +2453,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit FPL",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2335,6 +2469,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit LEGS",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2350,6 +2485,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit DEP/ARR",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2365,6 +2501,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit PERF",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2380,6 +2517,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit VNAV",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2395,6 +2533,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit NAVDATA",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2410,6 +2549,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit MSG",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2425,6 +2565,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit CLR",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2440,6 +2581,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit EXEC",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2455,6 +2597,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit A",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2470,6 +2613,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit B",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2485,6 +2629,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit C",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2500,6 +2645,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit D",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2515,6 +2661,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit E",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2530,6 +2677,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit F",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2545,6 +2693,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit G",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2560,6 +2709,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit 1",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2575,6 +2725,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit 2",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2590,6 +2741,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit 3",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2605,6 +2757,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit H",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2620,6 +2773,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit I",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2635,6 +2789,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit J",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2650,6 +2805,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit K",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2665,6 +2821,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit L",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2680,6 +2837,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit M",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2695,6 +2853,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit N",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2710,6 +2869,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit 4",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2725,6 +2885,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit 5",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2740,6 +2901,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit 6",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2755,6 +2917,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit O",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2770,6 +2933,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit P",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2785,6 +2949,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit Q",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2800,6 +2965,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit R",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2815,6 +2981,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit S",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2830,6 +2997,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit T",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2845,6 +3013,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit U",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2860,6 +3029,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit 7",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2875,6 +3045,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit 8",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2890,6 +3061,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit 9",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2905,6 +3077,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit V",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2920,6 +3093,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit W",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2935,6 +3109,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit X",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2950,6 +3125,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit Y",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2965,6 +3141,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit Z",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2980,6 +3157,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit /",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -2995,6 +3173,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit ESPACE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3010,6 +3189,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit +/-",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3025,6 +3205,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit 0",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3040,6 +3221,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Clavier droit .",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3055,6 +3237,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Fond de carte : éteint, doux, clair",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3070,6 +3253,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Curseur ecran droite",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3085,6 +3269,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Curseur retour droite",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3100,6 +3285,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Curseur valide droite",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3120,6 +3306,7 @@
     "AUTO"
    ],
    "titre": "Contre-mesures, mode",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3140,6 +3327,7 @@
     "HEAVY"
    ],
    "titre": "Contre-mesures, programme",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3156,6 +3344,7 @@
    "positions": [],
    "titre": "Contre-mesures, brouilleur marche / arrêt",
    "lampe": 3432,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -3172,6 +3361,7 @@
    "positions": [],
    "titre": "Contre-mesures, larguer le programme choisi",
    "lampe": 3433,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -3188,6 +3378,7 @@
    "positions": [],
    "titre": "Contre-mesures, larguer un leurre",
    "lampe": 3434,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -3204,6 +3395,7 @@
    "positions": [],
    "titre": "Contre-mesures, larguer une paillette",
    "lampe": 3435,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -3223,6 +3415,7 @@
    ],
    "titre": "Réversion ecran gauche",
    "lampe": 3451,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -3242,6 +3435,7 @@
    ],
    "titre": "Réversion ecran droite",
    "lampe": 3452,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -3261,6 +3455,7 @@
    ],
    "titre": "Réversion ADC",
    "lampe": 3453,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -3280,6 +3475,7 @@
    ],
    "titre": "Réversion IRS",
    "lampe": 3454,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -3299,6 +3495,7 @@
     "DROITE"
    ],
    "titre": "Réversion EICAS",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3318,6 +3515,7 @@
     "DROITE"
    ],
    "titre": "Réversion MFD",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3336,6 +3534,7 @@
     "MARCHE"
    ],
    "titre": "Moteur marche gauche",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3354,6 +3553,7 @@
     "MARCHE"
    ],
    "titre": "Moteur marche droite",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3373,6 +3573,7 @@
     "DROITE"
    ],
    "titre": "Trim aileron",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3392,6 +3593,7 @@
     "PIQUER"
    ],
    "titre": "Trim stab",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3411,6 +3613,7 @@
     "PIQUER"
    ],
    "titre": "Trim stab secours",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3430,6 +3633,7 @@
     "DROITE"
    ],
    "titre": "Trim direction",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3445,6 +3649,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radar météo site antenne",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3460,6 +3665,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Radar météo gain",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3481,6 +3687,7 @@
     "TURBULENCE"
    ],
    "titre": "Radar météo mode",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3502,6 +3709,7 @@
     "TA/RA"
    ],
    "titre": "TCAS",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3517,6 +3725,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage pylone",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3532,6 +3741,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage dome",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3547,6 +3757,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Chauffage poste",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3562,6 +3773,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page RESUME",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3577,6 +3789,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page MOTEURS",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3592,6 +3805,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page ELEC AC",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3607,6 +3821,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page ELEC DC",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3622,6 +3837,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page HYDRAULIQUE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3637,6 +3853,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page CARBURANT",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3652,6 +3869,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page AIR",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3667,6 +3885,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page DEGIVRAGE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3682,6 +3901,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page COMMANDES DE VOL",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3697,6 +3917,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page PORTES",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3712,6 +3933,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page TRAIN",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3727,6 +3949,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page OXYGENE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3742,6 +3965,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page APU",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3757,6 +3981,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page CNS",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3772,6 +3997,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page CHECKLIST",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3787,6 +4013,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page CARTE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3802,6 +4029,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page PLAN DE VOL",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3817,6 +4045,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page METEO",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3832,6 +4061,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page TRAFIC",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3847,6 +4077,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page TERRAIN",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3862,6 +4093,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page CAMERA",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3877,6 +4109,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page RADAR MISSION",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3892,6 +4125,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page OPTRONIQUE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3907,6 +4141,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page ESM",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3922,6 +4157,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page L16",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3937,6 +4173,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page AUTOPROTECTION",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3952,6 +4189,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page PAGE PRECEDENTE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3967,6 +4205,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page PAGE SUIVANTE",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3982,6 +4221,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page VALIDER",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -3997,6 +4237,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page ANNULER",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4012,6 +4253,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page RAPPEL ALARMES",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4027,6 +4269,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Page EFFACER ALARMES",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4042,6 +4285,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Chauffage sièges",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4057,6 +4301,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "SATCOM volume",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4072,6 +4317,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Cabine volume",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4088,6 +4334,7 @@
    "positions": [],
    "titre": "Appel cabine",
    "lampe": 3505,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -4104,6 +4351,7 @@
    "positions": [],
    "titre": "Appel mission",
    "lampe": 3506,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -4120,6 +4368,7 @@
    "positions": [],
    "titre": "Enregistreur",
    "lampe": 3507,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -4139,13 +4388,14 @@
     "CANAL 2"
    ],
    "titre": "Stab canal",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
    "nom": "NOSE_STEER",
    "objet": "CK_NOSE_STEER",
    "connecteur": "PTR_NOSE_STEER",
-   "typ": "SELECTEUR",
+   "typ": "BASCULE2",
    "systeme": "TRAIN",
    "arg": 1509,
    "vmin": 0,
@@ -4157,6 +4407,7 @@
     "ARME"
    ],
    "titre": "Orientation roue avant",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4175,6 +4426,7 @@
     "COUPURE"
    ],
    "titre": "Stab coupure gauche",
+   "sombre": false,
    "cache": "STAB_COUPURE_G_CACHE",
    "zone": "PYLONE"
   },
@@ -4194,6 +4446,7 @@
     "COUPURE"
    ],
    "titre": "Stab coupure droite",
+   "sombre": false,
    "cache": "STAB_COUPURE_D_CACHE",
    "zone": "PYLONE"
   },
@@ -4214,6 +4467,7 @@
    ],
    "titre": "Éolienne RAT",
    "lampe": 3512,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -4233,6 +4487,8 @@
    ],
    "titre": "Générateur secours",
    "lampe": 3513,
+   "sombre": true,
+   "cache": "GENERATEUR_SECOURS_CACHE",
    "zone": "PYLONE"
   },
   {
@@ -4252,6 +4508,7 @@
    ],
    "titre": "Hydraulique secours",
    "lampe": 3514,
+   "sombre": true,
    "zone": "PYLONE"
   },
   {
@@ -4267,6 +4524,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "ACARS",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4282,6 +4540,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Imprimante",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4297,6 +4556,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Liaison donnees",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4312,6 +4572,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Manette gaz gauche",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4330,6 +4591,7 @@
     "INVERSION"
    ],
    "titre": "Inverseur gauche",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4345,6 +4607,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Manette gaz droite",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4363,6 +4626,7 @@
     "INVERSION"
    ],
    "titre": "Inverseur droite",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4378,6 +4642,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Levier spoilers",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4398,6 +4663,7 @@
     "30"
    ],
    "titre": "Levier volets",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4416,6 +4682,7 @@
     "SERRE"
    ],
    "titre": "Frein parc",
+   "sombre": false,
    "zone": "PYLONE"
   },
   {
@@ -4431,6 +4698,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Volant PA coupure gauche",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -4450,6 +4718,7 @@
     "CABRER"
    ],
    "titre": "Volant trim gauche",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -4465,6 +4734,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Volant alternat gauche",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -4480,42 +4750,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Volant synchro gauche",
-   "zone": "PLANCHE_G"
-  },
-  {
-   "nom": "ACCOUDOIR_G_G",
-   "objet": "CK_ACCOUDOIR_G_G",
-   "connecteur": "PTR_ACCOUDOIR_G_G",
-   "typ": "LEVIER",
-   "systeme": "CABINE",
-   "arg": 1609,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "BAISSE",
-    "RELEVE"
-   ],
-   "titre": "Accoudoir gauche gauche",
-   "zone": "PLANCHE_G"
-  },
-  {
-   "nom": "ACCOUDOIR_G_D",
-   "objet": "CK_ACCOUDOIR_G_D",
-   "connecteur": "PTR_ACCOUDOIR_G_D",
-   "typ": "LEVIER",
-   "systeme": "CABINE",
-   "arg": 1610,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "BAISSE",
-    "RELEVE"
-   ],
-   "titre": "Accoudoir gauche droite",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -4531,6 +4766,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Volant PA coupure droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -4550,6 +4786,7 @@
     "CABRER"
    ],
    "titre": "Volant trim droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -4565,6 +4802,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Volant alternat droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -4580,42 +4818,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Volant synchro droite",
-   "zone": "PLANCHE_D"
-  },
-  {
-   "nom": "ACCOUDOIR_D_G",
-   "objet": "CK_ACCOUDOIR_D_G",
-   "connecteur": "PTR_ACCOUDOIR_D_G",
-   "typ": "LEVIER",
-   "systeme": "CABINE",
-   "arg": 1619,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "BAISSE",
-    "RELEVE"
-   ],
-   "titre": "Accoudoir droite gauche",
-   "zone": "PLANCHE_D"
-  },
-  {
-   "nom": "ACCOUDOIR_D_D",
-   "objet": "CK_ACCOUDOIR_D_D",
-   "connecteur": "PTR_ACCOUDOIR_D_D",
-   "typ": "LEVIER",
-   "systeme": "CABINE",
-   "arg": 1620,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "BAISSE",
-    "RELEVE"
-   ],
-   "titre": "Accoudoir droite droite",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -4634,6 +4837,7 @@
     "MARCHE"
    ],
    "titre": "Feu NAV",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4652,6 +4856,7 @@
     "MARCHE"
    ],
    "titre": "Feu balise",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4670,6 +4875,7 @@
     "MARCHE"
    ],
    "titre": "Feu à éclats",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4688,25 +4894,7 @@
     "MARCHE"
    ],
    "titre": "Feu aile",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "DEGIVRAGE_AILES",
-   "objet": "CK_DEGIVRAGE_AILES",
-   "connecteur": "PTR_DEGIVRAGE_AILES",
-   "typ": "POUSSOIR",
-   "systeme": "DEGIVRAGE",
-   "arg": 1705,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Dégivrage ailes",
-   "lampe": 3705,
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4725,7 +4913,7 @@
     "MARCHE"
    ],
    "titre": "Dégivrage capot gauche",
-   "lampe": 3706,
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4744,7 +4932,7 @@
     "MARCHE"
    ],
    "titre": "Dégivrage capot droite",
-   "lampe": 3707,
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4763,7 +4951,7 @@
     "MARCHE"
    ],
    "titre": "Dégivrage pare-brise gauche",
-   "lampe": 3708,
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4782,26 +4970,7 @@
     "MARCHE"
    ],
    "titre": "Dégivrage pare-brise droite",
-   "lampe": 3709,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "DEGIVRAGE_SONDES",
-   "objet": "CK_DEGIVRAGE_SONDES",
-   "connecteur": "PTR_DEGIVRAGE_SONDES",
-   "typ": "POUSSOIR",
-   "systeme": "DEGIVRAGE",
-   "arg": 1710,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Dégivrage sondes",
-   "lampe": 3710,
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4821,6 +4990,7 @@
     "DROITE"
    ],
    "titre": "Dégivrage source",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4840,82 +5010,7 @@
     "MARCHE"
    ],
    "titre": "Dégivrage mode",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "OXYGENE_EQUIPAGE",
-   "objet": "CK_OXYGENE_EQUIPAGE",
-   "connecteur": "PTR_OXYGENE_EQUIPAGE",
-   "typ": "POUSSOIR",
-   "systeme": "AIR",
-   "arg": 1713,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Oxygène équipage",
-   "lampe": 3713,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "OXYGENE_PASSAGERS",
-   "objet": "CK_OXYGENE_PASSAGERS",
-   "connecteur": "PTR_OXYGENE_PASSAGERS",
-   "typ": "POUSSOIR",
-   "systeme": "AIR",
-   "arg": 1714,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Oxygène passagers",
-   "lampe": 3714,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "MASQUES",
-   "objet": "CK_MASQUES",
-   "connecteur": "PTR_MASQUES",
-   "typ": "POUSSOIR",
-   "systeme": "AIR",
-   "arg": 1715,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Masques",
-   "lampe": 3715,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "RADIO_SECOURS",
-   "objet": "CK_RADIO_SECOURS",
-   "connecteur": "PTR_RADIO_SECOURS",
-   "typ": "POUSSOIR",
-   "systeme": "RADIO",
-   "arg": 1716,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Radio secours",
-   "lampe": 3716,
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4931,6 +5026,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage plafond",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4946,6 +5042,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage liseuse gauche",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -4961,66 +5058,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Éclairage liseuse droite",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "ECLAIRAGE_BANDEAU",
-   "objet": "CK_ECLAIRAGE_BANDEAU",
-   "connecteur": "PTR_ECLAIRAGE_BANDEAU",
-   "typ": "AXE",
-   "systeme": "ECLAIRAGE",
-   "arg": 1720,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 0.05,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Éclairage bandeau",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "CALAGE_IRS_1",
-   "objet": "CK_CALAGE_IRS_1",
-   "connecteur": "PTR_CALAGE_IRS_1",
-   "typ": "BOUTON",
-   "systeme": "NAVIGATION",
-   "arg": 1721,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Calage IRS 1",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "CALAGE_IRS_2",
-   "objet": "CK_CALAGE_IRS_2",
-   "connecteur": "PTR_CALAGE_IRS_2",
-   "typ": "BOUTON",
-   "systeme": "NAVIGATION",
-   "arg": 1722,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Calage IRS 2",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "CALAGE_IRS_3",
-   "objet": "CK_CALAGE_IRS_3",
-   "connecteur": "PTR_CALAGE_IRS_3",
-   "typ": "BOUTON",
-   "systeme": "NAVIGATION",
-   "arg": 1723,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Calage IRS 3",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5039,6 +5077,7 @@
     "MARCHE"
    ],
    "titre": "Phare gauche",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5057,6 +5096,7 @@
     "MARCHE"
    ],
    "titre": "Phare nez",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5075,96 +5115,7 @@
     "MARCHE"
    ],
    "titre": "Phare droite",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "ESSAI_FEU",
-   "objet": "CK_ESSAI_FEU",
-   "connecteur": "PTR_ESSAI_FEU",
-   "typ": "BOUTON",
-   "systeme": "FEU",
-   "arg": 1727,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Essai feu",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "ESSAI_DECROCHAGE",
-   "objet": "CK_ESSAI_DECROCHAGE",
-   "connecteur": "PTR_ESSAI_DECROCHAGE",
-   "typ": "BOUTON",
-   "systeme": "COMMANDES_VOL",
-   "arg": 1728,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Essai decrochage",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "ESSAI_ALARMES",
-   "objet": "CK_ESSAI_ALARMES",
-   "connecteur": "PTR_ESSAI_ALARMES",
-   "typ": "BOUTON",
-   "systeme": "ALARMES",
-   "arg": 1729,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Essai alarmes",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "ESSAI_FUITE",
-   "objet": "CK_ESSAI_FUITE",
-   "connecteur": "PTR_ESSAI_FUITE",
-   "typ": "BOUTON",
-   "systeme": "MOTEURS",
-   "arg": 1730,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Essai fuite",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "ESSAI_LAMPES",
-   "objet": "CK_ESSAI_LAMPES",
-   "connecteur": "PTR_ESSAI_LAMPES",
-   "typ": "BOUTON",
-   "systeme": "ECLAIRAGE",
-   "arg": 1731,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Essai lampes",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "ESSAI_GPWS",
-   "objet": "CK_ESSAI_GPWS",
-   "connecteur": "PTR_ESSAI_GPWS",
-   "typ": "BOUTON",
-   "systeme": "ALARMES",
-   "arg": 1732,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Essai GPWS",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5184,6 +5135,7 @@
     "MARCHE"
    ],
    "titre": "Air moteur gauche",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5203,6 +5155,7 @@
     "MARCHE"
    ],
    "titre": "Air APU",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5222,6 +5175,7 @@
     "MARCHE"
    ],
    "titre": "Air moteur droite",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5241,6 +5195,8 @@
     "MARCHE"
    ],
    "titre": "Conditionnement gauche",
+   "lampe": 9564,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5260,6 +5216,7 @@
     "OUVERTE"
    ],
    "titre": "Intercommunication",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5279,38 +5236,8 @@
     "MARCHE"
    ],
    "titre": "Conditionnement droite",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "DEMARRAGE_G",
-   "objet": "CK_DEMARRAGE_G",
-   "connecteur": "PTR_DEMARRAGE_G",
-   "typ": "BOUTON",
-   "systeme": "MOTEURS",
-   "arg": 1739,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Démarrage gauche",
-   "lampe": 3739,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "DEMARRAGE_D",
-   "objet": "CK_DEMARRAGE_D",
-   "connecteur": "PTR_DEMARRAGE_D",
-   "typ": "BOUTON",
-   "systeme": "MOTEURS",
-   "arg": 1740,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Démarrage droite",
-   "lampe": 3740,
+   "lampe": 9565,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5330,25 +5257,7 @@
    ],
    "titre": "Allumage",
    "lampe": 3741,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "VENTILATION_MOTEUR",
-   "objet": "CK_VENTILATION_MOTEUR",
-   "connecteur": "PTR_VENTILATION_MOTEUR",
-   "typ": "POUSSOIR",
-   "systeme": "MOTEURS",
-   "arg": 1742,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Ventilation moteur",
-   "lampe": 3742,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5368,6 +5277,7 @@
    ],
    "titre": "Extincteur moteur gauche",
    "lampe": 3743,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5387,6 +5297,7 @@
    ],
    "titre": "Extincteur moteur droite",
    "lampe": 3744,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5406,41 +5317,7 @@
    ],
    "titre": "Extincteur APU",
    "lampe": 3745,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "EXTINCTEUR_BOUTEILLE",
-   "objet": "CK_EXTINCTEUR_BOUTEILLE",
-   "connecteur": "PTR_EXTINCTEUR_BOUTEILLE",
-   "typ": "BOUTON",
-   "systeme": "FEU",
-   "arg": 1746,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Extincteur bouteille",
-   "lampe": 3746,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "LARGAGE_CARB",
-   "objet": "CK_LARGAGE_CARB",
-   "connecteur": "PTR_LARGAGE_CARB",
-   "typ": "BASCULE2",
-   "systeme": "CARBURANT",
-   "arg": 1747,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "FERME",
-    "LARGAGE"
-   ],
-   "titre": "Largage carburant",
-   "cache": "LARGAGE_CARB_CACHE",
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5459,6 +5336,8 @@
     "COUPURE"
    ],
    "titre": "Hydraulique coupure",
+   "lampe": 9560,
+   "sombre": true,
    "cache": "HYD_COUPURE_CACHE",
    "zone": "PLAFOND"
   },
@@ -5478,6 +5357,7 @@
     "MARCHE"
    ],
    "titre": "Phare roulage",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5496,25 +5376,7 @@
     "MARCHE"
    ],
    "titre": "Feu dérive",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "ESSUIE_GLACE_G",
-   "objet": "CK_ESSUIE_GLACE_G",
-   "connecteur": "PTR_ESSUIE_GLACE_G",
-   "typ": "BASCULE3",
-   "systeme": "DEGIVRAGE",
-   "arg": 1751,
-   "vmin": -1,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": -1,
-   "positions": [
-    "ARRET",
-    "LENT",
-    "RAPIDE"
-   ],
-   "titre": "Essuie glace gauche",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5534,6 +5396,7 @@
    ],
    "titre": "GPWS terrain",
    "lampe": 3752,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5553,6 +5416,7 @@
    ],
    "titre": "GPWS volets",
    "lampe": 3753,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5572,6 +5436,7 @@
    ],
    "titre": "GPWS pente",
    "lampe": 3754,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5591,38 +5456,7 @@
    ],
    "titre": "Balise ELT",
    "lampe": 3755,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "CVR_ESSAI",
-   "objet": "CK_CVR_ESSAI",
-   "connecteur": "PTR_CVR_ESSAI",
-   "typ": "BOUTON",
-   "systeme": "CABINE",
-   "arg": 1756,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Enregistreur CVR essai",
-   "lampe": 3756,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "CVR_EFFACER",
-   "objet": "CK_CVR_EFFACER",
-   "connecteur": "PTR_CVR_EFFACER",
-   "typ": "BOUTON",
-   "systeme": "CABINE",
-   "arg": 1757,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Enregistreur CVR effacer",
-   "lampe": 3757,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5642,6 +5476,8 @@
     "MARCHE"
    ],
    "titre": "Pompe carburant gauche",
+   "lampe": 9562,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5661,6 +5497,7 @@
     "VERS DROITE"
    ],
    "titre": "Transfert carburant",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5680,6 +5517,8 @@
     "MARCHE"
    ],
    "titre": "Pompe carburant droite",
+   "lampe": 9563,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5699,6 +5538,7 @@
     "MARCHE"
    ],
    "titre": "Pompe hydraulique 1b",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5718,6 +5558,7 @@
     "MARCHE"
    ],
    "titre": "Pompe hydraulique 2b",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5737,6 +5578,7 @@
     "MARCHE"
    ],
    "titre": "Pompe hydraulique 3a",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5756,6 +5598,7 @@
     "MARCHE"
    ],
    "titre": "Pompe hydraulique 3b",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5775,6 +5618,7 @@
     "DEMARRAGE"
    ],
    "titre": "APU marche",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -5794,6 +5638,8 @@
     "MANUEL"
    ],
    "titre": "Pressurisation mode",
+   "lampe": 9566,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5813,6 +5659,7 @@
    ],
    "titre": "Radar mission",
    "lampe": 3767,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5832,6 +5679,7 @@
    ],
    "titre": "Optronique mission",
    "lampe": 3768,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5851,6 +5699,7 @@
    ],
    "titre": "Liaison 16",
    "lampe": 3769,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5870,6 +5719,7 @@
    ],
    "titre": "Autoprotection",
    "lampe": 3770,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5889,6 +5739,7 @@
    ],
    "titre": "Servitude mission",
    "lampe": 3771,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5908,6 +5759,7 @@
    ],
    "titre": "Refroidissement mission",
    "lampe": 3772,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -5926,45 +5778,9 @@
     "LARGAGE"
    ],
    "titre": "Masques largage",
+   "lampe": 9585,
+   "sombre": true,
    "cache": "MASQUES_LARGAGE_CACHE",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "BALISE_SECOURS",
-   "objet": "CK_BALISE_SECOURS",
-   "connecteur": "PTR_BALISE_SECOURS",
-   "typ": "BASCULE2",
-   "systeme": "CABINE",
-   "arg": 1774,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "AUTO",
-    "EMISSION"
-   ],
-   "titre": "Balise secours",
-   "cache": "BALISE_SECOURS_CACHE",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "ESSUIE_GLACE_D",
-   "objet": "CK_ESSUIE_GLACE_D",
-   "connecteur": "PTR_ESSUIE_GLACE_D",
-   "typ": "BASCULE3",
-   "systeme": "DEGIVRAGE",
-   "arg": 1775,
-   "vmin": -1,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": -1,
-   "positions": [
-    "ARRET",
-    "LENT",
-    "RAPIDE"
-   ],
-   "titre": "Essuie glace droite",
    "zone": "PLAFOND"
   },
   {
@@ -5984,6 +5800,7 @@
     "MARCHE"
    ],
    "titre": "Signe ceinture",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -6003,6 +5820,7 @@
     "MARCHE"
    ],
    "titre": "Signe fumee",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -6022,6 +5840,7 @@
     "MARCHE"
    ],
    "titre": "Issues secours",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -6041,6 +5860,7 @@
    ],
    "titre": "Servitude extérieure AC",
    "lampe": 3779,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -6060,63 +5880,7 @@
    ],
    "titre": "Servitude extérieure DC",
    "lampe": 3780,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "BATTERIE_AV",
-   "objet": "CK_BATTERIE_AV",
-   "connecteur": "PTR_BATTERIE_AV",
-   "typ": "POUSSOIR",
-   "systeme": "ELECTRIQUE",
-   "arg": 1781,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Batterie avant",
-   "lampe": 3781,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "BATTERIE_AR",
-   "objet": "CK_BATTERIE_AR",
-   "connecteur": "PTR_BATTERIE_AR",
-   "typ": "POUSSOIR",
-   "systeme": "ELECTRIQUE",
-   "arg": 1782,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Batterie arrière",
-   "lampe": 3782,
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "BUS_LIAISON",
-   "objet": "CK_BUS_LIAISON",
-   "connecteur": "PTR_BUS_LIAISON",
-   "typ": "POUSSOIR",
-   "systeme": "ELECTRIQUE",
-   "arg": 1783,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Bus liaison",
-   "lampe": 3783,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -6136,6 +5900,8 @@
    ],
    "titre": "Bus secours",
    "lampe": 3784,
+   "sombre": true,
+   "cache": "BUS_SECOURS_CACHE",
    "zone": "PLAFOND"
   },
   {
@@ -6155,6 +5921,7 @@
    ],
    "titre": "Générateur 1",
    "lampe": 3785,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -6174,6 +5941,7 @@
    ],
    "titre": "Générateur 2",
    "lampe": 3786,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -6193,6 +5961,7 @@
    ],
    "titre": "Générateur 3",
    "lampe": 3787,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -6212,6 +5981,7 @@
    ],
    "titre": "Générateur 4",
    "lampe": 3788,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -6231,6 +6001,7 @@
    ],
    "titre": "Générateur APU",
    "lampe": 3789,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -6250,6 +6021,7 @@
    ],
    "titre": "Délestage",
    "lampe": 3790,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -6265,21 +6037,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Temp poste",
-   "zone": "PLAFOND"
-  },
-  {
-   "nom": "TEMP_REPOS",
-   "objet": "CK_TEMP_REPOS",
-   "connecteur": "PTR_TEMP_REPOS",
-   "typ": "AXE",
-   "systeme": "AIR",
-   "arg": 1792,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 0.05,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Temp repos",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -6295,6 +6053,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Temp mission",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -6310,6 +6069,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Temp arriere",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -6328,6 +6088,9 @@
     "SECOURS"
    ],
    "titre": "Pressurisation secours",
+   "lampe": 9567,
+   "sombre": true,
+   "cache": "PRESSURISATION_SECOURS_CACHE",
    "zone": "PLAFOND"
   },
   {
@@ -6347,6 +6110,7 @@
     "MONTEE"
    ],
    "titre": "Pressurisation manuel",
+   "sombre": false,
    "zone": "PLAFOND"
   },
   {
@@ -6365,6 +6129,8 @@
     "OUVERTE"
    ],
    "titre": "Vanne 1",
+   "lampe": 9568,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -6383,6 +6149,8 @@
     "OUVERTE"
    ],
    "titre": "Vanne 2",
+   "lampe": 9569,
+   "sombre": true,
    "zone": "PLAFOND"
   },
   {
@@ -6401,37 +6169,9 @@
     "VERROUILLE"
    ],
    "titre": "Porte poste verrou",
+   "lampe": 9584,
+   "sombre": true,
    "zone": "PLAFOND"
-  },
-  {
-   "nom": "PORTE_POSTE_APPEL",
-   "objet": "CK_PORTE_POSTE_APPEL",
-   "connecteur": "PTR_PORTE_POSTE_APPEL",
-   "typ": "BOUTON",
-   "systeme": "CABINE",
-   "arg": 1800,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Porte poste appel",
-   "zone": "PLANCHE_D"
-  },
-  {
-   "nom": "DISJONCTEURS",
-   "objet": "CK_DISJONCTEURS",
-   "connecteur": "PTR_DISJONCTEURS",
-   "typ": "BOUTON",
-   "systeme": "ELECTRIQUE",
-   "arg": 1801,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Disjoncteurs",
-   "zone": "PLANCHE_D"
   },
   {
    "nom": "VISEUR_BRAS",
@@ -6449,56 +6189,46 @@
     "RELEVE"
    ],
    "titre": "Viseur bras",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
    "nom": "PARE_SOLEIL_G",
    "objet": "CK_PARE_SOLEIL_G",
    "connecteur": "PTR_PARE_SOLEIL_G",
-   "typ": "LEVIER_AXE",
+   "typ": "BASCULE2",
    "systeme": "CABINE",
    "arg": 1804,
    "vmin": 0,
    "vmax": 1,
-   "pas": 0.05,
+   "pas": 1,
    "defaut": 0,
-   "positions": [],
-   "titre": "Pare soleil gauche",
+   "positions": [
+    "RANGE",
+    "POSE"
+   ],
+   "titre": "Vitre fumee du pilote",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
    "nom": "PARE_SOLEIL_D",
    "objet": "CK_PARE_SOLEIL_D",
    "connecteur": "PTR_PARE_SOLEIL_D",
-   "typ": "LEVIER_AXE",
+   "typ": "BASCULE2",
    "systeme": "CABINE",
    "arg": 1806,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 0.05,
-   "defaut": 0,
-   "positions": [],
-   "titre": "Pare soleil droite",
-   "zone": "PLANCHE_D"
-  },
-  {
-   "nom": "LARGAGE_CARB_CACHE",
-   "objet": "CK_LARGAGE_CARB_CACHE",
-   "connecteur": "PTR_LARGAGE_CARB_CACHE",
-   "typ": "CACHE",
-   "systeme": "CARBURANT",
-   "arg": 1811,
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
    "positions": [
-    "FERME",
-    "OUVERT"
+    "RANGE",
+    "POSE"
    ],
-   "titre": "Cache largage carburant",
-   "ferme": "LARGAGE_CARB",
-   "zone": "PLANCHE_G"
+   "titre": "Vitre fumee du copilote",
+   "sombre": false,
+   "zone": "PLANCHE_D"
   },
   {
    "nom": "HYD_COUPURE_CACHE",
@@ -6516,6 +6246,7 @@
     "OUVERT"
    ],
    "titre": "Cache hydraulique coupure",
+   "sombre": false,
    "ferme": "HYD_COUPURE",
    "zone": "PLANCHE_G"
   },
@@ -6535,27 +6266,9 @@
     "OUVERT"
    ],
    "titre": "Cache masques largage",
+   "sombre": false,
    "ferme": "MASQUES_LARGAGE",
-   "zone": "PLANCHE_D"
-  },
-  {
-   "nom": "BALISE_SECOURS_CACHE",
-   "objet": "CK_BALISE_SECOURS_CACHE",
-   "connecteur": "PTR_BALISE_SECOURS_CACHE",
-   "typ": "CACHE",
-   "systeme": "CABINE",
-   "arg": 1814,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "FERME",
-    "OUVERT"
-   ],
-   "titre": "Cache balise secours",
-   "ferme": "BALISE_SECOURS",
-   "zone": "PLANCHE_D"
+   "zone": "PLANCHE_G"
   },
   {
    "nom": "STAB_COUPURE_G_CACHE",
@@ -6573,6 +6286,7 @@
     "OUVERT"
    ],
    "titre": "Cache stab coupure gauche",
+   "sombre": false,
    "ferme": "STAB_COUPURE_G",
    "zone": "PLANCHE_G"
   },
@@ -6592,6 +6306,7 @@
     "OUVERT"
    ],
    "titre": "Cache stab coupure droite",
+   "sombre": false,
    "ferme": "STAB_COUPURE_D",
    "zone": "PLANCHE_D"
   },
@@ -6611,6 +6326,7 @@
     "REPLIEE"
    ],
    "titre": "Tablette 1",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -6629,6 +6345,7 @@
     "REPLIEE"
    ],
    "titre": "Tablette 2",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -6647,6 +6364,7 @@
     "REPLIEE"
    ],
    "titre": "Tablette 3",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -6665,6 +6383,7 @@
     "REPLIEE"
    ],
    "titre": "Tablette 4",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -6683,6 +6402,7 @@
     "REPLIEE"
    ],
    "titre": "Tablette 5",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -6698,6 +6418,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Fauteuil 1",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -6713,6 +6434,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Fauteuil 2",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -6728,6 +6450,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Fauteuil 3",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -6743,6 +6466,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Fauteuil 4",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -6758,6 +6482,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Fauteuil 5",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -6773,6 +6498,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 1 radio volume",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6788,6 +6514,7 @@
    "defaut": 0.4,
    "positions": [],
    "titre": "Poste 1 radio silencieux",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6806,6 +6533,7 @@
     "VALIDER"
    ],
    "titre": "Poste 1 radio canal",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6821,6 +6549,7 @@
    "defaut": 0.8,
    "positions": [],
    "titre": "Poste 1 radio luminosité",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6836,6 +6565,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 1 interphone volume",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6851,6 +6581,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 1 interphone micro",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6866,6 +6597,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 1 interphone sonnerie",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6881,6 +6613,7 @@
    "defaut": 0.8,
    "positions": [],
    "titre": "Poste 1 interphone luminosité",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6896,6 +6629,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 1 audio volume",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6911,6 +6645,7 @@
    "defaut": 0.4,
    "positions": [],
    "titre": "Poste 1 audio silencieux",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6926,6 +6661,7 @@
    "defaut": 0.7,
    "positions": [],
    "titre": "Poste 1 rétroéclairage",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6941,6 +6677,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 1 prises volume",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6956,6 +6693,7 @@
    "defaut": 1,
    "positions": [],
    "titre": "Poste 1 lampe intensité",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6975,6 +6713,7 @@
     "SECOURS"
    ],
    "titre": "Poste 1 oxygène",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -6994,6 +6733,7 @@
    ],
    "titre": "Poste 1 radio page COM",
    "lampe": 7115,
+   "sombre": false,
    "groupe": "OP1_RADIO",
    "zone": "OP1"
   },
@@ -7014,6 +6754,7 @@
    ],
    "titre": "Poste 1 radio page NAV",
    "lampe": 7116,
+   "sombre": false,
    "groupe": "OP1_RADIO",
    "zone": "OP1"
   },
@@ -7034,6 +6775,7 @@
    ],
    "titre": "Poste 1 radio page DATA",
    "lampe": 7117,
+   "sombre": false,
    "groupe": "OP1_RADIO",
    "zone": "OP1"
   },
@@ -7054,6 +6796,7 @@
    ],
    "titre": "Poste 1 radio page MENU",
    "lampe": 7118,
+   "sombre": false,
    "groupe": "OP1_RADIO",
    "zone": "OP1"
   },
@@ -7071,6 +6814,7 @@
    "positions": [],
    "titre": "Interphone opérateur 1 : cabine arrière",
    "lampe": 7119,
+   "sombre": false,
    "groupe": "OP1_LIGNE",
    "zone": "OP1"
   },
@@ -7088,6 +6832,7 @@
    "positions": [],
    "titre": "Interphone opérateur 1 : poste de pilotage",
    "lampe": 7120,
+   "sombre": false,
    "groupe": "OP1_LIGNE",
    "zone": "OP1"
   },
@@ -7105,6 +6850,7 @@
    "positions": [],
    "titre": "Interphone opérateur 1 : tout l’avion",
    "lampe": 7121,
+   "sombre": false,
    "groupe": "OP1_LIGNE",
    "zone": "OP1"
   },
@@ -7122,6 +6868,7 @@
    "positions": [],
    "titre": "Interphone opérateur 1 : coupé",
    "lampe": 7122,
+   "sombre": false,
    "groupe": "OP1_LIGNE",
    "zone": "OP1"
   },
@@ -7139,6 +6886,7 @@
    "positions": [],
    "titre": "Poste 1 appel",
    "lampe": 7123,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7154,6 +6902,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 1 chrono marche/arrêt",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7169,6 +6918,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 1 chrono remise à zéro",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7188,6 +6938,7 @@
    ],
    "titre": "Poste 1 page situation aérienne",
    "lampe": 7126,
+   "sombre": false,
    "groupe": "OP1_PAGE",
    "page": 1,
    "zone": "OP1"
@@ -7209,6 +6960,7 @@
    ],
    "titre": "Poste 1 page SURF, encore un appui : MIX, SEA, GROUND",
    "lampe": 7127,
+   "sombre": false,
    "groupe": "OP1_PAGE",
    "page": 2,
    "zone": "OP1"
@@ -7230,6 +6982,7 @@
    ],
    "titre": "Poste 1 page écoute radar",
    "lampe": 7128,
+   "sombre": false,
    "groupe": "OP1_PAGE",
    "page": 3,
    "zone": "OP1"
@@ -7251,6 +7004,7 @@
    ],
    "titre": "Poste 1 page optronique",
    "lampe": 7129,
+   "sombre": false,
    "groupe": "OP1_PAGE",
    "page": 4,
    "zone": "OP1"
@@ -7272,6 +7026,7 @@
    ],
    "titre": "Poste 1 page liaisons",
    "lampe": 7130,
+   "sombre": false,
    "groupe": "OP1_PAGE",
    "page": 5,
    "zone": "OP1"
@@ -7293,6 +7048,7 @@
    ],
    "titre": "Poste 1 écoute VHF 1",
    "lampe": 7131,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7312,6 +7068,7 @@
    ],
    "titre": "Poste 1 écoute VHF 2",
    "lampe": 7132,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7331,6 +7088,7 @@
    ],
    "titre": "Poste 1 écoute VHF 3",
    "lampe": 7133,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7350,6 +7108,7 @@
    ],
    "titre": "Poste 1 écoute UHF 1",
    "lampe": 7134,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7369,6 +7128,7 @@
    ],
    "titre": "Poste 1 écoute UHF 2",
    "lampe": 7135,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7388,6 +7148,7 @@
    ],
    "titre": "Poste 1 écoute HF",
    "lampe": 7136,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7407,6 +7168,7 @@
    ],
    "titre": "Poste 1 écoute liaison 16",
    "lampe": 7137,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7426,6 +7188,7 @@
    ],
    "titre": "Poste 1 écoute satcom",
    "lampe": 7138,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7445,6 +7208,7 @@
    ],
    "titre": "Poste 1 écoute interphone 1",
    "lampe": 7139,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7464,6 +7228,7 @@
    ],
    "titre": "Poste 1 écoute interphone 2",
    "lampe": 7140,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7483,6 +7248,7 @@
    ],
    "titre": "Poste 1 écoute cabine",
    "lampe": 7141,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7502,6 +7268,7 @@
    ],
    "titre": "Poste 1 écoute pilotes",
    "lampe": 7142,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7521,6 +7288,7 @@
    ],
    "titre": "Poste 1 mode écoute",
    "lampe": 7143,
+   "sombre": false,
    "groupe": "OP1_MODE",
    "zone": "OP1"
   },
@@ -7541,6 +7309,7 @@
    ],
    "titre": "Poste 1 mode émission",
    "lampe": 7144,
+   "sombre": false,
    "groupe": "OP1_MODE",
    "zone": "OP1"
   },
@@ -7561,6 +7330,7 @@
    ],
    "titre": "Poste 1 mode veille",
    "lampe": 7145,
+   "sombre": false,
    "groupe": "OP1_MODE",
    "zone": "OP1"
   },
@@ -7581,6 +7351,7 @@
    ],
    "titre": "Poste 1 alerte générale",
    "lampe": 7146,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7596,6 +7367,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 1 essai voyants",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7615,6 +7387,7 @@
    ],
    "titre": "Poste 1 lampe de table",
    "lampe": 7148,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7633,6 +7406,7 @@
     "MARCHE"
    ],
    "titre": "Poste 1 alimentation écrans",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7648,6 +7422,7 @@
    "defaut": 0.85,
    "positions": [],
    "titre": "Poste 1 luminosité écrans",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7664,6 +7439,7 @@
    "positions": [],
    "titre": "Poste 1 caméra : la prendre, la demander ou la rendre",
    "lampe": 7151,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7680,6 +7456,7 @@
    "positions": [],
    "titre": "Poste 1 laser : armer / sécurité",
    "lampe": 7152,
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7695,6 +7472,7 @@
    "defaut": 0.5,
    "positions": [],
    "titre": "Poste 1 luminosité de la caméra",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7710,6 +7488,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 1 contraste de la caméra",
+   "sombre": false,
    "zone": "OP1"
   },
   {
@@ -7725,6 +7504,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 2 radio volume",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7740,6 +7520,7 @@
    "defaut": 0.4,
    "positions": [],
    "titre": "Poste 2 radio silencieux",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7758,6 +7539,7 @@
     "VALIDER"
    ],
    "titre": "Poste 2 radio canal",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7773,6 +7555,7 @@
    "defaut": 0.8,
    "positions": [],
    "titre": "Poste 2 radio luminosité",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7788,6 +7571,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 2 interphone volume",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7803,6 +7587,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 2 interphone micro",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7818,6 +7603,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 2 interphone sonnerie",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7833,6 +7619,7 @@
    "defaut": 0.8,
    "positions": [],
    "titre": "Poste 2 interphone luminosité",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7848,6 +7635,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 2 audio volume",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7863,6 +7651,7 @@
    "defaut": 0.4,
    "positions": [],
    "titre": "Poste 2 audio silencieux",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7878,6 +7667,7 @@
    "defaut": 0.7,
    "positions": [],
    "titre": "Poste 2 rétroéclairage",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7893,6 +7683,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 2 prises volume",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7908,6 +7699,7 @@
    "defaut": 1,
    "positions": [],
    "titre": "Poste 2 lampe intensité",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7927,6 +7719,7 @@
     "SECOURS"
    ],
    "titre": "Poste 2 oxygène",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -7946,6 +7739,7 @@
    ],
    "titre": "Poste 2 radio page COM",
    "lampe": 7215,
+   "sombre": false,
    "groupe": "OP2_RADIO",
    "zone": "OP2"
   },
@@ -7966,6 +7760,7 @@
    ],
    "titre": "Poste 2 radio page NAV",
    "lampe": 7216,
+   "sombre": false,
    "groupe": "OP2_RADIO",
    "zone": "OP2"
   },
@@ -7986,6 +7781,7 @@
    ],
    "titre": "Poste 2 radio page DATA",
    "lampe": 7217,
+   "sombre": false,
    "groupe": "OP2_RADIO",
    "zone": "OP2"
   },
@@ -8006,6 +7802,7 @@
    ],
    "titre": "Poste 2 radio page MENU",
    "lampe": 7218,
+   "sombre": false,
    "groupe": "OP2_RADIO",
    "zone": "OP2"
   },
@@ -8023,6 +7820,7 @@
    "positions": [],
    "titre": "Interphone opérateur 2 : cabine arrière",
    "lampe": 7219,
+   "sombre": false,
    "groupe": "OP2_LIGNE",
    "zone": "OP2"
   },
@@ -8040,6 +7838,7 @@
    "positions": [],
    "titre": "Interphone opérateur 2 : poste de pilotage",
    "lampe": 7220,
+   "sombre": false,
    "groupe": "OP2_LIGNE",
    "zone": "OP2"
   },
@@ -8057,6 +7856,7 @@
    "positions": [],
    "titre": "Interphone opérateur 2 : tout l’avion",
    "lampe": 7221,
+   "sombre": false,
    "groupe": "OP2_LIGNE",
    "zone": "OP2"
   },
@@ -8074,6 +7874,7 @@
    "positions": [],
    "titre": "Interphone opérateur 2 : coupé",
    "lampe": 7222,
+   "sombre": false,
    "groupe": "OP2_LIGNE",
    "zone": "OP2"
   },
@@ -8091,6 +7892,7 @@
    "positions": [],
    "titre": "Poste 2 appel",
    "lampe": 7223,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8106,6 +7908,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 2 chrono marche/arrêt",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8121,6 +7924,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 2 chrono remise à zéro",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8140,6 +7944,7 @@
    ],
    "titre": "Poste 2 page situation aérienne",
    "lampe": 7226,
+   "sombre": false,
    "groupe": "OP2_PAGE",
    "page": 1,
    "zone": "OP2"
@@ -8161,6 +7966,7 @@
    ],
    "titre": "Poste 2 page SURF, encore un appui : MIX, SEA, GROUND",
    "lampe": 7227,
+   "sombre": false,
    "groupe": "OP2_PAGE",
    "page": 2,
    "zone": "OP2"
@@ -8182,6 +7988,7 @@
    ],
    "titre": "Poste 2 page écoute radar",
    "lampe": 7228,
+   "sombre": false,
    "groupe": "OP2_PAGE",
    "page": 3,
    "zone": "OP2"
@@ -8203,6 +8010,7 @@
    ],
    "titre": "Poste 2 page optronique",
    "lampe": 7229,
+   "sombre": false,
    "groupe": "OP2_PAGE",
    "page": 4,
    "zone": "OP2"
@@ -8224,6 +8032,7 @@
    ],
    "titre": "Poste 2 page liaisons",
    "lampe": 7230,
+   "sombre": false,
    "groupe": "OP2_PAGE",
    "page": 5,
    "zone": "OP2"
@@ -8245,6 +8054,7 @@
    ],
    "titre": "Poste 2 écoute VHF 1",
    "lampe": 7231,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8264,6 +8074,7 @@
    ],
    "titre": "Poste 2 écoute VHF 2",
    "lampe": 7232,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8283,6 +8094,7 @@
    ],
    "titre": "Poste 2 écoute VHF 3",
    "lampe": 7233,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8302,6 +8114,7 @@
    ],
    "titre": "Poste 2 écoute UHF 1",
    "lampe": 7234,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8321,6 +8134,7 @@
    ],
    "titre": "Poste 2 écoute UHF 2",
    "lampe": 7235,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8340,6 +8154,7 @@
    ],
    "titre": "Poste 2 écoute HF",
    "lampe": 7236,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8359,6 +8174,7 @@
    ],
    "titre": "Poste 2 écoute liaison 16",
    "lampe": 7237,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8378,6 +8194,7 @@
    ],
    "titre": "Poste 2 écoute satcom",
    "lampe": 7238,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8397,6 +8214,7 @@
    ],
    "titre": "Poste 2 écoute interphone 1",
    "lampe": 7239,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8416,6 +8234,7 @@
    ],
    "titre": "Poste 2 écoute interphone 2",
    "lampe": 7240,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8435,6 +8254,7 @@
    ],
    "titre": "Poste 2 écoute cabine",
    "lampe": 7241,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8454,6 +8274,7 @@
    ],
    "titre": "Poste 2 écoute pilotes",
    "lampe": 7242,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8473,6 +8294,7 @@
    ],
    "titre": "Poste 2 mode écoute",
    "lampe": 7243,
+   "sombre": false,
    "groupe": "OP2_MODE",
    "zone": "OP2"
   },
@@ -8493,6 +8315,7 @@
    ],
    "titre": "Poste 2 mode émission",
    "lampe": 7244,
+   "sombre": false,
    "groupe": "OP2_MODE",
    "zone": "OP2"
   },
@@ -8513,6 +8336,7 @@
    ],
    "titre": "Poste 2 mode veille",
    "lampe": 7245,
+   "sombre": false,
    "groupe": "OP2_MODE",
    "zone": "OP2"
   },
@@ -8533,6 +8357,7 @@
    ],
    "titre": "Poste 2 alerte générale",
    "lampe": 7246,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8548,6 +8373,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 2 essai voyants",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8567,6 +8393,7 @@
    ],
    "titre": "Poste 2 lampe de table",
    "lampe": 7248,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8585,6 +8412,7 @@
     "MARCHE"
    ],
    "titre": "Poste 2 alimentation écrans",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8600,6 +8428,7 @@
    "defaut": 0.85,
    "positions": [],
    "titre": "Poste 2 luminosité écrans",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8616,6 +8445,7 @@
    "positions": [],
    "titre": "Poste 2 caméra : la prendre, la demander ou la rendre",
    "lampe": 7251,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8632,6 +8462,7 @@
    "positions": [],
    "titre": "Poste 2 laser : armer / sécurité",
    "lampe": 7252,
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8647,6 +8478,7 @@
    "defaut": 0.5,
    "positions": [],
    "titre": "Poste 2 luminosité de la caméra",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8662,6 +8494,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 2 contraste de la caméra",
+   "sombre": false,
    "zone": "OP2"
   },
   {
@@ -8677,6 +8510,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 3 radio volume",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8692,6 +8526,7 @@
    "defaut": 0.4,
    "positions": [],
    "titre": "Poste 3 radio silencieux",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8710,6 +8545,7 @@
     "VALIDER"
    ],
    "titre": "Poste 3 radio canal",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8725,6 +8561,7 @@
    "defaut": 0.8,
    "positions": [],
    "titre": "Poste 3 radio luminosité",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8740,6 +8577,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 3 interphone volume",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8755,6 +8593,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 3 interphone micro",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8770,6 +8609,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 3 interphone sonnerie",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8785,6 +8625,7 @@
    "defaut": 0.8,
    "positions": [],
    "titre": "Poste 3 interphone luminosité",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8800,6 +8641,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 3 audio volume",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8815,6 +8657,7 @@
    "defaut": 0.4,
    "positions": [],
    "titre": "Poste 3 audio silencieux",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8830,6 +8673,7 @@
    "defaut": 0.7,
    "positions": [],
    "titre": "Poste 3 rétroéclairage",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8845,6 +8689,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 3 prises volume",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8860,6 +8705,7 @@
    "defaut": 1,
    "positions": [],
    "titre": "Poste 3 lampe intensité",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8879,6 +8725,7 @@
     "SECOURS"
    ],
    "titre": "Poste 3 oxygène",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -8898,6 +8745,7 @@
    ],
    "titre": "Poste 3 radio page COM",
    "lampe": 7315,
+   "sombre": false,
    "groupe": "OP3_RADIO",
    "zone": "OP3"
   },
@@ -8918,6 +8766,7 @@
    ],
    "titre": "Poste 3 radio page NAV",
    "lampe": 7316,
+   "sombre": false,
    "groupe": "OP3_RADIO",
    "zone": "OP3"
   },
@@ -8938,6 +8787,7 @@
    ],
    "titre": "Poste 3 radio page DATA",
    "lampe": 7317,
+   "sombre": false,
    "groupe": "OP3_RADIO",
    "zone": "OP3"
   },
@@ -8958,6 +8808,7 @@
    ],
    "titre": "Poste 3 radio page MENU",
    "lampe": 7318,
+   "sombre": false,
    "groupe": "OP3_RADIO",
    "zone": "OP3"
   },
@@ -8975,6 +8826,7 @@
    "positions": [],
    "titre": "Interphone opérateur 3 : cabine arrière",
    "lampe": 7319,
+   "sombre": false,
    "groupe": "OP3_LIGNE",
    "zone": "OP3"
   },
@@ -8992,6 +8844,7 @@
    "positions": [],
    "titre": "Interphone opérateur 3 : poste de pilotage",
    "lampe": 7320,
+   "sombre": false,
    "groupe": "OP3_LIGNE",
    "zone": "OP3"
   },
@@ -9009,6 +8862,7 @@
    "positions": [],
    "titre": "Interphone opérateur 3 : tout l’avion",
    "lampe": 7321,
+   "sombre": false,
    "groupe": "OP3_LIGNE",
    "zone": "OP3"
   },
@@ -9026,6 +8880,7 @@
    "positions": [],
    "titre": "Interphone opérateur 3 : coupé",
    "lampe": 7322,
+   "sombre": false,
    "groupe": "OP3_LIGNE",
    "zone": "OP3"
   },
@@ -9043,6 +8898,7 @@
    "positions": [],
    "titre": "Poste 3 appel",
    "lampe": 7323,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9058,6 +8914,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 3 chrono marche/arrêt",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9073,6 +8930,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 3 chrono remise à zéro",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9092,6 +8950,7 @@
    ],
    "titre": "Poste 3 page situation aérienne",
    "lampe": 7326,
+   "sombre": false,
    "groupe": "OP3_PAGE",
    "page": 1,
    "zone": "OP3"
@@ -9113,6 +8972,7 @@
    ],
    "titre": "Poste 3 page SURF, encore un appui : MIX, SEA, GROUND",
    "lampe": 7327,
+   "sombre": false,
    "groupe": "OP3_PAGE",
    "page": 2,
    "zone": "OP3"
@@ -9134,6 +8994,7 @@
    ],
    "titre": "Poste 3 page écoute radar",
    "lampe": 7328,
+   "sombre": false,
    "groupe": "OP3_PAGE",
    "page": 3,
    "zone": "OP3"
@@ -9155,6 +9016,7 @@
    ],
    "titre": "Poste 3 page optronique",
    "lampe": 7329,
+   "sombre": false,
    "groupe": "OP3_PAGE",
    "page": 4,
    "zone": "OP3"
@@ -9176,6 +9038,7 @@
    ],
    "titre": "Poste 3 page liaisons",
    "lampe": 7330,
+   "sombre": false,
    "groupe": "OP3_PAGE",
    "page": 5,
    "zone": "OP3"
@@ -9197,6 +9060,7 @@
    ],
    "titre": "Poste 3 écoute VHF 1",
    "lampe": 7331,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9216,6 +9080,7 @@
    ],
    "titre": "Poste 3 écoute VHF 2",
    "lampe": 7332,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9235,6 +9100,7 @@
    ],
    "titre": "Poste 3 écoute VHF 3",
    "lampe": 7333,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9254,6 +9120,7 @@
    ],
    "titre": "Poste 3 écoute UHF 1",
    "lampe": 7334,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9273,6 +9140,7 @@
    ],
    "titre": "Poste 3 écoute UHF 2",
    "lampe": 7335,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9292,6 +9160,7 @@
    ],
    "titre": "Poste 3 écoute HF",
    "lampe": 7336,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9311,6 +9180,7 @@
    ],
    "titre": "Poste 3 écoute liaison 16",
    "lampe": 7337,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9330,6 +9200,7 @@
    ],
    "titre": "Poste 3 écoute satcom",
    "lampe": 7338,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9349,6 +9220,7 @@
    ],
    "titre": "Poste 3 écoute interphone 1",
    "lampe": 7339,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9368,6 +9240,7 @@
    ],
    "titre": "Poste 3 écoute interphone 2",
    "lampe": 7340,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9387,6 +9260,7 @@
    ],
    "titre": "Poste 3 écoute cabine",
    "lampe": 7341,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9406,6 +9280,7 @@
    ],
    "titre": "Poste 3 écoute pilotes",
    "lampe": 7342,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9425,6 +9300,7 @@
    ],
    "titre": "Poste 3 mode écoute",
    "lampe": 7343,
+   "sombre": false,
    "groupe": "OP3_MODE",
    "zone": "OP3"
   },
@@ -9445,6 +9321,7 @@
    ],
    "titre": "Poste 3 mode émission",
    "lampe": 7344,
+   "sombre": false,
    "groupe": "OP3_MODE",
    "zone": "OP3"
   },
@@ -9465,6 +9342,7 @@
    ],
    "titre": "Poste 3 mode veille",
    "lampe": 7345,
+   "sombre": false,
    "groupe": "OP3_MODE",
    "zone": "OP3"
   },
@@ -9485,6 +9363,7 @@
    ],
    "titre": "Poste 3 alerte générale",
    "lampe": 7346,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9500,6 +9379,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 3 essai voyants",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9519,6 +9399,7 @@
    ],
    "titre": "Poste 3 lampe de table",
    "lampe": 7348,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9537,6 +9418,7 @@
     "MARCHE"
    ],
    "titre": "Poste 3 alimentation écrans",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9552,6 +9434,7 @@
    "defaut": 0.85,
    "positions": [],
    "titre": "Poste 3 luminosité écrans",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9568,6 +9451,7 @@
    "positions": [],
    "titre": "Poste 3 caméra : la prendre, la demander ou la rendre",
    "lampe": 7351,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9584,6 +9468,7 @@
    "positions": [],
    "titre": "Poste 3 laser : armer / sécurité",
    "lampe": 7352,
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9599,6 +9484,7 @@
    "defaut": 0.5,
    "positions": [],
    "titre": "Poste 3 luminosité de la caméra",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9614,6 +9500,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 3 contraste de la caméra",
+   "sombre": false,
    "zone": "OP3"
   },
   {
@@ -9629,6 +9516,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 4 radio volume",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9644,6 +9532,7 @@
    "defaut": 0.4,
    "positions": [],
    "titre": "Poste 4 radio silencieux",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9662,6 +9551,7 @@
     "VALIDER"
    ],
    "titre": "Poste 4 radio canal",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9677,6 +9567,7 @@
    "defaut": 0.8,
    "positions": [],
    "titre": "Poste 4 radio luminosité",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9692,6 +9583,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 4 interphone volume",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9707,6 +9599,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 4 interphone micro",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9722,6 +9615,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 4 interphone sonnerie",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9737,6 +9631,7 @@
    "defaut": 0.8,
    "positions": [],
    "titre": "Poste 4 interphone luminosité",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9752,6 +9647,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 4 audio volume",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9767,6 +9663,7 @@
    "defaut": 0.4,
    "positions": [],
    "titre": "Poste 4 audio silencieux",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9782,6 +9679,7 @@
    "defaut": 0.7,
    "positions": [],
    "titre": "Poste 4 rétroéclairage",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9797,6 +9695,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 4 prises volume",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9812,6 +9711,7 @@
    "defaut": 1,
    "positions": [],
    "titre": "Poste 4 lampe intensité",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9831,6 +9731,7 @@
     "SECOURS"
    ],
    "titre": "Poste 4 oxygène",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -9850,6 +9751,7 @@
    ],
    "titre": "Poste 4 radio page COM",
    "lampe": 7415,
+   "sombre": false,
    "groupe": "OP4_RADIO",
    "zone": "OP4"
   },
@@ -9870,6 +9772,7 @@
    ],
    "titre": "Poste 4 radio page NAV",
    "lampe": 7416,
+   "sombre": false,
    "groupe": "OP4_RADIO",
    "zone": "OP4"
   },
@@ -9890,6 +9793,7 @@
    ],
    "titre": "Poste 4 radio page DATA",
    "lampe": 7417,
+   "sombre": false,
    "groupe": "OP4_RADIO",
    "zone": "OP4"
   },
@@ -9910,6 +9814,7 @@
    ],
    "titre": "Poste 4 radio page MENU",
    "lampe": 7418,
+   "sombre": false,
    "groupe": "OP4_RADIO",
    "zone": "OP4"
   },
@@ -9927,6 +9832,7 @@
    "positions": [],
    "titre": "Interphone opérateur 4 : cabine arrière",
    "lampe": 7419,
+   "sombre": false,
    "groupe": "OP4_LIGNE",
    "zone": "OP4"
   },
@@ -9944,6 +9850,7 @@
    "positions": [],
    "titre": "Interphone opérateur 4 : poste de pilotage",
    "lampe": 7420,
+   "sombre": false,
    "groupe": "OP4_LIGNE",
    "zone": "OP4"
   },
@@ -9961,6 +9868,7 @@
    "positions": [],
    "titre": "Interphone opérateur 4 : tout l’avion",
    "lampe": 7421,
+   "sombre": false,
    "groupe": "OP4_LIGNE",
    "zone": "OP4"
   },
@@ -9978,6 +9886,7 @@
    "positions": [],
    "titre": "Interphone opérateur 4 : coupé",
    "lampe": 7422,
+   "sombre": false,
    "groupe": "OP4_LIGNE",
    "zone": "OP4"
   },
@@ -9995,6 +9904,7 @@
    "positions": [],
    "titre": "Poste 4 appel",
    "lampe": 7423,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10010,6 +9920,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 4 chrono marche/arrêt",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10025,6 +9936,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 4 chrono remise à zéro",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10044,6 +9956,7 @@
    ],
    "titre": "Poste 4 page situation aérienne",
    "lampe": 7426,
+   "sombre": false,
    "groupe": "OP4_PAGE",
    "page": 1,
    "zone": "OP4"
@@ -10065,6 +9978,7 @@
    ],
    "titre": "Poste 4 page SURF, encore un appui : MIX, SEA, GROUND",
    "lampe": 7427,
+   "sombre": false,
    "groupe": "OP4_PAGE",
    "page": 2,
    "zone": "OP4"
@@ -10086,6 +10000,7 @@
    ],
    "titre": "Poste 4 page écoute radar",
    "lampe": 7428,
+   "sombre": false,
    "groupe": "OP4_PAGE",
    "page": 3,
    "zone": "OP4"
@@ -10107,6 +10022,7 @@
    ],
    "titre": "Poste 4 page optronique",
    "lampe": 7429,
+   "sombre": false,
    "groupe": "OP4_PAGE",
    "page": 4,
    "zone": "OP4"
@@ -10128,6 +10044,7 @@
    ],
    "titre": "Poste 4 page liaisons",
    "lampe": 7430,
+   "sombre": false,
    "groupe": "OP4_PAGE",
    "page": 5,
    "zone": "OP4"
@@ -10149,6 +10066,7 @@
    ],
    "titre": "Poste 4 écoute VHF 1",
    "lampe": 7431,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10168,6 +10086,7 @@
    ],
    "titre": "Poste 4 écoute VHF 2",
    "lampe": 7432,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10187,6 +10106,7 @@
    ],
    "titre": "Poste 4 écoute VHF 3",
    "lampe": 7433,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10206,6 +10126,7 @@
    ],
    "titre": "Poste 4 écoute UHF 1",
    "lampe": 7434,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10225,6 +10146,7 @@
    ],
    "titre": "Poste 4 écoute UHF 2",
    "lampe": 7435,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10244,6 +10166,7 @@
    ],
    "titre": "Poste 4 écoute HF",
    "lampe": 7436,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10263,6 +10186,7 @@
    ],
    "titre": "Poste 4 écoute liaison 16",
    "lampe": 7437,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10282,6 +10206,7 @@
    ],
    "titre": "Poste 4 écoute satcom",
    "lampe": 7438,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10301,6 +10226,7 @@
    ],
    "titre": "Poste 4 écoute interphone 1",
    "lampe": 7439,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10320,6 +10246,7 @@
    ],
    "titre": "Poste 4 écoute interphone 2",
    "lampe": 7440,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10339,6 +10266,7 @@
    ],
    "titre": "Poste 4 écoute cabine",
    "lampe": 7441,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10358,6 +10286,7 @@
    ],
    "titre": "Poste 4 écoute pilotes",
    "lampe": 7442,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10377,6 +10306,7 @@
    ],
    "titre": "Poste 4 mode écoute",
    "lampe": 7443,
+   "sombre": false,
    "groupe": "OP4_MODE",
    "zone": "OP4"
   },
@@ -10397,6 +10327,7 @@
    ],
    "titre": "Poste 4 mode émission",
    "lampe": 7444,
+   "sombre": false,
    "groupe": "OP4_MODE",
    "zone": "OP4"
   },
@@ -10417,6 +10348,7 @@
    ],
    "titre": "Poste 4 mode veille",
    "lampe": 7445,
+   "sombre": false,
    "groupe": "OP4_MODE",
    "zone": "OP4"
   },
@@ -10437,6 +10369,7 @@
    ],
    "titre": "Poste 4 alerte générale",
    "lampe": 7446,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10452,6 +10385,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 4 essai voyants",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10471,6 +10405,7 @@
    ],
    "titre": "Poste 4 lampe de table",
    "lampe": 7448,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10489,6 +10424,7 @@
     "MARCHE"
    ],
    "titre": "Poste 4 alimentation écrans",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10504,6 +10440,7 @@
    "defaut": 0.85,
    "positions": [],
    "titre": "Poste 4 luminosité écrans",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10520,6 +10457,7 @@
    "positions": [],
    "titre": "Poste 4 caméra : la prendre, la demander ou la rendre",
    "lampe": 7451,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10536,6 +10474,7 @@
    "positions": [],
    "titre": "Poste 4 laser : armer / sécurité",
    "lampe": 7452,
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10551,6 +10490,7 @@
    "defaut": 0.5,
    "positions": [],
    "titre": "Poste 4 luminosité de la caméra",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10566,6 +10506,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 4 contraste de la caméra",
+   "sombre": false,
    "zone": "OP4"
   },
   {
@@ -10581,6 +10522,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 5 radio volume",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10596,6 +10538,7 @@
    "defaut": 0.4,
    "positions": [],
    "titre": "Poste 5 radio silencieux",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10614,6 +10557,7 @@
     "VALIDER"
    ],
    "titre": "Poste 5 radio canal",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10629,6 +10573,7 @@
    "defaut": 0.8,
    "positions": [],
    "titre": "Poste 5 radio luminosité",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10644,6 +10589,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 5 interphone volume",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10659,6 +10605,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 5 interphone micro",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10674,6 +10621,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 5 interphone sonnerie",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10689,6 +10637,7 @@
    "defaut": 0.8,
    "positions": [],
    "titre": "Poste 5 interphone luminosité",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10704,6 +10653,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 5 audio volume",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10719,6 +10669,7 @@
    "defaut": 0.4,
    "positions": [],
    "titre": "Poste 5 audio silencieux",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10734,6 +10685,7 @@
    "defaut": 0.7,
    "positions": [],
    "titre": "Poste 5 rétroéclairage",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10749,6 +10701,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 5 prises volume",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10764,6 +10717,7 @@
    "defaut": 1,
    "positions": [],
    "titre": "Poste 5 lampe intensité",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10783,6 +10737,7 @@
     "SECOURS"
    ],
    "titre": "Poste 5 oxygène",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10802,6 +10757,7 @@
    ],
    "titre": "Poste 5 radio page COM",
    "lampe": 7515,
+   "sombre": false,
    "groupe": "OP5_RADIO",
    "zone": "OP5"
   },
@@ -10822,6 +10778,7 @@
    ],
    "titre": "Poste 5 radio page NAV",
    "lampe": 7516,
+   "sombre": false,
    "groupe": "OP5_RADIO",
    "zone": "OP5"
   },
@@ -10842,6 +10799,7 @@
    ],
    "titre": "Poste 5 radio page DATA",
    "lampe": 7517,
+   "sombre": false,
    "groupe": "OP5_RADIO",
    "zone": "OP5"
   },
@@ -10862,6 +10820,7 @@
    ],
    "titre": "Poste 5 radio page MENU",
    "lampe": 7518,
+   "sombre": false,
    "groupe": "OP5_RADIO",
    "zone": "OP5"
   },
@@ -10879,6 +10838,7 @@
    "positions": [],
    "titre": "Interphone opérateur 5 : cabine arrière",
    "lampe": 7519,
+   "sombre": false,
    "groupe": "OP5_LIGNE",
    "zone": "OP5"
   },
@@ -10896,6 +10856,7 @@
    "positions": [],
    "titre": "Interphone opérateur 5 : poste de pilotage",
    "lampe": 7520,
+   "sombre": false,
    "groupe": "OP5_LIGNE",
    "zone": "OP5"
   },
@@ -10913,6 +10874,7 @@
    "positions": [],
    "titre": "Interphone opérateur 5 : tout l’avion",
    "lampe": 7521,
+   "sombre": false,
    "groupe": "OP5_LIGNE",
    "zone": "OP5"
   },
@@ -10930,6 +10892,7 @@
    "positions": [],
    "titre": "Interphone opérateur 5 : coupé",
    "lampe": 7522,
+   "sombre": false,
    "groupe": "OP5_LIGNE",
    "zone": "OP5"
   },
@@ -10947,6 +10910,7 @@
    "positions": [],
    "titre": "Poste 5 appel",
    "lampe": 7523,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10962,6 +10926,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 5 chrono marche/arrêt",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10977,6 +10942,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 5 chrono remise à zéro",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -10996,6 +10962,7 @@
    ],
    "titre": "Poste 5 page situation aérienne",
    "lampe": 7526,
+   "sombre": false,
    "groupe": "OP5_PAGE",
    "page": 1,
    "zone": "OP5"
@@ -11017,6 +10984,7 @@
    ],
    "titre": "Poste 5 page SURF, encore un appui : MIX, SEA, GROUND",
    "lampe": 7527,
+   "sombre": false,
    "groupe": "OP5_PAGE",
    "page": 2,
    "zone": "OP5"
@@ -11038,6 +11006,7 @@
    ],
    "titre": "Poste 5 page écoute radar",
    "lampe": 7528,
+   "sombre": false,
    "groupe": "OP5_PAGE",
    "page": 3,
    "zone": "OP5"
@@ -11059,6 +11028,7 @@
    ],
    "titre": "Poste 5 page optronique",
    "lampe": 7529,
+   "sombre": false,
    "groupe": "OP5_PAGE",
    "page": 4,
    "zone": "OP5"
@@ -11080,6 +11050,7 @@
    ],
    "titre": "Poste 5 page liaisons",
    "lampe": 7530,
+   "sombre": false,
    "groupe": "OP5_PAGE",
    "page": 5,
    "zone": "OP5"
@@ -11101,6 +11072,7 @@
    ],
    "titre": "Poste 5 écoute VHF 1",
    "lampe": 7531,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11120,6 +11092,7 @@
    ],
    "titre": "Poste 5 écoute VHF 2",
    "lampe": 7532,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11139,6 +11112,7 @@
    ],
    "titre": "Poste 5 écoute VHF 3",
    "lampe": 7533,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11158,6 +11132,7 @@
    ],
    "titre": "Poste 5 écoute UHF 1",
    "lampe": 7534,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11177,6 +11152,7 @@
    ],
    "titre": "Poste 5 écoute UHF 2",
    "lampe": 7535,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11196,6 +11172,7 @@
    ],
    "titre": "Poste 5 écoute HF",
    "lampe": 7536,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11215,6 +11192,7 @@
    ],
    "titre": "Poste 5 écoute liaison 16",
    "lampe": 7537,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11234,6 +11212,7 @@
    ],
    "titre": "Poste 5 écoute satcom",
    "lampe": 7538,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11253,6 +11232,7 @@
    ],
    "titre": "Poste 5 écoute interphone 1",
    "lampe": 7539,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11272,6 +11252,7 @@
    ],
    "titre": "Poste 5 écoute interphone 2",
    "lampe": 7540,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11291,6 +11272,7 @@
    ],
    "titre": "Poste 5 écoute cabine",
    "lampe": 7541,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11310,6 +11292,7 @@
    ],
    "titre": "Poste 5 écoute pilotes",
    "lampe": 7542,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11329,6 +11312,7 @@
    ],
    "titre": "Poste 5 mode écoute",
    "lampe": 7543,
+   "sombre": false,
    "groupe": "OP5_MODE",
    "zone": "OP5"
   },
@@ -11349,6 +11333,7 @@
    ],
    "titre": "Poste 5 mode émission",
    "lampe": 7544,
+   "sombre": false,
    "groupe": "OP5_MODE",
    "zone": "OP5"
   },
@@ -11369,6 +11354,7 @@
    ],
    "titre": "Poste 5 mode veille",
    "lampe": 7545,
+   "sombre": false,
    "groupe": "OP5_MODE",
    "zone": "OP5"
   },
@@ -11389,6 +11375,7 @@
    ],
    "titre": "Poste 5 alerte générale",
    "lampe": 7546,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11404,6 +11391,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "Poste 5 essai voyants",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11423,6 +11411,7 @@
    ],
    "titre": "Poste 5 lampe de table",
    "lampe": 7548,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11441,6 +11430,7 @@
     "MARCHE"
    ],
    "titre": "Poste 5 alimentation écrans",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11456,6 +11446,7 @@
    "defaut": 0.85,
    "positions": [],
    "titre": "Poste 5 luminosité écrans",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11472,6 +11463,7 @@
    "positions": [],
    "titre": "Poste 5 caméra : la prendre, la demander ou la rendre",
    "lampe": 7551,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11488,6 +11480,7 @@
    "positions": [],
    "titre": "Poste 5 laser : armer / sécurité",
    "lampe": 7552,
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11503,6 +11496,7 @@
    "defaut": 0.5,
    "positions": [],
    "titre": "Poste 5 luminosité de la caméra",
+   "sombre": false,
    "zone": "OP5"
   },
   {
@@ -11518,82 +11512,110 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "Poste 5 contraste de la caméra",
+   "sombre": false,
    "zone": "OP5"
   },
   {
-   "nom": "FEU_FORMATION",
-   "objet": "CK_FEU_FORMATION",
-   "connecteur": "PTR_FEU_FORMATION",
-   "typ": "AXE",
-   "systeme": "FEUX_EXT",
-   "arg": 7950,
+   "nom": "CLAVIER_G_PREV",
+   "objet": "CK_CLAVIER_G_PREV",
+   "connecteur": "PTR_CLAVIER_G_PREV",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 5564,
    "vmin": 0,
    "vmax": 1,
-   "pas": 0.05,
+   "pas": 1,
    "defaut": 0,
    "positions": [],
-   "titre": "Feux de formation",
+   "titre": "Clavier gauche : point précédent",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
-   "nom": "FEU_NAV_MODE",
-   "objet": "CK_FEU_NAV_MODE",
-   "connecteur": "PTR_FEU_NAV_MODE",
-   "typ": "SELECTEUR",
-   "systeme": "FEUX_EXT",
-   "arg": 7971,
+   "nom": "CLAVIER_G_NEXT",
+   "objet": "CK_CLAVIER_G_NEXT",
+   "connecteur": "PTR_CLAVIER_G_NEXT",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 5565,
    "vmin": 0,
-   "vmax": 0.3,
-   "pas": 0.1,
+   "vmax": 1,
+   "pas": 1,
    "defaut": 0,
-   "positions": [
-    "A",
-    "B",
-    "C",
-    "D"
-   ],
-   "titre": "Mode des feux de navigation",
+   "positions": [],
+   "titre": "Clavier gauche : point suivant",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
-   "nom": "FEU_BALISE_MODE",
-   "objet": "CK_FEU_BALISE_MODE",
-   "connecteur": "PTR_FEU_BALISE_MODE",
-   "typ": "SELECTEUR",
-   "systeme": "FEUX_EXT",
-   "arg": 7972,
+   "nom": "CLAVIER_D_PREV",
+   "objet": "CK_CLAVIER_D_PREV",
+   "connecteur": "PTR_CLAVIER_D_PREV",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 5566,
    "vmin": 0,
-   "vmax": 0.3,
-   "pas": 0.1,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit : point précédent",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "CLAVIER_D_NEXT",
+   "objet": "CK_CLAVIER_D_NEXT",
+   "connecteur": "PTR_CLAVIER_D_NEXT",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 5567,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit : point suivant",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "LAT_G_INTERCOM",
+   "objet": "CK_LAT_G_INTERCOM",
+   "connecteur": "PTR_LAT_G_INTERCOM",
+   "typ": "BASCULE2",
+   "systeme": "RADIO",
+   "arg": 7996,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
    "defaut": 0,
    "positions": [
-    "A",
-    "B",
-    "C",
-    "D"
+    "TOUT L'AVION",
+    "POSTE SEUL"
    ],
-   "titre": "Mode des feux anticollision rouges",
+   "titre": "Interphone gauche, a qui je parle",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
-   "nom": "FEU_ECLAT_MODE",
-   "objet": "CK_FEU_ECLAT_MODE",
-   "connecteur": "PTR_FEU_ECLAT_MODE",
-   "typ": "SELECTEUR",
-   "systeme": "FEUX_EXT",
-   "arg": 7973,
+   "nom": "LAT_D_INTERCOM",
+   "objet": "CK_LAT_D_INTERCOM",
+   "connecteur": "PTR_LAT_D_INTERCOM",
+   "typ": "BASCULE2",
+   "systeme": "RADIO",
+   "arg": 7997,
    "vmin": 0,
-   "vmax": 0.3,
-   "pas": 0.1,
+   "vmax": 1,
+   "pas": 1,
    "defaut": 0,
    "positions": [
-    "A",
-    "B",
-    "C",
-    "D"
+    "TOUT L'AVION",
+    "POSTE SEUL"
    ],
-   "titre": "Mode des feux à éclats blancs",
-   "zone": "PLANCHE_G"
+   "titre": "Interphone droite, a qui je parle",
+   "sombre": false,
+   "zone": "PLANCHE_D"
   },
   {
    "nom": "VTH_LUM",
@@ -11608,6 +11630,7 @@
    "defaut": 1,
    "positions": [],
    "titre": "VTH : luminosité des symboles",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -11623,6 +11646,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "VTH : contraste des symboles",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -11638,6 +11662,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "VTH : luminosité de l'image caméra",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -11653,6 +11678,7 @@
    "defaut": 0.75,
    "positions": [],
    "titre": "VTH : contraste de l'image caméra",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -11671,6 +11697,7 @@
     "MARCHE"
    ],
    "titre": "VTH : image caméra (see through)",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
@@ -11686,6 +11713,7 @@
    "defaut": 1,
    "positions": [],
    "titre": "VTH copilote : luminosité des symboles",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -11701,6 +11729,7 @@
    "defaut": 0,
    "positions": [],
    "titre": "VTH copilote : contraste des symboles",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -11716,6 +11745,7 @@
    "defaut": 0.6,
    "positions": [],
    "titre": "VTH copilote : luminosité de l'image caméra",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -11731,6 +11761,7 @@
    "defaut": 0.75,
    "positions": [],
    "titre": "VTH copilote : contraste de l'image caméra",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -11749,6 +11780,7 @@
     "MARCHE"
    ],
    "titre": "VTH copilote : image caméra (see through)",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
@@ -11767,66 +11799,3470 @@
     "RELEVE"
    ],
    "titre": "Viseur bras copilote",
+   "sombre": false,
    "zone": "PLANCHE_D"
   },
   {
-   "nom": "CLAVIER_G_PREV",
-   "objet": "FMS_G_PREV",
-   "connecteur": "PTR_CLAVIER_G_PREV",
+   "nom": "PA_BC",
+   "objet": "CK_PA_BC",
+   "connecteur": "PTR_PA_BC",
    "typ": "BOUTON",
-   "systeme": "ECRANS",
-   "arg": 5564,
+   "systeme": "PILOTE_AUTO",
+   "arg": 9200,
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
    "positions": [],
-   "titre": "Clavier gauche : point précédent",
+   "titre": "PA route inverse (sans effet)",
+   "lampe": 9250,
+   "sombre": true,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PA_CPL",
+   "objet": "CK_PA_CPL",
+   "connecteur": "PTR_PA_CPL",
+   "typ": "BOUTON",
+   "systeme": "PILOTE_AUTO",
+   "arg": 9201,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "PA couplage pilote / copilote (sans effet)",
+   "lampe": 9251,
+   "sombre": true,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PA_EDM",
+   "objet": "CK_PA_EDM",
+   "connecteur": "PTR_PA_EDM",
+   "typ": "BOUTON",
+   "systeme": "PILOTE_AUTO",
+   "arg": 9202,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "PA descente de secours (sans effet)",
+   "sombre": false,
+   "cache": "PA_EDM_CACHE",
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PA_EDM_CACHE",
+   "objet": "CK_PA_EDM_CACHE",
+   "connecteur": "PTR_PA_EDM_CACHE",
+   "typ": "CACHE",
+   "systeme": "PILOTE_AUTO",
+   "arg": 9203,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Cache EDM",
+   "sombre": false,
+   "ferme": "PA_EDM",
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PA_ALT_UNITE",
+   "objet": "CK_PA_ALT_UNITE",
+   "connecteur": "PTR_PA_ALT_UNITE",
+   "typ": "SELECTEUR",
+   "systeme": "PILOTE_AUTO",
+   "arg": 9204,
+   "vmin": 0,
+   "vmax": 0.1,
+   "pas": 0.1,
+   "defaut": 0,
+   "positions": [
+    "FT",
+    "M"
+   ],
+   "titre": "PA altitude en pieds ou en metres (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PA_VS_MOLETTE",
+   "objet": "CK_PA_VS_MOLETTE",
+   "connecteur": "PTR_PA_VS_MOLETTE",
+   "typ": "MOLETTE_P",
+   "systeme": "PILOTE_AUTO",
+   "arg": 9205,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 0,
+   "positions": [],
+   "titre": "PA molette de vitesse verticale",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PA_LUM",
+   "objet": "CK_PA_LUM",
+   "connecteur": "PTR_PA_LUM",
+   "typ": "AXE",
+   "systeme": "ECLAIRAGE",
+   "arg": 9206,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 1,
+   "positions": [],
+   "titre": "Luminosite des afficheurs du bandeau",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "NAV_SOURCE_NAV_G",
+   "objet": "CK_NAV_SOURCE_NAV_G",
+   "connecteur": "PTR_NAV_SOURCE_NAV_G",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9210,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Source de navigation NAV gauche (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "NAV_SOURCE_FMS_G",
+   "objet": "CK_NAV_SOURCE_FMS_G",
+   "connecteur": "PTR_NAV_SOURCE_FMS_G",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9211,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Source de navigation FMS gauche (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PFD_DEMI_G",
+   "objet": "CK_PFD_DEMI_G",
+   "connecteur": "PTR_PFD_DEMI_G",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9212,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Rose entiere / demi-rose gauche (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PFD_CARTE_G",
+   "objet": "CK_PFD_CARTE_G",
+   "connecteur": "PTR_PFD_CARTE_G",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9213,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Carte sur le PFD gauche (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PORTEE_MOINS_G",
+   "objet": "CK_PORTEE_MOINS_G",
+   "connecteur": "PTR_PORTEE_MOINS_G",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9214,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Portee - gauche",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PORTEE_PLUS_G",
+   "objet": "CK_PORTEE_PLUS_G",
+   "connecteur": "PTR_PORTEE_PLUS_G",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9215,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Portee + gauche",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "RADIO_G_PAGE",
+   "objet": "CK_RADIO_G_PAGE",
+   "connecteur": "PTR_RADIO_G_PAGE",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9216,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Radio gauche : page suivante",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "RADIO_MENU_G",
+   "objet": "CK_RADIO_MENU_G",
+   "connecteur": "PTR_RADIO_MENU_G",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9217,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Radio : menu gauche (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "RADIO_IDENT_G",
+   "objet": "CK_RADIO_IDENT_G",
+   "connecteur": "PTR_RADIO_IDENT_G",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9218,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Transpondeur : identification gauche",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "RADIO_CROISE_G",
+   "objet": "CK_RADIO_CROISE_G",
+   "connecteur": "PTR_RADIO_CROISE_G",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9219,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Radio : poste 1 / 2 gauche",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "RADIO_LUM_G",
+   "objet": "CK_RADIO_LUM_G",
+   "connecteur": "PTR_RADIO_LUM_G",
+   "typ": "AXE",
+   "systeme": "ECLAIRAGE",
+   "arg": 9220,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 1,
+   "positions": [],
+   "titre": "Luminosite de l'ecran radio gauche",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "ROULIS_AEROFREINS_G",
+   "objet": "CK_ROULIS_AEROFREINS_G",
+   "connecteur": "PTR_ROULIS_AEROFREINS_G",
+   "typ": "BOUTON",
+   "systeme": "COMMANDES_VOL",
+   "arg": 9221,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Aerofreins de roulis, commande gauche (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "BARO_UNITE_G",
+   "objet": "CK_BARO_UNITE_G",
+   "connecteur": "PTR_BARO_UNITE_G",
+   "typ": "SELECTEUR",
+   "systeme": "NAVIGATION",
+   "arg": 9222,
+   "vmin": 0,
+   "vmax": 0.1,
+   "pas": 0.1,
+   "defaut": 0.1,
+   "positions": [
+    "IN",
+    "HPA"
+   ],
+   "titre": "Calage en pouces ou hectopascals gauche (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "NAV_SOURCE_NAV_D",
+   "objet": "CK_NAV_SOURCE_NAV_D",
+   "connecteur": "PTR_NAV_SOURCE_NAV_D",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9230,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Source de navigation NAV droite (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "NAV_SOURCE_FMS_D",
+   "objet": "CK_NAV_SOURCE_FMS_D",
+   "connecteur": "PTR_NAV_SOURCE_FMS_D",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9231,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Source de navigation FMS droite (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PFD_DEMI_D",
+   "objet": "CK_PFD_DEMI_D",
+   "connecteur": "PTR_PFD_DEMI_D",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9232,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Rose entiere / demi-rose droite (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PFD_CARTE_D",
+   "objet": "CK_PFD_CARTE_D",
+   "connecteur": "PTR_PFD_CARTE_D",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9233,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Carte sur le PFD droite (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PORTEE_MOINS_D",
+   "objet": "CK_PORTEE_MOINS_D",
+   "connecteur": "PTR_PORTEE_MOINS_D",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9234,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Portee - droite",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "PORTEE_PLUS_D",
+   "objet": "CK_PORTEE_PLUS_D",
+   "connecteur": "PTR_PORTEE_PLUS_D",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9235,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Portee + droite",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "RADIO_D_PAGE",
+   "objet": "CK_RADIO_D_PAGE",
+   "connecteur": "PTR_RADIO_D_PAGE",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9236,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Radio droite : page suivante",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "RADIO_MENU_D",
+   "objet": "CK_RADIO_MENU_D",
+   "connecteur": "PTR_RADIO_MENU_D",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9237,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Radio : menu droite (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "RADIO_IDENT_D",
+   "objet": "CK_RADIO_IDENT_D",
+   "connecteur": "PTR_RADIO_IDENT_D",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9238,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Transpondeur : identification droite",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "RADIO_CROISE_D",
+   "objet": "CK_RADIO_CROISE_D",
+   "connecteur": "PTR_RADIO_CROISE_D",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9239,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Radio : poste 1 / 2 droite",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "RADIO_LUM_D",
+   "objet": "CK_RADIO_LUM_D",
+   "connecteur": "PTR_RADIO_LUM_D",
+   "typ": "AXE",
+   "systeme": "ECLAIRAGE",
+   "arg": 9240,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 1,
+   "positions": [],
+   "titre": "Luminosite de l'ecran radio droite",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "ROULIS_AEROFREINS_D",
+   "objet": "CK_ROULIS_AEROFREINS_D",
+   "connecteur": "PTR_ROULIS_AEROFREINS_D",
+   "typ": "BOUTON",
+   "systeme": "COMMANDES_VOL",
+   "arg": 9241,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Aerofreins de roulis, commande droite (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "BARO_UNITE_D",
+   "objet": "CK_BARO_UNITE_D",
+   "connecteur": "PTR_BARO_UNITE_D",
+   "typ": "SELECTEUR",
+   "systeme": "NAVIGATION",
+   "arg": 9242,
+   "vmin": 0,
+   "vmax": 0.1,
+   "pas": 0.1,
+   "defaut": 0.1,
+   "positions": [
+    "IN",
+    "HPA"
+   ],
+   "titre": "Calage en pouces ou hectopascals droite (sans effet)",
+   "sombre": false,
+   "zone": "BANDEAU"
+  },
+  {
+   "nom": "TRAIN_VERROU",
+   "objet": "CK_TRAIN_VERROU",
+   "connecteur": "PTR_TRAIN_VERROU",
+   "typ": "BOUTON",
+   "systeme": "TRAIN",
+   "arg": 9300,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Deverrouillage du levier de train (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "FREINS_SURCHAUFFE",
+   "objet": "CK_FREINS_SURCHAUFFE",
+   "connecteur": "PTR_FREINS_SURCHAUFFE",
+   "typ": "BOUTON",
+   "systeme": "TRAIN",
+   "arg": 9301,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Annulation alarme freins chauds (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_G_G1",
+   "objet": "CK_DISJ_G_G1",
+   "connecteur": "PTR_DISJ_G_G1",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9302,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche, touche gauche 1 (sans effet)",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
-   "nom": "CLAVIER_G_NEXT",
-   "objet": "FMS_G_NEXT",
-   "connecteur": "PTR_CLAVIER_G_NEXT",
+   "nom": "DISJ_G_G2",
+   "objet": "CK_DISJ_G_G2",
+   "connecteur": "PTR_DISJ_G_G2",
    "typ": "BOUTON",
-   "systeme": "ECRANS",
-   "arg": 5565,
+   "systeme": "ELECTRIQUE",
+   "arg": 9303,
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
    "positions": [],
-   "titre": "Clavier gauche : point suivant",
+   "titre": "Disjoncteurs gauche, touche gauche 2 (sans effet)",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
-   "nom": "CLAVIER_D_PREV",
-   "objet": "FMS_D_PREV",
-   "connecteur": "PTR_CLAVIER_D_PREV",
+   "nom": "DISJ_G_G3",
+   "objet": "CK_DISJ_G_G3",
+   "connecteur": "PTR_DISJ_G_G3",
    "typ": "BOUTON",
-   "systeme": "ECRANS",
-   "arg": 5566,
+   "systeme": "ELECTRIQUE",
+   "arg": 9304,
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
    "positions": [],
-   "titre": "Clavier droit : point précédent",
+   "titre": "Disjoncteurs gauche, touche gauche 3 (sans effet)",
+   "sombre": false,
    "zone": "PLANCHE_G"
   },
   {
-   "nom": "CLAVIER_D_NEXT",
-   "objet": "FMS_D_NEXT",
-   "connecteur": "PTR_CLAVIER_D_NEXT",
+   "nom": "DISJ_G_G4",
+   "objet": "CK_DISJ_G_G4",
+   "connecteur": "PTR_DISJ_G_G4",
    "typ": "BOUTON",
-   "systeme": "ECRANS",
-   "arg": 5567,
+   "systeme": "ELECTRIQUE",
+   "arg": 9305,
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
    "positions": [],
-   "titre": "Clavier droit : point suivant",
+   "titre": "Disjoncteurs gauche, touche gauche 4 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_G5",
+   "objet": "CK_DISJ_G_G5",
+   "connecteur": "PTR_DISJ_G_G5",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9306,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche, touche gauche 5 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_G6",
+   "objet": "CK_DISJ_G_G6",
+   "connecteur": "PTR_DISJ_G_G6",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9307,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche, touche gauche 6 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_D1",
+   "objet": "CK_DISJ_G_D1",
+   "connecteur": "PTR_DISJ_G_D1",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9308,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche, touche droite 1 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_D2",
+   "objet": "CK_DISJ_G_D2",
+   "connecteur": "PTR_DISJ_G_D2",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9309,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche, touche droite 2 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_D3",
+   "objet": "CK_DISJ_G_D3",
+   "connecteur": "PTR_DISJ_G_D3",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9310,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche, touche droite 3 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_D4",
+   "objet": "CK_DISJ_G_D4",
+   "connecteur": "PTR_DISJ_G_D4",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9311,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche, touche droite 4 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_D5",
+   "objet": "CK_DISJ_G_D5",
+   "connecteur": "PTR_DISJ_G_D5",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9312,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche, touche droite 5 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_D6",
+   "objet": "CK_DISJ_G_D6",
+   "connecteur": "PTR_DISJ_G_D6",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9313,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche, touche droite 6 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_BRT_PLUS",
+   "objet": "CK_DISJ_G_BRT_PLUS",
+   "connecteur": "PTR_DISJ_G_BRT_PLUS",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9314,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Luminosite de l'ecran des disjoncteurs gauche, plus (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_BRT_MOINS",
+   "objet": "CK_DISJ_G_BRT_MOINS",
+   "connecteur": "PTR_DISJ_G_BRT_MOINS",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9315,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Luminosite de l'ecran des disjoncteurs gauche, moins (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_SUIVANTE",
+   "objet": "CK_DISJ_G_SUIVANTE",
+   "connecteur": "PTR_DISJ_G_SUIVANTE",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9316,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche : next page (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_CNTL",
+   "objet": "CK_DISJ_G_CNTL",
+   "connecteur": "PTR_DISJ_G_CNTL",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9317,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs gauche : rearmer",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_ESSAI",
+   "objet": "CK_DISJ_G_ESSAI",
+   "connecteur": "PTR_DISJ_G_ESSAI",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9318,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Essai des voyants et des alarmes, gauche",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_G_SECOURS",
+   "objet": "CK_DISJ_G_SECOURS",
+   "connecteur": "PTR_DISJ_G_SECOURS",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9319,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Commande de secours des barres gauche (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "POUSSEUR_G",
+   "objet": "CK_POUSSEUR_G",
+   "connecteur": "PTR_POUSSEUR_G",
+   "typ": "BASCULE2",
+   "systeme": "COMMANDES_VOL",
+   "arg": 9320,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 1,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Pousseur de manche gauche (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJ_D_G1",
+   "objet": "CK_DISJ_D_G1",
+   "connecteur": "PTR_DISJ_D_G1",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9322,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche gauche 1 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_G2",
+   "objet": "CK_DISJ_D_G2",
+   "connecteur": "PTR_DISJ_D_G2",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9323,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche gauche 2 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_G3",
+   "objet": "CK_DISJ_D_G3",
+   "connecteur": "PTR_DISJ_D_G3",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9324,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche gauche 3 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_G4",
+   "objet": "CK_DISJ_D_G4",
+   "connecteur": "PTR_DISJ_D_G4",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9325,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche gauche 4 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_G5",
+   "objet": "CK_DISJ_D_G5",
+   "connecteur": "PTR_DISJ_D_G5",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9326,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche gauche 5 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_G6",
+   "objet": "CK_DISJ_D_G6",
+   "connecteur": "PTR_DISJ_D_G6",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9327,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche gauche 6 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_D1",
+   "objet": "CK_DISJ_D_D1",
+   "connecteur": "PTR_DISJ_D_D1",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9328,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche droite 1 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_D2",
+   "objet": "CK_DISJ_D_D2",
+   "connecteur": "PTR_DISJ_D_D2",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9329,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche droite 2 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_D3",
+   "objet": "CK_DISJ_D_D3",
+   "connecteur": "PTR_DISJ_D_D3",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9330,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche droite 3 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_D4",
+   "objet": "CK_DISJ_D_D4",
+   "connecteur": "PTR_DISJ_D_D4",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9331,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche droite 4 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_D5",
+   "objet": "CK_DISJ_D_D5",
+   "connecteur": "PTR_DISJ_D_D5",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9332,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche droite 5 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_D6",
+   "objet": "CK_DISJ_D_D6",
+   "connecteur": "PTR_DISJ_D_D6",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9333,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite, touche droite 6 (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_BRT_PLUS",
+   "objet": "CK_DISJ_D_BRT_PLUS",
+   "connecteur": "PTR_DISJ_D_BRT_PLUS",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9334,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Luminosite de l'ecran des disjoncteurs droite, plus (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_BRT_MOINS",
+   "objet": "CK_DISJ_D_BRT_MOINS",
+   "connecteur": "PTR_DISJ_D_BRT_MOINS",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9335,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Luminosite de l'ecran des disjoncteurs droite, moins (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_SUIVANTE",
+   "objet": "CK_DISJ_D_SUIVANTE",
+   "connecteur": "PTR_DISJ_D_SUIVANTE",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9336,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite : next page (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_CNTL",
+   "objet": "CK_DISJ_D_CNTL",
+   "connecteur": "PTR_DISJ_D_CNTL",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9337,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs droite : rearmer",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_ESSAI",
+   "objet": "CK_DISJ_D_ESSAI",
+   "connecteur": "PTR_DISJ_D_ESSAI",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9338,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Essai des voyants et des alarmes, droite",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "DISJ_D_SECOURS",
+   "objet": "CK_DISJ_D_SECOURS",
+   "connecteur": "PTR_DISJ_D_SECOURS",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 9339,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Commande de secours des barres droite (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "POUSSEUR_D",
+   "objet": "CK_POUSSEUR_D",
+   "connecteur": "PTR_POUSSEUR_D",
+   "typ": "BASCULE2",
+   "systeme": "COMMANDES_VOL",
+   "arg": 9340,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 1,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Pousseur de manche droite (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "MONTRE_G_SEL",
+   "objet": "CK_MONTRE_G_SEL",
+   "connecteur": "PTR_MONTRE_G_SEL",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9341,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Montre gauche : selection (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "MONTRE_G_ET",
+   "objet": "CK_MONTRE_G_ET",
+   "connecteur": "PTR_MONTRE_G_ET",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9342,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Montre gauche : temps ecoule (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "MONTRE_G_MODE",
+   "objet": "CK_MONTRE_G_MODE",
+   "connecteur": "PTR_MONTRE_G_MODE",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9343,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Montre gauche : mode (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "MONTRE_G_CHR",
+   "objet": "CK_MONTRE_G_CHR",
+   "connecteur": "PTR_MONTRE_G_CHR",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9344,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Montre gauche : chronometre (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "MONTRE_D_SEL",
+   "objet": "CK_MONTRE_D_SEL",
+   "connecteur": "PTR_MONTRE_D_SEL",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9345,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Montre droite : selection (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "MONTRE_D_ET",
+   "objet": "CK_MONTRE_D_ET",
+   "connecteur": "PTR_MONTRE_D_ET",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9346,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Montre droite : temps ecoule (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "MONTRE_D_MODE",
+   "objet": "CK_MONTRE_D_MODE",
+   "connecteur": "PTR_MONTRE_D_MODE",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9347,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Montre droite : mode (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "MONTRE_D_CHR",
+   "objet": "CK_MONTRE_D_CHR",
+   "connecteur": "PTR_MONTRE_D_CHR",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9348,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Montre droite : chronometre (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "BATT_MASTER",
+   "objet": "CK_BATT_MASTER",
+   "connecteur": "PTR_BATT_MASTER",
+   "typ": "BASCULE3",
+   "systeme": "ELECTRIQUE",
+   "arg": 9350,
+   "vmin": -1,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": -1,
+   "positions": [
+    "ARRET",
+    "SECOURS",
+    "MARCHE"
+   ],
+   "titre": "Batteries : arret, secours, marche",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "HYD_COUPURE_D",
+   "objet": "CK_HYD_COUPURE_D",
+   "connecteur": "PTR_HYD_COUPURE_D",
+   "typ": "POUSSOIR",
+   "systeme": "HYDRAULIQUE",
+   "arg": 9351,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "NORMAL",
+    "COUPURE"
+   ],
+   "titre": "Hydraulique : robinet coupe-feu droit (sans effet)",
+   "lampe": 9561,
+   "sombre": true,
+   "cache": "HYD_COUPURE_D_CACHE",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "HYD_COUPURE_D_CACHE",
+   "objet": "CK_HYD_COUPURE_D_CACHE",
+   "connecteur": "PTR_HYD_COUPURE_D_CACHE",
+   "typ": "CACHE",
+   "systeme": "HYDRAULIQUE",
+   "arg": 9352,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Cache robinet coupe-feu droit",
+   "sombre": false,
+   "ferme": "HYD_COUPURE_D",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ALARME_SONORE_1",
+   "objet": "CK_ALARME_SONORE_1",
+   "connecteur": "PTR_ALARME_SONORE_1",
+   "typ": "POUSSOIR",
+   "systeme": "ALARMES",
+   "arg": 9353,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "NORMAL",
+    "COUPEE"
+   ],
+   "titre": "Alarmes sonores : couper la voie 1 (sans effet)",
+   "lampe": 9571,
+   "sombre": true,
+   "cache": "ALARME_SONORE_1_CACHE",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ALARME_SONORE_2",
+   "objet": "CK_ALARME_SONORE_2",
+   "connecteur": "PTR_ALARME_SONORE_2",
+   "typ": "POUSSOIR",
+   "systeme": "ALARMES",
+   "arg": 9354,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "NORMAL",
+    "COUPEE"
+   ],
+   "titre": "Alarmes sonores : couper la voie 2 (sans effet)",
+   "lampe": 9572,
+   "sombre": true,
+   "cache": "ALARME_SONORE_2_CACHE",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ALARME_SONORE_1_CACHE",
+   "objet": "CK_ALARME_SONORE_1_CACHE",
+   "connecteur": "PTR_ALARME_SONORE_1_CACHE",
+   "typ": "CACHE",
+   "systeme": "ALARMES",
+   "arg": 9355,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Cache alarme sonore, voie 1",
+   "sombre": false,
+   "ferme": "ALARME_SONORE_1",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ALARME_SONORE_2_CACHE",
+   "objet": "CK_ALARME_SONORE_2_CACHE",
+   "connecteur": "PTR_ALARME_SONORE_2_CACHE",
+   "typ": "CACHE",
+   "systeme": "ALARMES",
+   "arg": 9356,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Cache alarme sonore, voie 2",
+   "sombre": false,
+   "ferme": "ALARME_SONORE_2",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "CABINE_PRISES",
+   "objet": "CK_CABINE_PRISES",
+   "connecteur": "PTR_CABINE_PRISES",
+   "typ": "POUSSOIR",
+   "systeme": "CABINE",
+   "arg": 9357,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "MARCHE",
+    "ARRET"
+   ],
+   "titre": "Cabine : prises electriques (sans effet)",
+   "lampe": 9570,
+   "sombre": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "POMPE_AUX_G",
+   "objet": "CK_POMPE_AUX_G",
+   "connecteur": "PTR_POMPE_AUX_G",
+   "typ": "POUSSOIR",
+   "systeme": "CARBURANT",
+   "arg": 9358,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Carburant : pompe auxiliaire gauche (sans effet)",
+   "lampe": 9573,
+   "sombre": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "POMPE_AUX_D",
+   "objet": "CK_POMPE_AUX_D",
+   "connecteur": "PTR_POMPE_AUX_D",
+   "typ": "POUSSOIR",
+   "systeme": "CARBURANT",
+   "arg": 9359,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Carburant : pompe auxiliaire droite (sans effet)",
+   "lampe": 9574,
+   "sombre": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "CARB_RECIRC_G",
+   "objet": "CK_CARB_RECIRC_G",
+   "connecteur": "PTR_CARB_RECIRC_G",
+   "typ": "POUSSOIR",
+   "systeme": "CARBURANT",
+   "arg": 9360,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "MARCHE",
+    "ARRET"
+   ],
+   "titre": "Carburant : recirculation gauche (sans effet)",
+   "lampe": 9575,
+   "sombre": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "CARB_RECIRC_D",
+   "objet": "CK_CARB_RECIRC_D",
+   "connecteur": "PTR_CARB_RECIRC_D",
+   "typ": "POUSSOIR",
+   "systeme": "CARBURANT",
+   "arg": 9361,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "MARCHE",
+    "ARRET"
+   ],
+   "titre": "Carburant : recirculation droite (sans effet)",
+   "lampe": 9576,
+   "sombre": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "CARB_INTERCOM",
+   "objet": "CK_CARB_INTERCOM",
+   "connecteur": "PTR_CARB_INTERCOM",
+   "typ": "POUSSOIR",
+   "systeme": "CARBURANT",
+   "arg": 9362,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Carburant : robinet d'intercommunication (sans effet)",
+   "lampe": 9577,
+   "sombre": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "CARB_TRANSFERT_AR",
+   "objet": "CK_CARB_TRANSFERT_AR",
+   "connecteur": "PTR_CARB_TRANSFERT_AR",
+   "typ": "SELECTEUR",
+   "systeme": "CARBURANT",
+   "arg": 9363,
+   "vmin": 0,
+   "vmax": 0.2,
+   "pas": 0.1,
+   "defaut": 0.1,
+   "positions": [
+    "ARRET",
+    "AUTO",
+    "MARCHE"
+   ],
+   "titre": "Carburant : transfert arriere (sans effet)",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "DEMARREUR",
+   "objet": "CK_DEMARREUR",
+   "connecteur": "PTR_DEMARREUR",
+   "typ": "SELECTEUR",
+   "systeme": "MOTEURS",
+   "arg": 9364,
+   "vmin": 0,
+   "vmax": 0.2,
+   "pas": 0.1,
+   "defaut": 0.1,
+   "positions": [
+    "BRASSAGE GAUCHE",
+    "AUTO",
+    "BRASSAGE DROITE"
+   ],
+   "titre": "Demarrage : brassage gauche, auto, brassage droite",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "MOTEUR_MODE_G",
+   "objet": "CK_MOTEUR_MODE_G",
+   "connecteur": "PTR_MOTEUR_MODE_G",
+   "typ": "BASCULE2",
+   "systeme": "MOTEURS",
+   "arg": 9365,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "EPR",
+    "N1"
+   ],
+   "titre": "Regulation moteur gauche : EPR ou N1 (sans effet)",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "MOTEUR_MODE_D",
+   "objet": "CK_MOTEUR_MODE_D",
+   "connecteur": "PTR_MOTEUR_MODE_D",
+   "typ": "BASCULE2",
+   "systeme": "MOTEURS",
+   "arg": 9366,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "EPR",
+    "N1"
+   ],
+   "titre": "Regulation moteur droit : EPR ou N1 (sans effet)",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "AIR_RECIRC",
+   "objet": "CK_AIR_RECIRC",
+   "connecteur": "PTR_AIR_RECIRC",
+   "typ": "POUSSOIR",
+   "systeme": "AIR",
+   "arg": 9367,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "MARCHE",
+    "ARRET"
+   ],
+   "titre": "Air : recirculation (sans effet)",
+   "lampe": 9578,
+   "sombre": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "AIR_MELANGE",
+   "objet": "CK_AIR_MELANGE",
+   "connecteur": "PTR_AIR_MELANGE",
+   "typ": "POUSSOIR",
+   "systeme": "AIR",
+   "arg": 9368,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "MARCHE",
+    "ARRET"
+   ],
+   "titre": "Air : melange chaud (sans effet)",
+   "lampe": 9579,
+   "sombre": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "AIR_DYNAMIQUE",
+   "objet": "CK_AIR_DYNAMIQUE",
+   "connecteur": "PTR_AIR_DYNAMIQUE",
+   "typ": "POUSSOIR",
+   "systeme": "AIR",
+   "arg": 9369,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Air dynamique de secours (sans effet)",
+   "lampe": 9580,
+   "sombre": true,
+   "cache": "AIR_DYNAMIQUE_CACHE",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "AIR_DYNAMIQUE_CACHE",
+   "objet": "CK_AIR_DYNAMIQUE_CACHE",
+   "connecteur": "PTR_AIR_DYNAMIQUE_CACHE",
+   "typ": "CACHE",
+   "systeme": "AIR",
+   "arg": 9370,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Cache air dynamique",
+   "sombre": false,
+   "ferme": "AIR_DYNAMIQUE",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "AIR_PRESS_AUX",
+   "objet": "CK_AIR_PRESS_AUX",
+   "connecteur": "PTR_AIR_PRESS_AUX",
+   "typ": "POUSSOIR",
+   "systeme": "AIR",
+   "arg": 9371,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Pressurisation auxiliaire (sans effet)",
+   "lampe": 9581,
+   "sombre": true,
+   "cache": "AIR_PRESS_AUX_CACHE",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "AIR_PRESS_AUX_CACHE",
+   "objet": "CK_AIR_PRESS_AUX_CACHE",
+   "connecteur": "PTR_AIR_PRESS_AUX_CACHE",
+   "typ": "CACHE",
+   "systeme": "AIR",
+   "arg": 9372,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Cache pressurisation auxiliaire",
+   "sombre": false,
+   "ferme": "AIR_PRESS_AUX",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "TEMP_MANUEL_G",
+   "objet": "CK_TEMP_MANUEL_G",
+   "connecteur": "PTR_TEMP_MANUEL_G",
+   "typ": "BASCULE3R",
+   "systeme": "AIR",
+   "arg": 9373,
+   "vmin": -1,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FROID",
+    "NEUTRE",
+    "CHAUD"
+   ],
+   "titre": "Temperature manuelle gauche (sans effet)",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "TEMP_MANUEL_D",
+   "objet": "CK_TEMP_MANUEL_D",
+   "connecteur": "PTR_TEMP_MANUEL_D",
+   "typ": "BASCULE3R",
+   "systeme": "AIR",
+   "arg": 9374,
+   "vmin": -1,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FROID",
+    "NEUTRE",
+    "CHAUD"
+   ],
+   "titre": "Temperature manuelle droite (sans effet)",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "AIR_GROUPES",
+   "objet": "CK_AIR_GROUPES",
+   "connecteur": "PTR_AIR_GROUPES",
+   "typ": "SELECTEUR",
+   "systeme": "AIR",
+   "arg": 9375,
+   "vmin": 0,
+   "vmax": 0.3,
+   "pas": 0.1,
+   "defaut": 0.1,
+   "positions": [
+    "FAIBLE",
+    "NORMAL",
+    "FORT",
+    "MANUEL"
+   ],
+   "titre": "Groupes de conditionnement : debit (sans effet)",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ALT_TERRAIN_MODE",
+   "objet": "CK_ALT_TERRAIN_MODE",
+   "connecteur": "PTR_ALT_TERRAIN_MODE",
+   "typ": "BASCULE2",
+   "systeme": "AIR",
+   "arg": 9376,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FMS",
+    "MANUEL"
+   ],
+   "titre": "Altitude du terrain : FMS ou manuelle (sans effet)",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ALT_TERRAIN",
+   "objet": "CK_ALT_TERRAIN",
+   "connecteur": "PTR_ALT_TERRAIN",
+   "typ": "BASCULE3R",
+   "systeme": "AIR",
+   "arg": 9377,
+   "vmin": -1,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "DESCENTE",
+    "NEUTRE",
+    "MONTEE"
+   ],
+   "titre": "Altitude du terrain : descendre, monter (sans effet)",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "PRESSURISATION_TAUX",
+   "objet": "CK_PRESSURISATION_TAUX",
+   "connecteur": "PTR_PRESSURISATION_TAUX",
+   "typ": "BASCULE2",
+   "systeme": "AIR",
+   "arg": 9378,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "NORMAL",
+    "RAPIDE"
+   ],
+   "titre": "Pressurisation : vitesse normale ou rapide (sans effet)",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "AMERRISSAGE",
+   "objet": "CK_AMERRISSAGE",
+   "connecteur": "PTR_AMERRISSAGE",
+   "typ": "POUSSOIR",
+   "systeme": "AIR",
+   "arg": 9379,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "NORMAL",
+    "FERME"
+   ],
+   "titre": "Amerrissage : fermer les vannes (sans effet)",
+   "lampe": 9582,
+   "sombre": true,
+   "cache": "AMERRISSAGE_CACHE",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "AMERRISSAGE_CACHE",
+   "objet": "CK_AMERRISSAGE_CACHE",
+   "connecteur": "PTR_AMERRISSAGE_CACHE",
+   "typ": "CACHE",
+   "systeme": "AIR",
+   "arg": 9380,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Cache amerrissage",
+   "sombre": false,
+   "ferme": "AMERRISSAGE",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "BUS_SECOURS_CACHE",
+   "objet": "CK_BUS_SECOURS_CACHE",
+   "connecteur": "PTR_BUS_SECOURS_CACHE",
+   "typ": "CACHE",
+   "systeme": "ELECTRIQUE",
+   "arg": 9381,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Cache alimentation continue de secours",
+   "sombre": false,
+   "ferme": "BUS_SECOURS",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "GENERATEUR_SECOURS_CACHE",
+   "objet": "CK_GENERATEUR_SECOURS_CACHE",
+   "connecteur": "PTR_GENERATEUR_SECOURS_CACHE",
+   "typ": "CACHE",
+   "systeme": "ELECTRIQUE",
+   "arg": 9382,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Cache generateur de la turbine de secours",
+   "sombre": false,
+   "ferme": "GENERATEUR_SECOURS",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "PRESSURISATION_SECOURS_CACHE",
+   "objet": "CK_PRESSURISATION_SECOURS_CACHE",
+   "connecteur": "PTR_PRESSURISATION_SECOURS_CACHE",
+   "typ": "CACHE",
+   "systeme": "AIR",
+   "arg": 9383,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Cache depressurisation de secours",
+   "sombre": false,
+   "ferme": "PRESSURISATION_SECOURS",
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "COMPAS_TRAPPE",
+   "objet": "CK_COMPAS_TRAPPE",
+   "connecteur": "PTR_COMPAS_TRAPPE",
+   "typ": "BASCULE2",
+   "systeme": "NAVIGATION",
+   "arg": 9384,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "OUVERT"
+   ],
+   "titre": "Compas de secours : ouvrir, refermer la trappe",
+   "sombre": false,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "GND_LIFT_DUMP",
+   "objet": "CK_GND_LIFT_DUMP",
+   "connecteur": "PTR_GND_LIFT_DUMP",
+   "typ": "BASCULE3",
+   "systeme": "COMMANDES_VOL",
+   "arg": 9400,
+   "vmin": -1,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "AUTO",
+    "ARME MANUEL"
+   ],
+   "titre": "Aerofreins au sol, armement (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "TUNE_RADIO",
+   "objet": "CK_TUNE_RADIO",
+   "connecteur": "PTR_TUNE_RADIO",
+   "typ": "SELECTEUR",
+   "systeme": "RADIO",
+   "arg": 9401,
+   "vmin": 0,
+   "vmax": 0.2,
+   "pas": 0.1,
+   "defaut": 0.1,
+   "positions": [
+    "VHF2 121.5",
+    "NORMAL",
+    "ECRAN INHIBE"
+   ],
+   "titre": "Reglage radio de secours TUNE",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AFCS_CANAL",
+   "objet": "CK_AFCS_CANAL",
+   "connecteur": "PTR_AFCS_CANAL",
+   "typ": "BOUTON",
+   "systeme": "PILOTE_AUTO",
+   "arg": 9402,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Pilote automatique, calculateur 1 ou 2 (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "PFD_D_ADC",
+   "objet": "CK_PFD_D_ADC",
+   "connecteur": "PTR_PFD_D_ADC",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9403,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Ecran droit, autre source ADC (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "PFD_D_IRS",
+   "objet": "CK_PFD_D_IRS",
+   "connecteur": "PTR_PFD_D_IRS",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 9404,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Ecran droit, autre source IRS (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "ECLAIRAGE_ECRAN_CTR",
+   "objet": "CK_ECLAIRAGE_ECRAN_CTR",
+   "connecteur": "PTR_ECLAIRAGE_ECRAN_CTR",
+   "typ": "AXE",
+   "systeme": "ECLAIRAGE",
+   "arg": 9405,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 1,
+   "positions": [],
+   "titre": "Luminosite ecran central (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "ECLAIRAGE_ECRAN_BAS",
+   "objet": "CK_ECLAIRAGE_ECRAN_BAS",
+   "connecteur": "PTR_ECLAIRAGE_ECRAN_BAS",
+   "typ": "AXE",
+   "systeme": "ECLAIRAGE",
+   "arg": 9406,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 1,
+   "positions": [],
+   "titre": "Luminosite ecran du bas (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "ECLAIRAGE_DISJONCTEURS",
+   "objet": "CK_ECLAIRAGE_DISJONCTEURS",
+   "connecteur": "PTR_ECLAIRAGE_DISJONCTEURS",
+   "typ": "AXE",
+   "systeme": "ECLAIRAGE",
+   "arg": 9407,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Eclairage des disjoncteurs (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "ECLAIRAGE_FLOOD_CTR",
+   "objet": "CK_ECLAIRAGE_FLOOD_CTR",
+   "connecteur": "PTR_ECLAIRAGE_FLOOD_CTR",
+   "typ": "AXE",
+   "systeme": "ECLAIRAGE",
+   "arg": 9408,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Eclairage d'ambiance central (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FBA",
+   "objet": "CK_FBA",
+   "connecteur": "PTR_FBA",
+   "typ": "BASCULE2",
+   "systeme": "ECLAIRAGE",
+   "arg": 9409,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "BRT",
+    "DIM"
+   ],
+   "titre": "Eclairage FBA (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "EYE_REF",
+   "objet": "CK_EYE_REF",
+   "connecteur": "PTR_EYE_REF",
+   "typ": "BASCULE2",
+   "systeme": "ECLAIRAGE",
+   "arg": 9410,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Eclairage du repere des yeux (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "MASTER_INTEG",
+   "objet": "CK_MASTER_INTEG",
+   "connecteur": "PTR_MASTER_INTEG",
+   "typ": "BASCULE3",
+   "systeme": "ECLAIRAGE",
+   "arg": 9411,
+   "vmin": -1,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "AUTO",
+    "MARCHE"
+   ],
+   "titre": "Eclairage integre general",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FOOT",
+   "objet": "CK_FOOT",
+   "connecteur": "PTR_FOOT",
+   "typ": "BASCULE2",
+   "systeme": "ECLAIRAGE",
+   "arg": 9412,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Eclairage des pieds (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "KA_SAT",
+   "objet": "CK_KA_SAT",
+   "connecteur": "PTR_KA_SAT",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9413,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Emission SATCOM KA au sol (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "CURSEUR_G_GCH",
+   "objet": "CK_CURSEUR_G_GCH",
+   "connecteur": "PTR_CURSEUR_G_GCH",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9414,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Curseur gauche : ecran de gauche (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "CURSEUR_G_BAS",
+   "objet": "CK_CURSEUR_G_BAS",
+   "connecteur": "PTR_CURSEUR_G_BAS",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9415,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Curseur gauche : ecran du bas (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "CURSEUR_D_GCH",
+   "objet": "CK_CURSEUR_D_GCH",
+   "connecteur": "PTR_CURSEUR_D_GCH",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9416,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Curseur droit : ecran de gauche (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "CURSEUR_D_BAS",
+   "objet": "CK_CURSEUR_D_BAS",
+   "connecteur": "PTR_CURSEUR_D_BAS",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9417,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Curseur droit : ecran du bas (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "CURSEUR_G_ENT",
+   "objet": "CK_CURSEUR_G_ENT",
+   "connecteur": "PTR_CURSEUR_G_ENT",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9418,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Curseur gauche ENT (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "CURSEUR_D_ENT",
+   "objet": "CK_CURSEUR_D_ENT",
+   "connecteur": "PTR_CURSEUR_D_ENT",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9419,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Curseur droit ENT (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_CNCL",
+   "objet": "CK_FMS_D_CNCL",
+   "connecteur": "PTR_FMS_D_CNCL",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9420,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit CNCL (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_ENTER",
+   "objet": "CK_FMS_D_ENTER",
+   "connecteur": "PTR_FMS_D_ENTER",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9421,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit ENTER (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_CAS",
+   "objet": "CK_FMS_D_CAS",
+   "connecteur": "PTR_FMS_D_CAS",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9422,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit CAS (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_CNS",
+   "objet": "CK_FMS_D_CNS",
+   "connecteur": "PTR_FMS_D_CNS",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9423,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit CNS (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_CHART",
+   "objet": "CK_FMS_D_CHART",
+   "connecteur": "PTR_FMS_D_CHART",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9424,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit CHART (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_ECL",
+   "objet": "CK_FMS_D_ECL",
+   "connecteur": "PTR_FMS_D_ECL",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9425,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit ECL/SYS (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_HAUT",
+   "objet": "CK_FMS_D_HAUT",
+   "connecteur": "PTR_FMS_D_HAUT",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9426,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit fleche haut (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_BAS",
+   "objet": "CK_FMS_D_BAS",
+   "connecteur": "PTR_FMS_D_BAS",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9427,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit fleche bas (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_G_MEM",
+   "objet": "CK_FMS_G_MEM",
+   "connecteur": "PTR_FMS_G_MEM",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9428,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier gauche MEM (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_MEM",
+   "objet": "CK_FMS_D_MEM",
+   "connecteur": "PTR_FMS_D_MEM",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9429,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit MEM (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_G_GCH",
+   "objet": "CK_FMS_G_GCH",
+   "connecteur": "PTR_FMS_G_GCH",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9430,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier gauche fleche gauche (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_GCH",
+   "objet": "CK_FMS_D_GCH",
+   "connecteur": "PTR_FMS_D_GCH",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9431,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit fleche gauche (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_G_DRT",
+   "objet": "CK_FMS_G_DRT",
+   "connecteur": "PTR_FMS_G_DRT",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9432,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier gauche fleche droite (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "FMS_D_DRT",
+   "objet": "CK_FMS_D_DRT",
+   "connecteur": "PTR_FMS_D_DRT",
+   "typ": "BOUTON",
+   "systeme": "ECRANS",
+   "arg": 9433,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Clavier droit fleche droite (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_G_ADF2",
+   "objet": "CK_AUDIO_G_ADF2",
+   "connecteur": "PTR_AUDIO_G_ADF2",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9434,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio gauche ADF2 (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_G_DME2",
+   "objet": "CK_AUDIO_G_DME2",
+   "connecteur": "PTR_AUDIO_G_DME2",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9435,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio gauche DME2 (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_G_ID",
+   "objet": "CK_AUDIO_G_ID",
+   "connecteur": "PTR_AUDIO_G_ID",
+   "typ": "SELECTEUR",
+   "systeme": "RADIO",
+   "arg": 9436,
+   "vmin": 0,
+   "vmax": 0.2,
+   "pas": 0.1,
+   "defaut": 0.1,
+   "positions": [
+    "ID",
+    "BOTH",
+    "VOIX"
+   ],
+   "titre": "Audio gauche ID / BOTH / V (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_G_ST",
+   "objet": "CK_AUDIO_G_ST",
+   "connecteur": "PTR_AUDIO_G_ST",
+   "typ": "AXE",
+   "systeme": "RADIO",
+   "arg": 9437,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio gauche ST (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_G_VOX",
+   "objet": "CK_AUDIO_G_VOX",
+   "connecteur": "PTR_AUDIO_G_VOX",
+   "typ": "AXE",
+   "systeme": "RADIO",
+   "arg": 9438,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio gauche VOX (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_D_15",
+   "objet": "CK_AUDIO_D_15",
+   "connecteur": "PTR_AUDIO_D_15",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9440,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio droit EMISSION VHF1 (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_D_16",
+   "objet": "CK_AUDIO_D_16",
+   "connecteur": "PTR_AUDIO_D_16",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9441,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio droit EMISSION VHF2 (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_D_17",
+   "objet": "CK_AUDIO_D_17",
+   "connecteur": "PTR_AUDIO_D_17",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9442,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio droit EMISSION VHF3 (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_D_18",
+   "objet": "CK_AUDIO_D_18",
+   "connecteur": "PTR_AUDIO_D_18",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9443,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio droit EMISSION UHF (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_D_19",
+   "objet": "CK_AUDIO_D_19",
+   "connecteur": "PTR_AUDIO_D_19",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9444,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio droit EMISSION HF (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_D_20",
+   "objet": "CK_AUDIO_D_20",
+   "connecteur": "PTR_AUDIO_D_20",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9445,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio droit EMISSION SATCOM (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_D_21",
+   "objet": "CK_AUDIO_D_21",
+   "connecteur": "PTR_AUDIO_D_21",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9446,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio droit EMISSION CABINE (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_D_07",
+   "objet": "CK_AUDIO_D_07",
+   "connecteur": "PTR_AUDIO_D_07",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9447,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio droit INTERPHONE (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_D_13",
+   "objet": "CK_AUDIO_D_13",
+   "connecteur": "PTR_AUDIO_D_13",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9448,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio droit HAUT-PARLEUR (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "AUDIO_D_14",
+   "objet": "CK_AUDIO_D_14",
+   "connecteur": "PTR_AUDIO_D_14",
+   "typ": "BOUTON",
+   "systeme": "RADIO",
+   "arg": 9449,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Audio droit MASQUE (sans effet)",
+   "sombre": false,
+   "zone": "PYLONE"
+  },
+  {
+   "nom": "VOLANT_G_FPV",
+   "objet": "CK_VOLANT_G_FPV",
+   "connecteur": "PTR_VOLANT_G_FPV",
+   "typ": "BOUTON",
+   "systeme": "COMMANDES_VOL",
+   "arg": 9510,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Volant FPV CAGE gauche (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "VOLANT_D_FPV",
+   "objet": "CK_VOLANT_D_FPV",
+   "connecteur": "PTR_VOLANT_D_FPV",
+   "typ": "BOUTON",
+   "systeme": "COMMANDES_VOL",
+   "arg": 9511,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Volant FPV CAGE droite (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "STORE_LATERAL_G",
+   "objet": "CK_STORE_LATERAL_G",
+   "connecteur": "PTR_STORE_LATERAL_G",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 9540,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "REPLIE",
+    "DEPLIE"
+   ],
+   "titre": "Store lateral gauche",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "STORE_LATERAL_D",
+   "objet": "CK_STORE_LATERAL_D",
+   "connecteur": "PTR_STORE_LATERAL_D",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 9541,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "REPLIE",
+    "DEPLIE"
+   ],
+   "titre": "Store lateral droit",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "VITRE_LATERALE_G",
+   "objet": "CK_VITRE_LATERALE_G",
+   "connecteur": "PTR_VITRE_LATERALE_G",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 9660,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERMEE",
+    "OUVERTE"
+   ],
+   "titre": "Manette de la vitre laterale gauche (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "VITRE_LATERALE_D",
+   "objet": "CK_VITRE_LATERALE_D",
+   "connecteur": "PTR_VITRE_LATERALE_D",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 9661,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERMEE",
+    "OUVERTE"
+   ],
+   "titre": "Manette de la vitre laterale droite (sans effet)",
+   "sombre": false,
+   "zone": "PLANCHE_D"
+  },
+  {
+   "nom": "EXTINCTEUR_BOUTEILLE",
+   "typ": "BOUTON",
+   "systeme": "FEU",
+   "arg": 1746,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Extincteur bouteille",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ESSAI_FEU",
+   "typ": "BOUTON",
+   "systeme": "FEU",
+   "arg": 1727,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Essai feu",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "OXYGENE_EQUIPAGE",
+   "typ": "POUSSOIR",
+   "systeme": "AIR",
+   "arg": 1713,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Oxygène équipage",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "OXYGENE_PASSAGERS",
+   "typ": "POUSSOIR",
+   "systeme": "AIR",
+   "arg": 1714,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Oxygène passagers",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "MASQUES",
+   "typ": "POUSSOIR",
+   "systeme": "AIR",
+   "arg": 1715,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Masques",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "RADIO_SECOURS",
+   "typ": "POUSSOIR",
+   "systeme": "RADIO",
+   "arg": 1716,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Radio secours",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ESSUIE_GLACE_G",
+   "typ": "BASCULE3",
+   "systeme": "DEGIVRAGE",
+   "arg": 1751,
+   "vmin": -1,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": -1,
+   "positions": [
+    "ARRET",
+    "LENT",
+    "RAPIDE"
+   ],
+   "titre": "Essuie glace gauche",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ESSUIE_GLACE_D",
+   "typ": "BASCULE3",
+   "systeme": "DEGIVRAGE",
+   "arg": 1775,
+   "vmin": -1,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": -1,
+   "positions": [
+    "ARRET",
+    "LENT",
+    "RAPIDE"
+   ],
+   "titre": "Essuie glace droite",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "DEGIVRAGE_AILES",
+   "typ": "POUSSOIR",
+   "systeme": "DEGIVRAGE",
+   "arg": 1705,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Dégivrage ailes",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "DEGIVRAGE_SONDES",
+   "typ": "POUSSOIR",
+   "systeme": "DEGIVRAGE",
+   "arg": 1710,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Dégivrage sondes",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ESSAI_DECROCHAGE",
+   "typ": "BOUTON",
+   "systeme": "COMMANDES_VOL",
+   "arg": 1728,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Essai decrochage",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ESSAI_ALARMES",
+   "typ": "BOUTON",
+   "systeme": "ALARMES",
+   "arg": 1729,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Essai alarmes",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ESSAI_LAMPES",
+   "typ": "BOUTON",
+   "systeme": "ECLAIRAGE",
+   "arg": 1731,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Essai lampes",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ESSAI_FUITE",
+   "typ": "BOUTON",
+   "systeme": "MOTEURS",
+   "arg": 1730,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Essai fuite",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ESSAI_GPWS",
+   "typ": "BOUTON",
+   "systeme": "ALARMES",
+   "arg": 1732,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Essai GPWS",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "DEMARRAGE_G",
+   "typ": "BOUTON",
+   "systeme": "MOTEURS",
+   "arg": 1739,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Démarrage gauche",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "DEMARRAGE_D",
+   "typ": "BOUTON",
+   "systeme": "MOTEURS",
+   "arg": 1740,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Démarrage droite",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "VENTILATION_MOTEUR",
+   "typ": "POUSSOIR",
+   "systeme": "MOTEURS",
+   "arg": 1742,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Ventilation moteur",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "CVR_ESSAI",
+   "typ": "BOUTON",
+   "systeme": "CABINE",
+   "arg": 1756,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Enregistreur CVR essai",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "CVR_EFFACER",
+   "typ": "BOUTON",
+   "systeme": "CABINE",
+   "arg": 1757,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Enregistreur CVR effacer",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "CALAGE_IRS_1",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 1721,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Calage IRS 1",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "CALAGE_IRS_2",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 1722,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Calage IRS 2",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "CALAGE_IRS_3",
+   "typ": "BOUTON",
+   "systeme": "NAVIGATION",
+   "arg": 1723,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Calage IRS 3",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "BUS_LIAISON",
+   "typ": "POUSSOIR",
+   "systeme": "ELECTRIQUE",
+   "arg": 1783,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "ARRET",
+    "MARCHE"
+   ],
+   "titre": "Bus liaison",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "TEMP_REPOS",
+   "typ": "AXE",
+   "systeme": "AIR",
+   "arg": 1792,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Temp repos",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "ECLAIRAGE_BANDEAU",
+   "typ": "AXE",
+   "systeme": "ECLAIRAGE",
+   "arg": 1720,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Éclairage bandeau",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "FEU_FORMATION",
+   "typ": "AXE",
+   "systeme": "FEUX_EXT",
+   "arg": 7950,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.05,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Feux de formation",
+   "virtuel": true,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "FEU_NAV_MODE",
+   "typ": "SELECTEUR",
+   "systeme": "FEUX_EXT",
+   "arg": 7971,
+   "vmin": 0,
+   "vmax": 0.3,
+   "pas": 0.1,
+   "defaut": 0,
+   "positions": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "titre": "Mode des feux de navigation",
+   "virtuel": true,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "FEU_BALISE_MODE",
+   "typ": "SELECTEUR",
+   "systeme": "FEUX_EXT",
+   "arg": 7972,
+   "vmin": 0,
+   "vmax": 0.3,
+   "pas": 0.1,
+   "defaut": 0,
+   "positions": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "titre": "Mode des feux anticollision rouges",
+   "virtuel": true,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "FEU_ECLAT_MODE",
+   "typ": "SELECTEUR",
+   "systeme": "FEUX_EXT",
+   "arg": 7973,
+   "vmin": 0,
+   "vmax": 0.3,
+   "pas": 0.1,
+   "defaut": 0,
+   "positions": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "titre": "Mode des feux à éclats blancs",
+   "virtuel": true,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "LARGAGE_CARB",
+   "typ": "BASCULE2",
+   "systeme": "CARBURANT",
+   "arg": 1747,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "FERME",
+    "LARGAGE"
+   ],
+   "titre": "Largage carburant",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "BALISE_SECOURS",
+   "typ": "BASCULE2",
+   "systeme": "CABINE",
+   "arg": 1774,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "AUTO",
+    "EMISSION"
+   ],
+   "titre": "Balise secours",
+   "virtuel": true,
+   "zone": "PLAFOND"
+  },
+  {
+   "nom": "PORTE_POSTE_APPEL",
+   "typ": "BOUTON",
+   "systeme": "CABINE",
+   "arg": 1800,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Porte poste appel",
+   "virtuel": true,
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "DISJONCTEURS",
+   "typ": "BOUTON",
+   "systeme": "ELECTRIQUE",
+   "arg": 1801,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [],
+   "titre": "Disjoncteurs",
+   "virtuel": true,
    "zone": "PLANCHE_G"
   },
   {
@@ -12154,42 +15590,6 @@
    "positions": [],
    "titre": "Cigares de l’opérateur 5 : tirer une bouffée",
    "zone": "PLANCHE_G"
-  },
-  {
-   "nom": "LAT_G_INTERCOM",
-   "objet": "CK_LAT_G_HAUT_PARLEUR",
-   "connecteur": "PTR_LAT_G_INTERCOM",
-   "typ": "BASCULE2",
-   "systeme": "RADIO",
-   "arg": 7996,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "TOUT L’AVION",
-    "PILOTES SEULEMENT"
-   ],
-   "titre": "Interphone gauche, à qui je parle",
-   "zone": "PLANCHE_G"
-  },
-  {
-   "nom": "LAT_D_INTERCOM",
-   "objet": "CK_LAT_D_HAUT_PARLEUR",
-   "connecteur": "PTR_LAT_D_INTERCOM",
-   "typ": "BASCULE2",
-   "systeme": "RADIO",
-   "arg": 7997,
-   "vmin": 0,
-   "vmax": 1,
-   "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "TOUT L’AVION",
-    "PILOTES SEULEMENT"
-   ],
-   "titre": "Interphone droit, à qui je parle",
-   "zone": "PLANCHE_D"
   }
  ],
  "ecrans": [

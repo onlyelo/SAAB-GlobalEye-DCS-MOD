@@ -9,10 +9,10 @@ inline void ecrans_alimentes() {
 	ECRIRE("ALIM_BARRE_SEC", s); ECRIRE("ALIM_BARRE_1", g); ECRIRE("ALIM_BARRE_2", d); ECRIRE("ALIM_MISSION", LIRE("MISSION_ALIM") > 0.5 || f);
 }
 inline void sorties() {
-	Etat& e = A.e; double cas = e.cas * KT, ra = std::max(0.0, e.hsol * FT);
+	Etat& e = A.e; const bool bouche = A.protege[SOL_SONDES]; double cas = bouche ? 0 : e.cas * KT, ra = std::max(0.0, e.hsol * FT);   // caches de sondes en place : aucune vitesse air
 	ecrans_alimentes();
 	// ---- pilotage
-	ECRIRE("S_CAS", std::max(cas, 0.0)); ECRIRE("S_MACH", e.mach); ECRIRE("S_TAS", e.tas * KT); ECRIRE("S_SOL", e.sol * KT); ECRIRE("S_TAS_KMH", e.tas * 3.6); ECRIRE("S_SOL_KMH", e.sol * 3.6);
+	ECRIRE("S_CAS", std::max(cas, 0.0)); ECRIRE("S_MACH", bouche ? 0 : e.mach); ECRIRE("S_TAS", bouche ? 0 : e.tas * KT); ECRIRE("S_SOL", e.sol * KT); ECRIRE("S_TAS_KMH", bouche ? 0 : e.tas * 3.6); ECRIRE("S_SOL_KMH", e.sol * 3.6);
 	ECRIRE("S_ALT", P.alt_baro); ECRIRE("S_VS", e.vz * FT * 60); ECRIRE("S_TANG", e.assiette * RAD); ECRIRE("S_ROULIS", e.gite * RAD); ECRIRE("S_CAP", P.cap_mag * RAD); ECRIRE("S_CAP_DEG", P.cap_mag);
 	ECRIRE("S_AOA", A.sol && e.tas < 25 ? 0 : e.alpha * DEG); ECRIRE("S_PENTE", (e.sol > 15 ? e.pente : 0) * RAD); ECRIRE("S_DERIVE", (e.sol > 15 ? angle180(e.route - e.cap) : 0) * RAD); ECRIRE("S_ROUTE", angle360(e.route - e.cap + P.cap_mag));
 	static double bille = 0; bille = filtre(bille, A.sol && e.sol < 5 ? 0 : borner(-e.beta * DEG / 5, -1, 1), 0.3, 0.02); ECRIRE("S_BILLE", bille);
@@ -52,7 +52,7 @@ inline void sorties() {
 	ECRIRE("S_VOLETS", A.volets); ECRIRE("S_VOLETS_CDE", CRANS_VOLETS[A.cran]); ECRIRE("S_BECS", A.becs); ECRIRE("S_SPO_G", A.spo_g); ECRIRE("S_SPO_D", A.spo_d); ECRIRE("S_STAB", A.stab); ECRIRE("S_TRIM_R", A.trim_g); ECRIRE("S_TRIM_L", A.trim_d);
 	ECRIRE("S_PROF", A.prof); ECRIRE("S_GAU", A.gau); ECRIRE("S_DIR", A.dir);
 	static Param* pt[3]; for (int i = 0; i < 3; i++) { if (!pt[i]) pt[i] = &param("S_TRAIN" + std::to_string(i + 1)); pt[i]->ecrire(A.jambe[i]); }
-	ECRIRE("S_FREIN_G", A.frein[0]); ECRIRE("S_FREIN_D", A.frein[1]); ECRIRE("S_FREIN_TG", A.frein_t[0]); ECRIRE("S_FREIN_TD", A.frein_t[1]); ECRIRE("S_ROUE", A.roue);
+	ECRIRE("S_FREIN_G", A.frein[0]); ECRIRE("S_FREIN_D", A.frein[1]); ECRIRE("S_PEDALE_FREIN_G", A.pedale[0]); ECRIRE("S_PEDALE_FREIN_D", A.pedale[1]); ECRIRE("S_FREIN_TG", A.frein_t[0]); ECRIRE("S_FREIN_TD", A.frein_t[1]); ECRIRE("S_ROUE", A.roue);
 	// ---- électricité, hydraulique, air
 	static Param* pe[4][3]; for (int i = 0; i < 4; i++) { if (!pe[i][0]) { auto s = std::to_string(i + 1); pe[i][0] = &param("S_AC" + s); pe[i][1] = &param("S_GEN" + s); pe[i][2] = &param("S_CHARGE" + s); } pe[i][0]->ecrire(A.ac[i]); pe[i][1]->ecrire(A.gen[i]); pe[i][2]->ecrire(A.charge[i]); }
 	ECRIRE("S_AC_SEC", A.ac_sec); ECRIRE("S_DC1", A.dc[0]); ECRIRE("S_DC2", A.dc[1]); ECRIRE("S_DC_SEC", A.dc_sec); ECRIRE("S_GEN_APU", A.gen_apu); ECRIRE("S_EXT", A.ext); ECRIRE("S_RAT", A.rat); ECRIRE("S_RAT_GEN", A.rat_gen); ECRIRE("S_BAT1", A.bat[0] * 100); ECRIRE("S_BAT2", A.bat[1] * 100); ECRIRE("S_BAT_V", A.volt_bat);
@@ -85,4 +85,5 @@ inline void arguments(float* d, size_t n) {
 	const double R[3] = {0.27, 0.43, 0.43}; for (int i = 0; i < 3; i++) { a[i] = fmod(a[i] + A.vroue[i] / (2 * PI * R[i]) * dt, 1); if (a[i] < 0) a[i] += 1; }
 	s(101, a[0]); s(102, a[2]); s(103, a[1]);
 	s(1724, bord.essuie[0]); s(1725, bord.essuie[1]);
+	for (int i : {0, 1, 2}) s(1728 + i, A.protege[i]);   // protections au sol : sondes, moteurs, cales
 }

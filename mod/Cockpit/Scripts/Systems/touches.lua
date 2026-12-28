@@ -16,12 +16,15 @@ local function volets(k) -- 0, 6, 16, 30 degrés
 end
 local function eclairage(v) tous(v, "ECLAIRAGE_PYLONE", "ECLAIRAGE_PLAFOND", "ECLAIRAGE_BANDEAU", "LAT_G_ECLAIRAGE_PLANCHE", "LAT_D_ECLAIRAGE_PLANCHE") end
 local function dire(t) print_message_to_user(t, 6) end
+local function mode_feu(n) local k = (math.floor(lire(n) * 10 + 0.5) + 1) % 4 geste(n, k / 10) dire("Feux : mode "..("ABCD"):sub(k + 1, k + 1)) end
 
 -- Une étape : faire(), puis attendre {pret() ou durée}, limite en secondes.
 local POMPES = {"POMPE_CARB_G", "POMPE_CARB_D", "POMPE_HYD_1B", "POMPE_HYD_2B", "POMPE_HYD_3A", "POMPE_HYD_3B"}
+local function protege(...) for _, n in ipairs({...}) do if h("S_SOL_"..n):get() > 0.5 then return true end end return false end -- caches et cales de l'équipe au sol (efm/src/sol.h)
 local function moteur(c)
 	local nom = c == "G" and "gauche" or "droit"
 	return {
+		{faire = function() if protege("MOTEURS") then dire("Démarrage auto : l'équipe au sol enlève les caches moteur") compteur("NB_SOL_MOTEURS") end end, pret = function() return not protege("MOTEURS") end, limite = 12},
 		{faire = function() if h("S_N2_"..c):get() < 50 then dire("Démarrage auto : moteur "..nom) geste("MOTEUR_"..c.."_MARCHE", 0) appui("DEMARRAGE_"..c) end end, pret = function() return h("S_N2_"..c):get() > 18 end, limite = 25},
 		{faire = function() tous(1, "MOTEUR_"..c.."_MARCHE") end, pret = function() return h("S_N2_"..c):get() > 55 end, limite = 70},
 		{duree = 3},
@@ -29,7 +32,8 @@ local function moteur(c)
 end
 local function preparation()
 	return {
-		{faire = function() dire("Démarrage auto : casque, batteries") tous(1, get_player_crew_index() == 1 and "CASQUE_D" or "CASQUE_G", "BATTERIE_AV", "BATTERIE_AR", "FREIN_PARC", "FEU_NAV") tous(0, "MANETTE_GAZ_G", "MANETTE_GAZ_D") end, duree = 3},
+		{faire = function() dire("Démarrage auto : casque, batteries") tous(1, get_player_crew_index() == 1 and "CASQUE_D" or "CASQUE_G", "BATT_MASTER", "FREIN_PARC", "FEU_NAV") tous(0, "MANETTE_GAZ_G", "MANETTE_GAZ_D") end, duree = 3},
+		{faire = function() if protege("SONDES", "MOTEURS", "CALES") then dire("Démarrage auto : l'équipe au sol enlève les caches et les cales") compteur("NB_SOL_ENLEVER") end end, pret = function() return not protege("SONDES", "MOTEURS", "CALES") end, limite = 12},
 		{faire = function()
 			for i = 1, 3 do if h("S_IRS"..i):get() < 0.5 then appui("CALAGE_IRS_"..i) end end -- centrales : alignées avant la fin du démarrage
 			tous(1, "OXYGENE_EQUIPAGE", "OXYGENE_PASSAGERS", "PORTE_POSTE_VERROU") tous(0, "SIGNE_CEINTURE", "SIGNE_FUMEE", "ISSUES_SECOURS")
@@ -57,7 +61,7 @@ local function arret_auto()
 		{faire = function() tous(0, "RADAR_MISSION", "OPTRONIQUE_MISSION", "LIAISON_16", "AUTOPROTECTION", "SERVITUDE_MISSION", "DEGIVRAGE_SONDES", "DEGIVRAGE_PB_G", "DEGIVRAGE_PB_D", "OXYGENE_EQUIPAGE", "OXYGENE_PASSAGERS", "MOTEUR_G_MARCHE", "MOTEUR_D_MARCHE") tous(-1, "SIGNE_CEINTURE", "SIGNE_FUMEE", "ISSUES_SECOURS") end, duree = 12},
 		{faire = centrales, duree = 0.6}, {faire = centrales, duree = 0.6},
 		{faire = function() for _, p in ipairs(POMPES) do tous(0, p) end tous(0, "NOSE_STEER", "GENERATEUR_1", "GENERATEUR_2", "GENERATEUR_3", "GENERATEUR_4", "GENERATEUR_APU", "FEU_BALISE", "FEU_NAV") geste("APU_MARCHE", -1) end, duree = 3},
-		{faire = function() tous(0, "BATTERIE_AV", "BATTERIE_AR") dire("Arrêt terminé.") end, duree = 1},
+		{faire = function() tous(-1, "BATT_MASTER") dire("Arrêt terminé.") end, duree = 1},
 	}
 end
 local function lancer(s) suite, etape, attente = s, 0, 0 end
@@ -120,7 +124,12 @@ local APPUIS = {
 	T_MOTEUR_G_ARRETER = function() geste("MOTEUR_G_MARCHE", 0) suite = nil end,
 	T_MOTEUR_D_DEMARRER = function() lancer(moteur("D")) end,
 	T_MOTEUR_D_ARRETER = function() geste("MOTEUR_D_MARCHE", 0) suite = nil end,
-	T_BATTERIES = function() local v = lire("BATTERIE_AV") > 0.5 and 0 or 1 geste("BATTERIE_AV", v) geste("BATTERIE_AR", v) end,
+	T_BATTERIES = function() geste("BATT_MASTER", lire("BATT_MASTER") > 0.5 and -1 or 1) end,
+	-- fonctions absentes du vrai poste, au clavier seulement
+	T_ESSUIE_GLACE = function() local v = lire("ESSUIE_GLACE_G") v = v > 0.5 and -1 or v + 1 geste("ESSUIE_GLACE_G", v) geste("ESSUIE_GLACE_D", v) dire(({"Essuie-glaces : arrêt", "Essuie-glaces : lents", "Essuie-glaces : rapides"})[v + 2]) end,
+	T_LARGAGE_CARB = function() bascule("LARGAGE_CARB") dire(lire("LARGAGE_CARB") > 0.5 and "Largage carburant : ouvert" or "Largage carburant : fermé") end,
+	T_FEU_FORMATION = function() local v = lire("FEU_FORMATION") geste("FEU_FORMATION", v > 0.95 and 0 or v + 0.25) end,
+	T_FEU_NAV_MODE = function() mode_feu("FEU_NAV_MODE") end, T_FEU_BALISE_MODE = function() mode_feu("FEU_BALISE_MODE") end, T_FEU_ECLAT_MODE = function() mode_feu("FEU_ECLAT_MODE") end,
 	T_FEUX_NAV = function() bascule("FEU_NAV") end,
 	T_PHARES = function() -- éteints, roulage, atterrissage
 		local r, a = lire("PHARE_ROULAGE") > 0.5, lire("PHARE_G") > 0.5
@@ -213,6 +222,25 @@ dofile(LockOn_Options.script_path.."Systems/commun.lua")
 for k, n in ipairs({"IDENT", "M4", "URGENCE", "PAGE"}) do if device_commands["T_XPDR_"..n] then APPUIS["T_XPDR_"..n] = function() h("NB_XPDR_DEMANDE"):set(k) end end end
 -- contre-mesures (Systems/contre_mesures.lua), même ordre que ses numéros
 for k, n in ipairs({"LARGUER", "LEURRE", "PAILLETTE", "MODE", "PROG", "BROUILLEUR"}) do APPUIS["T_CM_"..n] = function() h("NB_CM_DEMANDE"):set(k) end end
+-- équipe au sol (efm/src/sol.h) : tout enlever, tout mettre, ou une seule chose ; mêmes ordres depuis le menu radio (comm.lua)
+for _, n in ipairs({"ENLEVER", "METTRE", "SONDES", "MOTEURS", "CALES"}) do if device_commands["T_SOL_"..n] then APPUIS["T_SOL_"..n] = function() compteur("NB_SOL_"..n) end end end
+local PROTECTIONS = {{"SONDES", "caches des sondes"}, {"MOTEURS", "caches moteur"}, {"CALES", "cales"}}
+local REFUS_SOL = {"impossible, l'avion bouge ou vole", "pas de cache sur un moteur qui tourne", "démarrage refusé, les caches moteur sont en place"}
+local sol_vu, sol_attente = nil, 2 -- les premières secondes ne comptent pas : le modèle de vol pose l'état de départ
+local function equipe_au_sol()
+	if sol_attente > 0 then sol_attente = sol_attente - dt return end
+	local e = {refus = h("S_SOL_REFUS_N"):get(), raison = h("S_SOL_REFUS"):get()} for _, p in ipairs(PROTECTIONS) do e[p[1]] = h("S_SOL_"..p[1]):get() > 0.5 end
+	if sol_vu and get_player_crew_index() <= 1 then
+		if e.refus ~= sol_vu.refus then dire("Équipe au sol : "..(REFUS_SOL[e.raison] or "impossible")) end
+		local mis, otes = {}, {}
+		for _, p in ipairs(PROTECTIONS) do if e[p[1]] ~= sol_vu[p[1]] then local l = e[p[1]] and mis or otes l[#l + 1] = p[2] end end
+		if #otes > 0 and au_sol() then dire("Équipe au sol, enlevé : "..table.concat(otes, ", ")) end
+		if #mis > 0 then dire("Équipe au sol, en place : "..table.concat(mis, ", ")) end
+	end
+	sol_vu = e
+end
+local temps_commun = sur_temps
+function sur_temps() temps_commun() equipe_au_sol() end
 for _, l in ipairs({ORDRES, APPUIS}) do
 	for nom in pairs(l) do numeros[device_commands[nom]] = nom GetSelf():listen_command(device_commands[nom]) end
 end
@@ -307,6 +335,26 @@ do
 	dofile(LockOn_Options.script_path.."reglages_capteurs.lua")
 	local s = PASSERELLE.marche and dofile(LockOn_Options.script_path.."Systems/brique_reseau.lua")
 	if s then prise = s.udp() prise:settimeout(0) end
+end
+-- Écrans et claviers cliquables des postes arrière (scripts/edm/ecran_clic.py) : une zone touchée part sur le bouton du poste, comme une touche (code : Systems/ecran_clic.lua).
+local CLICS = {[device_commands.T_ECRAN_CLIC] = {2000, 0}, [device_commands.T_ECRAN_CLIC_D] = {2000, 1100}, [device_commands.T_CLAVIER_CLIC] = {100, 2200}}
+for id in pairs(CLICS) do GetSelf():listen_command(id) end GetSelf():listen_command(device_commands.T_ECRAN_MOLETTE)
+local ordre_clavier = SetCommand
+local FACE = {[device_commands.T_FACE_CLIC] = true, [device_commands.T_FACE_MOLETTE] = true} for id in pairs(FACE) do GetSelf():listen_command(id) end -- écrans avant : Systems/fenetres.lua
+function SetCommand(id, v)
+	if FACE[id] then
+		if math.abs(v) < 0.0001 then return end
+		if h("INVITE"):get() > 0.5 then return ordre_clavier(id, v) end -- équipier : le geste part chez le pilote
+		return GetDevice(devices["ECRANS"]):SetCommand(id, v)
+	end
+	local c, i = CLICS[id], get_player_crew_index() - 1
+	if not c and id ~= device_commands.T_ECRAN_MOLETTE then return ordre_clavier(id, v) end
+	if i < 1 or i > 5 or math.abs(v) < 0.001 then return end
+	local n = "OP"..i.."_RAD_CANAL_APPUI"
+	if c then geste(n, -(0.5 + (c[2] + math.floor(v * c[1] + 0.5)) * 0.0002))
+	elseif h("PAGE_OP"..i):get() == 4 then geste(n, -(0.5 + (v > 0 and 2290 or 2291) * 0.0002)) -- molette : un cran de zoom de la caméra
+	else geste(n, v > 0 and 0.02 or 0.01) end -- ou portée
+	geste(n, 0)
 end
 function dire_place(p)
 	prochain = prochain - dt

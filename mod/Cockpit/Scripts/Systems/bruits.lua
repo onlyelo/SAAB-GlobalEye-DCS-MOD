@@ -1,4 +1,4 @@
--- Système BRUITS : ce qu'on entend dans la cabine, à toutes les places et sur tous les PC. Volumes : reglages_bruits.lua ; sons : outils/sons/cabine.mjs et apu.mjs.
+-- Système BRUITS : ce qu'on entend dans la cabine, à toutes les places et sur tous les PC. Volumes : reglages_bruits.lua ; sons : outils/sons/cabine.mjs.
 -- Tout vient de valeurs partagées (S_…, écrites par le modèle de vol). Chez un équipier DCS ne fait aucun bruit de réacteur : l'avion vole sur l'autre PC.
 -- Chez lui ces valeurs arrivent une à deux fois par seconde : elles sont donc lissées.
 local dt = 0.05
@@ -10,6 +10,14 @@ local function borne(x, a, b) return x < a and a or x > b and b or x end
 local function part(x, a, b) return borne((x - a) / (b - a), 0, 1) end
 local lisse = {}
 local function doux(k, x, tau) local v = lisse[k] v = v and v + (x - v) * (1 - math.exp(-dt / tau)) or x lisse[k] = v return v end
+local function glisse(k, x, tau) return doux(k.."_2", doux(k, x, tau), tau) end -- lissé deux fois : la hauteur monte sans à-coups quand la valeur arrive par marches
+-- lente dérive, propre à chaque son : aucun passage d'une boucle n'est rejoué à l'identique. Entre -1 et 1, trois ondes sans rapport simple.
+local horloge, phases = 0, {}
+local function derive(k)
+	local p = phases[k]
+	if not p then p = {} for i = 1, 3 do p[i] = 2 * math.pi * math.random() end phases[k] = p end
+	return (math.sin(horloge / 1.7 + p[1]) + math.sin(horloge / 4.3 + p[2]) + math.sin(horloge / 11.9 + p[3])) / 3
+end
 
 -- casque porté (CDE_CASQUE_*, un par place) : tout ce qui vient de la cabine est étouffé
 local CASQUES, casque = {[0] = "G", "D", "OP1", "OP2", "OP3", "OP4", "OP5"}, 1
@@ -17,14 +25,13 @@ local function etouffer() local n = CASQUES[get_player_crew_index()] casque = do
 
 local hote, sons, joue = nil, {}, {}
 local function son(nom) if sons[nom] == nil then local bon, s = pcall(function() return hote:create_sound("GlobalEye_FR/"..nom) end) sons[nom] = bon and s or false end return sons[nom] end
-local function boucle(cle, nom, hauteur, volume) -- cle : deux réacteurs jouent le même son, chacun à sa hauteur
-	local s = sons[cle]
-	if s == nil then s = hote and son(nom) if cle ~= nom and s then local bon, t = pcall(function() return hote:create_sound("GlobalEye_FR/"..nom) end) s = bon and t or false end sons[cle] = s or false end
+local function boucle(nom, hauteur, volume, flotte) -- flotte : dérive du volume (0.04 = 4 %)
+	local s = hote and son(nom)
 	if not s then return end
-	volume = volume * BRUITS.general * casque
-	if volume < 0.004 then if joue[cle] then s:stop() joue[cle] = false end return end
+	volume = volume * BRUITS.general * casque * (1 + (flotte or 0.05) * derive("v_"..nom))
+	if volume < 0.004 then if joue[nom] then s:stop() joue[nom] = false end return end
 	s:update(hauteur, math.min(volume, 1), nil) -- hauteur, volume, filtre
-	if not joue[cle] then s:play_continue() joue[cle] = true end
+	if not joue[nom] then s:play_continue() joue[nom] = true end
 end
 local function coup(nom, volume, hauteur)
 	local s = hote and son(nom)
@@ -41,35 +48,36 @@ local function bouge(k, seuil) -- la pièce est-elle en mouvement ? reste vrai 0
 	return m.t > 0
 end
 local function cycle()
+	horloge = horloge + dt
 	etouffer()
 	local arriere = get_player_crew_index() >= 2
 	local vent, sol, roule = lire("S_CAS"), lire("S_SOL_VOL") > 0.5, lire("S_SOL")
 	-- réacteurs, à l'arrière de la cabine
-	local n1 = {doux("g", lire("S_N1_G"), 0.5), doux("d", lire("S_N1_D"), 0.5)}
+	local n1 = {glisse("g", lire("S_N1_G"), 0.35), glisse("d", lire("S_N1_D"), 0.35)}
 	local n2 = math.max(lire("S_N2_G"), lire("S_N2_D"))
 	local place = (arriere and 1 or 0.72) * BRUITS.reacteurs
-	for i, c in ipairs({"G", "D"}) do
+	for i = 1, 2 do -- un fichier par moteur : le même pour les deux ferait un écho
 		local n = borne(n1[i] / 100, 0, 1.05)
-		local tourne = part(n, 0.02, 0.18)
-		boucle("reacteur_grave_"..c, "reacteur_grave", 0.42 + 0.58 * n + (i - 1) * 0.004, place * tourne * (0.16 + 0.40 * n * n))
-		boucle("reacteur_siffle_"..c, "reacteur_siffle", 0.25 + 0.75 * n + (i - 1) * 0.003, place * tourne * (0.07 + 0.09 * n))
+		local tourne, h = part(n, 0.02, 0.18), 1 + 0.002 * derive("moteur"..i) -- régime à 0,2 % près
+		boucle("reacteur_grave_"..i, (0.42 + 0.58 * n + (i - 1) * 0.004) * h, place * tourne * (0.16 + 0.40 * n * n))
+		boucle("reacteur_siffle_"..i, (0.25 + 0.75 * n + (i - 1) * 0.003) * h, place * tourne * (0.07 + 0.09 * n))
 	end
 	-- APU : loin dans la queue, et presque couverte dès qu'un réacteur tourne
 	local a = borne(doux("apu", lire("S_APU"), 0.4) / 100, 0, 1)
-	boucle("apu", "apu", 0.35 + 0.65 * a, a < 0.02 and 0 or (arriere and 0.07 or 0.03) * math.sqrt(a) * (1 - 0.8 * part(n2, 20, 55)) * BRUITS.apu)
+	boucle("apu", (0.35 + 0.65 * a) * (1 + 0.001 * derive("apu")), a < 0.02 and 0 or (arriere and 0.07 or 0.03) * math.sqrt(a) * (1 - 0.8 * part(n2, 20, 55)) * BRUITS.apu)
 	-- air : comme la pression dynamique, plus aigu quand on va vite ; en montant, l'air porte moins
 	local q = doux("vent", part(vent, 40, 340), 0.7)
-	boucle("air", "air", 0.75 + 0.4 * q, (arriere and 0.30 or 0.42) * q ^ 1.6 * BRUITS.air)
+	boucle("air", (0.75 + 0.4 * q) * (1 + 0.01 * derive("air")), (arriere and 0.30 or 0.42) * q ^ 1.6 * BRUITS.air, 0.08)
 	local sorti = 0.5 * part(math.max(lire("S_TRAIN1"), lire("S_TRAIN2"), lire("S_TRAIN3")), 0.05, 0.6) + 0.35 * part(lire("S_VOLETS"), 1, 30) + 0.7 * part(math.max(lire("S_SPO_G"), lire("S_SPO_D")), 0.05, 0.6)
-	boucle("remous", "remous", 0.9 + 0.2 * q, 0.65 * doux("sorti", sorti, 0.6) * part(vent, 70, 250) * BRUITS.air)
-	boucle("ventilation", "ventilation", 1, 0.055 * doux("pack", math.min(1, lire("S_PACK_G") + lire("S_PACK_D")), 1.5) * BRUITS.ventilation)
+	boucle("remous", (0.9 + 0.2 * q) * (1 + 0.01 * derive("remous")), 0.65 * doux("sorti", sorti, 0.6) * part(vent, 70, 250) * BRUITS.air)
+	boucle("ventilation", 1 + 0.002 * derive("ventilation"), 0.055 * doux("pack", math.min(1, lire("S_PACK_G") + lire("S_PACK_D")), 1.5) * BRUITS.ventilation)
 	-- roues
 	local r = doux("roule", sol and part(roule, 2, 130) or 0, 0.25)
-	boucle("roulage", "roulage", 0.55 + 0.6 * r, 0.6 * r ^ 0.7 * BRUITS.cellule)
+	boucle("roulage", 0.55 + 0.6 * r, 0.6 * r ^ 0.7 * BRUITS.cellule)
 	-- vérins : train et volets
 	local t, v = false, bouge("S_VOLETS", 0.05)
 	for i = 1, 3 do if bouge("S_TRAIN"..i, 0.004) then t = true end end
-	boucle("verins", "verins", t and 1 or 0.82, doux("verins", t and 0.16 or v and 0.09 or 0, 0.15) * BRUITS.cellule)
+	boucle("verins", t and 1 or 0.82, doux("verins", t and 0.16 or v and 0.09 or 0, 0.15) * BRUITS.cellule)
 	if train_bouge and not t and depart <= 0 then coup("train_verrou", 0.7) end
 	train_bouge = t
 	-- toucher des roues : plus fort si l'avion descendait vite (S_VS en pieds par minute, relevé avant le contact)

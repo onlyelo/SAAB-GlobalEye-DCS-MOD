@@ -159,7 +159,7 @@ do
 	depart(faux()) local a = FAUX.avant devant(0, 0, 4) voir("VTH éteinte : caméra éteinte", a.marche, false)
 	do local trous = devant(0, 1, 3) voir("VTH : image en moins d'une seconde ("..trous.." pas)", trous <= 100, true) end voir("VTH : vraie image", v("MB_AVANT_IMAGE"), 1)
 	voir("VTH : sa toile, celle de la boule", a.demarrer_vu[1] * 10 + a.demarrer_vu[2], CAMERA_AVANT.toile * 10 + CAMERA_BOULE.toile) voir("VTH : fixe", a.demarrer_vu[3].fixe, 1) voir("VTH : infrarouge", a.demarrer_vu[3].voie, 1)
-	voir("VTH : droit devant", a.viser_vu[1] + a.viser_vu[2] + a.viser_vu[3], 0) voir("VTH : dans l'optique du nez", a.viser_vu[4][1], 13.43) voir("VTH : champ", math.tan(math.rad(a.champ_vu[1] / 2)), CAMERA_BORDS.d) voir("VTH : boule éteinte", FAUX.marche, false)
+	voir("VTH : droit devant", a.viser_vu[1] + a.viser_vu[2] + a.viser_vu[3], 0) voir("VTH : dans l'optique du nez", a.viser_vu[4][1], 13.43) voir("VTH : champ", math.tan(math.rad(a.champ_vu[1] / 2)), 0.29) do local u1, v1 = camera_uv(CAMERA_BORDS.g, CAMERA_BORDS.b) local u2, v2 = camera_uv(CAMERA_BORDS.d, CAMERA_BORDS.h) voir("VTH : la partie montree tient dans l'image", u1 >= 0 and u2 <= 1 and v2 >= 0 and v1 <= 1, true) end voir("VTH : boule éteinte", FAUX.marche, false)
 	devant(1, 1, 2) voir("copilote : même optique", a.viser_vu[4][1], 13.43) voir("copilote : vraie image", v("MB_AVANT_IMAGE"), 1)
 	devant(1, 0, 4) voir("VTH éteinte : tout éteint", a.marche, false)
 	place = 5 passer(5, true) voir("au poste : la boule, pas l'avant", v("MB_CAM_IMAGE") * 10 + (a.marche and 1 or 0), 10)

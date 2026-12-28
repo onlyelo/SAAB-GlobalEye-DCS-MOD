@@ -42,7 +42,7 @@ end
 -- d.libre : écho daté du radar du jeu, qui repasse plusieurs fois par balayage ; 0,5 s au moins entre deux échos du même avion.
 -- tour : numéro du balayage. Une piste ne reçoit qu'une détection par balayage d'un même capteur : deux avions proches gardent deux pistes.
 function F.detecter(d, capteur, tour)
-	local choix, note
+	local choix, note, redite
 	if d.unite then for k = 1, MAX do local p = cases[k] if p and p.unite == d.unite then if p.tour[capteur] == tour then return p end choix = p end end end -- unité connue : sa piste, sans hésiter
 	local connue = choix -- d.seule : toujours une piste neuve ; p.estime : place calculée à l'écoute, aucun écho ne s'y mélange (Systems/mission.lua, pister)
 	for k = 1, (connue or d.seule) and 0 or MAX do
@@ -58,8 +58,12 @@ function F.detecter(d, capteur, tour)
 				if d.cle and p.cle == d.cle then e = e * 0.2 end
 				if not note or e < note then choix, note = p, e end
 			end
+		elseif p and d.libre and p.cat == 1 and not p.estime and p.src[capteur] and math.abs(d.t - p.src[capteur]) <= 0.5 then
+			local x, z = F.prevoir(p, d.t)
+			if math.sqrt((x - d.x) ^ 2 + (z - d.z) ^ 2) < 400 + 0.015 * loin(p) then redite = p end
 		end
 	end
+	if not choix and redite then return redite end -- le faisceau a touché deux fois le même avion au même passage : pas une piste de plus
 	local p = choix
 	if not p then
 		local k = place_libre(d)
@@ -94,8 +98,44 @@ function F.detecter(d, capteur, tour)
 	return p
 end
 
+-- Un avion perdu, puis retrouvé trop loin de l'endroit prévu (il a tourné) : la piste neuve reprend le numéro de l'ancienne.
+-- Seulement sans hésitation : une ancienne et une neuve qui vont ensemble, à une distance que l'avion a pu parcourir.
+local PERDUE = 12
+local function compatibles(p, q, t)
+	if q == p or q.cat ~= 1 or q.estime or q.unite or not q.sure or not q.vitesse_connue or q.ne < p.t - 1 or t - q.t > PERDUE then return false end
+	if p.id ~= 1 and q.id ~= 1 and p.id ~= q.id then return false end
+	local a, b = p.nom or p.nom_esm, q.nom or q.nom_esm
+	if a and b and a ~= b or math.abs(p.alt - q.alt) > 2000 then return false end
+	local v = math.max(150, math.sqrt(p.vx ^ 2 + p.vz ^ 2), math.sqrt(q.vx ^ 2 + q.vz ^ 2)) * 1.2
+	return math.sqrt((p.x - q.x) ^ 2 + (p.z - q.z) ^ 2) < 1000 + 0.006 * loin(p) + v * math.max(0, q.t - p.t)
+end
+local GARDE = {num = true, ne = true, id = true, manuel = true, suivie = true}
+local function recoller(t)
+	local couples, prises = {}, {}
+	for i = 1, MAX do
+		local p = cases[i]
+		if p and p.cat == 1 and p.sure and not p.estime and not p.unite and t - p.t > PERDUE then
+			local n, seule = 0, nil
+			for k = 1, MAX do if cases[k] and compatibles(p, cases[k], t) then n, seule = n + 1, k prises[k] = (prises[k] or 0) + 1 end end
+			if n == 1 then couples[#couples + 1] = {i, seule} end
+		end
+	end
+	for _, c in ipairs(couples) do
+		local p, q = cases[c[1]], cases[c[2]]
+		if prises[c[2]] == 1 then
+			if (q.suivie or q.manuel) and not (p.suivie or p.manuel) then cases[c[1]] = nil -- l'équipage travaille déjà avec la neuve
+			else
+				for nom, v in pairs(q) do if not GARDE[nom] then p[nom] = v end end
+				if p.id == 1 then p.id = q.id end
+				cases[c[2]] = nil
+			end
+		end
+	end
+end
+
 function F.vieillir(t, moi)
 	ici = moi
+	recoller(t)
 	for k = 1, MAX do
 		local p = cases[k]
 		if p and t - p.t > (p.sure and OUBLI[p.cat] or 20) then cases[k] = nil end

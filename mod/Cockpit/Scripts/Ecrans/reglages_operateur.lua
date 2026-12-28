@@ -18,7 +18,7 @@ OP = {
 	camera_douce = 0.08, -- vitesse au début d'un appui, ou touche lente : part de la vitesse entière
 	champs_camera = {120, 300, 800, 2000}, -- caméra à côté du radar : largeurs de sol, en mètres (touche O)
 	plan = 66,                         -- petit plan sur cette image : rayon
-	lignes = 10, points = 8,           -- lignes de la liste, points de la route
+	lignes = 10, lignes_braa = 6, points = 8,           -- lignes de la liste, points de la route
 	portees = {10, 20, 40, 80, 160, 240, 320}, portee_depart = 160,
 	demi = 338,                        -- carte réduite à un côté (DCLT) : demi-côté du carré ; la portée y fait 2 r
 	fonds = {[0] = 0, 0.30, 0.45}, noms_fonds = {[0] = "OFF", "DIM", "BRIGHT"}, -- fond de carte : force de l'image

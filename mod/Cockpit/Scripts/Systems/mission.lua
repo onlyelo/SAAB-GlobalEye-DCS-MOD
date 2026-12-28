@@ -541,7 +541,7 @@ local function nommer(p) -- texte et certitude : 0 classe seulement, 1 supposé 
 		return types == 1 and n.."x "..p.nom or p.nom.." +"..(n - 1), 2
 	end
 	if p.nom_esm then return p.nom_esm, 1 end
-	return n > 1 and n.." VEHICLES" or CLASSES[p.cat] or "UNK", 0
+	return n > 1 and n.." VEH" or CLASSES[p.cat] or "UNK", 0
 end
 local function montrer()
 	local nb, c, s = 0, math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence))

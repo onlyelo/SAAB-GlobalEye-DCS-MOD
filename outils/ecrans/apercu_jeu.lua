@@ -13,7 +13,8 @@ local function lire(p) return P[p] or 0 end
 SCALE = 1
 function SetScale(s) SCALE = s end function SetCustomScale() SCALE = 3 end function GetAspect() return 0.75 end function GetScale() return SCALE end function GetHalfWidth() return 0.1 end function GetHalfHeight() return 0.1 end
 function MakeMaterial(_, c) return c end
-function MakeFont(_, c) return c end
+local AFF -- chiffres à segments des fenêtres du bandeau : dessinés avec leurs propres polygones
+function MakeFont(d, c) if type(d) == "table" and d.texture and d.texture:find("relief_%d") then return {c[1], c[2], c[3], c[4], relief = tonumber(d.texture:match("relief_(%d)"))} end if type(d) == "table" and d.texture and d.texture:find("afficheur") then AFF = AFF or dofile(S.."Ecrans/police_afficheur.lua") return {c[1], c[2], c[3], c[4], aff = true} end return c end
 function CreateElement(t) return {type = t} end
 local liste, parnom = {}, {}
 function Add(e) e.ordre = #liste + 1 liste[#liste + 1] = e if e.name then parnom[e.name] = e end end
@@ -60,7 +61,14 @@ for _, e in ipairs(liste) do
 	local s = '{"t":"'..e.type..'","m":['..table.concat(t, ",").."],\"vu\":"..tostring(q[2])..',"r":'..(e.h_clip_relation or 0)..',"dessine":'..tostring(e.isvisible ~= false)..',"c":['..table.concat(c, ",").."]"
 	if e.vertices then local v = {} for i, p in ipairs(e.vertices) do v[i] = "["..n(p[1])..","..n(p[2]).."]" end s = s..',"v":['..table.concat(v, ",").."]" end
 	if e.indices then s = s..',"i":['..table.concat(e.indices, ",").."]" end
-	if e.type == "ceStringPoly" then s = s..',"s":"'..tostring(q[3] or ""):gsub('"', "'")..'","h":'..n(e.stringdefs[1] * (HUD and 1000 or 1))..',"a":"'..e.alignment..'"' end
+	if c.relief then s = s..',"rel":'..c.relief..',"s":"'..tostring(q[3] or "")..'","h":'..n(e.stringdefs[1])
+	elseif e.type == "ceStringPoly" and c.aff then
+		local t, x, v, ix = tostring(q[3] or ""), 0, {}, {}
+		local k = e.stringdefs[1] / AFF.unites
+		if e.alignment:find("^Right") then x = -#t * AFF.avance elseif e.alignment:find("^Center") then x = -#t * AFF.avance / 2 end
+		for i = 1, #t do for _, p in ipairs(AFF.traces[t:byte(i)] or {}) do local b = #v for _, a in ipairs(p) do v[#v + 1] = "["..n((x + (i - 1) * AFF.avance + a[1]) * k)..","..n((AFF.unites / 2 - a[2]) * k).."]" end for j = 1, #p - 2 do ix[#ix + 1] = b ix[#ix + 1] = b + j ix[#ix + 1] = b + j + 1 end end end
+		s = s..',"v":['..table.concat(v, ",")..'],"i":['..table.concat(ix, ",").."]"
+	elseif e.type == "ceStringPoly" then s = s..',"s":"'..tostring(q[3] or ""):gsub('"', "'")..'","h":'..n(e.stringdefs[1] * (HUD and 1000 or 1))..',"a":"'..e.alignment..'"' end
 	if e.type == "ceSimpleLineObject" then s = s..',"e":'..n(e.width) end
 	o[#o + 1] = s.."}"
 	plats = plats + 1

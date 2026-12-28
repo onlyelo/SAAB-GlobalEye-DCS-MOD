@@ -28,7 +28,7 @@ function FOND_CARTE(o)
 			local loin = km * (o.loin or 1) + demi
 			for k = 2, #f do
 				local e, n, z = CreateElement "ceTexPoly", f[k][2] / 1000, f[k][3] / 1000
-				e.material = MakeMaterial(f[k][1], {95, 112, 148, 255}) -- teinte froide : les symboles jaunes et verts ressortent
+				e.material = MakeMaterial(f[k][1], o.teinte or {95, 112, 148, 255}) -- teinte froide : les symboles jaunes et verts ressortent
 				e.vertices = {{-d, d}, {d, d}, {d, -d}, {-d, -d}}
 				e.indices, e.tex_coords = {0, 1, 2, 0, 2, 3}, {{u, u}, {1 - u, u}, {1 - u, 1 - u}, {u, 1 - u}}
 				-- seules les feuilles proches de l'avion sont dessinées

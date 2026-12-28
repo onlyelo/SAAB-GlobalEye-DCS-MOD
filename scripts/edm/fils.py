@@ -5,8 +5,8 @@ from mathutils import Matrix, Vector
 # args : numeros des pistes du squelette, dans l'ordre du fichier. chemin : par ou passe le fil (metres, repere de l'avion), jusqu'a l'entree de la prise. droite, devant : reperes du siege pour le balancement.
 def arriere(x, fichier, args, ballant): return {'fichier': fichier, 'args': args, 'ballant': ballant, 'cote': (1, 0, 0), 'devant': (0, 1, 0), 'arrivee': (-.55, .8, 0),
     'chemin': [(x - .056, .105, .057), (x - .06, .20, -.10), (x - .13, .27, -.19), (x - .27, .31, -.16), (x - .36, .40, -.105), (x - .37, .52, -.125), (x - .395, .612, -.1280)]}
-def pilote(s, args, ballant): return {'fichier': 'PILOTES_DCS.blend', 'args': args, 'ballant': ballant, 'cote': (0, 1, 0), 'devant': (1, 0, 0), 'arrivee': (1, .2 * s, 0),
-    'chemin': [(11.19, .60 * s, .257)] + ([] if s > 0 else [(11.24, -.52, .13)]) + [(11.17, .69 * s, .10), (11.08, .765 * s, .095), (10.96, .86 * s, .06), (10.78, 1.02 * s, .028), (10.62, 1.065 * s, .0), (10.51, 1.06 * s, -.015), (10.455, 1.095 * s, -.018), (10.475, 1.145 * s, -.019), (10.538, 1.158 * s, -.019)]}
+def pilote(s, args, ballant): return {'fichier': 'PILOTES_DCS.blend', 'args': args, 'ballant': ballant, 'cote': (0, 1, 0), 'devant': (1, 0, 0), 'arrivee': (1, .2 * s, 0), 'longueur': .88 if s > 0 else .90,   # longueur : part du chemin gardee, pour que le fil ne pende ni entre siege et console ni dans le bac
+    'chemin': [(11.19, .60 * s, .257)] + ([] if s > 0 else [(11.21, -.53, .19)]) + [(11.13, .69 * s, .12), (11.03, .82 * s, .06), (10.985, .93 * s, .01), (10.95, 1.04 * s, -.012), (10.85, 1.075 * s, -.016), (10.70, 1.085 * s, -.016), (10.57, 1.095 * s, -.016), (10.495, 1.115 * s, -.016), (10.500, 1.150 * s, -.018), (10.538, 1.158 * s, -.019)]}
 PLACES = {
     'G': pilote(1, (1601, 1602, 1641, 1642, 1643, 1644), (7956, 7957)), 'D': pilote(-1, (1611, 1612, 1651, 1652, 1653, 1654), (7958, 7959)),
     'A1': arriere(4.2, 'FEMME1_ARRIERE.blend', (1661, 1662, 1663, 1664), (7960, 7961)), 'A2': arriere(3.15, 'FEMME2_ARRIERE.blend', (1665, 1666, 1667, 1668), (7962, 7963)),
@@ -14,7 +14,7 @@ PLACES = {
     'A3': arriere(2.1, 'HOMME5_ARRIERE.blend', (1673, 1674, 1675, 1676), (7980, 7981)), 'A4': arriere(1.05, 'HOMME4_ARRIERE.blend', (1677, 1678, 1679, 1680), (7982, 7983))}
 _obst = lambda i: ['CB_FAUTEUIL_%d' % i]
 for _p, _i in [('A%d' % i, i) for i in range(1, 6)]: PLACES[_p]['obstacles'] = _obst(_i) + ['CONSOLE_%d' % _i, 'CB_TABLETTE_%d' % _i]
-for _p in 'GD': PLACES[_p]['obstacles'] = ['SIEGE_PILOTE_' + _p, 'CONSOLE_LAT_' + _p, 'CK_ACCOUDOIR_%s_%s' % (_p, _p)]
+for _p in 'GD': PLACES[_p]['obstacles'] = ['SIEGE_PILOTE_' + _p, 'CONSOLE_LAT_' + _p]
 
 def ilots(me):
     adj = [[] for _ in me.vertices]

@@ -89,6 +89,22 @@ return function(folder, _, clavier, env, res, arriere)
 	ordre("T_DEMANDE_COMMANDES", "Demander ou donner les commandes (ou cliquer au centre du volant)", 'Multicrew')
 	ordre("T_DEMARRAGE_AUTO", "Démarrage automatique complet", 'Systems', "Home", {"LWin"})
 	ordre("T_ARRET_AUTO", "Arrêt automatique complet", 'Systems', "End", {"LWin"})
+	-- équipe au sol : flammes et caches rouges, cales (aussi dans le menu radio, F8 et F10)
+	if device_commands["T_SOL_ENLEVER"] then
+	ordre("T_SOL_ENLEVER", "Équipe au sol : enlever les caches et les cales", 'Systems', "Delete", {"LWin"})
+	ordre("T_SOL_METTRE", "Équipe au sol : mettre les caches et les cales", 'Systems', "Insert", {"LWin"})
+	ordre("T_SOL_SONDES", "Équipe au sol : caches des sondes, mettre / enlever", 'Systems')
+	ordre("T_SOL_MOTEURS", "Équipe au sol : caches moteur, mettre / enlever", 'Systems')
+	ordre("T_SOL_CALES", "Équipe au sol : cales, mettre / enlever", 'Systems')
+	end
+	if device_commands["T_ESSUIE_GLACE"] then -- fonctions sans bouton dans le poste
+	ordre("T_ESSUIE_GLACE", "Essuie-glaces : arrêt / lents / rapides", 'Systems')
+	ordre("T_LARGAGE_CARB", "Largage carburant : ouvrir / fermer", 'Systems')
+	ordre("T_FEU_FORMATION", "Feux de formation : un cran de plus, puis éteints", 'Systems')
+	ordre("T_FEU_NAV_MODE", "Feux de navigation : mode A B C D", 'Systems')
+	ordre("T_FEU_BALISE_MODE", "Feux anticollision : mode A B C D", 'Systems')
+	ordre("T_FEU_ECLAT_MODE", "Feux à éclats : mode A B C D", 'Systems')
+	end
 	ordre("T_CAMERA", "VTH : caméra avant, marche / arrêt", 'View Cockpit', "M", {"LAlt"})
 	ordre("T_XPDR_IDENT", "Transpondeur : IDENT", 'Systems')
 	ordre("T_XPDR_M4", "Transpondeur : mode 4 ON / HOLD", 'Systems')
@@ -176,7 +192,7 @@ return function(folder, _, clavier, env, res, arriere)
 		for _, n in ipairs({"iCommandPlaneRoll", "iCommandPlanePitch", "iCommandPlaneRudder", "iCommandPlaneThrustCommon", "iCommandPlaneThrustLeft", "iCommandPlaneThrustRight", "iCommandWheelBrake", "iCommandLeftWheelBrake", "iCommandRightWheelBrake"}) do if env[n] then vol[env[n]] = true end end
 		local axes = {}
 		for _, a in ipairs(res.axisCommands) do if not vol[a.action] then a.features = nil axes[#axes + 1] = a end end
-		for i, t in ipairs({{"AZ", "Caméra : gauche / droite"}, {"SITE", "Caméra : haut / bas"}, {"ZOOM", "Caméra : zoom"}}) do axes[#axes + 1] = {action = device_commands["T_EO_AXE_"..t[1]], cockpit_device_id = devices["TOUCHES"], name = _(t[2])} end
+		for i, t in ipairs({{"AZ", "Caméra, ou curseur du radar : gauche / droite"}, {"SITE", "Caméra, ou curseur du radar : haut / bas"}, {"ZOOM", "Caméra : zoom ; cartes : portée"}}) do axes[#axes + 1] = {action = device_commands["T_EO_AXE_"..t[1]], cockpit_device_id = devices["TOUCHES"], name = _(t[2])} end
 		res.axisCommands = axes
 	elseif not clavier then
 		for i, a in ipairs(res.axisCommands) do a.features = nil end

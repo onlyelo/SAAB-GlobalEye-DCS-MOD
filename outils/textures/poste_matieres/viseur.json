@@ -1,0 +1,10 @@
+{
+"INT_VISEUR_NOIR": ["peinture_vth", "#1b1c1e", 0.7, 0.8, 120],
+"INT_HABILLAGE_NOIR": ["cuir_noir", "#212123", 0.45, 1.15, 90],
+"INT_GARNITURE": ["paroi_grise", "#9d9385", 0.6, 1.1, 400],
+"INT_STORE": ["tissu", "#1f2832", 0.8, 1.1, 60],
+"INT_CORAIL": ["plastique_bouton", "#cf5a3c", 0.4, 0.8, 40],
+"INT_BLANC_REPERE": ["plastique_bouton", "#e6e2d8", 0.4, 0.8, 40],
+"INT_ANTENNE": ["plastique_bouton", "#4c535b", 0.3, 1.0, 40],
+"INT_ANTENNE_GRIS": ["plastique_bouton", "#8d95a3", 0.4, 1.0, 40]
+}

@@ -5,7 +5,7 @@ RESEAU = {
 	voie = "jeu",				-- "jeu" : par DCS, sans adresse ni port ; "direct" : adresse du PC du pilote, en réseau local ou VPN de jeu
 	code = "",					-- secours : même mot chez tout l'équipage si les places ne sont pas reconnues ; obligatoire en direct entre deux PC
 	renvoi = 10,				-- l'état complet repart toutes les 10 secondes, en plus des changements
-	debit = 4000,				-- voie "jeu" : octets par seconde envoyés au plus à chaque équipier (12 000 au total)
+	debit = 4000,				-- voie "jeu" : octets par seconde envoyés au plus à chaque équipier (16 000 au total), en plus des valeurs de vol du copilote
 	role = "auto",				-- "auto" : la place 1 commande l'avion, les autres reçoivent ("pilote" ou "invite" pour un essai)
 	port_jeu = 10319,			-- port intérieur à ce PC, vers GlobalEyePasserelle.lua (le même dans ce fichier)
 	-- voie "direct" seulement

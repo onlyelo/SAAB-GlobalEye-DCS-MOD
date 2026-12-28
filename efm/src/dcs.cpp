@@ -75,7 +75,7 @@ SORTIE double ed_fm_get_param(unsigned n) {
 	}
 	if (n >= ED_FM_SUSPENSION_0_RELATIVE_BRAKE_MOMENT && n < ED_FM_SUSPENSION_0_RELATIVE_BRAKE_MOMENT + 3 * S) {
 		unsigned i = (n - ED_FM_SUSPENSION_0_RELATIVE_BRAKE_MOMENT) / S; double j = A.jambe[i]; switch (ED_FM_SUSPENSION_0_RELATIVE_BRAKE_MOMENT + (n - ED_FM_SUSPENSION_0_RELATIVE_BRAKE_MOMENT) % S) {
-			case ED_FM_SUSPENSION_0_RELATIVE_BRAKE_MOMENT: return i ? A.frein[i - 1] : 0; case ED_FM_SUSPENSION_0_GEAR_POST_STATE: return j; case ED_FM_SUSPENSION_0_UP_LOCK: return j < 0.01; case ED_FM_SUSPENSION_0_DOWN_LOCK: return j > 0.99;
+			case ED_FM_SUSPENSION_0_RELATIVE_BRAKE_MOMENT: return i ? serre(i - 1) : 0; case ED_FM_SUSPENSION_0_GEAR_POST_STATE: return j; case ED_FM_SUSPENSION_0_UP_LOCK: return j < 0.01; case ED_FM_SUSPENSION_0_DOWN_LOCK: return j > 0.99;
 			case ED_FM_SUSPENSION_0_WHEEL_YAW: return i ? 0 : -A.roue * RAD; case ED_FM_SUSPENSION_0_WHEEL_SELF_ATTITUDE: return i ? 0 : (A.hyd[2] > 40 && CDE("NOSE_STEER") > 0.05 ? 0 : 1);
 		} return 0;
 	}
