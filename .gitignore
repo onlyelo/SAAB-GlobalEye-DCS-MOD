@@ -19,3 +19,4 @@ node_modules/
 *.obj
 visionneuse/jeu/apercu/
 __pycache__/
+installeur/build/
