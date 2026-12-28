@@ -6,6 +6,8 @@
 -- Casque : chacun clique sur le sien (CDE_CASQUE_*). Porté, il se voit sur la tête des autres (MB_PORTE_*) et son fil relie la poitrine à la prise (MB_FIL_*).
 -- Le fil suit la tête et le buste par les mêmes arguments que le corps ; ce qui pend se balance en plus (MB_BALLANT_*, formes : scripts/edm/fils.py).
 -- La touche du jeu « Show Pilot Body » (Maj droite + P) cache ou montre son corps.
+-- TEMPORAIRE (demande de Luke, 28/12/2026) : true = les sept personnages visibles, siège occupé ou non, pour les vérifier. Remettre false avant de publier : seuls les sièges occupés montrent alors leur personnage.
+EQUIPAGE_TOUJOURS_VISIBLE = true
 local PORT, RETARD, SILENCE = 10321, 0.12, 1
 local MOUVEMENTS = {"LACET", "TANGAGE", "COTE", "AVANT"}
 -- Par place : nom, œil (mod/Views.lua : vers l'avant, vers la gauche), cap du siège (degrés, à gauche), course du modèle à 1 (degrés puis mètres ; ARRIERE à -1), recul du buste.
@@ -22,7 +24,7 @@ local TOUR_FUMEE, fumee = 7, get_param_handle("MB_FUMEE") -- secondes par tour d
 local places = {}
 for p, d in pairs(PLACES) do
 	local c = d.nom
-	local l = {d = d, voisin = get_param_handle("MB_PILOTE_"..c), corps = get_param_handle("MB_CORPS_"..c), x = {}, sortie = {}, recu = {}}
+	local l = {d = d, voisin = get_param_handle("MB_PILOTE_"..c), vu = get_param_handle("MB_VU_"..c), corps = get_param_handle("MB_CORPS_"..c), x = {}, sortie = {}, recu = {}}
 	for _, m in ipairs(MOUVEMENTS) do l.x[m], l.sortie[m] = 0, get_param_handle("MB_TETE_"..c.."_"..m) l.recu[m] = get_param_handle("TETE_"..c.."_"..m) end
 	l.casque, l.porte, l.fil = get_param_handle("CDE_CASQUE_"..c:gsub("^A", "OP")), get_param_handle("MB_PORTE_"..c), get_param_handle("MB_FIL_"..c)
 	l.ballant = {{h = get_param_handle("MB_BALLANT_"..c.."_C")}, {h = get_param_handle("MB_BALLANT_"..c.."_A")}} -- de côté, en avant (pour le siège de l'arrière, « de côté » est la longueur de l'avion)
@@ -70,7 +72,9 @@ function bouger_corps(dt)
 	local ici = get_player_crew_index()
 	fumee:set((fumee:get() + dt / TOUR_FUMEE) % 1)
 	for p, l in pairs(places) do
-		l.corps:set((l.voisin:get() > 0.5 or p == ici and montre) and 1 or 0)
+		local vu = p ~= ici and (EQUIPAGE_TOUJOURS_VISIBLE or l.voisin:get() > 0.5) -- personnage entier, avec sa tête
+		l.vu:set(vu and 1 or 0)
+		l.corps:set((vu or p == ici and montre) and 1 or 0)
 		for _, m in ipairs(MOUVEMENTS) do
 			local v = 0
 			if p == ici then
@@ -84,7 +88,7 @@ function bouger_corps(dt)
 		end
 		local porte, gauche = l.casque:get() > 0.5, l.x.COTE * l.d.COTE + l.x.LACET * 0.02
 		local avant = l.x.AVANT * (l.x.AVANT < 0 and l.d.ARRIERE or l.d.AVANT)
-		l.porte:set(porte and l.voisin:get() > 0.5 and 1 or 0)
+		l.porte:set(porte and vu and 1 or 0)
 		l.fil:set(porte and l.corps:get() > 0.5 and 1 or 0)
 		local g = -math.max(-0.6, math.min(0.6, tonumber(acceleration:get()) or 0)) * 9.81 * 0.25 -- freinage et poussée, le long de l'avion
 		if l.d.cap == 90 then balancer(l.ballant[1], -gauche, g, dt) balancer(l.ballant[2], avant, 0, dt)

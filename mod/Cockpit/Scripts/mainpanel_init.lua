@@ -381,7 +381,7 @@ dofile(LockOn_Options.script_path.."camera_boule.lua")
 for p = 1, 5 do _G["mirrors_data_"..(p + 1)] = CAMERA_BOULE.miroir(p) end
 for i, n in ipairs({"MB_AZ", "MB_SITE", "MB_LONG", "MB_ROULIS"}) do _G[n] = jauge(8109 + i, n, -1, 1) end
 -- Pilote voisin : montré si un autre joueur occupe la place (Systems/reseau.lua)
-MB_PILOTE_G, MB_PILOTE_D = jauge(7905, "MB_PILOTE_G", 0, 1), jauge(7906, "MB_PILOTE_D", 0, 1)
+MB_PILOTE_G, MB_PILOTE_D = jauge(7905, "MB_VU_G", 0, 1), jauge(7906, "MB_VU_D", 0, 1)
 -- Corps des pilotes (Systems/corps.lua) : montré ou non, puis tête (lacet, tangage, de côté, en avant)
 for i, c in ipairs({"G", "D"}) do
 	_G["MB_CORPS_"..c], _G["MB_PORTE_"..c] = jauge(7910 + i, "MB_CORPS_"..c, 0, 1), jauge(7912 + i, "MB_PORTE_"..c, 0, 1)
@@ -391,7 +391,7 @@ end
 MB_FUMEE = jauge(7940, "MB_FUMEE", 0, 1)
 for i, c in ipairs({"A1", "A2", "A5", "A3", "A4"}) do
 	local n = ({7916, 7918, 7938, 7974, 7976})[i]
-	_G["MB_CORPS_"..c], _G["MB_PILOTE_"..c] = jauge(n, "MB_CORPS_"..c, 0, 1), jauge(n + 1, "MB_PILOTE_"..c, 0, 1)
+	_G["MB_CORPS_"..c], _G["MB_PILOTE_"..c] = jauge(n, "MB_CORPS_"..c, 0, 1), jauge(n + 1, "MB_VU_"..c, 0, 1)
 	for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do _G["MB_TETE_"..c.."_"..m] = jauge(1656 + 4 * i + k, "MB_TETE_"..c.."_"..m, -1, 1) end
 	_G["MB_PORTE_"..c] = jauge(({7951, 7952, 7955, 7953, 7954})[i], "MB_PORTE_"..c, 0, 1)
 end

@@ -23,6 +23,7 @@ if ((serveur || github) && registre.paquets[`GlobalEye_${version}_1.gepak`]) thr
 const MOD = 'Mods/aircraft/GlobalEye_FR/', S = lister().map(([r, a]) => [MOD + r.replace(/\\/g, '/'), () => fs.readFileSync(a), fs.statSync(a).size]);
 const un = (c, a) => S.push([c, () => fs.readFileSync(a), fs.statSync(a).size]);
 un(MOD + 'Doc/GlobalEye_notice.pdf', path.join(R, 'docs/notice/GlobalEye_notice.pdf'));
+if (/^EQUIPAGE_TOUJOURS_VISIBLE = true/m.test(fs.readFileSync(new URL('../mod/Cockpit/Scripts/Systems/corps.lua', import.meta.url), 'utf8'))) throw new Error('corps.lua : EQUIPAGE_TOUJOURS_VISIBLE est encore à true (vérification des personnages)');
 const hook = Buffer.from(passerelle()); if (hook.includes('MESURE')) throw new Error('passerelle de mesure'); S.push(['Scripts/Hooks/GlobalEyePasserelle.lua', () => hook, hook.length]);
 const mis = path.join(os.homedir(), 'Saved Games/DCS/Missions'); for (const n of ['CAPTEURS', 'FROID', 'ILS', 'PANNES', 'PISTE']) un(`Missions/GLOBALEYE_ESSAI_${n}.miz`, path.join(mis, `GLOBALEYE_ESSAI_${n}.miz`));
 S.sort((a, b) => a[0] < b[0] ? -1 : 1); for (const d of [dPaquets, dIndex, dExe]) fs.mkdirSync(d, { recursive: true }); for (const f of fs.readdirSync(dPaquets)) if (f.endsWith('.gepak')) fs.rmSync(path.join(dPaquets, f));

@@ -14,6 +14,11 @@ LockOn_Options = {script_path = "S/"}
 local vrai = dofile
 dofile = function(f) if f:find("brique_reseau") then return faux end return vrai(f) end
 vrai("mod/Cockpit/Scripts/Systems/corps.lua")
+for ici = 0, 6 do -- réglage de vérification : tous visibles sauf ma propre tête
+	EQUIPAGE_TOUJOURS_VISIBLE, place = true, ici update()
+	for p, c in pairs({[0] = "G", "D", "A1", "A2", "A3", "A4", "A5"}) do voir("tous visibles, place "..ici.." : tête "..c, P["MB_VU_"..c].v, p == ici and 0 or 1) voir("tous visibles, place "..ici.." : corps "..c, P["MB_CORPS_"..c].v, 1) end
+end
+EQUIPAGE_TOUJOURS_VISIBLE, place = false, 0 update() voir("réglage normal : siège vide", P.MB_VU_A3.v + P.MB_CORPS_A3.v, 0)
 -- côté jeu
 local vit = {x = 0, y = 0, z = 0}
 local moi, cam, t, cb = {Name = "GlobalEye_FR", Position = {x = 1000, y = 5000, z = -300}}, nil, 0, nil
