@@ -11,6 +11,7 @@ const RETIRER = [                                  // un dossier finit par /
 	'docs/photos_ecartees/',                       // photo d'un tiers (F-16)
 	'docs/EDM_Blender_Plugin_Manual.pdf',          // manuel d'Eagle Dynamics
 	'docs/archives/',                              // vieux correctif, avec une adresse du réseau local
+	'outils/github/nettoyer_historique.mjs',        // il cite ce qu'il cherche
 	'docs/TEASER_SCENARIO.md', 'docs/LICENCE_A_CHOISIR.md',   // notes de travail
 	'docs/notice/GlobalEye_notice_nouvelle.pdf',   // double périmé de la notice
 ];
