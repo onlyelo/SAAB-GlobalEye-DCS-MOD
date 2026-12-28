@@ -1,0 +1,9 @@
+// Extrait à écouter hors du jeu : mélange la partition de outils/essai_bruits.lua. node outils/sons/ecouter.mjs <partition> <sortie.wav>
+// Suppose que DCS applique hauteur et volume tels quels ; sans le bruit de réacteur que DCS ajoute lui-même chez le pilote.
+import fs from 'node:fs'; const [, , P, S] = process.argv, HZ = 44100, E = 'mod/Sounds/Effects/GlobalEye_FR/', W = {}, V = {};
+const wav = n => W[n] ??= (b => Float32Array.from({ length: (b.length - 44) >> 1 }, (_, i) => b.readInt16LE(44 + i * 2) / 32768))(fs.readFileSync(E + n + '.wav'));
+const L = fs.readFileSync(P, 'utf8').trim().split('\n').map(l => l.split(' ')).filter(l => +l[1] >= 0), D = Math.max(...L.map(l => +l[1])) + 1, x = new Float32Array(Math.ceil(D * HZ));
+for (const [k, t, n, h, v] of L) if (k === 'C') { const w = wav(n), i0 = Math.round(t * HZ); for (let i = 0; i * h < w.length - 1 && i0 + i < x.length; i++) x[i0 + i] += w[Math.floor(i * h)] * v } else (V[n] ??= new Map()).set(Math.round(t * 20), [+h, +v]);
+for (const [n, m] of Object.entries(V)) { const w = wav(n.split('#')[0]); let p = 0, g = 0; for (let i = 0; i < x.length; i++) { const e = m.get(Math.floor(i / HZ * 20) + 1); g += ((e ? e[1] : 0) - g) * 0.0008; if (g < 1e-5) continue; if (e) V.h = e[0]; p = (p + (e ? e[0] : V.h)) % w.length; const a = Math.floor(p), f = p - a; x[i] += g * (w[a] * (1 - f) + w[(a + 1) % w.length] * f) } }
+const b = Buffer.alloc(44 + x.length * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + x.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(HZ, 24); b.writeUInt32LE(HZ * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(x.length * 2, 40);
+let c = 0; x.forEach((v, i) => { c = Math.max(c, Math.abs(v)); b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32767), 44 + i * 2) }); fs.writeFileSync(S, b); console.log(S, D.toFixed(0) + ' s, crête', c.toFixed(2));

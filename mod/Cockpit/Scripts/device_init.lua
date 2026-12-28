@@ -41,6 +41,7 @@ if CAPTEURS_DU_JEU and not SOURCE_D_ESSAI then
 end
 -- Contre-mesures : seule cette classe du jeu sait larguer
 creators[devices["CONTRE_MESURES"]] = {"avSimpleWeaponSystem", LockOn_Options.script_path.."Systems/contre_mesures.lua"}
+creators[devices["BRUITS"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/bruits.lua"}
 -- Boule optronique : le modèle suit la visée des postes arrière
 creators[devices["BOULE"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/boule.lua"}
 indicators = {}

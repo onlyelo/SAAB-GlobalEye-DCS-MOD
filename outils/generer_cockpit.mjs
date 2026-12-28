@@ -41,7 +41,7 @@ const VOY=new Set(fs.readdirSync(P('efm/src')).flatMap(f=>[...fs.readFileSync(P(
 // Appareils du jeu : vraies radios DCS, interphone et leur courant. Toujours en fin de liste, pour ne pas décaler les numéros des systèmes.
 const JEU=[['COM1','avDefaultLuaRadio','radio_1',['INTERCOM','ELEC_RADIO']],['COM2','avDefaultLuaRadio','radio_2',['INTERCOM','ELEC_RADIO']],['INTERCOM','avIntercom','interphone',['COM1','COM2']],['ELEC_RADIO','avSimpleElectricSystem','courant',null]];
 // Capteurs du jeu : radar et écoute, lus par Systems/capteurs_source.lua.
-const ARMES=[['CONTRE_MESURES','avSimpleWeaponSystem','contre_mesures']]; // en dernier : les numéros des autres ne bougent pas
+const ARMES=[['CONTRE_MESURES','avSimpleWeaponSystem','contre_mesures'],['BRUITS','avLuaDevice','bruits']]; // en dernier : les numéros des autres ne bougent pas
 const CAPT=[['RADAR_JEU','avSimpleRadar','capteurs_radar_jeu'],['ECOUTE_JEU','avSimpleRWR','capteurs_ecoute_jeu']];
 W('devices.lua','local n = 0\nlocal function suivant() n = n + 1 return n end\ndevices = {}\n'+[...sys,...JEU.map(a=>a[0]),...CAPT.map(a=>a[0]),'BOULE',...ARMES.map(a=>a[0])].map(s=>`devices[${q(s)}] = suivant()`).join('\n'));
 let id=3001;const cmds=[];for(const c of C){c.id=id++;cmds.push(c.nom);if(c.arg2){c.id2=id++;cmds.push(c.nom+'_APPUI')}}

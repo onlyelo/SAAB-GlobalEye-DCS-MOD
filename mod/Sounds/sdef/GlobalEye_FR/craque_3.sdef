@@ -1,0 +1,4 @@
+wave = "Effects/GlobalEye_FR/craque_3"
+inner_radius = 10
+outer_radius = 100
+gain = 1
