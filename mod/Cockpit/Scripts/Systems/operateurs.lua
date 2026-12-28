@@ -576,7 +576,7 @@ local function mettre_voie(i, n) -- petite image : l'autre voie (TV si la grande
 	if avant ~= n then IMAGE.voies[avant] = {lire_param("TUR_LUM"), lire_param("TUR_CONTRASTE")} if IMAGE.voies[n] then IMAGE.regler(IMAGE.voies[n][1], IMAGE.voies[n][2]) end end
 	h("TUR_VOIE"):set(n) h("TUR_PETIT"):set(lire_param("TUR_PIP") > 0.5 and (n == 1 and 2 or 1) or 0) dire(i, n > 2 and "SENSOR CHANGE ASKED" or "SENSOR "..CAMERA_BOULE.voies[n]) -- l'écran n'écrit IR que lorsque l'image l'est
 end
--- voie suivante : deux par le miroir ; trois ou quatre si le PC de l'opérateur a l'infrarouge (ordres directs 72 et 73, Systems/touches.lua ; menu MENU : celui-ci)
+-- voie suivante : deux sans infrarouge ; trois ou quatre si le PC de l'opérateur a l'infrarouge (ordres directs 72 et 73, Systems/touches.lua ; menu MENU : celui-ci)
 local function voie_parmi(nb) return function(i)
 	if page[i] == 2 then return image_ou_carte(i) end
 	if permis(i) then local n = math.max(1, lire_param("TUR_VOIE")) mettre_voie(i, n >= nb and 1 or n + 1) end
@@ -588,7 +588,7 @@ local function incruster(i) if not permis(i) then return end h("TUR_PIP"):set(1 
 local function echanger(i) voie_2(i) end
 local function contraste(n) return reserve(function(i) local c = borner(lire_param("TUR_CONTRASTE") + n, 1, #CAMERA_BOULE.contrastes) h("TUR_CONTRASTE"):set(c) dire(i, "CONTRAST "..c) end) end
 local function luminosite(n) return reserve(function(i) local avant = lire_param("TUR_LUM") local l, c = borner(avant + n, -3, 3), lire_param("TUR_CONTRASTE")
-	if (l > 0) ~= (avant > 0) and lire_param("TUR_VOIE") < 2.5 and lire_param("MB_CAM_IMAGE") < 2.5 then c = l > 0 and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart end -- miroir amplifié : image brute
+	if (l > 0) ~= (avant > 0) and lire_param("TUR_VOIE") < 2.5 and lire_param("MB_CAM_IMAGE") < 2.5 and lire_param("MB_CAM_IMAGE") > 0.5 then c = l > 0 and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart end -- miroir amplifié : image brute
 	IMAGE.regler(l, c) dire(i, "BRIGHTNESS "..l) end) end
 -- molettes du pupitre : une position = un réglage, en demi-crans. Une seule caméra, donc les dix molettes montrent toujours le réglage en cours (IMAGE.aligner).
 IMAGE.molettes = {

@@ -87,7 +87,7 @@ end
 M = neuf({palier = 4, ecran_tv = 2})
 local e = voir(0, 0, 0, 0, 0, 0, 24)
 verifie(e.genre == 2 and proche(e.avant[1], 1) and proche(e.haut[2], 1) and proche(e.droite[3], 1), "droit devant, cap nord")
-verifie(proche(e.champ, math.rad(24)) and proche(e.vertical, 2 * math.atan(math.tan(math.rad(12)) * 3 / 4)) and proche(e.format, 4 / 3) and e.pres == 1 and e.loin == 150000, "champ", math.deg(e.champ))
+verifie(proche(e.champ, math.rad(24)) and proche(e.vertical, 2 * math.atan(math.tan(math.rad(12)) * 3 / 4)) and proche(e.format, 4 / 3) and e.pres == 4.5 and e.loin == 150000, "champ", math.deg(e.champ))
 verifie(proche(e.place[1], A.x + 10.12, 0.05) and proche(e.place[2], A.y - 1.644, 0.01) and proche(e.place[3], A.z, 0.05), "place de la boule", e.place[1] - A.x)
 M = neuf({palier = 4, ecran_tv = 0}) M.demarrer(2) M.champ(24) M.viser(0, 0) M.genre(4) tourner(M, 2) verifie(b_image() == 4 and M.pas() == 0, "genre TV imposé", b_image()) M.genre(0) tourner(M, 2) verifie(b_image() >= 1 and b_image() <= 6 and M.pas() >= 1, "genre TV : reprise des essais", b_image()) M.arreter() M = neuf({palier = 4, ecran_tv = 2})
 e = voir(0, 0, 0, 90, 0, 0, 24) verifie(proche(e.avant[3], -1), "azimut positif à gauche", e.avant[3])
@@ -131,7 +131,7 @@ b_detruire() tourner(M, 3) verifie(M.etat() == "prete", "toile détruite", selec
 b_toile(3) M.demarrer(numero) M.viser(0, 0, 0) tourner(M, 1) verifie(b_branchee(), "nouvelle toile", select(2, M.etat()))
 -- deux caméras à la fois : la boule sur mfd2, celle de la VTH sur mfd1, infrarouge d'emblée ; rien ne passe de l'une à l'autre
 M.arreter()
-local V = {fixe = 1, voie = 1, proche = 4.5}
+local V = {fixe = 1, voie = 1, proche = 1}
 M = neuf({palier = 4}) local F = M.avant
 verifie(not M.demarrer(2, 1) or (tourner(M, 1) or not b_branchee()), "deux attendues, une seule : rien de branché") M.arreter()
 b_choisir(1) b_toile(2) b_choisir(0)
@@ -142,7 +142,7 @@ M.champ(5) M.viser(50, -40, nil) F.champ(51) F.viser(0, 0, 0, lieu) tourner(M, 1
 b_choisir(0) verifie(b_branchee(), "boule branchée", select(2, M.etat())) local b = {b_image()}
 b_choisir(1) verifie(b_branchee(), "avant branchée", select(2, F.etat())) local v = {b_image()}
 verifie(v[1] == 7 and b[1] >= 1 and b[1] <= 6, "avant en infrarouge dès le départ, boule en couleurs", v[1].." "..b[1])
-verifie(proche(b[14], math.rad(5)) and proche(v[14], math.rad(51)), "chacune son champ") verifie(v[17] == 4.5 and b[17] == 1, "chacune son plan proche", v[17])
+verifie(proche(b[14], math.rad(5)) and proche(v[14], math.rad(51)), "chacune son champ") verifie(v[17] == 1 and b[17] == 4.5, "chacune son plan proche", v[17])
 verifie(proche(v[2], math.cos(0.1) * math.cos(0.7)) and proche(v[3], math.sin(0.1)) and proche(v[4], math.cos(0.1) * math.sin(0.7)), "avant : dans l'axe du nez", v[3])
 verifie(math.abs(v[10]) > 0.3, "avant : penche avec l'avion", v[10]) verifie(proche(b[9], 0), "boule : horizon droit", b[9])
 verifie(M.voie("IR_CHAUD_BLANC") == false, "la voie de l'une ne change pas l'autre")

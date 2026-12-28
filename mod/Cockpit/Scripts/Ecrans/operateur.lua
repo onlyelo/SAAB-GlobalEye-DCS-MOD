@@ -184,10 +184,10 @@ local function pistes_etroites(x, l, y1, y2)
 end
 local function rond(coul, r) local t = {} for i = 0, 47 do t[#t + 1] = {POL(0, 0, r, i * 7.5)} end POLY(coul, t) end
 local function entre(t, n) local k = math.floor(n) return n == k and t[k] or math.sqrt(t[k] * t[k + 1]) end -- demi-cran entre deux réglages
--- une image de la boule, demi-largeur l : p donne son numéro dans CAMERA_BOULE.images ; nb : s'arrêter là (2 : le miroir seul)
-local function vue(x, y, l, p, nb)
+-- une image de la boule, demi-largeur l : p donne son numéro dans CAMERA_BOULE.images ; sauf : numéros à passer
+local function vue(x, y, l, p, sauf)
 	local haut = l * 0.75
-	for v = 1, nb or #CAMERA_BOULE.images do local m = CAMERA_BOULE.images[v] local gains = {1, m.gains[1], m.gains[2], m.gains[3]} est(p, v, function()
+	for v, m in ipairs(CAMERA_BOULE.images) do local gains = {1, m.gains[1], m.gains[2], m.gains[3]} if not (sauf and sauf[v]) then est(p, v, function()
 		for n = 1, #m.contrastes, 0.5 do local contraste = entre(m.contrastes, n) SI("TUR_CONTRASTE", n - 0.25, n + 0.25, function()
 			local e = CreateElement "ceTexPoly"
 			e.material = MakeMaterial(m.texture, m.teinte)
@@ -208,7 +208,7 @@ local function vue(x, y, l, p, nb)
 				end)
 			end) end
 		end) end
-	end) end
+	end) end end
 end
 -- laser sous la croix : rouge quand il éclaire vraiment
 local function laser_vu(x, y, t)
@@ -222,15 +222,17 @@ local function tourelle()
 	SI("MB_IMAGE", 0.5, 1.5, function()
 		vue(I.x, I.y, I.l, "MB_CAM_IMAGE")
 		-- d'où vient l'image et, si la vraie caméra manque alors qu'on la demande, pourquoi (Systems/camera_toile.lua)
-		SI("MB_CAM_IMAGE", 2.5, 5.5, function() TEXTE("gris", 36, 80, 18, "g", "SOURCE: CAMERA") end)
+		SI("MB_CAM_IMAGE", 2.5, 6.5, function() TEXTE("gris", 36, 80, 18, "g", "SOURCE: CAMERA") end)
+		est("MB_CAM_IMAGE", 0, function() TEXTE("gris", I.x, I.y - 60, 30, "m", "CAMERA STARTING") end)
 		SI("MB_CAM_IMAGE", 0.5, 2.5, function() TEXTE("gris", 36, 80, 18, "g", "SOURCE: MIRROR")
-			for _, q in ipairs({{0.5, 1.5}, {2.5, 4.5}}) do SI("TUR_VOIE", q[1], q[2], function()
+			do
 				ETAT(36, 102, 18, "g", "MB_CAM_ETAT", {{"CAMERA NOT INSTALLED", "gris", 0.5, 1.5}, {"CAMERA OFF", "gris", 1.5, 2.5}, {"CAMERA UNAVAILABLE", "gris", 2.5, 3.5}, {"CAMERA STARTING", "gris", 3.5, 5.5}})
-			end) end
+			end
 		end)
-		SI("TUR_PETIT", 0.5, 3.5, function() -- petite image, en bas à droite
+		est("MB_PETIT", -1, function() TEXTE("gris", OP.petite.x, OP.petite.y + OP.petite.l * 0.75 - 12, 18, "m", "NO SECOND PICTURE WITH IR") end)
+		SI("MB_PETIT", 0.5, 6.5, function() -- petite image, en bas à droite
 			local l = OP.petite.l
-			RECT("noir", OP.petite.x - l - 3, OP.petite.y - l * 0.75 - 3, 2 * l + 6, l * 1.5 + 6) vue(OP.petite.x, OP.petite.y, l, "TUR_PETIT", 2)
+			RECT("noir", OP.petite.x - l - 3, OP.petite.y - l * 0.75 - 3, 2 * l + 6, l * 1.5 + 6) vue(OP.petite.x, OP.petite.y, l, "MB_PETIT", {[4] = true, [5] = true})
 			croix(OP.petite.x, OP.petite.y, 50, 2) CADRE("blanc", OP.petite.x - l, OP.petite.y - l * 0.75, 2 * l, l * 1.5, 2)
 			for v = 1, 2 do est("TUR_PETIT", v, function() TEXTE("ambre", OP.petite.x - l + 10, OP.petite.y - l * 0.75 + 16, 21, "g", CAMERA_BOULE.voies[v]) end) end
 		end)

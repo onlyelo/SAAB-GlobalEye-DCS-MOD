@@ -12,6 +12,6 @@ CAMERA_NATIVE = {
 	vth	= {[0] = {13.43, 0.09, 0}, {13.43, 0.09, 0}},	-- caméra avant de la VTH : dans l'optique noire du nez (pièce EVS_VITRE). Près du sol, l'image paraît un peu plus basse que le paysage ; à l'œil du pilote : {11.10, 0.61, -0.53} et {11.10, 0.61, 0.53}
 	vth_proche = 1,	-- mètres ; à l'œil du pilote : 4.5, pour laisser la cabine et le nez hors de son image
 	format	= 4 / 3,	-- largeur / hauteur de la toile (device_init.lua)
-	proche	= 1,	-- mètres : rien n'est dessiné plus près
+	proche	= 4.5,	-- mètres : rien n'est dessiné plus près. L'antenne, la jambe avant et le dessous du nez vont jusqu'à 4,3 m devant la boule
 	loin	= 150000,	-- ni plus loin
 }

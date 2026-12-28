@@ -18,7 +18,7 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	if CAMERA then SI("S_CAMERA"..COTE_VTH, 0.5, 1.5, function()
 		local teintes = {}
 		for i = 0, 10 do teintes[i + 1] = {0.0067 * i, 0.098 * i, 0.023 * i} end
-		-- MB_AVANT_IMAGE (Systems/boule.lua) : 0 miroir, 1 vraie caméra
+		-- MB_AVANT_IMAGE (Systems/boule.lua) : 0 miroir (caméra en panne), 1 vraie caméra, 2 elle démarre : rien
 		SI("MB_AVANT_IMAGE", -0.5, 0.5, function() IMAGE_GRILLE("mirrors", CAMERA_BORDS, camera_uv, 12, 8, CDE.."ST_CTR", "VTH_ST_NIVEAU"..COTE_VTH, teintes) end)
 		if CAMERA_AVANT.native then SI("MB_AVANT_IMAGE", 0.5, 1.5, function() IMAGE_GRILLE("mfd"..CAMERA_AVANT.toile, CAMERA_BORDS, camera_uv_native, 12, 8, CDE.."ST_CTR", "VTH_ST_NIVEAU"..COTE_VTH, teintes) end) end
 	end) end

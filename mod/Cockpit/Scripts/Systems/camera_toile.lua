@@ -3,7 +3,7 @@
 -- Elle dessine dans une toile vide (Ecrans/TOILE_CAMERA), lue par la page EO TURRET. Tourne sur chaque PC, d'après la visée partagée ; rien ici n'est envoyé aux autres (noms en MB_).
 -- Elle n'est allumée que si une page la montre à la place du joueur, et s'éteint quelques secondes après : le reste du temps, elle ne coûte rien.
 -- Tout appel passe par pcall. À la première erreur elle est abandonnée et le miroir reprend ; éteindre puis rallumer la tourelle (EO TURRET) la réessaie.
--- MB_CAM_NATIVE : voie de l'image prête à être montrée (1 TV, 3 et 4 infrarouge, 0 rien) ; MB_CAM_IR : infrarouge possible (1 chaud blanc seul, 2 les deux) ; MB_CAM_ETAT : voir ETATS ; MB_CAM_VIE : change à chaque pas.
+-- MB_CAM_NATIVE : voie de l'image prête à être montrée (1 et 2 TV, 3 et 4 infrarouge, 0 rien) ; MB_CAM_IR : infrarouge possible (1 chaud blanc seul, 2 les deux) ; MB_CAM_ETAT : voir ETATS ; MB_CAM_VIE : change à chaque pas.
 local dt = 0.01
 make_default_activity(dt)
 dofile(LockOn_Options.script_path.."camera_boule.lua")
@@ -11,8 +11,8 @@ dofile(LockOn_Options.script_path.."camera_avant.lua")
 dofile(LockOn_Options.script_path.."reglages_camera_native.lua")
 local AUTRE_B, AUTRE_A = CAMERA_AVANT.native and CAMERA_AVANT.toile or nil, CAMERA_BOULE.native and CAMERA_BOULE.toile or nil -- la toile de l'autre
 local ETATS = {absente = 1, coupee = 2, indisponible = 3, prete = 4, active = 5}
-local VOIES = {"TV", nil, "IR_CHAUD_BLANC", "IR_CHAUD_NOIR"} -- LOW LIGHT reste au miroir
-local GARDE, SONDE, STABLE, REPRISE = 3, 10, 0.3, 5 -- secondes : encore allumée après usage ; essai depuis LOW LIGHT ; active avant d'être montrée ; entre deux démarrages
+local VOIES = {"TV", "TV", "IR_CHAUD_BLANC", "IR_CHAUD_NOIR"} -- LOW LIGHT : la même image, amplifiée en vert par la page
+local GARDE, STABLE, REPRISE = 3, 0.3, 5 -- secondes : encore allumée après usage ; active avant d'être montrée ; entre deux démarrages
 local REFUS = 3 -- démarrages refusés de suite avant d'abandonner : chacun refait toutes les vérifications du module
 local P = setmetatable({}, {__index = function(t, k) local p = get_param_handle(k) rawset(t, k, p) return p end})
 local function lire(k) return tonumber(P[k]:get()) or 0 end
@@ -27,7 +27,7 @@ end
 
 local AVANT = nil -- caméra de la VTH
 local M, panne, tourne = nil, nil, false -- module ; erreur qui l'a fait abandonner ; démarrée
-local garde, sonde, repos, active_t, perdue_t = 0, 0, 0, 0, 0
+local garde, repos, active_t, perdue_t = 0, 0, 0, 0
 local voie, voie_t, vue, prouvee, marchait, vie = nil, 0, nil, false, false, 0
 local sondee, ir, refus = false, 0, 0 -- infrarouge essayé depuis ce démarrage ; résultat (comme MB_CAM_IR) ; démarrages refusés de suite
 do
@@ -44,16 +44,13 @@ local function appel(f, ...)
 	if bon then return a, b end
 	abandonner(f.." : "..tostring(a), f ~= "arreter")
 end
-local function oublier() prouvee, sonde, active_t, perdue_t = false, 0, 0, 0 end
+local function oublier() prouvee, active_t, perdue_t = false, 0, 0 end
 
 local function cycle()
 	local marche, page, v = lire("TUR_MODE") > 1.5, lire("MB_IMAGE") > 0.5, math.max(1, math.min(4, lire("TUR_VOIE")))
 	if marchait and not marche then panne, ir, refus, garde, repos = nil, 0, 0, 0, 0 oublier() end
 	marchait = marche
-	-- en LOW LIGHT elle ne sert pas : allumée seulement le temps de savoir si l'infrarouge est possible
-	local sonder = v == 2 and not prouvee and sonde < SONDE
-	local besoin = marche and page and (v ~= 2 or sonder)
-	if besoin and sonder then sonde = sonde + dt end
+	local besoin = marche and page
 	garde = besoin and GARDE or garde - dt
 	repos = repos - dt
 	if besoin and not tourne and repos <= 0 then
@@ -69,9 +66,9 @@ local function cycle()
 		if not sondee and active_t >= STABLE then
 			sondee, voie, ir = true, nil, appel("voie", VOIES[3]) ~= true and 0 or appel("voie", VOIES[4]) ~= true and 1 or 2
 		end
-		local w = v == 2 and (voie or 1) or v > 2 and (not sondee or ir == 0) and 1 or v == 4 and ir == 1 and 3 or v
+		local w = v > 2 and (not sondee or ir == 0) and (lire("TUR_LUM") > 0 and 2 or 1) or v == 4 and ir == 1 and 3 or v
 		if w ~= voie then
-			if appel("voie", VOIES[w]) == false and w > 2 then ir, w = 0, 1 appel("voie", "TV") end -- refusé après coup : on ne l'écrit pas
+			if appel("voie", VOIES[w]) == false and w > 2 then ir, w = 0, lire("TUR_LUM") > 0 and 2 or 1 appel("voie", "TV") end -- refusé après coup : on ne l'écrit pas
 			voie, voie_t = w, 0.05
 		end
 	end
@@ -116,6 +113,7 @@ local function cycle_avant()
 	local etat, raison = appel_avant("etat")
 	A.active = A.tourne and etat == "active" and A.active + dt or 0
 	P.MB_AVANT_PRETE:set(not A.panne and A.active >= STABLE and 1 or 0)
+	P.MB_AVANT_ESPOIR:set(not A.panne and (etat == "prete" or etat == "active") and 1 or 0) -- elle démarre : inutile d'allumer le miroir
 	noter(A.panne and "abandonnée, image par miroir ("..A.panne..")" or tostring(etat)..(raison and raison ~= "" and " ("..tostring(raison)..")" or ""), "caméra avant")
 end
 if not CAMERA_BOULE.native then M = nil end
@@ -123,8 +121,8 @@ if not CAMERA_AVANT.native then AVANT = nil end
 function update()
 	if AVANT then
 		local juste, e = pcall(cycle_avant)
-		if not juste then A.panne, A.tourne = tostring(e), false pcall(AVANT.arreter) P.MB_AVANT_PRETE:set(0) end
-	else P.MB_AVANT_PRETE:set(0) end
+		if not juste then A.panne, A.tourne = tostring(e), false pcall(AVANT.arreter) P.MB_AVANT_PRETE:set(0) P.MB_AVANT_ESPOIR:set(0) end
+	else P.MB_AVANT_PRETE:set(0) P.MB_AVANT_ESPOIR:set(0) end
 	vie = (vie + 1) % 1000
 	P.MB_CAM_VIE:set(vie)
 	local bon, e = pcall(cycle)

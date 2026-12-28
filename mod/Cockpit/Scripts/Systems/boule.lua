@@ -7,6 +7,7 @@
 local dt = 0.01
 make_default_activity(dt)
 dofile(LockOn_Options.script_path.."camera_boule.lua")
+dofile(LockOn_Options.script_path.."camera_avant.lua")
 local rad, deg, sin, cos = math.rad, math.deg, math.sin, math.cos
 local LISSAGE = {main = 0.12, piste = 0.7, zoom = 0.12, glisse = 0.18} -- secondes ; glisse : écart de plus d'un quart de l'image
 local ALLURE = 60 -- degrés par seconde au plus
@@ -18,25 +19,29 @@ local cap, site, champ, ecap, esite, point = nil, 0, 40, 0, 0, nil -- montré ; 
 local function vers(p, x, y, z) local a, b = p.x - x, p.z - z return deg(math.atan2(b, a)), deg(math.atan2(p.y - y, math.max(1, math.sqrt(a * a + b * b)))) end
 
 local allumee, assis, attente = {}, nil, 0 -- le jeu garde un état allumé ou éteint par place, et l'image se fige quand c'est éteint
--- Image montrée (MB_CAM_IMAGE, numéro dans CAMERA_BOULE.images) : la vraie caméra dès qu'elle est prête, le miroir sinon.
--- Le miroir s'éteint une seconde après l'arrivée de la vraie caméra et se rallume avant qu'elle parte ; si elle tombe en panne, il revient aussitôt.
-local montree, relais, miroir_t, vie, vie_t, avant_t = false, 0, 1, nil, 0, 1
+-- Image montrée (MB_CAM_IMAGE, numéro dans CAMERA_BOULE.images) : la vraie caméra, pour toutes les voies et pour la petite image (MB_PETIT).
+-- Le miroir filme de bien plus loin en arrière : il ne sert que si elle est en panne ou absente. Pendant qu'elle démarre, 4 secondes au plus : pas d'image (0).
+local PATIENCE = 4
+local montree, miroir_t, vie, vie_t, avant_t, attend, attend_avant = false, 0, nil, 0, 0, 0, 0
 local function choisir_image(page) -- page : l'image est affichée à la place du joueur. Rend vrai s'il faut le miroir
-	local v, n, petite = math.max(1, lire("TUR_VOIE")), lire("MB_CAM_NATIVE"), lire("TUR_PETIT") > 0.5
+	local v, n, petite, etat = math.max(1, lire("TUR_VOIE")), lire("MB_CAM_NATIVE"), lire("TUR_PETIT"), lire("MB_CAM_ETAT")
 	if lire("MB_CAM_VIE") ~= vie then vie, vie_t = lire("MB_CAM_VIE"), 0 else vie_t = vie_t + dt end
 	if vie_t > 0.5 or not page then n = 0 end -- système de la caméra arrêté : on ne compte plus sur elle
-	if n < 1 then montree = false
-	elseif v ~= 2 then montree, relais = true, 0.15
-	else relais = relais - dt montree = montree and relais > 0 end
-	miroir_t = montree and v ~= 2 and not petite and miroir_t - dt or 1
+	montree = n > 0
+	attend = page and not montree and attend + dt or 0
+	local demarre = page and not montree and CAMERA_BOULE.native and vie_t <= 0.5 and attend < PATIENCE and (etat == 0 or etat > 3.5)
+	miroir_t = page and not montree and not demarre and 1 or miroir_t - dt
 	local repli = v < 3 and v or lire("TUR_LUM") > 0 and 2 or 1 -- infrarouge demandé mais absent sur ce PC : image amplifiée si la lumière l'est, sinon couleurs
-	P.MB_CAM_IMAGE:set(montree and (n < 3 and 3 or n + 1) or repli)
+	P.MB_CAM_IMAGE:set(montree and CAMERA_BOULE.native_de[n] or demarre and 0 or repli)
+	P.MB_PETIT:set(petite < 1 and 0 or montree and (n < 3 and CAMERA_BOULE.native_de[petite] or -1) or demarre and 0 or petite) -- -1 : une seule caméra, donc rien à côté de l'infrarouge
 	return page and miroir_t > 0
 end
-local function choisir_avant(demandee) -- VTH : pareil, MB_AVANT_IMAGE. À appeler après choisir_image, qui surveille le système de la caméra
+local function choisir_avant(demandee) -- VTH : pareil, MB_AVANT_IMAGE (0 miroir, 1 vraie caméra, 2 elle démarre). À appeler après choisir_image, qui surveille le système de la caméra
 	local prete = demandee and vie_t <= 0.5 and lire("MB_AVANT_PRETE") > 0.5
-	avant_t = prete and avant_t - dt or 1
-	P.MB_AVANT_IMAGE:set(prete and 1 or 0)
+	attend_avant = demandee and not prete and attend_avant + dt or 0
+	local demarre = demandee and not prete and CAMERA_AVANT.native and vie_t <= 0.5 and attend_avant < PATIENCE and lire("MB_AVANT_ESPOIR") > 0.5
+	avant_t = demandee and not prete and not demarre and 1 or avant_t - dt
+	P.MB_AVANT_IMAGE:set(prete and 1 or demarre and 2 or 0)
 	return demandee and avant_t > 0
 end
 local function allumer(place)

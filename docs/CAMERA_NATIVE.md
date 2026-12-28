@@ -39,6 +39,14 @@ Places dans `mod/Cockpit/Scripts/reglages_camera_native.lua`, égales à celles 
 - Boule : 10,12 m en avant, 1,644 m plus bas, au centre (`EO_AZIMUT`, `scripts/blender/245_boule_optronique.py`). Reculée de 38 cm d'après les photos.
 - VTH : 13,43 m en avant, 0,09 m plus haut, au centre, dans l'optique noire du nez (`EVS_VITRE`, `scripts/blender/244_camera_du_nez.py`). Elle était à l'œil du pilote : près du sol, l'image paraît maintenant un peu plus basse que le paysage. Les anciennes valeurs sont en commentaire dans le fichier.
 
+- Devant la boule, l'avion lui-même va jusqu'à 4,3 m (antenne, jambe avant, dessous du nez) : rien n'est dessiné avant 4,5 m (`proche`).
+
+## Le miroir ne sert plus qu'en panne
+Le miroir filme depuis un point fictif, jusqu'à 380 m derrière l'avion : son image ne se superpose pas à celle de la vraie caméra. Depuis le 28/12/2026 il ne s'allume que si la vraie caméra est absente, coupée, refusée, ou muette plus de 4 secondes (`Systems/boule.lua`).
+- LOW LIGHT : même image TV, amplifiée en vert par la page (image 6 de `camera_boule.lua`).
+- Petite image : l'autre teinte de la même caméra (`MB_PETIT`). Une seule caméra par poste, donc rien à côté de l'infrarouge.
+- Pendant le démarrage : `CAMERA STARTING`, sans miroir. Pareil dans la VTH (`MB_AVANT_IMAGE` = 2).
+
 ## Lumière et contraste
 - Molettes CAM BRT et CAM CONT de chaque pupitre, touches et menu règlent les mêmes valeurs partagées (`TUR_LUM` -3 à 3, `TUR_CONTRASTE` 1 à 6), par demi-crans pour les molettes. Les dix molettes suivent le réglage en cours ; elles n'agissent que si la caméra est libre ou au poste.
 - Chaque voie garde son propre réglage.
