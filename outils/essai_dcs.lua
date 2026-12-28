@@ -11,7 +11,7 @@ dofile("outils/ecrans/lfs_faux.lua")
 _ = function(s) return s end
 local P = {}
 function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
-function make_default_activity() end
+function make_default_activity(d) dt_feux = d end
 -- Radios et interphone du jeu, simulés. Le jeu ne documente pas set_on_off : COM1 n'accepte ici que vrai/faux, COM2 que 1/0.
 JEU = {ordres = {}}
 local function fausse_radio(genre)
@@ -178,6 +178,16 @@ for id, c in pairs(creators) do
 		for i = 1, 60 do update() for a, v in pairs(dessin) do if v == 1 then vu[a] = true end end end
 		do local b = get_param_handle("ALIM_BARRE_SEC") b:set(0) for i = 1, 60 do update() for a, x in pairs(dessin) do if a >= 190 and vu[a] and x ~= 0 then faute("feu", a, "allume sans courant") vu[a] = nil end end end b:set(1) for i = 1, 60 do update() for a, x in pairs(dessin) do if x == 1 then vu[a] = true end end end end
 		for i in pairs(ecoute) do if COMMANDES[i].nom == "FEU_FORMATION" then SetCommand(i, 0.35) end end update() if math.abs((dessin[200] or 0) - 0.35) > 0.01 then faute("feu", 200, "ne suit pas la molette : "..tostring(dessin[200])) end
+		-- Rotatifs de mode : nombre d'éclats comptés en 60 s et éclat le plus fort
+		for _, q in ipairs({{"FEU_NAV", 190, {{0, 1}, {0, 0.3}, {50, 1}, {50, 0.3}}}, {"FEU_BALISE", 193, {{52, 1}, {86, 1}, {100, 1}, {25, 1}}}, {"FEU_ECLAT", 204, {{92, 1}, {46, 1}, {120, 1}, {141, 1}}}}) do
+			for m, attendu in ipairs(q[3]) do
+				for i in pairs(ecoute) do local c = COMMANDES[i].nom if c == q[1] then SetCommand(i, 1) elseif c == q[1].."_MODE" then SetCommand(i, (m - 1) / 10) end end update()
+				local n_eclats, avant, fort, bas = 0, dessin[q[2]], 0, 1
+				for i = 1, 60 / dt_feux do update() local x = dessin[q[2]] if x > 0 and avant == 0 then n_eclats = n_eclats + 1 end avant = x fort = math.max(fort, x) bas = math.min(bas, x) end
+				if math.abs(n_eclats - attendu[1]) > 3 or math.abs(fort - attendu[2]) > 0.01 or (attendu[1] == 0) ~= (bas > 0) then faute("mode", q[1], ("ABCD"):sub(m, m), n_eclats.." éclats, niveau "..fort) end
+				n.modes_feux = (n.modes_feux or 0) + 1
+			end
+		end
 		for i in pairs(ecoute) do SetCommand(i, 0) end update()
 		for _, a in ipairs({190, 191, 192, 193, 204, 208, 209, 200, 1708, 1709, 1712, 1713}) do
 			if not vu[a] then faute("feu", a, "jamais allume") end

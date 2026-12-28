@@ -11654,7 +11654,67 @@
    "defaut": 0,
    "positions": [],
    "titre": "Feux de formation",
-   "zone": "PLANCHE_D"
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "FEU_NAV_MODE",
+   "objet": "CK_FEU_NAV_MODE",
+   "connecteur": "PTR_FEU_NAV_MODE",
+   "typ": "SELECTEUR",
+   "systeme": "FEUX_EXT",
+   "arg": 7971,
+   "vmin": 0,
+   "vmax": 0.3,
+   "pas": 0.1,
+   "defaut": 0,
+   "positions": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "titre": "Mode des feux de navigation",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "FEU_BALISE_MODE",
+   "objet": "CK_FEU_BALISE_MODE",
+   "connecteur": "PTR_FEU_BALISE_MODE",
+   "typ": "SELECTEUR",
+   "systeme": "FEUX_EXT",
+   "arg": 7972,
+   "vmin": 0,
+   "vmax": 0.3,
+   "pas": 0.1,
+   "defaut": 0,
+   "positions": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "titre": "Mode des feux anticollision rouges",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "FEU_ECLAT_MODE",
+   "objet": "CK_FEU_ECLAT_MODE",
+   "connecteur": "PTR_FEU_ECLAT_MODE",
+   "typ": "SELECTEUR",
+   "systeme": "FEUX_EXT",
+   "arg": 7973,
+   "vmin": 0,
+   "vmax": 0.3,
+   "pas": 0.1,
+   "defaut": 0,
+   "positions": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "titre": "Mode des feux à éclats blancs",
+   "zone": "PLANCHE_G"
   },
   {
    "nom": "VTH_LUM",

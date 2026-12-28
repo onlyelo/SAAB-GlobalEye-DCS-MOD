@@ -706,6 +706,9 @@ COMMANDES[device_commands["OP5_LUM_ECRAN"]] = {nom = "OP5_LUM_ECRAN", systeme = 
 COMMANDES[device_commands["OP5_CAMERA"]] = {nom = "OP5_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}
 COMMANDES[device_commands["OP5_LASER"]] = {nom = "OP5_LASER", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}
 COMMANDES[device_commands["FEU_FORMATION"]] = {nom = "FEU_FORMATION", systeme = "FEUX_EXT", typ = "AXE", defaut = 0}
+COMMANDES[device_commands["FEU_NAV_MODE"]] = {nom = "FEU_NAV_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["FEU_BALISE_MODE"]] = {nom = "FEU_BALISE_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["FEU_ECLAT_MODE"]] = {nom = "FEU_ECLAT_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0}
 COMMANDES[device_commands["VTH_LUM"]] = {nom = "VTH_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
 COMMANDES[device_commands["VTH_CTR"]] = {nom = "VTH_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["VTH_ST_LUM"]] = {nom = "VTH_ST_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.6}

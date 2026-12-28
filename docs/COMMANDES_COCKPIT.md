@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-711 commandes, 42 écrans, 239 voyants.
+714 commandes, 42 écrans, 239 voyants.
 
 ## AIR
 
@@ -371,6 +371,9 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1749 | Phare roulage (`PTR_PHARE_ROULAGE`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
 | 1750 | Feu dérive (`PTR_FEU_DERIVE`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
 | 7950 | Feux de formation (`PTR_FEU_FORMATION`) | molette à butées | 0 à 1 |  | 0 |
+| 7971 | Mode des feux de navigation (`PTR_FEU_NAV_MODE`) | sélecteur à crans | A = 0, B = 0.1, C = 0.2, D = 0.3 |  | 0 |
+| 7972 | Mode des feux anticollision rouges (`PTR_FEU_BALISE_MODE`) | sélecteur à crans | A = 0, B = 0.1, C = 0.2, D = 0.3 |  | 0 |
+| 7973 | Mode des feux à éclats blancs (`PTR_FEU_ECLAT_MODE`) | sélecteur à crans | A = 0, B = 0.1, C = 0.2, D = 0.3 |  | 0 |
 
 ## HYDRAULIQUE
 
