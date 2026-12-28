@@ -1,0 +1,17 @@
+# EN RÉSERVE, pas active : GitHub ne lance que les fichiers du dossier .github/workflows. Pour l'activer, la déplacer là.
+# Lit le dépôt et rien d'autre : fichiers interdits, traces personnelles, syntaxe des scripts.
+name: Contrôle du dépôt
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get install -y -qq lua5.1
+      - run: node outils/github/verifier_depot.mjs

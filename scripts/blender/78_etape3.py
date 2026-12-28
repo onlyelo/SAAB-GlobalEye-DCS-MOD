@@ -95,7 +95,7 @@ bmesh.ops.delete(bm,geom=[e for e in bm.edges if not e.link_faces],context='EDGE
 for v in [v for v in bm.verts if not v.link_faces]: bm.verts.remove(v)
 bm.to_mesh(P);P.update();bm.free();print(len(P.vertices),len(P.polygons))
 S=D.scenes["RENDU"];e0=S.view_settings.exposure;S.view_settings.exposure=.75
-p="C:\\Users\\lukem\\AppData\\Local\\Temp\\claude\\s\\752409464844\\scratchpad\\"
+p="C:\\Users\\JOUEUR\\AppData\\Local\\Temp\\claude\\s\\752409464844\\scratchpad\\"
 c=O["RI_test"];d=c.copy();d.data=c.data.copy();d.name="RI_test2";S.collection.objects.link(d);d.data.lens=18
 a=Vector((1.55,-.15,.35));b=Vector((2.05,-1.2,.2));d.location=a;d.rotation_quaternion=(b-a).to_track_quat('-Z','Y')
 for c,f in(("RI_test","hub.png"),("RI_test2","hub2.png"),("RI_consoles","hub3.png")):

@@ -1,0 +1,22 @@
+# Nouveautés
+
+Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
+
+## 0.3.0 : première version publique (en préparation)
+
+### Nouveau
+- Installeur : installe, met à jour, répare, désinstalle, et ne télécharge que ce qui a changé.
+- Contre-mesures : leurres, paillettes, brouilleur, alerte missile. *À l'essai.*
+- Équipage visible aux postes arrière, corps du joueur au poste. *À l'essai à l'arrière.*
+- Casque à mettre soi-même, avec son fil. *À l'essai.*
+- Bruits de cabine à toutes les places. *À l'essai.*
+- Page SURFACE : choix MIX, SEA ou GROUND ; image radar refaite toutes les 10 secondes.
+- Panneau des feux : quatre boutons rotatifs ; feux de formation.
+- Nouvelle peau de l'avion, textures du train, des moteurs et des verres.
+
+### Limites connues
+- Jeu à plusieurs dans le même avion jamais essayé entre deux PC.
+- Pas d'image infrarouge, pas d'échos sur le radar météo.
+
+## Avant
+Versions d'essai privées, du 25 au 27 décembre 2026.

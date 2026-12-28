@@ -65,5 +65,5 @@ e0=S.view_settings.exposure;cam=S.camera;rx,ry,sm=S.render.resolution_x,S.render
 S.render.resolution_x=1000;S.render.resolution_y=700;S.cycles.samples=24
 for f,a,b,ln,ex in(("t1",(10.75,.1,.6),(11.3,1.0,.5),18,.75),("t2",(-5.9,1.9,-.9),(-5.3,1.02,-.79),35,.6),("t3",(11.1,-.1,.6),(11.5,1.0,.45),18,.75),("t4",(12.3,2.6,.7),(11.4,1.0,.5),35,.4)):
     a=Vector(a);b=Vector(b);c.location=a;c.rotation_quaternion=(b-a).to_track_quat('-Z','Y');c.data.lens=ln;S.camera=c;S.view_settings.exposure=ex
-    S.render.filepath="C:\\Users\\lukem\\AppData\\Local\\Temp\\claude\\s\\752409464844\\scratchpad\\"+f+".png";bpy.ops.render.render(write_still=True,scene="RENDU")
+    S.render.filepath="C:\\Users\\JOUEUR\\AppData\\Local\\Temp\\claude\\s\\752409464844\\scratchpad\\"+f+".png";bpy.ops.render.render(write_still=True,scene="RENDU")
 S.view_settings.exposure=e0;S.camera=cam;S.render.resolution_x,S.render.resolution_y,S.cycles.samples=rx,ry,sm
