@@ -12014,6 +12014,146 @@
    ],
    "titre": "Casque de l'opérateur 5 (mettre / reposer)",
    "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "PLANCHETTE_G",
+   "objet": "EQUIPAGE_G_POCHETTE",
+   "connecteur": "PTR_PLANCHETTE_G",
+   "typ": "SELECTEUR",
+   "systeme": "CABINE",
+   "arg": 7984,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.5,
+   "vitesse": 0.7,
+   "defaut": 0,
+   "positions": [
+    "TABLEAU DE BORD",
+    "VOLANT",
+    "CÔTÉ"
+   ],
+   "titre": "Planchette du pilote",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "PLANCHETTE_D",
+   "objet": "EQUIPAGE_D_POCHETTE",
+   "connecteur": "PTR_PLANCHETTE_D",
+   "typ": "SELECTEUR",
+   "systeme": "CABINE",
+   "arg": 7985,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.5,
+   "vitesse": 0.7,
+   "defaut": 0,
+   "positions": [
+    "TABLEAU DE BORD",
+    "VOLANT",
+    "CÔTÉ"
+   ],
+   "titre": "Planchette du copilote",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "PLANCHETTE_OP1",
+   "objet": "EQUIPAGE_A1_POCHETTE",
+   "connecteur": "PTR_PLANCHETTE_OP1",
+   "typ": "SELECTEUR",
+   "systeme": "CABINE",
+   "arg": 7986,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.5,
+   "vitesse": 0.7,
+   "defaut": 0,
+   "positions": [
+    "AU-DESSUS DE L’ÉCRAN",
+    "BUREAU",
+    "CUISSES"
+   ],
+   "titre": "Planchette de l'opérateur 1",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "PLANCHETTE_OP2",
+   "objet": "EQUIPAGE_A2_POCHETTE",
+   "connecteur": "PTR_PLANCHETTE_OP2",
+   "typ": "SELECTEUR",
+   "systeme": "CABINE",
+   "arg": 7987,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.5,
+   "vitesse": 0.7,
+   "defaut": 0,
+   "positions": [
+    "AU-DESSUS DE L’ÉCRAN",
+    "BUREAU",
+    "CUISSES"
+   ],
+   "titre": "Planchette de l'opérateur 2",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "PLANCHETTE_OP3",
+   "objet": "EQUIPAGE_A3_POCHETTE",
+   "connecteur": "PTR_PLANCHETTE_OP3",
+   "typ": "SELECTEUR",
+   "systeme": "CABINE",
+   "arg": 7988,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.5,
+   "vitesse": 0.7,
+   "defaut": 0,
+   "positions": [
+    "AU-DESSUS DE L’ÉCRAN",
+    "BUREAU",
+    "CUISSES"
+   ],
+   "titre": "Planchette de l'opérateur 3",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "PLANCHETTE_OP4",
+   "objet": "EQUIPAGE_A4_POCHETTE",
+   "connecteur": "PTR_PLANCHETTE_OP4",
+   "typ": "SELECTEUR",
+   "systeme": "CABINE",
+   "arg": 7989,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.5,
+   "vitesse": 0.7,
+   "defaut": 0,
+   "positions": [
+    "AU-DESSUS DE L’ÉCRAN",
+    "BUREAU",
+    "CUISSES"
+   ],
+   "titre": "Planchette de l'opérateur 4",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "PLANCHETTE_OP5",
+   "objet": "EQUIPAGE_A5_POCHETTE",
+   "connecteur": "PTR_PLANCHETTE_OP5",
+   "typ": "SELECTEUR",
+   "systeme": "CABINE",
+   "arg": 7990,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 0.5,
+   "vitesse": 0.7,
+   "defaut": 0,
+   "positions": [
+    "AU-DESSUS DE L’ÉCRAN",
+    "BUREAU",
+    "CUISSES"
+   ],
+   "titre": "Planchette de l'opérateur 5",
+   "zone": "PLANCHE_G"
   }
  ],
  "ecrans": [

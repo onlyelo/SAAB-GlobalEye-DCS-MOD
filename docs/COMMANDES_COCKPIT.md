@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-709 commandes, 42 écrans, 243 voyants.
+716 commandes, 42 écrans, 243 voyants.
 
 ## AIR
 
@@ -79,6 +79,13 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 7945 | Casque de l'opérateur 3 (mettre / reposer) (`PTR_CASQUE_OP3`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
 | 7946 | Casque de l'opérateur 4 (mettre / reposer) (`PTR_CASQUE_OP4`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
 | 7947 | Casque de l'opérateur 5 (mettre / reposer) (`PTR_CASQUE_OP5`) | bascule 2 positions | POSÉ = 0, PORTÉ = 1 |  | 0 |
+| 7984 | Planchette du pilote (`PTR_PLANCHETTE_G`) | sélecteur à crans | TABLEAU DE BORD = 0, VOLANT = 0.5, CÔTÉ = 1 |  | 0 |
+| 7985 | Planchette du copilote (`PTR_PLANCHETTE_D`) | sélecteur à crans | TABLEAU DE BORD = 0, VOLANT = 0.5, CÔTÉ = 1 |  | 0 |
+| 7986 | Planchette de l'opérateur 1 (`PTR_PLANCHETTE_OP1`) | sélecteur à crans | AU-DESSUS DE L’ÉCRAN = 0, BUREAU = 0.5, CUISSES = 1 |  | 0 |
+| 7987 | Planchette de l'opérateur 2 (`PTR_PLANCHETTE_OP2`) | sélecteur à crans | AU-DESSUS DE L’ÉCRAN = 0, BUREAU = 0.5, CUISSES = 1 |  | 0 |
+| 7988 | Planchette de l'opérateur 3 (`PTR_PLANCHETTE_OP3`) | sélecteur à crans | AU-DESSUS DE L’ÉCRAN = 0, BUREAU = 0.5, CUISSES = 1 |  | 0 |
+| 7989 | Planchette de l'opérateur 4 (`PTR_PLANCHETTE_OP4`) | sélecteur à crans | AU-DESSUS DE L’ÉCRAN = 0, BUREAU = 0.5, CUISSES = 1 |  | 0 |
+| 7990 | Planchette de l'opérateur 5 (`PTR_PLANCHETTE_OP5`) | sélecteur à crans | AU-DESSUS DE L’ÉCRAN = 0, BUREAU = 0.5, CUISSES = 1 |  | 0 |
 
 ## CARBURANT
 

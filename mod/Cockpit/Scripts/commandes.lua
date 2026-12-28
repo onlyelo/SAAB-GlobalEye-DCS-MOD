@@ -726,3 +726,10 @@ COMMANDES[device_commands["CASQUE_OP2"]] = {nom = "CASQUE_OP2", systeme = "CABIN
 COMMANDES[device_commands["CASQUE_OP3"]] = {nom = "CASQUE_OP3", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["CASQUE_OP4"]] = {nom = "CASQUE_OP4", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["CASQUE_OP5"]] = {nom = "CASQUE_OP5", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["PLANCHETTE_G"]] = {nom = "PLANCHETTE_G", systeme = "CABINE", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["PLANCHETTE_D"]] = {nom = "PLANCHETTE_D", systeme = "CABINE", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["PLANCHETTE_OP1"]] = {nom = "PLANCHETTE_OP1", systeme = "CABINE", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["PLANCHETTE_OP2"]] = {nom = "PLANCHETTE_OP2", systeme = "CABINE", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["PLANCHETTE_OP3"]] = {nom = "PLANCHETTE_OP3", systeme = "CABINE", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["PLANCHETTE_OP4"]] = {nom = "PLANCHETTE_OP4", systeme = "CABINE", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["PLANCHETTE_OP5"]] = {nom = "PLANCHETTE_OP5", systeme = "CABINE", typ = "SELECTEUR", defaut = 0}

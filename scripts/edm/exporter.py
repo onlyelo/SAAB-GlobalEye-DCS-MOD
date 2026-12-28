@@ -116,6 +116,9 @@ def convertir(m, descriptions):
     barre = m.name in ('INT_JAUNE_LAMPE', 'INT_JAUNE_ATT_LAMPE', 'INT_VERT_LAMPE', 'INT_BLEU_LAMPE', 'INT_VERT_IRS_LAMPE')   # barres de voyant : sans leur peinture vive, sinon elles ont l'air allumees tout le temps
     if m.name.startswith('INT_JAUNE') and barre: cemi, force = (1.0, 0.42, 0.0, 1), 1.2
     if barre: images['col'], images['roughmet'] = 'INT_NOIR_col', 'INT_NOIR_roughmet'   # une couleur sans image devient beige dans le jeu
+    if m.name == 'PAGE_BLOC_NOTES':   # feuille des planchettes : image où le jeu dessine son bloc-notes
+        n = t.nodes.new('ShaderNodeTexImage'); n.image = bpy.data.images.get('mfd3') or bpy.data.images.new('mfd3', 4, 4)
+        t.links.new(n.outputs['Color'], g.inputs['Base Color']); lier('roughmet', 'RoughMet (Non-Color)'); return
     if not lier('col', 'Base Color'): g.inputs['Base Color'].default_value = coul if sum(coul[:3]) else (0.002, 0.002, 0.002, 1)
     lier('roughmet', 'RoughMet (Non-Color)')
     lier('nrm', 'Normal (Non-Color)')
@@ -255,7 +258,7 @@ elif QUOI == 'cockpit':
     import pare_brise; eau = bpy.data.materials['GE_VERRE_POSTE'].copy(); eau.name = 'VERRE_PB_EAU'; garde += pare_brise.monter(C['Export'], eau)
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
     garde += cabine.equipage(RACINE, C['Export'], True) + cabine.equipage_arriere(RACINE, C['Export']) + cabine.prenoms(RACINE, C['Export']) + cabine.joints(C['Export'])   # les pilotes : corps du joueur, voisin si sa place est occupee
-    import fils; garde += fils.poses(C['Export'])
+    import fils, planchettes; garde += fils.poses(C['Export']) + planchettes.poser(RACINE, C['Export'])
     garde += boutons.irs(C['Export']) + boutons.toga(C['Export']) + boutons.fms(C['Export'])
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile
@@ -300,7 +303,7 @@ elif QUOI == 'cockpit':
     for o in ptr:
         x, y, z, *c = ZONES[o.name[4:]]; q = Matrix((c[3:6], c[6:9], c[9:12])).to_quaternion(); c = [k / 2 for k in c[:3]]   # le jeu prend l'echelle comme une demi-taille (mesure a la souris en jeu : boite deux fois trop grande sinon)
         o.matrix_world = Matrix.LocRotScale((x - OEIL[0], y - OEIL[1], z - OEIL[2]), q, c)
-    garde += tablettes.zones(C['Export'], OEIL) + boutons.zones(C['Export'], OEIL) + fils.zones(C['Export'], OEIL)
+    garde += tablettes.zones(C['Export'], OEIL) + boutons.zones(C['Export'], OEIL) + fils.zones(C['Export'], OEIL) + planchettes.zones(C['Export'])
     print('ZONES', len(ptr))
     bpy.context.view_layer.update()
     garde = [p for o in garde for p in (eclater(o) if o.type == 'MESH' else [o])]
@@ -319,7 +322,7 @@ elif QUOI == 'cockpit':
     ombres.appliquer(RACINE, garde)
     matieres()
     for o in garde:
-        if o.type == 'MESH': o.EDMProps.TWO_SIDED = (not o.get('equipage') or 'TETE' in o.name); o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
+        if o.type == 'MESH': o.EDMProps.TWO_SIDED = (not o.get('equipage') or 'TETE' in o.name or 'POCHETTE' in o.name); o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
         elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = 7900 if o['arg_lum'] == 1710 else int(o['arg_lum'])
     # salle sans hublot : lampes plus fortes, sinon noires a cote du plein jour des vitres
     for o in garde:

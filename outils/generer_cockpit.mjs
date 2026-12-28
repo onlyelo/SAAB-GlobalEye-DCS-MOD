@@ -12,6 +12,8 @@ for(const c of C)if(/^VTH_(D_)?ST_CTR$/.test(c.nom))c.defaut=0.75; // image de l
 [['G_PREV','gauche : point précédent'],['G_NEXT','gauche : point suivant'],['D_PREV','droit : point précédent'],['D_NEXT','droit : point suivant']].forEach(([n,t],i)=>C.push({nom:'CLAVIER_'+n,objet:'FMS_'+n,connecteur:'PTR_CLAVIER_'+n,typ:'BOUTON',systeme:'ECRANS',arg:5564+i,vmin:0,vmax:1,pas:1,defaut:0,positions:[],titre:'Clavier '+t}));
 // Casques à mettre soi-même (scripts/edm/fils.py) : un par place, 0 posé, 1 porté (Systems/cabine.lua, corps.lua, radio.lua, bruits.lua).
 [['G','CASQUE_G','du pilote'],['D','CASQUE_D','du copilote'],...[1,2,3,4,5].map(i=>['OP'+i,'CB_CASQUE_'+i,"de l'opérateur "+i])].forEach(([n,o,t],i)=>C.push({nom:'CASQUE_'+n,objet:o,connecteur:'PTR_CASQUE_'+n,typ:'BASCULE2',systeme:'CABINE',arg:7941+i,vmin:0,vmax:1,pas:1,defaut:0,positions:['POSÉ','PORTÉ'],titre:'Casque '+t+' (mettre / reposer)'}));
+// Planchettes de vol (scripts/edm/planchettes.py) : clic gauche, place suivante ; clic droit, place précédente.
+[['G','G','du pilote'],['D','D','du copilote'],...[1,2,3,4,5].map(i=>['OP'+i,'A'+i,"de l'opérateur "+i])].forEach(([n,o,t],i)=>C.push({nom:'PLANCHETTE_'+n,objet:'EQUIPAGE_'+o+'_POCHETTE',connecteur:'PTR_PLANCHETTE_'+n,typ:'SELECTEUR',systeme:'CABINE',arg:7984+i,vmin:0,vmax:1,pas:0.5,vitesse:0.7,defaut:0,positions:i<2?['TABLEAU DE BORD','VOLANT','CÔTÉ']:['AU-DESSUS DE L’ÉCRAN','BUREAU','CUISSES'],titre:'Planchette '+t}));
 for(const c of C)if(c.nom==='CURSEUR_D_MENU')c.titre='Fond de carte : éteint, doux, clair';else if(/^OP\d_PAGE_MER$/.test(c.nom))c.titre=c.titre.replace('situation maritime','SURF, encore un appui : MIX, SEA, GROUND');
 for(const c of C){const g=C.find(x=>x.cache===c.nom);if(g)c.ferme=g.nom}
 // Rétroéclairage d'un bouton lumineux : même découpage que zone() dans scripts/edm/exporter.py.
@@ -55,7 +57,7 @@ const ligne=(nom,c,p={})=>`COMMANDES[device_commands[${q(nom)}]] = {nom = ${q(no
 W('commandes.lua','COMMANDES = {}\n'+C.flatMap(c=>c.arg2?[ligne(c.nom,c),ligne(c.nom+'_APPUI',c,{typ:'BOUTON'})]:[ligne(c.nom,c)]).join('\n'));
 const appel=c=>{const pos=/^CALAGE_IRS/.test(c.nom)?' : NAV (bleu) / ATT (vert) / OFF':c.positions.length>1&&c.typ!=='CACHE'?' : '+c.positions.join(' / '):'';const t=`_(${q(c.titre+pos)}), devices[${q(c.systeme)}], device_commands[${q(c.nom)}]`;switch(c.typ){
  case'BOUTON':return`bouton(${t}, ${c.arg})`;case'POUSSOIR':case'BASCULE2':return`deux_positions(${t}, ${c.arg})`;case'CACHE':return`deux_positions(${t}, ${c.arg}, 6)`;
- case'SELECTEUR':case'BASCULE3':return`crans(${t}, ${c.arg}, ${c.vmin}, ${c.vmax}, ${c.pas})`;
+ case'SELECTEUR':case'BASCULE3':return`crans(${t}, ${c.arg}, ${c.vmin}, ${c.vmax}, ${c.pas}${c.vitesse?', '+c.vitesse:''})`;
  case'LEVIER':return c.positions.length===2?`deux_positions(${t}, ${c.arg}, 3)`:`crans(${t}, ${c.arg}, ${c.vmin}, ${c.vmax}, ${c.pas}, 3)`;
  case'BASCULE3R':case'ROTATIF_R':return`rappel_centre(${t}, ${c.arg})`;case'SELECTEUR_R':return`rappel_haut(${t}, ${c.arg})`;
  case'AXE':case'AXE_C':case'LEVIER_AXE':return`axe(${t}, ${c.arg}, ${c.vmin}, ${c.vmax})`;
