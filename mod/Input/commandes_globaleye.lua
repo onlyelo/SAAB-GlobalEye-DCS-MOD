@@ -79,6 +79,7 @@ return function(folder, _, clavier, env, res, arriere)
 	ordre("T_SIEGE_BAS", "Siège : descendre", 'View Cockpit', "PageDown", {"LAlt"}, 1, 0)
 	ordre("T_CASQUE", "Casque : mettre / reposer (ou cliquer dessus)", 'Communications')
 	if not arriere then
+	ordre("T_DEMANDE_COMMANDES", "Demander les commandes (ou cliquer au centre du volant)", 'Multicrew')
 	ordre("T_DEMARRAGE_AUTO", "Démarrage automatique complet", 'Systems', "Home", {"LWin"})
 	ordre("T_ARRET_AUTO", "Arrêt automatique complet", 'Systems', "End", {"LWin"})
 	ordre("T_CAMERA", "VTH : caméra avant, marche / arrêt", 'View Cockpit', "M", {"LAlt"})

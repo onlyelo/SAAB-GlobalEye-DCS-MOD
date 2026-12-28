@@ -30,7 +30,7 @@ local function poser_tete(p, a, b, c, d) if TETES[p] then for k, v in ipairs({a 
 local prise, role, temps, siege_depart = nil, nil, 0, 0
 local poignee, est_commande, gestes, numero_t, par_nom = {}, {}, {}, {}, {}
 for id, c in pairs(COMMANDES) do gestes[id] = c if not par_nom[c.nom] then par_nom[c.nom] = id end end
-for nom, id in pairs(device_commands) do if nom:find("^T_") and nom ~= "T_PLACE" then numero_t[id] = nom end end
+for nom, id in pairs(device_commands) do if nom:find("^T_") and nom ~= "T_PLACE" and nom ~= "T_DEMANDE_COMMANDES" then numero_t[id] = nom end end
 for i, nom in ipairs(LISTE_RESEAU) do poignee[i] = get_param_handle(nom) local c = nom:match("^CDE_(.+)") est_commande[i] = c and par_nom[c] or nil end
 local AXES = {T_ROULIS = true, T_TANGAGE = true, T_LACET = true, T_GAZ = true, T_GAZ_G = true, T_GAZ_D = true} -- seule la dernière position compte
 

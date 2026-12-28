@@ -33,7 +33,7 @@ function get_aircraft_mission_data(k) return k == "Radio" and {{channels = {127.
 function GetDevice(id) for k, o in pairs(JEU) do if devices and id == devices[k] then return o end end return {performClickableAction = function(_, i, v) n.gestes = (n.gestes or 0) + 1 if type(i) ~= "number" or type(v) ~= "number" then faute("geste faux", tostring(i), tostring(v)) end end} end
 function print_message_to_user() end
 function get_terrain_related_data(k) return k == "beacons" and "G:/DCS World/Mods/terrains/Caucasus/Beacons.lua" or nil end
-function dispatch_action(_, c, v) JEU.ordres[#JEU.ordres + 1] = c.."="..tostring(v) if (c >= 483 and c <= 485 or c == 1625) then v = v or 0 end if type(v) ~= "number" or v ~= v or math.abs(v) > (c == 1602 and 7 or 1) then faute("ordre de vol hors limites", c, v) end n.ordres_vol = (n.ordres_vol or 0) + 1 end
+function dispatch_action(_, c, v) JEU.ordres[#JEU.ordres + 1] = c.."="..tostring(v) if (c >= 483 and c <= 485 or c == 1625 or c == 1672) then v = v or 0 end if type(v) ~= "number" or v ~= v or math.abs(v) > (c == 1602 and 7 or 1) then faute("ordre de vol hors limites", c, v) end n.ordres_vol = (n.ordres_vol or 0) + 1 end
 function get_cockpit_draw_argument_value() return 0 end
 function LoRegisterPanelControls() return {} end
 local jauges = {}

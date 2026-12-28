@@ -146,6 +146,8 @@ nb = #A.E.gestes B.E.SetCommand(A.E.device_commands.T_ROULIS, 0.5) C.E.SetComman
 verifier("manche : copilote oui, opérateur non", #A.E.gestes == nb + 1 and A.E.gestes[nb + 1][2] == 0.5)
 B.E.SetCommand(A.E.device_commands.T_PLACE, 1) passer(1)
 verifier("un équipier ne déplace pas le pilote", #A.E.gestes == nb + 1)
+B.E.SetCommand(A.E.device_commands.T_DEMANDE_COMMANDES, 1) passer(1)
+verifier("demande des commandes : elle reste sur le PC de celui qui la fait", #A.E.gestes == nb + 1)
 
 verifier("pilotes voisins : chacun voit les autres, jamais soi", A.E.P.MB_PILOTE_G.v == 0 and A.E.P.MB_PILOTE_D.v == 1 and B.E.P.MB_PILOTE_G.v == 1 and B.E.P.MB_PILOTE_D.v == 0 and C.E.P.MB_PILOTE_G.v == 1 and C.E.P.MB_PILOTE_D.v == 1)
 partir(2) passer(10)

@@ -81,6 +81,10 @@ local ORDRES = {
 local APPUIS = {
 	T_CASQUE = function() local n = ({[0] = "G", "D", "OP1", "OP2", "OP3", "OP4", "OP5"})[get_player_crew_index()] if n then bascule("CASQUE_"..n) end end, -- le sien : mettre ou reposer
 	T_PLACE = function() dispatch_action(nil, 1602, (get_player_crew_index() + 1) % 7 + 1) end, -- place suivante
+	T_DEMANDE_COMMANDES = function() -- clic au centre du volant : la demande du jeu (iCommandNetCrewRequestControl), faite sur le PC de celui qui clique
+		if get_player_crew_index() > 1 then dire("Demander les commandes : réservé aux deux pilotes") return end
+		dispatch_action(nil, 1672) dire("Demande des commandes envoyée")
+	end,
 	T_TRAIN = function() bascule("LEVIER_TRAIN") end,
 	T_TRAIN_RENTRER = function() geste("LEVIER_TRAIN", 1) end,
 	T_TRAIN_SORTIR = function() geste("LEVIER_TRAIN", 0) end,

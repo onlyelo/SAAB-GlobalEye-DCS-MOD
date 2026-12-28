@@ -5,6 +5,7 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 ## 0.3.1 (28/12/2026, essai privé)
 - Équipage complet : un personnage à chacun des cinq postes arrière, mains à plat sur la souris.
 - Planchette de vol à chaque place : un clic la pose sur le volant, sur le côté ou sur le tableau de bord ; à l'arrière, au-dessus de l'écran, sur le bureau ou sur les cuisses. *À l'essai.*
+- Clic au centre du volant : demander les commandes à l'autre pilote (demande de DCS). *À l'essai, à deux joueurs.*
 - Mains des pilotes : les quatre doigts tiennent la corne du volant.
 - Prénoms de l'équipage : post-it aux postes arrière, plaques gravées devant.
 - Boule optronique refaite, et reculée à sa vraie place ; caméra du nez replacée elle aussi. Les images partent vraiment de ces deux endroits : le jeu filmait depuis l'œil du pilote, d'où la cabine dans la VTH.

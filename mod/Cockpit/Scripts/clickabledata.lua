@@ -725,6 +725,10 @@ elements["PTR_PLANCHETTE_OP5"] = crans(_("Planchette de l'opérateur 5 : AU-DESS
 for c, n in pairs({G = "gauche", D = "droite"}) do
 	elements["PTR_TAB_"..c] = {class = {class_type.BTN, class_type.BTN}, hint = _("Tablette "..n.." : page suivante / précédente"), device = devices["TOUCHES"], action = {device_commands["T_TAB_"..c.."_SUIV"], device_commands["T_TAB_"..c.."_PREC"]}, arg = {c == "G" and 5558 or 5559, c == "G" and 5558 or 5559}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}}, use_OBB = true}
 end
+-- Centre des volants : demander les commandes (Systems/touches.lua, zones posées par scripts/edm/boutons.py)
+for i, c in ipairs({"G", "D"}) do
+	elements["PTR_VOLANT_"..c.."_CENTRE"] = {class = {class_type.BTN}, hint = _("Volant : demander les commandes"), device = devices["TOUCHES"], action = {device_commands["T_DEMANDE_COMMANDES"]}, arg = {5569 + i}, arg_value = {1}, arg_lim = {{0, 1}}, use_OBB = true}
+end
 -- Boutons des manettes de gaz : TO/GA et bouton rouge (Systems/touches.lua)
 for i, c in ipairs({"G", "D"}) do
 	elements["PTR_TOGA_"..c] = {class = {class_type.BTN}, hint = _("TO/GA : mode décollage / remise des gaz"), device = devices["TOUCHES"], action = {device_commands["T_TOGA"]}, arg = {5559 + i}, arg_value = {1}, arg_lim = {{0, 1}}, use_OBB = true}

@@ -47,7 +47,7 @@ end
 local RAPIDE = {PA_HDG = 6, PA_CRS1 = 6, PA_CRS2 = 6, PA_ALT = 5, PA_SPD = 4, BARO_G = 4, BARO_D = 4, MINIMA_G = 5, MINIMA_D = 5, RADIO_G_FREQ = 40, RADIO_D_FREQ = 40}
 function SetCommand(id, v)
 	local c = miennes[id]
-	if invite:get() > 0.5 and id ~= device_commands["T_PLACE"] then GetDevice(devices["RESEAU"]):SetCommand(id, v) return end
+	if invite:get() > 0.5 and id ~= device_commands["T_PLACE"] and id ~= device_commands["T_DEMANDE_COMMANDES"] then GetDevice(devices["RESEAU"]):SetCommand(id, v) return end
 	if not c then if sur_ordre then sur_ordre(id, v) end return end
 	if c.typ == "MOLETTE_P" then
 		if v == 0 then return end

@@ -111,6 +111,10 @@ def zones(col, oeil):
         for nom, m, k in (('PTR_TOGA_' + c, repere_poignee(y, Vector((-0.966, 0, 0.259)), 0.0135), 0.0047), ('PTR_AT_' + c, repere_poignee(rouge, dr, 0.0140), 0.0042)):
             e = bpy.data.objects.new(nom, None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
             e.parent = g; e.matrix_parent_inverse = g.matrix_world.inverted(); e.matrix_world = recul @ m @ Matrix.Diagonal((k, k, 0.003, 1)); faits.append(e)
+    for c in 'GD':   # centre du volant (demander les commandes) : juste le moyeu, derrière la planchette quand elle est posée dessus
+        g = bpy.data.objects['CK_VOLANT_' + c]; e = bpy.data.objects.new(f'PTR_VOLANT_{c}_CENTRE', None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
+        o = g.matrix_world.translation; e.parent = g; e.matrix_parent_inverse = g.matrix_world.inverted()
+        e.matrix_world = Matrix.Translation(o + Vector((-0.018, 0, 0.004))) @ Matrix.Diagonal((0.012, 0.042, 0.036, 1)); faits.append(e); print('ZONE VOLANT', c, [round(x, 3) for x in o])
     for nom, y, _ in TOUCHES_FMS:
         e = bpy.data.objects.new('PTR_CLAVIER_' + nom, None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
         e.parent = bpy.data.objects['POSTE']; e.matrix_world = recul @ repere_clavier(y, 0.0015) @ Matrix.Diagonal((0.0185, 0.0052, 0.004, 1)); faits.append(e)
