@@ -254,7 +254,7 @@ elif QUOI == 'cockpit':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import boutons, cabine, essuie, tablettes; tablettes.en_portrait(); garde += cabine.completer(garde); cabine.porte_arriere(7904); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
     import pare_brise; eau = bpy.data.materials['GE_VERRE_POSTE'].copy(); eau.name = 'VERRE_PB_EAU'; garde += pare_brise.monter(C['Export'], eau)
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
-    garde += cabine.equipage(RACINE, C['Export'], True) + cabine.equipage_arriere(RACINE, C['Export']) + cabine.joints(C['Export'])   # les pilotes : corps du joueur, voisin si sa place est occupee
+    garde += cabine.equipage(RACINE, C['Export'], True) + cabine.equipage_arriere(RACINE, C['Export']) + cabine.prenoms(RACINE, C['Export']) + cabine.joints(C['Export'])   # les pilotes : corps du joueur, voisin si sa place est occupee
     import fils; garde += fils.poses(C['Export'])
     garde += boutons.irs(C['Export']) + boutons.toga(C['Export']) + boutons.fms(C['Export'])
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
@@ -357,7 +357,7 @@ elif QUOI == 'cockpit':
     # Arguments : 8110 azimut (-1 a 1 = -180 a 180 degres, positif a gauche), 8111 site (-1 a 1 = -90 a 90, positif vers le bas), 8112 distance (0 a 1 = 0 a 190 m derriere l'oeil),
     # 8113 roulis autour de l'axe de visee (-1 a 1 = -180 a 180, positif a droite), sans effet : le jeu ignore le roulis du miroir.
     for p in range(1, 6):
-        parent = ancre; ou = ((4.22, 0.03, 0.42), (3.17, 0.03, 0.42), (2.10, -0.02, 0.42), (1.05, -0.02, 0.42), (0.02, 0.08, 0.42))[p - 1]   # comme PLACES dans mod/Views.lua (y change de signe)
+        parent = ancre; ou = ((4.22, 0.03, 0.42), (3.17, 0.03, 0.42), (2.12, 0.10, 0.42), (1.07, 0.06, 0.42), (0.02, 0.08, 0.42))[p - 1]   # comme PLACES dans mod/Views.lua (y change de signe)
         for i, (nom, arg) in enumerate((('AZ', 8110), ('SITE', 8111), ('DIST', 8112), ('ROULIS', 8113))):
             e = bpy.data.objects.new(f'MB{p}_{nom}', None); C['Export'].objects.link(e); e.parent = parent
             if i == 0: e.location = ou

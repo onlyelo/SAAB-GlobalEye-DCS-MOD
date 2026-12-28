@@ -27,7 +27,9 @@ local PLACES = {
 }
 -- postes 1 et 2 : 5 cm plus près de l'écran, devant le col de l'opératrice (Systems/corps.lua, YEUX)
 for i = 1, 2 do PLACES[2 + i] = place({4.22 - 1.05 * (i - 1), 0.42, -0.03}, 90, {-0.35, 0.40, -0.35, 0.25, -0.50, 0.50}) end
-for i = 3, 4 do PLACES[2 + i] = place({4.20 - 1.05 * (i - 1), 0.42, 0.02}, 90, {-0.35, 0.45, -0.35, 0.25, -0.50, 0.50}) end
+-- postes 3 et 4 : devant le col des hommes n° 5 et n° 4
+PLACES[5] = place({2.12, 0.42, -0.10}, 90, {-0.35, 0.33, -0.35, 0.25, -0.50, 0.50})
+PLACES[6] = place({1.07, 0.42, -0.06}, 90, {-0.35, 0.37, -0.35, 0.25, -0.50, 0.50})
 -- poste 5 : 10 cm plus près de l'écran, l'homme n° 3 se penche davantage
 PLACES[7] = place({0.02, 0.42, -0.08}, 90, {-0.35, 0.35, -0.35, 0.25, -0.50, 0.50})
 

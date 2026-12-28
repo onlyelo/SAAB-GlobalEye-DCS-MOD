@@ -24,7 +24,7 @@ local voisin = {[0] = get_param_handle("MB_PILOTE_G"), [1] = get_param_handle("M
 local REGARD, TETES, tete_vue = {}, {}, {}
 for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do
 	REGARD[k] = get_param_handle("MB_REGARD_"..m)
-	for p, n in pairs({[0] = "G", "D", "A1", "A2", [6] = "A5"}) do TETES[p] = TETES[p] or {} TETES[p][k] = get_param_handle("TETE_"..n.."_"..m) end
+	for p, n in pairs({[0] = "G", "D", "A1", "A2", "A3", "A4", "A5"}) do TETES[p] = TETES[p] or {} TETES[p][k] = get_param_handle("TETE_"..n.."_"..m) end
 end
 local function poser_tete(p, a, b, c, d) if TETES[p] then for k, v in ipairs({a or 0, b or 0, c or 0, d or 0}) do TETES[p][k]:set(math.max(-1, math.min(1, tonumber(v) or 0))) end end end
 local prise, role, temps, siege_depart = nil, nil, 0, 0

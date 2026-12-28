@@ -104,7 +104,8 @@ EQUIPAGE = os.path.join('blender', 'equipage', 'PILOTES_DCS.blend')
 import fils   # casques a mettre soi-meme et fil souple
 VISIBLE_POSTE = {'EQUIPAGE_G_TETE': 7905, 'EQUIPAGE_D_TETE': 7906, 'EQUIPAGE_G_CORPS': 7911, 'EQUIPAGE_D_CORPS': 7912, 'EQUIPAGE_G_CASQUE': 7913, 'EQUIPAGE_D_CASQUE': 7914}
 # postes arriere occupes : fichier de PILOTE-3D, argument du corps, argument de la tete, premier des 4 arguments de la tete
-ARRIERE = {1: ('FEMME1_ARRIERE.blend', 7916, 7917, 1661), 2: ('FEMME2_ARRIERE.blend', 7918, 7919, 1665), 5: ('HOMME3_ARRIERE.blend', 7938, 7939, 1669)}
+ARRIERE = {1: ('FEMME1_ARRIERE.blend', 7916, 7917, 1661), 2: ('FEMME2_ARRIERE.blend', 7918, 7919, 1665), 5: ('HOMME3_ARRIERE.blend', 7938, 7939, 1669),
+    3: ('HOMME5_ARRIERE.blend', 7974, 7975, 1673), 4: ('HOMME4_ARRIERE.blend', 7976, 7977, 1677)}
 FUMEE = 7940   # cigare de l'homme n° 3 : un tour de fumee de 0 a 1 (Systems/corps.lua)
 MOUVEMENTS_ARRIERE = ('tete_lacet', 'tete_tangage', 'tete_gauche_droite', 'tete_avant_arriere')
 def visible(o, arg, present=True):
@@ -142,6 +143,17 @@ def equipage_arriere(racine, parent):
             tout += K
     bpy.context.view_layer.update()
     for o in tout: print('ARRIERE', o.name, [round(v, 3) for v in o.matrix_world.translation], [m.name for m in o.data.materials] if o.type == 'MESH' else '', o.parent and o.parent.name, [t.name for t in o.animation_data.nla_tracks] if o.animation_data else '')
+    return tout
+def prenoms(racine, parent):
+    """post-it des cinq operateurs et plaques gravees des deux pilotes (PILOTE-3D), deja a leur place, sans argument"""
+    tout = []
+    for fichier, noms in (('POSTITS_ARRIERE.blend', [f'EQUIPAGE_A{i}_POSTIT' for i in range(1, 6)]), ('ETIQUETTES_PILOTES.blend', ['EQUIPAGE_G_ETIQUETTE', 'EQUIPAGE_D_ETIQUETTE'])):
+        with bpy.data.libraries.load(os.path.join(racine, 'blender', 'equipage', fichier)) as (a, b): b.objects = [n for n in a.objects if n in noms]
+        if len(b.objects) != len(noms): raise SystemExit('PRENOMS INCOMPLETS ' + fichier)
+        tout += list(b.objects)
+    for o in tout: parent.objects.link(o); o['equipage'] = 1
+    bpy.context.view_layer.update()
+    for o in tout: print('ARRIERE', o.name, [round(v, 3) for v in o.matrix_world.translation], [m.name for m in o.data.materials])
     return tout
 def equipage(racine, parent, poste=False):
     """les deux pilotes (fichier de PILOTE-3D). Au poste : squelettes animes, bras et buste par les arguments du volant, tete par 1641-1644 et 1651-1654.

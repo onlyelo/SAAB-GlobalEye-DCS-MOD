@@ -387,18 +387,19 @@ for i, c in ipairs({"G", "D"}) do
 	_G["MB_CORPS_"..c], _G["MB_PORTE_"..c] = jauge(7910 + i, "MB_CORPS_"..c, 0, 1), jauge(7912 + i, "MB_PORTE_"..c, 0, 1)
 	for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do _G["MB_TETE_"..c.."_"..m] = jauge(1630 + 10 * i + k, "MB_TETE_"..c.."_"..m, -1, 1) end
 end
--- Opérateurs des postes arrière 1, 2 et 5 : corps, tête, mouvements de tête ; fumée du cigare au poste 5
+-- Opérateurs des cinq postes arrière : corps, tête, mouvements de tête ; fumée du cigare au poste 5
 MB_FUMEE = jauge(7940, "MB_FUMEE", 0, 1)
-for i, c in ipairs({"A1", "A2", "A5"}) do
-	local n = ({7916, 7918, 7938})[i]
+for i, c in ipairs({"A1", "A2", "A5", "A3", "A4"}) do
+	local n = ({7916, 7918, 7938, 7974, 7976})[i]
 	_G["MB_CORPS_"..c], _G["MB_PILOTE_"..c] = jauge(n, "MB_CORPS_"..c, 0, 1), jauge(n + 1, "MB_PILOTE_"..c, 0, 1)
 	for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do _G["MB_TETE_"..c.."_"..m] = jauge(1656 + 4 * i + k, "MB_TETE_"..c.."_"..m, -1, 1) end
-	_G["MB_PORTE_"..c] = jauge(({7951, 7952, 7955})[i], "MB_PORTE_"..c, 0, 1)
+	_G["MB_PORTE_"..c] = jauge(({7951, 7952, 7955, 7953, 7954})[i], "MB_PORTE_"..c, 0, 1)
 end
 -- Fil du casque (Systems/corps.lua) : montré quand il est porté, puis son balancement (de côté, en avant)
-for i, c in ipairs({"G", "D", "A1", "A2", "A5"}) do
-	_G["MB_FIL_"..c] = jauge(7965 + i, "MB_FIL_"..c, 0, 1)
-	_G["MB_BALLANT_"..c.."_C"], _G["MB_BALLANT_"..c.."_A"] = jauge(7954 + 2 * i, "MB_BALLANT_"..c.."_C", -1, 1), jauge(7955 + 2 * i, "MB_BALLANT_"..c.."_A", -1, 1)
+for i, c in ipairs({"G", "D", "A1", "A2", "A5", "A3", "A4"}) do
+	local b = i < 6 and 7954 + 2 * i or 7968 + 2 * i
+	_G["MB_FIL_"..c] = jauge(i < 6 and 7965 + i or 7972 + i, "MB_FIL_"..c, 0, 1)
+	_G["MB_BALLANT_"..c.."_C"], _G["MB_BALLANT_"..c.."_A"] = jauge(b, "MB_BALLANT_"..c.."_C", -1, 1), jauge(b + 1, "MB_BALLANT_"..c.."_A", -1, 1)
 end
 -- Touche du jeu « Show Pilot Body »
 if controllers.pilot_draw then

@@ -1,6 +1,6 @@
 """Fil souple des casques : forme au repos et pour chaque mouvement du personnage (tête, buste, volant), calculée une fois pour toutes.
 Le fil part de la pince sur la poitrine (bout du fil modelé avec le casque) et va à la prise de la console. Corde pesante posée sur le corps, le siège et la console.
-Usage : blender -b blender/globaleye_edm.blend --python scripts/edm/fils_calcul.py -- G|D|A1|A2|A5   ->  cockpit/fils/<place>.json, lu par scripts/edm/fils.py"""
+Usage : blender -b blender/globaleye_edm.blend --python scripts/edm/fils_calcul.py -- G|D|A1|A2|A3|A4|A5   ->  cockpit/fils/<place>.json, lu par scripts/edm/fils.py"""
 import bpy, json, os, sys
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree

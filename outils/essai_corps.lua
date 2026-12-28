@@ -67,6 +67,8 @@ place, GLOBALEYE_PLACE = 3, 3 for _ = 1, 100 do t = t + 0.03 cb.onSimulationFram
 P.MB_PILOTE_A1.v = 1 update() voir("opératrice vue du poste 2", v("CORPS_A1"), 1) P.MB_PILOTE_A1.v = 0
 -- poste arrière 2 : même siège, 1,05 m plus en arrière
 jouer(0, 0, 0, 130, -20, 3.135, 0.42, -0.11) voir("poste 2 : regard à sa gauche", v("TETE_A2_LACET"), 0.5) voir("poste 2 : penchée à sa gauche", v("TETE_A2_COTE"), 0.5) voir("poste 2 : penchée vers l'écran", v("TETE_A2_AVANT"), 0.5, 0.02) voir("poste 2 : son corps", v("CORPS_A2"), 1) voir("poste 2 : donne sa tête aux autres", v("REGARD_LACET"), 0.5)
+place, GLOBALEYE_PLACE = 4, 4 jouer(0, 0, 0, 90, 0, 2.12, 0.42, -0.10) voir("poste 3 : face à l'écran", v("TETE_A3_LACET"), 0) voir("poste 3 : buste en retrait", v("TETE_A3_AVANT"), -1) voir("poste 3 : son corps", v("CORPS_A3"), 1)
+place, GLOBALEYE_PLACE = 5, 5 jouer(0, 0, 0, 90, 0, 1.07, 0.42, -0.06) voir("poste 4 : face à l'écran", v("TETE_A4_LACET"), 0) voir("poste 4 : buste en retrait", v("TETE_A4_AVANT"), -1) voir("poste 4 : son corps", v("CORPS_A4"), 1) voir("poste 4 : poste 3 vide", v("CORPS_A3"), 0)
 place, GLOBALEYE_PLACE = 6, 6 jouer(0, 0, 0, 90, 0, 0.02, 0.42, -0.08) voir("poste 5 : face à l'écran", v("TETE_A5_LACET"), 0) voir("poste 5 : buste en retrait", v("TETE_A5_AVANT"), -1) voir("poste 5 : son corps", v("CORPS_A5"), 1) voir("poste 5 : poste 2 vide", v("CORPS_A2"), 0)
 do local a, m = v("FUMEE"), 0 for _ = 1, 400 do update() local b = v("FUMEE") m = math.max(m, b) if b < 0 or b >= 1 then m = 9 end end voir("fumée du cigare : un tour en boucle", m > 0.97 and m < 1 and 1 or 0, 1) end
 place, GLOBALEYE_PLACE = 3, 3
@@ -85,7 +87,7 @@ place, GLOBALEYE_PLACE = 0, 0 jouer(0, 0, 0, 0, 0, 11.10, 0.61, -0.53) attendre(
 voir("casque posé : pas de fil", v("FIL_G"), 0) P.CDE_CASQUE_G.v = 1 update() voir("casque porté : fil", v("FIL_G"), 1) voir("son propre casque : pas devant ses yeux", v("PORTE_G"), 0) voir("voisin absent : pas de fil", v("FIL_D"), 0)
 arg7915 = 1 update() voir("corps caché : fil caché", v("FIL_G"), 0) arg7915 = 0 update()
 P.MB_PILOTE_D.v = 1 update() voir("voisin sans casque : tête nue", v("PORTE_D"), 0) P.CDE_CASQUE_D.v = 1 update() voir("voisin casqué", v("PORTE_D"), 1) voir("voisin : son fil", v("FIL_D"), 1) P.MB_PILOTE_D.v, P.CDE_CASQUE_D.v = 0, 0
-for i, c in ipairs({"A1", "A2", "A5"}) do local n = ({1, 2, 5})[i] P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 1, 1 update() voir("opérateur "..n.." casqué", v("PORTE_"..c), 1) voir("opérateur "..n.." : fil", v("FIL_"..c), 1) P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 0, 0 end
+for n = 1, 5 do local c = "A"..n P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 1, 1 update() voir("opérateur "..n.." casqué", v("PORTE_"..c), 1) voir("opérateur "..n.." : fil", v("FIL_"..c), 1) P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 0, 0 end
 update()
 -- ballant du fil : nul au repos, borné, il dépasse puis se calme
 voir("fil au repos : immobile", v("BALLANT_G_C"), 0, 0.02)

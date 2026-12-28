@@ -10,9 +10,10 @@ def pilote(s, args, ballant): return {'fichier': 'PILOTES_DCS.blend', 'args': ar
 PLACES = {
     'G': pilote(1, (1601, 1602, 1641, 1642, 1643, 1644), (7956, 7957)), 'D': pilote(-1, (1611, 1612, 1651, 1652, 1653, 1654), (7958, 7959)),
     'A1': arriere(4.2, 'FEMME1_ARRIERE.blend', (1661, 1662, 1663, 1664), (7960, 7961)), 'A2': arriere(3.15, 'FEMME2_ARRIERE.blend', (1665, 1666, 1667, 1668), (7962, 7963)),
-    'A5': arriere(0, 'HOMME3_ARRIERE.blend', (1669, 1670, 1671, 1672), (7964, 7965))}
+    'A5': arriere(0, 'HOMME3_ARRIERE.blend', (1669, 1670, 1671, 1672), (7964, 7965)),
+    'A3': arriere(2.1, 'HOMME5_ARRIERE.blend', (1673, 1674, 1675, 1676), (7980, 7981)), 'A4': arriere(1.05, 'HOMME4_ARRIERE.blend', (1677, 1678, 1679, 1680), (7982, 7983))}
 _obst = lambda i: ['CB_FAUTEUIL_%d' % i]
-for _p, _i in (('A1', 1), ('A2', 2), ('A5', 5)): PLACES[_p]['obstacles'] = _obst(_i) + ['CONSOLE_%d' % _i, 'CB_TABLETTE_%d' % _i]
+for _p, _i in [('A%d' % i, i) for i in range(1, 6)]: PLACES[_p]['obstacles'] = _obst(_i) + ['CONSOLE_%d' % _i, 'CB_TABLETTE_%d' % _i]
 for _p in 'GD': PLACES[_p]['obstacles'] = ['SIEGE_PILOTE_' + _p, 'CONSOLE_LAT_' + _p, 'CK_ACCOUDOIR_%s_%s' % (_p, _p)]
 
 def ilots(me):
@@ -39,8 +40,8 @@ def bout_du_fil(o, g):
 
 # ---- Arguments : commande du casque pose (cache quand il est porte), casque sur la tete du personnage, fil
 CASQUES = {'G': 7941, 'D': 7942, '1': 7943, '2': 7944, '3': 7945, '4': 7946, '5': 7947}
-SUR_LA_TETE = {'G': 7913, 'D': 7914, 'A1': 7951, 'A2': 7952, 'A5': 7955}
-FIL = {'G': 7966, 'D': 7967, 'A1': 7968, 'A2': 7969, 'A5': 7970}
+SUR_LA_TETE = {'G': 7913, 'D': 7914, 'A1': 7951, 'A2': 7952, 'A3': 7953, 'A4': 7954, 'A5': 7955}
+FIL = {'G': 7966, 'D': 7967, 'A1': 7968, 'A2': 7969, 'A5': 7970, 'A3': 7978, 'A4': 7979}
 OS, RAYON, COTES = 12, .0026, 8          # os par fil ; rayon du fil (m) ; pans
 BALLANT = .045                            # balancement le plus grand (m), jamais plus que la place libre
 

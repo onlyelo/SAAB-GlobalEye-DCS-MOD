@@ -2,7 +2,11 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
-## 0.3.0 : première version publique (en préparation)
+## 0.3.1 (28/12/2026, essai privé)
+- Équipage complet : un personnage à chacun des cinq postes arrière, mains à plat sur la souris.
+- Prénoms de l'équipage : post-it aux postes arrière, plaques gravées devant.
+
+## 0.3.0 (28/12/2026, essai privé)
 
 ### Nouveau
 - Installeur : installe, met à jour, répare, désinstalle, et ne télécharge que ce qui a changé.

@@ -14,7 +14,7 @@ function entree(z, lo, hi, o, d) { // distance où le rayon entre dans la boîte
 const boite = (z, o, d) => entree(z, z.c.map((x, i) => x - z.b[i] / 2), z.c.map((x, i) => x + z.b[i] / 2), o, d);
 // yeux : place normale, puis tête penchée
 const YEUX = { P: [[11.10, .53, .61], [11.22, .38, .60]], C: [[11.10, -.53, .61], [11.22, -.38, .60]] };
-for (let i = 1; i <= 5; i++) { const x = 4.2 - 1.05 * (i - 1); YEUX['O' + i] = [[x, i < 3 ? .03 : i == 5 ? .08 : -.02, .42], [x, .2, .5]] }
+for (let i = 1; i <= 5; i++) { const x = 4.2 - 1.05 * (i - 1); YEUX['O' + i] = [[x, [.03, .03, .10, .06, .08][i - 1], .42], [x, .2, .5]] }
 const MARGE = .0005, MINI = .007; // au ras de la pièce : une zone qui dépasse semble flotter devant le bouton, surtout vue de loin ou de côté
 for (const z of D) {
 	let b = [z.lo, z.hi], max = 1;
