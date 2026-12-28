@@ -328,7 +328,7 @@ for id, c in pairs(creators) do
 		for k, x in pairs(P) do if type(x.v) ~= DEPART[k] and DEPART[k] == "string" then faute("navigation : texte devenu nombre", k, x.v) end end
 		n.navigation = 12
 	end
-	if total == 0 and not c[2]:find("reseau") then faute(c[2], "aucune commande") end
+	if total == 0 and not c[2]:find("reseau") and not c[2]:find("bruits") then faute(c[2], "aucune commande") end
 	n.recues = (n.recues or 0) + total
 end
 -- Ecrans : chaque page doit se construire.

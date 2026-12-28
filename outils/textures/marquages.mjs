@@ -1,52 +1,90 @@
 // Decalcomanies a fond transparent + masque de camouflage pixelise. node outils/textures/marquages.mjs
 import fs from'fs';import{RACINE}from'./glb.mjs';import{ouvrir}from'./chrome.mjs';import{lirePNG,ecrirePNG}from'./png.mjs';import{fbm,alea,lim}from'./bruit.mjs';
 const D=RACINE+'textures/marquages/';const nav=await ouvrir();const R='#a3201c',N='#1d2023',B='#e6e6e0',J='#d2a21c',BL='#1c3166',RG='#c3202b',W='#e9e9e4',GR='#4b5257';
-const t=(s,x,y,h,c=N,o={})=>{const f=h/.7;return`<text x="${x}" y="${y+h/2}" fill="${c}" text-anchor="${o.a||'middle'}" style="font-size:${f}px;font-weight:${o.p||600};font-stretch:${o.s||87}%;letter-spacing:${o.l||0}px"${o.w?` textLength="${o.w}" lengthAdjust="spacingAndGlyphs"`:''}>${s}</text>`};
+const t=(s,x,y,h,c=N,o={})=>{const f=h/.7;return`<text x="${x}" y="${y+h/2}" fill="${c}" text-anchor="${o.a||'middle'}" style="font-size:${f}px;font-weight:${o.p||700};font-stretch:${o.s||90}%;letter-spacing:${o.l||0}px"${o.w?` textLength="${o.w}" lengthAdjust="spacingAndGlyphs"`:''}>${s}</text>`};
 const lignes=(L,h,c,cx=512,cy=128,o={})=>L.map((s,i)=>{const n=s.length*h*.80,m=o.max||960;return t(s,cx,cy+(i-(L.length-1)/2)*h*1.45,h,c,{...o,...(n>m?{s:75}:{}),...(s.length*h*.70>m?{w:m}:{})})}).join('');
 const cadre=(c,l=8,m=14)=>`<rect x="${m}" y="${m}" width="${1024-2*m}" height="${256-2*m}" rx="10" fill="none" stroke="${c}" stroke-width="${l}"/>`;const fl=(x,y,l,c,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M${-l/2} -14H${l/2-46}V-42L${l/2} 0L${l/2-46} 42V14H${-l/2}Z" fill="${c}"/></g>`;
 const verin=(x,y,c)=>`<g transform="translate(${x} ${y})" fill="${c}"><path d="M0 -84L52 -20H20V40H-20V-20H-52Z"/><rect x="-60" y="54" width="120" height="22"/></g>`;const terre=(x,y,c)=>`<g transform="translate(${x} ${y})" fill="${c}"><rect x="-7" y="-80" width="14" height="70"/><rect x="-62" y="-12" width="124" height="13"/><rect x="-40" y="16" width="80" height="13"/><rect x="-18" y="44" width="36" height="13"/></g>`;
 const trefle=(x,y,r,c)=>{const q=[];for(const a of[30,150,270]){const p=(k,d)=>`${x+r*k*Math.cos((a+d)*Math.PI/180)} ${y+r*k*Math.sin((a+d)*Math.PI/180)}`;q.push(`<path d="M${p(.28,-30)}L${p(1,-30)}A${r} ${r} 0 0 1 ${p(1,30)}L${p(.28,30)}Z" fill="${c}"/>`)}return q.join('')+`<circle cx="${x}" cy="${y}" r="${r*.17}" fill="${c}"/>`};
 const ondes=(x,y,c)=>`<g transform="translate(${x} ${y})" fill="none" stroke="${c}" stroke-width="13"><circle r="13" fill="${c}"/>${[38,66,94].map(r=>`<path d="M${r*.7} ${-r*.7}A${r} ${r} 0 0 1 ${r*.7} ${r*.7}M${-r*.7} ${-r*.7}A${r} ${r} 0 0 0 ${-r*.7} ${r*.7}"/>`).join('')}</g>`;
 // largeur = largeur reelle conseillee en m pour la case entiere (rapport 4:1)
+// hauteur de lettre visee : 18 a 26 mm sur l'avion, soit 10 a 14 pixels cuits ; en dessous le texte devient illisible
+const verrou=(x,y,c)=>`<g transform="translate(${x} ${y})" fill="none" stroke="${c}" stroke-width="13"><rect x="-38" y="-70" width="76" height="140" rx="8"/><path d="M-38 10H38M0 -52V-12"/></g>`;
 const P=[
-['sortie_secours',.60,cadre(R)+lignes(['SORTIE DE SECOURS','EMERGENCY EXIT'],62,R)],
-['pousser_ouvrir',.40,lignes(['POUSSER ICI','POUR OUVRIR'],54,R,610)+fl(170,128,250,R)],
-['decoupe_secours',.55,lignes(['DECOUPER ICI EN CAS D\u2019URGENCE','CUT HERE IN EMERGENCY'],50,R)],
-['tirer_tourner',.36,lignes(['TIRER PUIS TOURNER'],50,R,600)+`<path d="M60 170A92 92 0 0 1 225 96" fill="none" stroke="${R}" stroke-width="24"/><path d="M196 52L272 124L176 142Z" fill="${R}"/>`],
-['ne_pas_marcher',.36,lignes(['NE PAS MARCHER'],84,N,512,128,{l:4})],
-['ne_pas_marcher_ici_bord',.45,lignes(['NE PAS MARCHER','AU-DELA DE CETTE LIGNE'],58,N)],
-['prise_statique',.30,lignes(['PRISE STATIQUE','NE PAS OBSTRUER'],60,R)],
-['sonde_chaude',.26,lignes(['ATTENTION CHAUD','NE PAS TOUCHER'],62,R)],
-['point_levage',.34,verin(120,128,N)+lignes(['POINT DE LEVAGE','VERIN'],58,N,610,128,{max:740})],
-['carburant_pression',.40,lignes(['REMPLISSAGE CARBURANT','SOUS PRESSION','F-34 / F-35  -  3,5 BAR MAXI'],46,R)],
-['carburant_gravite',.30,lignes(['CARBURANT','F-34 / F-35'],70,R)],
-['oxygene',.26,`<rect x="14" y="20" width="996" height="216" rx="12" fill="#3f7a4a"/>`+lignes(['OXYGENE','NI HUILE NI GRAISSE'],60,W)],
-['prise_parc_ac',.32,lignes(['PRISE DE PARC','115 / 200 V   400 HZ'],62,N)],
-['prise_parc_dc',.26,lignes(['PRISE DE PARC','28 V CONTINU'],62,N)],
-['mise_terre',.22,terre(120,138,N)+lignes(['MISE A LA TERRE'],64,N,600,128,{max:740})],
-['huile_moteur',.24,lignes(['HUILE MOTEUR','VERIFIER NIVEAU'],62,N)],
-['danger_apu',.60,cadre(R)+lignes(['DANGER','ECHAPPEMENT TURBINE AUXILIAIRE'],54,R,512,128,{max:890})],
-['danger_aspiration',.55,cadre(R)+lignes(['DANGER','ASPIRATION REACTEUR'],62,R)],
-['danger_souffle',.55,cadre(R)+lignes(['DANGER','SOUFFLE REACTEUR'],62,R)],
-['danger_radar',.55,cadre(R)+ondes(140,128,R)+lignes(['DANGER RAYONNEMENT','NE PAS APPROCHER EN EMISSION'],44,R,630,128,{max:690})],
-['radome_peinture',.36,lignes(['RADOME','NE PAS PEINDRE NI PERCER'],54,N)],
-['remorquage',.36,lignes(['LIMITE DE REMORQUAGE','DEBRANCHER AVANT TRACTAGE'],50,R)],
-['pression_pneus',.22,lignes(['VERIFIER PRESSION','DES PNEUS A FROID'],62,N)],
-['extincteur_decharge',.26,`<circle cx="128" cy="128" r="84" fill="${R}"/><circle cx="128" cy="128" r="96" fill="none" stroke="${N}" stroke-width="8"/>`+lignes(['DECHARGE','EXTINCTEUR'],60,N,620,128,{max:740})],
-['broche_train',.26,`<rect x="0" y="10" width="1024" height="236" rx="10" fill="${R}"/>`+lignes(['BROCHE DE SECURITE','OTER AVANT LE VOL'],60,W)],
-['gouverne_mobile',.32,lignes(['ATTENTION','GOUVERNE MOBILE'],64,R)],
-['optique',.26,lignes(['OPTIQUE FRAGILE','NE PAS TOUCHER'],62,N)],
-['interphone',.20,lignes(['INTERPHONE SOL'],78,N)],
-['eau_potable',.22,lignes(['EAU POTABLE','40 L'],70,'#1f3f7d')],
-['vidange',.18,lignes(['PURGE'],96,N)],
-['acces_apu',.30,lignes(['ACCES TURBINE','AUXILIAIRE'],66,N)],
-['acces_avionique',.30,lignes(['ACCES BAIE','AVIONIQUE'],66,N)]];
+['sortie_secours',.55,cadre(R,12)+lignes(['SORTIE DE SECOURS'],92,R,512,128,{max:880})],
+['pousser_ouvrir',.34,lignes(['APPUYER ICI','PUIS TIRER'],72,N)],
+['decoupe_secours',.62,lignes(['DÉCOUPER ICI','EN CAS D\u2019URGENCE'],64,R)],
+['tirer_tourner',.40,lignes(['TIRER PUIS TOURNER'],62,R,655,128,{max:690})+`<path d="M60 170A92 92 0 0 1 225 96" fill="none" stroke="${R}" stroke-width="24"/><path d="M196 52L272 124L176 142Z" fill="${R}"/>`],
+['ne_pas_marcher',.42,lignes(['NE PAS MARCHER'],88,N,512,128,{l:6})],
+['ne_pas_marcher_ici_bord',.50,lignes(['NE PAS MARCHER','AU-DELÀ DE CETTE LIGNE'],60,N)],
+['prise_statique',.34,lignes(['PRISE STATIQUE','NE PAS OBSTRUER'],70,R)],
+['sonde_chaude',.36,lignes(['NE PAS MARCHER','DANGER','SONDE CHAUFFÉE'],56,R)],
+['point_levage',.38,verin(120,128,N)+lignes(['POINT DE LEVAGE','VÉRIN'],66,N,610,128,{max:740})],
+['carburant_pression',.44,lignes(['REMPLISSAGE CARBURANT','SOUS PRESSION','F-34 / F-35   3,5 BAR MAXI'],52,R)],
+['carburant_gravite',.32,lignes(['CARBURANT','F-34 / F-35'],76,R)],
+['oxygene',.32,`<rect x="14" y="20" width="996" height="216" rx="12" fill="#3f7a4a"/>`+lignes(['OXYGÈNE','NI HUILE NI GRAISSE'],66,W)],
+['prise_parc_ac',.34,lignes(['PRISE DE PARC','115 / 200 V   400 HZ'],66,N)],
+['prise_parc_dc',.32,lignes(['PRISE DE PARC','28 V CONTINU'],70,N)],
+['mise_terre',.28,terre(120,138,N)+lignes(['MISE À','LA TERRE'],76,N,600,128,{max:740})],
+['huile_moteur',.32,lignes(['HUILE MOTEUR','VÉRIFIER NIVEAU'],68,N)],
+['danger_apu',.60,cadre(R,12)+lignes(['DANGER','ÉCHAPPEMENT TURBINE AUX.'],62,R,512,128,{max:890})],
+['danger_aspiration',.55,cadre(R,12)+lignes(['DANGER','ASPIRATION RÉACTEUR'],66,R,512,128,{max:890})],
+['danger_souffle',.55,cadre(R,12)+lignes(['DANGER','SOUFFLE RÉACTEUR'],66,R,512,128,{max:890})],
+['danger_radar',.62,cadre(R,12)+ondes(140,128,R)+lignes(['DANGER RAYONNEMENT','NE PAS APPROCHER','RADAR EN ÉMISSION'],50,R,630,128,{max:690})],
+['radome_peinture',.42,lignes(['RADÔME','NE PAS PEINDRE NI PERCER'],62,N)],
+['remorquage',.42,lignes(['LIMITE DE REMORQUAGE','DÉBRANCHER AVANT TRACTAGE'],58,R)],
+['pression_pneus',.30,lignes(['VÉRIFIER PRESSION','DES PNEUS À FROID'],68,N)],
+['extincteur_decharge',.32,`<circle cx="128" cy="128" r="84" fill="${R}"/><circle cx="128" cy="128" r="96" fill="none" stroke="${N}" stroke-width="10"/>`+lignes(['DÉCHARGE','EXTINCTEUR'],70,N,620,128,{max:740})],
+['broche_train',.32,`<rect x="0" y="10" width="1024" height="236" rx="10" fill="${R}"/>`+lignes(['BROCHE DE SÉCURITÉ','ÔTER AVANT LE VOL'],66,W)],
+['gouverne_mobile',.36,lignes(['ATTENTION','GOUVERNE MOBILE'],68,R)],
+['optique',.32,lignes(['OPTIQUE FRAGILE','NE PAS TOUCHER'],68,N)],
+['interphone',.26,lignes(['INTERPHONE','SOL'],80,N)],
+['eau_potable',.28,lignes(['EAU POTABLE','40 L'],76,'#1f3f7d')],
+['vidange',.22,lignes(['PURGE'],110,N)],
+['acces_apu',.36,lignes(['ACCÈS TURBINE','AUXILIAIRE'],72,N)],
+['acces_avionique',.36,lignes(['ACCÈS BAIE','AVIONIQUE'],72,N)]];
+// seconde planche : inscriptions d'entretien
+const PT=[
+['danger_leurres',.52,`<rect x="14" y="14" width="996" height="228" rx="10" fill="none" stroke="${R}" stroke-width="14"/><path d="M128 48L208 204H48Z" fill="none" stroke="${R}" stroke-width="16" stroke-linejoin="round"/><rect x="120" y="98" width="16" height="54" fill="${R}"/><rect x="120" y="164" width="16" height="17" fill="${R}"/>`+lignes(['DANGER LEURRES','DISPOSITIF PYROTECHNIQUE'],62,R,620,128,{max:730})],
+['leurres_securite',.42,lignes(['NE PAS STATIONNER DEVANT','POSER LA SÉCURITÉ AU SOL'],58,R)],
+['chargeur_leurres',.32,lignes(['LANCE-LEURRES','2 CHARGEURS'],70,N)],
+['detecteur_missile',.32,lignes(['DÉTECTEUR','NE PAS TOUCHER'],70,N)],
+['detecteur_radar',.32,lignes(['ANTENNE','NE PAS PEINDRE'],70,N)],
+['gaz_chauds',.36,lignes(['DANGER','GAZ CHAUDS'],78,R)],
+['point_hissage',.30,lignes(['POINT DE HISSAGE'],82,N)],
+['ne_pas_obstruer',.30,lignes(['NE PAS OBSTRUER'],84,R)],
+['ne_pas_pousser',.28,lignes(['NE PAS POUSSER'],88,N)],
+['batterie',.28,lignes(['BATTERIE','28 V'],78,N)],
+['hydraulique',.34,lignes(['HYDRAULIQUE','H-537   210 BAR'],70,'#1f3f7d')],
+['soute',.40,verrou(90,128,N)+lignes(['SOUTE TECHNIQUE','FERMÉE EN VOL'],64,N,590,128,{max:800})],
+['air_parc',.34,lignes(['CONDITIONNEMENT','PRISE DE PARC'],68,N)],
+['demarrage_air',.34,lignes(['DÉMARRAGE À L\u2019AIR','3 BAR MAXI'],68,N)],
+['visite_reservoir',.30,lignes(['VISITE RÉSERVOIR'],80,N)],
+['purge_carburant',.28,lignes(['PURGE','CARBURANT'],82,R)],
+['inverseur',.46,lignes(['INVERSEUR DE POUSSÉE','ZONE MOBILE'],62,R)],
+['capot_verrous',.40,verrou(80,128,N)+lignes(['5 VERROUS','VÉRIFIER FERMETURE'],62,N,590,128,{max:800})],
+['volets',.36,lignes(['ATTENTION','VOLETS MOBILES'],70,R)],
+['bec_mobile',.36,lignes(['ATTENTION','BEC MOBILE'],72,R)],
+['drain',.18,lignes(['DRAIN'],116,N)],
+['azote',.26,lignes(['AZOTE','12 BAR'],82,N)],
+['masse',.20,lignes(['MASSE'],110,N)],
+['incendie',.40,`<path d="M20 60H190V20L262 128L190 236V196H20Z" fill="${R}"/>`+lignes(['ACCÈS POMPIERS','PERCER ICI'],62,R,650,128,{max:720})],
+['charge_plancher',.36,lignes(['ZONE DE MARCHE','CHAUSSURES PROPRES'],62,N)],
+['porte_ouverture',.40,lignes(['OUVERTURE','DÉGAGER LA ZONE'],68,R)],
+['enregistreur',.40,`<rect x="0" y="10" width="1024" height="236" rx="10" fill="#c65a1c"/>`+lignes(['ENREGISTREUR DE VOL','NE PAS OUVRIR'],64,W)],
+['balise',.36,lignes(['BALISE DE DÉTRESSE','406 MHZ'],64,'#b04c16')],
+['fleche_noire',.20,fl(512,128,620,N)],
+['stabilisateur',.42,lignes(['PLAN MOBILE','NE PAS POUSSER'],70,R)],
+['reperes_a',.32,['191 AB','192 AR','531 BL','532 CR','611 DB','621 AT','822 AL','312 EZ'].map((c,i)=>t(c,128+(i%4)*256,64+(i>>2)*128,66,N,{p:600,w:196})).join('')],
+['reperes_b',.32,['413 AL','423 BR','143 DL','144 FR','551 HB','651 CB','231 GT','326 AZ'].map((c,i)=>t(c,128+(i%4)*256,64+(i>>2)*128,66,N,{p:600,w:196})).join('')]];
 const page=(s,w,h)=>`<body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" style="display:block;font-family:Bahnschrift,'Arial Narrow',sans-serif">${s}</svg>`;
 // legere usure : bords manges et pale par endroits ; couleur etendue sous la transparence
 const user=(im,s,f)=>{const n=fbm(im.w,im.h,im.w>>4,im.h>>4,3,s),g=fbm(im.w,im.h,8,8,4,s+3);const o=im.d;for(let i=0;i<n.length;i++){if(o[i*4+3]){o[i*4+3]=Math.round(o[i*4+3]*lim(1-Math.max(0,n[i]*.9+g[i]*.5-1.15)*f)*(.95+.05*lim(1+g[i]*.3)))}}};
 const etendre=im=>{const{w,h,d}=im;const v=new Uint8Array(w*h);let F=[];for(let i=0;i<w*h;i++)if(d[i*4+3]>200)v[i]=1;for(let i=0;i<w*h;i++)if(v[i])F.push(i);for(let p=0;p<10;p++){const S=[];for(const i of F){const x=i%w,y=i/w|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=w||Y>=h)continue;const j=Y*w+X;if(!v[j]){v[j]=1;d[j*4]=d[i*4];d[j*4+1]=d[i*4+1];d[j*4+2]=d[i*4+2];S.push(j)}}}F=S}};
 const J0={cases:{}};async function faire(nom,w,h,svg,usure=1){await nav.page(page(svg,w,h),w,h);let im=lirePNG(await nav.photo(null,w,h));if(im.n==3){const d=new Uint8Array(w*h*4);for(let i=0;i<w*h;i++){for(let k=0;k<3;k++)d[i*4+k]=im.d[i*3+k];d[i*4+3]=255}im={w,h,n:4,d}}etendre(im);user(im,nom.length*31,usure);ecrirePNG(D+nom+'_col.png',w,h,4,im.d)}
-await faire('petits_marquages',4096,2048,P.map(([k,l,s],i)=>{const x=(i%4)*1024,y=(i>>2)*256;J0.cases[k]={fichier:'petits_marquages_col.png',uv:[x/4096,1-(y+256)/2048,(x+1024)/4096,1-y/2048],taille:[l,l/4]};return`<svg x="${x}" y="${y}" width="1024" height="256">${s}</svg>`}).join(''));
+await faire('petits_marquages',4096,2048,P.map(([k,l,s],i)=>{const x=(i%4)*1024,y=(i>>2)*256;J0.cases[k]={fichier:'petits_marquages_col.png',uv:[x/4096,1-(y+256)/2048,(x+1024)/4096,1-y/2048],taille:[l,l/4]};return`<svg x="${x}" y="${y}" width="1024" height="256">${s}</svg>`}).join(''),.6);
+await faire('marquages_techniques',4096,2048,PT.map(([k,l,s],i)=>{const x=(i%4)*1024,y=(i>>2)*256;J0.cases[k]={fichier:'marquages_techniques_col.png',uv:[x/4096,1-(y+256)/2048,(x+1024)/4096,1-y/2048],taille:[l,l/4]};return`<svg x="${x}" y="${y}" width="1024" height="256">${s}</svg>`}).join(''),.6);
+for(const g of['a','b']){const c=J0.cases['reperes_'+g],[u0,v0,u1,v1]=c.uv;for(let i=0;i<8;i++)J0.cases['repere_'+(g=='a'?i:i+8)]={fichier:c.fichier,uv:[u0+(i%4)*(u1-u0)/4,v1-((i>>2)+1)*(v1-v0)/2,u0+(i%4+1)*(u1-u0)/4,v1-(i>>2)*(v1-v0)/2],taille:[.088,.044]}}
 const seul=async(k,w,h,taille,svg,u)=>{J0.cases[k]={fichier:k+'_col.png',uv:[0,0,1,1],taille};await faire(k,w,h,svg,u)};
 const coc=(l)=>`${l?`<circle cx="512" cy="512" r="506" fill="${J}"/>`:''}<circle cx="512" cy="512" r="${l?484:506}" fill="${RG}"/><circle cx="512" cy="512" r="${l?323:337}" fill="${W}"/><circle cx="512" cy="512" r="${l?161:169}" fill="${BL}"/>`;
 await seul('cocarde',1024,1024,[.90,.90],coc(0));await seul('cocarde_lisere',1024,1024,[.90,.90],coc(1));
