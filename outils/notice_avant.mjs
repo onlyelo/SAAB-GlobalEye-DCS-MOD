@@ -7,14 +7,14 @@ chapitre('Prendre en main', 'vues/v01_parking_aube.jpg', 'Installer le mod, choi
 
 page('Installer le mod',
 	p('Le GlobalEye est un avion de guet : un gros radar sur le dos, deux pilotes devant, cinq opérateurs derrière. Il ne tire pas. Il voit loin, identifie et prévient les autres.'),
-	h('Poser les fichiers'),
-	s(['Fermer DCS.', 'Ouvrir le dossier `Parties enregistrées\\DCS` (en anglais `Saved Games\\DCS`).', 'Y extraire tout le zip. Rien de ton DCS n’est remplacé.', 'Relancer DCS. L’avion s’appelle **GlobalEye France**.']),
+	h('Lancer l’installeur'),
+	s(['Fermer DCS. Prévoir 4 Go de libre et 1,7 Go à télécharger la première fois.', 'Ouvrir `GlobalEye_Installeur.exe`, cliquer sur `Installer`. Rien de ton DCS n’est remplacé.', 'Pour une mise à jour, rouvrir l’installeur : il ne prend que ce qui a changé.', 'Relancer DCS. L’avion s’appelle **GlobalEye France**.']),
 	t(['Ce qu’il faut trouver après', 'À quoi ça sert'], [
 		['Mods\\aircraft\\GlobalEye_FR\\entry.lua', 'L’avion'],
 		['Scripts\\Hooks\\GlobalEyePasserelle.lua', 'La « passerelle » : véhicules et navires sur le radar, laser, touches selon la place, partage entre joueurs'],
 		['Missions\\GLOBALEYE_ESSAI_….miz', 'Les missions d’essai, carte Caucase'],
 	], [45, 55]),
-	w('Une ancienne version est déjà là ? Efface d’abord le dossier `GlobalEye_FR`, puis extrais. Attention à ne pas obtenir un dossier dans un dossier (`GlobalEye_FR\\GlobalEye_FR`) : DCS ne verrait pas l’avion.'),
+	w('Windows peut prévenir que l’installeur n’est pas signé : `Informations complémentaires`, puis `Exécuter quand même`. À plusieurs, tout le monde doit avoir la même version.'),
 	h('Choisir une mission d’essai'),
 	t(['Mission', 'Pour quoi faire'], [
 		['GLOBALEYE_ESSAI_FROID', 'Au parking, tout éteint : apprendre le démarrage'],
@@ -545,7 +545,7 @@ page('Si quelque chose ne marche pas',
 		['La VTH est vide', 'Luminosité des symboles, centrales à inertie'],
 		['Les postes arrière sont noirs', 'MSN PWR et COOLING sur ON, deux générateurs moteur, LOAD SHED relâché, interrupteur du poste'],
 		['Pas de véhicules ni de navires sur le radar', 'Le fichier GlobalEyePasserelle.lua manque, ou le serveur interdit d’exporter les objets'],
-		['L’avion n’est pas dans la liste de DCS', 'Dossier dans un dossier : voir « Installer le mod »'],
+		['L’avion n’est pas dans la liste de DCS', 'Rouvrir l’installeur : il répare les fichiers manquants'],
 	], [42, 58]),
 	n('Besoin d’aide ? Le journal de DCS est `Saved Games\\DCS\\Logs\\dcs.log`. Les lignes du mod commencent par GLOBALEYE.'),
 );
