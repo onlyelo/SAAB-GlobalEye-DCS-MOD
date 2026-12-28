@@ -1,0 +1,6 @@
+# LE SEUL RÉGLAGE D'ADRESSE : où l'installeur lit version.json. Une seule ligne sans « # ». HTTPS obligatoire (sauf essai sur 127.0.0.1).
+# Après un changement : node outils/fabriquer_installeur.mjs
+https://A_REMPLACER/globaleye/version.json
+
+# En réserve, pour revenir aux Releases de GitHub (paquets faits avec « --github ») :
+# https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/releases/latest/download/version.json

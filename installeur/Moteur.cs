@@ -11,7 +11,7 @@ public class Ennui : Exception { public Ennui(string m) : base(m) { } }
 
 public class Moteur {
 	public const string MOD = "Mods/aircraft/GlobalEye_FR/", DOC = MOD + "Doc/GlobalEye_notice.pdf", HOOK = "Scripts/Hooks/GlobalEyePasserelle.lua", MISSIONS = "Missions/GLOBALEYE_ESSAI_", INDEX = "version.json";
-	public string dcs, origine = ""; public Version_ dispo; public bool enLigne; public Action<string, double> avance = (t, x) => { }; public CancellationToken arret = CancellationToken.None;
+	public string dcs, origine = ""; public Version_ dispo; public bool enLigne; Uri index; public Action<string, double> avance = (t, x) => { }; public CancellationToken arret = CancellationToken.None;
 	static readonly JavaScriptSerializer J = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
 
 	// ---------- où
@@ -43,8 +43,8 @@ public class Moteur {
 	static string Empreinte(string f) { using (var h = SHA256.Create()) using (var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan)) return Hexa(h.ComputeHash(s)); }
 	static string Hexa(byte[] b) { return BitConverter.ToString(b).Replace("-", "").ToLowerInvariant(); }
 
-	// ---------- source : version.json à côté de l'installeur, sinon en ligne
-	static HttpWebRequest Demande(string u) { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; var r = (HttpWebRequest)WebRequest.Create(u); r.UserAgent = "GlobalEye-Installeur"; r.Timeout = 20000; r.ReadWriteTimeout = 30000; r.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore); return r; }
+	// ---------- source : version.json à côté de l'installeur, sinon en ligne (adresse.txt)
+	static HttpWebRequest Demande(Uri u) { if (u.Scheme != "https" && !u.IsLoopback) throw new Ennui("Adresse refusée, il faut du https : " + u); ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; var r = (HttpWebRequest)WebRequest.Create(u); r.UserAgent = "GlobalEye-Installeur"; r.Timeout = 20000; r.ReadWriteTimeout = 30000; r.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore); return r; }
 	static Version_ Verifier(Version_ v) {
 		if (v == null || v.fichiers == null || v.paquets == null) throw new Ennui("Liste de fichiers illisible.");
 		if (v.format != 1) throw new Ennui("Cette version demande un installeur plus récent.");
@@ -57,7 +57,7 @@ public class Moteur {
 		Version_ local = null, loin = null; string souci = null;
 		var f = Path.Combine(dossier, INDEX);
 		if (File.Exists(f)) try { local = Verifier(J.Deserialize<Version_>(File.ReadAllText(f, Encoding.UTF8))); } catch (Exception e) { souci = e.Message; }
-		if (!string.IsNullOrEmpty(adresse)) try { using (var r = Demande(adresse).GetResponse()) using (var s = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) loin = Verifier(J.Deserialize<Version_>(s.ReadToEnd())); } catch (Ennui e) { souci = e.Message; } catch (Exception) { souci = souci ?? "Serveur de mise à jour injoignable."; }
+		if (!string.IsNullOrEmpty(adresse)) try { index = new Uri(adresse); using (var r = Demande(index).GetResponse()) using (var s = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) loin = Verifier(J.Deserialize<Version_>(s.ReadToEnd())); } catch (Ennui e) { souci = e.Message; } catch (Exception) { souci = souci ?? "Serveur de mise à jour injoignable."; }
 		enLigne = loin != null && (local == null || Comparer(loin.version, local.version) > 0);
 		dispo = enLigne ? loin : local; origine = dossier;
 		if (dispo == null) throw new Ennui(souci ?? "Aucun paquet trouvé : gardez l'installeur dans le même dossier que les fichiers .gepak.");
@@ -67,7 +67,8 @@ public class Moteur {
 			var f = Path.Combine(origine, Path.GetFileName(paquet)); if (!File.Exists(f)) throw new Ennui("Il manque le fichier " + Path.GetFileName(paquet) + " à côté de l'installeur.");
 			var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20); s.Position = debut; return s;
 		}
-		var q = Demande(dispo.paquets[paquet]); q.AddRange(debut, debut + n - 1); var r = (HttpWebResponse)q.GetResponse();
+		var q = Demande(new Uri(index, dispo.paquets[paquet]));   // nom seul : à côté de version.json ; adresse entière : ailleurs (Releases de GitHub)
+		 q.AddRange(debut, debut + n - 1); var r = (HttpWebResponse)q.GetResponse();
 		if (r.StatusCode != HttpStatusCode.PartialContent) { r.Close(); throw new IOException("le serveur ne sait pas envoyer un morceau de fichier"); }
 		return r.GetResponseStream();
 	}
