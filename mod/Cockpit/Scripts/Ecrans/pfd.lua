@@ -75,7 +75,10 @@ PAGE(function()
 	FENETRE(BORDS(0, 0, LARGEUR, 662), function()
 		SI("S_AP_ALERTE", 0.5, 1.5, function() BOITE("noir", "rouge", CX - 74, 210, 148, 46, 4) TEXTE("rouge", CX, 233, 34, "m", "AP OFF") end)
 		SI("E_DECRO", 0.5, 1.5, function() BOITE("rgf", "rouge", CX - 110, 486, 220, 56, 5) TEXTE("blanc", CX, 514, 42, "m", "STALL") end)
-		SI("CM_ALERTE", 0.5, 2.5, function() BOITE("rgf", "rouge", CX - 200, 566, 400, 52, 5) VAL("blanc", CX, 592, 34, "m", "%s", "CM_ALERTE_T") end) -- missile : Systems/contre_mesures.lua
+		SI("CM_ALERTE", 0.5, 2.5, function() BOITE("rgf", "rouge", CX - 200, 566, 400, 52, 5) VAL("blanc", CX, 592, 34, "m", "%s", "CM_ALERTE_T")
+			for v, q in pairs({[1] = {"vert", "USE %s"}, [0] = {"ambre", "SET %s"}, [-1] = {"rouge", "NO %s LEFT"}}) do SI("CM_CONSEIL", 0.5, 3.5, function() SI("CM_CONSEIL_OK", v - 0.5, v + 0.5, function() RECT("noir", CX - 200, 620, 400, 38) VAL(q[1], CX, 640, 32, "m", q[2], "CM_CONSEIL_T") end) end) end
+		end)
+		SI("CM_VERROU", 0.5, 1.5, function() BOITE("noir", "ambre", CX - 180, 572, 360, 44, 4) VAL("ambre", CX, 594, 30, "m", "%s", "CM_VERROU_T") end) -- missile : Systems/contre_mesures.lua
 	end)
 
 	-- ------------------------------------------------ vitesse

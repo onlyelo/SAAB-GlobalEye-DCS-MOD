@@ -334,6 +334,7 @@ do
 		local c = math.rad(E.moi.cap) local autre = tirer({getName = function() return "F-16" end}, 2, 3000, 0) voler(2) voir("missile : pas pour nous, rien", E.val("MAW_ETAT") == 1, E.val("MAW_ETAT"))
 		local loin = tirer(nous, 4, 40000, 0) voler(2) voir("missile : trop loin, rien", E.val("MAW_ETAT") == 1, E.val("MAW_ETAT"))
 		local w = tirer(nous, 2, -5556 * math.sin(c), 5556 * math.cos(c)) voler(2) voir("missile : vu", E.val("MAW_ETAT") == 2, E.val("MAW_ETAT")) proche("missile : à droite", E.val("MAW_REL"), 90, 1) proche("missile : distance", E.val("MAW_DIST"), 3, 0.1) voir("missile : infrarouge", E.val("MAW_TYPE") == 1, E.val("MAW_TYPE"))
+		local w2 = tirer(nous, 8, 0, 9000) voler(2) voir("deux missiles : comptés, le plus proche d'abord", E.val("MAW_NB") == 2 and E.val("MAW_DIST") < E.val("MAW2_DIST"), E.val("MAW_NB")) voir("missile guidé du sol : radar", E.val("MAW2_TYPE") == 2, E.val("MAW2_TYPE")) w2.la = false
 		w.la = false voler(2) voir("missile : disparu", E.val("MAW_ETAT") == 1, E.val("MAW_ETAT"))
 		permis_mission = false voler(6) voir("missile : jeu qui refuse, on le dit", E.val("MAW_ETAT") == -1, E.val("MAW_ETAT")) permis_mission = true voler(6) voir("missile : revenu", E.val("MAW_ETAT") == 1, E.val("MAW_ETAT"))
 		E.get_param_handle("CDE_AUTOPROTECTION"):set(0) voler(1) voir("missile : interrupteur coupé", E.val("MAW_ETAT") == 0, E.val("MAW_ETAT")) E.get_param_handle("CDE_AUTOPROTECTION"):set(1) voler(3)

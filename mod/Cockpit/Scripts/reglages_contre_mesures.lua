@@ -11,7 +11,11 @@ CONTRE_MESURES = {
 		{nom = "MIXED", leurres = 2, paillettes = 2, salves = 4, pas = 0.5},
 		{nom = "HEAVY", leurres = 4, paillettes = 4, salves = 6, pas = 0.35},
 	},
-	auto = {repos = 5, series = 5},	-- AUTO : secondes entre deux programmes, programmes au plus pour une même alerte
+	auto = {repos = 5, repos_radar = 10, series = 5},	-- AUTO : secondes entre deux programmes (missile vu ; tir radar seul, encore loin), programmes au plus pour une même alerte
+	proche = 5,				-- milles : menace de nature inconnue, plus près leurres, plus loin paillettes
+	verrou = 0.5,			-- secondes : verrouillage plus court ignoré
+	voix_verrou = 15,		-- secondes entre deux annonces « Radar lock »
+	ecran = {auto = true, reste = 8},	-- page autoprotection montrée d'office (écran du bas, poste 3) ; secondes avant de rendre la page d'avant
 	tenue = 2,				-- secondes : une alerte qui clignote reste une seule alerte
 }
 -- Détecteur de départ missile : missiles qui nous visent, donnés par GlobalEyePasserelle.lua (solo ou hôte seulement). Portée en mètres, comme un vrai détecteur.

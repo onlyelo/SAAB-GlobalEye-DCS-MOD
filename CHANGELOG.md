@@ -10,6 +10,8 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 - Contrastes de l'infrarouge et de la VTH refaits, de jour et de nuit.
 - Molettes CAM BRT et CAM CONT à chaque pupitre arrière : lumière et contraste de la caméra. Chaque voie garde son réglage.
 - Caméra de jour : toujours l'image normale en couleurs. Elle ne change plus toute seule de type toutes les 8 secondes.
+- Menaces : la page autoprotection s'affiche seule quand on est verrouillé ou visé (écran du bas et poste 3), avec une flèche vers chaque menace et le conseil leurres ou paillettes.
+- Contre-mesures AUTO : un nouveau missile relance le compte ; avant, plus rien ne partait après cinq programmes.
 - Missions d'essai : 120 leurres et 120 paillettes à bord.
 
 ## 0.3.0 (28/12/2026, essai privé)

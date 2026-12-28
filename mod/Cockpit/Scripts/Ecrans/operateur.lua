@@ -137,6 +137,24 @@ local function ecoute()
 		end)
 	end
 	VAL("blanc", 800, 750, 24, "d", "%.0f EMITTERS", E.."NB")
+	-- d'où vient la menace : ambre, un radar nous verrouille ; rouge, on nous tire dessus ; un missile vu avance vers le centre
+	for k = 6, 1, -1 do
+		local p = "EOP_M"..k
+		SI(p, 0.5, 3.5, function()
+			REPERE(CX, CY, {rot = {p.."R", 1}}, function()
+				for j, c in ipairs({"ambre", "rouge", "rouge"}) do est(p, j, function()
+					ARC(c, 0, 0, R - 9, -13, 13, 14)
+					if j == 1 then for q = 70, R - 50, 40 do RECT(c, -1.5, -q - 24, 3, 24) end else RECT(c, -2.5, -R + 20, 5, R - 80) end
+					local function fleche(m) POLY(c, {{0, -R + 74 - m}, {-30 + m, -R + 16}, {30 - m, -R + 16}}) end
+					if j == 1 then fleche(6) else est("EOP_CLI", 1, function() fleche(0) end) end
+				end) end
+			end)
+			REPERE(CX, CY, {dx = {p.."X", 1}, dy = {p.."Y", 1}}, function()
+				est(p, 3, function() CERCLE("rouge", 0, 0, 20, 4) POLY("blanc", {{0, -11}, {11, 0}, {0, 11}, {-11, 0}}) end)
+				est(p.."V", 1, function() RECT("noir", 26, -16, 150, 32) SI(p, 1.5, 3.5, function() VAL("rouge", 32, 0, 24, "g", "%s", p.."T") end) est(p, 1, function() VAL("ambre", 32, 0, 24, "g", "%s", p.."T") end) end)
+			end)
+		end)
+	end
 end
 local function tourelle_avant() -- répétiteur des pilotes : dessin seul, l'image de la boule est réservée aux postes arrière
 	BOITE("noir", "trait", 24, 64, 782, 702, 3)
@@ -421,8 +439,18 @@ local function contre_mesures()
 	end
 	TEXTE("gris", a, 206, 23, "g", "JAMMER") ETAT(a + 226, 206, 27, "d", "CM_BROUILLEUR", {{"OFF", "gris", -0.5, 0.5}, {"ON", "vert", 0.5, 1.5}})
 	TEXTE("gris", m, 206, 23, "g", "MSL WARNER") ETAT(m + 230, 206, 25, "d", "MAW_ETAT", {{"N/A", "ambre", -1.5, -0.5}, {"OFF", "gris", -0.5, 0.5}, {"ON", "vert", 0.5, 1.5}, {"MSL", "rouge", 1.5, 2.5}})
-	SI("CM_ALERTE", -0.5, 0.5, function() TEXTE("gris", X + L / 2, 268, 26, "m", "NO LAUNCH DETECTED") end)
-	SI("CM_ALERTE", 0.5, 2.5, function() BOITE("rgf", "rouge", X + 8, 238, L - 16, 66, 4) VAL("blanc", X + L / 2, 272, 34, "m", "%s", "CM_ALERTE_T") end)
+	-- alerte, puis ce qu'il faut lancer : vert, le programme choisi convient ; ambre, il faut en changer
+	SI("CM_ALERTE", -0.5, 0.5, function()
+		est("CM_VERROU", 0, function() TEXTE("gris", X + L / 2, 268, 26, "m", "NO LAUNCH DETECTED") end)
+		est("CM_VERROU", 1, function() CADRE("ambre", X + 8, 228, L - 16, 40, 4) VAL("ambre", X + L / 2, 249, 28, "m", "%s", "CM_VERROU_T") end)
+	end)
+	SI("CM_ALERTE", 0.5, 2.5, function() BOITE("rgf", "rouge", X + 8, 228, L - 16, 40, 4) VAL("blanc", X + L / 2, 249, 29, "m", "%s", "CM_ALERTE_T") end)
+	SI("CM_CONSEIL", 0.5, 3.5, function()
+		est("CM_CONSEIL_OK", 1, function() VAL("vert", a, 293, 32, "g", "USE %s", "CM_CONSEIL_T") end)
+		est("CM_CONSEIL_OK", 0, function() VAL("ambre", a, 293, 32, "g", "SET %s", "CM_CONSEIL_T") end)
+		est("CM_CONSEIL_OK", -1, function() VAL("rouge", a, 293, 32, "g", "NO %s LEFT", "CM_CONSEIL_T") end)
+		SI("CM_CONSEIL", 0.5, 2.5, function() VAL("gris", b, 294, 23, "d", "%s", "CM_CONSEIL_R") end) -- les deux : la phrase prend toute la ligne
+	end)
 end
 local function piste()
 	BLOC(X, 64, L, 254, "SELECTED TRACK")

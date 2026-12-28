@@ -821,6 +821,8 @@ end
 
 function sur_temps(dt)
 	IMAGE.aligner(dt)
+	IMAGE.forcer = IMAGE.forcer or dofile(LockOn_Options.script_path.."Systems/ecran_force.lua")(function() return page[OP.poste_cm] end, function(n) page[OP.poste_cm] = n end, 3) -- menace : page ESM du poste 3
+	IMAGE.forcer()
 	local heure = (get_absolute_model_time() / 3600) % 24
 	local jour = heure > 6.5 and heure < 20
 	local courant = math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5
@@ -1245,6 +1247,22 @@ local function communs()
 		local r, a = OP.r * (0.9 - 0.55 * e.force), math.rad(e.rel) -- plus il est fort, plus il est dessiné près
 		mettre(E.."X", r * math.sin(a)) mettre(E.."Y", -r * math.cos(a))
 	end
+	-- menaces (Systems/contre_mesures.lua) : un missile se rapproche du centre avec sa distance ; les autres restent au bord
+	for k = 1, 6 do
+		local M, E = "CM_M"..k.."_", "EOP_M"..k
+		local n, a, d = lire_param(M.."ETAT"), math.rad(lire_param(M.."REL")), lire_param(M.."DIST")
+		mettre(E, n)
+		if n > 0 then
+			local r = n == 3 and OP.r * borner(0.22 + 0.55 * d / 8, 0.22, 0.77) or OP.r * 0.6
+			mettre(E.."R", -a) mettre(E.."X", r * math.sin(a)) mettre(E.."Y", -r * math.cos(a))
+			local nom = texte(H[M.."NOM"]:get(), 8)
+			mettre(E.."T", d > 0 and string.format("%s %.1f NM", nom, d) or nom)
+			local seul = 1 -- une menace plus pressante dans la même direction : son étiquette suffit
+			for j = 1, k - 1 do if lire_param("CM_M"..j.."_ETAT") > 0 and math.abs((lire_param("CM_M"..j.."_REL") - lire_param(M.."REL") + 180) % 360 - 180) < 15 then seul = 0 end end
+			mettre(E.."V", seul)
+		end
+	end
+	mettre("EOP_CLI", (get_absolute_model_time() * 2) % 1 < 0.6 and 1 or 0)
 	mettre("EOP_SOLL", lire_param("SOL_L") / 1852) radar_du_sol()
 	situer()
 	mettre("EOP_TURR", -math.rad(lire_param("TUR_AZ")))
@@ -1258,7 +1276,7 @@ for i = 1, 6 do
 	mettre("EOP"..i.."_CHRONO", "00:00:00") mettre("EOP"..i.."_CAMT", "CAM: FREE")
 	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
 end
-for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") end
+for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") if k <= 6 then mettre("EOP_M"..k, 0) mettre("EOP_M"..k.."T", "---") end end
 mettre("EOP_SOLC", "---") mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
 h("ALERTE_OP"):set(0) h("PAGE_OP6"):set(0)
 h("ORD_RADAR_MODE"):set(3) h("ORD_SOL_L"):set(RADAR_IMAGE.largeur_depart)

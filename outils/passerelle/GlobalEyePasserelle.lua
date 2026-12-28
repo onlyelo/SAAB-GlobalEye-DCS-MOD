@@ -60,7 +60,7 @@ for i = #GLOBALEYE_TIRS, 1, -1 do
 		local bon, c = pcall(w.getTarget, w)
 		if bon and c and c.getName and c:getName() == u:getName() and #l < 8 then
 			local q, g = w:getPoint(), w:getDesc().guidance
-			l[#l + 1] = string.format("%%d,%%.0f,%%.0f,%%.0f", g == 2 and 1 or 2, ((q.x - p.x) ^ 2 + (q.y - p.y) ^ 2 + (q.z - p.z) ^ 2) ^ 0.5, q.x, q.z)
+			l[#l + 1] = string.format("%%d,%%.0f,%%.0f,%%.0f", g == 2 and 1 or (g == 3 or g == 4 or g == 8) and 2 or 0, ((q.x - p.x) ^ 2 + (q.y - p.y) ^ 2 + (q.z - p.z) ^ 2) ^ 0.5, q.x, q.z)
 		end
 	end
 end

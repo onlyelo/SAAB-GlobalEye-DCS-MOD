@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'
 const ici = path.dirname(fileURLToPath(import.meta.url)), M = path.join(ici, '../../mod/Sounds'), E = path.join(M, 'Effects/GlobalEye_FR'), S = path.join(M, 'sdef/GlobalEye_FR');
 for (const d of [E, S]) fs.mkdirSync(d, { recursive: true });
 const VOIX = { 1: [2, 'Stall. Stall.'], 2: [2, 'Overspeed.'], 3: [2, 'Terrain. Pull up!'], 4: [1, 'Sink rate.'], 5: [1, 'Too low. Gear.'], 6: [1, 'Too low. Flaps.'], 7: [1, 'Glide slope.'], 8: [1, 'Bank angle.'], 11: [1, 'Minimums.'], 12: [1, "Don't sink."],
-	13: [2, 'Missile. Missile.'], 14: [2, 'Missile. Confirm release.'], 15: [1, 'Countermeasures low.'], 16: [1, 'Countermeasures empty.'], // Systems/contre_mesures.lua
+	13: [2, 'Missile. Missile.'], 14: [2, 'Missile. Confirm release.'], 15: [1, 'Countermeasures low.'], 16: [1, 'Countermeasures empty.'], 17: [2, 'Missile. Flares!'], 18: [2, 'Missile. Chaff!'], 19: [1, 'Radar lock.'], // Systems/contre_mesures.lua
 	20: [1, 'One thousand.'], 21: [1, 'Five hundred.'], 22: [2, 'Four hundred.'], 23: [2, 'Three hundred.'], 24: [2, 'Two hundred.'], 25: [2, 'One hundred.'], 26: [3, 'Fifty.'], 27: [3, 'Forty.'], 28: [3, 'Thirty.'], 29: [3, 'Twenty.'], 30: [3, 'Ten.'], 31: [2, 'Retard.'] };
 const HZ = 44100, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sons_'));
 const ecrire = (nom, x, gain) => { // x : échantillons -1..1

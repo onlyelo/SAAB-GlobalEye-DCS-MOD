@@ -156,7 +156,7 @@ if arg[1] then
 	piste(1, 1, 1, 101, 40, 10, 28000, 450, 270, 1, "UNK") piste(2, 2, 1, 102, 0, -80, 22000, 420, 0, 9, "F-16C") piste(3, 3, 1, 103, 120, 60, 31000, 510, 225, 5, "SU-27") piste(4, 4, 2, 104, 60, -40, 0, 18, 90, 2, "TANKER") piste(5, 1, 3, 105, 30, 20, 900, 25, 180, 2, "UNK") piste(6, 2, 1, 106, 130, -30, 30000, 400, 90, 8, "E-2D")
 	for i = 1, 5 do poser("OPS"..i.."_SEL", ({102, 104, 0, 101, 106})[i]) poser("OPS"..i.."_PORTEE", 160) end
 	poser("TUR_AZ", -14) poser("TUR_DIST", 41.2) poser("TUR_PISTE", 101) poser("TUR_MODE", 3) poser("CDE_RADAR_MISSION", 1) poser("CDE_OPTRONIQUE_MISSION", 1) poser("CDE_AUTOPROTECTION", 1)
-	for k, x in pairs({CM_ETAT = 4, CM_MODE = 2, CM_PROG_NOM = "MIXED", CM_LEURRES = 112, CM_PAILLETTES = 28, CM_BROUILLEUR = 1, MAW_ETAT = 2, CM_ALERTE = 2, CM_ALERTE_T = "MISSILE IR  7 H  3.2 NM"}) do poser(k, x) end -- contre-mesures : missile en vue, mode SEMI
+	for k, x in pairs({CM_ETAT = 4, CM_MODE = 2, CM_PROG_NOM = "MIXED", CM_LEURRES = 112, CM_PAILLETTES = 28, CM_BROUILLEUR = 1, MAW_ETAT = 2, CM_ALERTE = 2, CM_ALERTE_T = "MISSILE IR  7 H  3.2 NM", CM_CONSEIL = 1, CM_CONSEIL_T = "FLARES", CM_CONSEIL_R = "IR MISSILE", CM_CONSEIL_OK = 1, CM_M1_ETAT = 3, CM_M1_REL = -150, CM_M1_DIST = 3.2, CM_M1_NOM = "IR", CM_M2_ETAT = 1, CM_M2_REL = 60, CM_M2_DIST = 24, CM_M2_NOM = "SU-27"}) do poser(k, x) end -- contre-mesures : missile en vue, mode SEMI
 	poser("RADIO1_ACTIVE", 127.5) poser("RADIO2_ACTIVE", 260) poser("NAV_CAP_TXT", 95) poser("PAGE_BAS", tonumber(arg[2]) or 0) passer(1) -- arg[2] : page de l'écran du bas
 	for i = 1, 5 do poser("ALIM_ECRAN_OP_"..i, 1) end
 	for nom, p in pairs(P) do f:write(nom, "\t", tostring(p.v), "\n") end

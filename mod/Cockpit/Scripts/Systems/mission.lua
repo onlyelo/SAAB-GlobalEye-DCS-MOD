@@ -274,6 +274,7 @@ local function ecouter(marche)
 		local e, q = lignes[i], "ESM"..i
 		publier(q.."_ETAT", e and e.etat or 0) publier(q.."_NOM", e and propre(e.nom) or "UNK")
 		publier(q.."_REL", e and arrondi(ecart(e.rel) * 10) / 10 or 0) publier(q.."_FORCE", e and math.max(0, math.min(1, arrondi(e.force * 100) / 100)) or 0)
+		local loin, ami = 0, 0 -- distance de la piste entendue ; un ami, et lui seul, dans cette direction
 		if e then
 			nb = nb + 1
 			trianguler(e)
@@ -289,19 +290,27 @@ local function ecouter(marche)
 				choix.src[4] = t
 				if not choix.nom_esm and e.nom then choix.nom_esm = propre(e.nom) end
 				if e.etat >= 2 and choix.id == 1 and not choix.manuel then choix.id = 3 end -- il nous vise
-			end
+				loin = math.max(0.1, arrondi(distance(choix, moi) / NM * 10) / 10)
+			elseif e.etat >= 2 then for k = 1, pistes.MAX do
+				local p = pistes.cases[k]
+				if p and p.id == 2 and math.abs(ecart(gisement(p) - e.rel)) < 3 and (not (p.nom_esm or p.nom) or (p.nom_esm or p.nom) == propre(e.nom)) then ami = 1 end
+			end end
 		end
+		publier(q.."_DIST", loin) publier(q.."_AMI", ami)
 	end
 	publier("ESM_NB", nb)
 end
 
--- ---------------------------------------------------------------- détecteur de départ missile : MAW_ETAT 0 arrêt, 1 veille, 2 missile, -1 pas donné par ce jeu ; le plus proche
+-- ---------------------------------------------------------------- détecteur de départ missile : MAW_ETAT 0 arrêt, 1 veille, 2 missile, -1 pas donné par ce jeu ; les trois plus proches (MAW_, MAW2_, MAW3_). TYPE : 1 infrarouge, 2 radar, 0 inconnu
 local function guetter(marche)
 	local l = marche and passerelle.guetter(t)
-	local m
-	for _, q in ipairs(l or {}) do if q.dist < DETECTEUR_MISSILE.portee and (not m or q.dist < m.dist) then m = q end end
-	publier("MAW_ETAT", not marche and 0 or not l and -1 or m and 2 or 1)
-	publier("MAW_REL", m and arrondi(gisement(m)) or 0) publier("MAW_DIST", m and arrondi(m.dist / NM * 10) / 10 or 0) publier("MAW_TYPE", m and m.type or 0)
+	local vus = {}
+	for _, q in ipairs(l or {}) do if q.dist < DETECTEUR_MISSILE.portee then vus[#vus + 1] = q end end
+	table.sort(vus, function(a, b) return a.dist < b.dist end)
+	publier("MAW_ETAT", not marche and 0 or not l and -1 or vus[1] and 2 or 1) publier("MAW_NB", math.min(3, #vus))
+	for k = 1, 3 do local m, q = vus[k], "MAW"..(k > 1 and k or "").."_"
+		publier(q.."REL", m and arrondi(gisement(m)) or 0) publier(q.."DIST", m and arrondi(m.dist / NM * 10) / 10 or 0) publier(q.."TYPE", m and m.type or 0)
+	end
 end
 
 -- ---------------------------------------------------------------- tourelle

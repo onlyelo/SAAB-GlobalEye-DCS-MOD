@@ -42,7 +42,7 @@ do
 	A.ordre(2, 1) A.ordre(3, 1) voir("un leurre, une paillette", A.partis(), 2 * PROGRAMME + 2)
 	A.poser("S_SOL_VOL", 1) A.ordre(1, 3) voir("au sol : rien", A.partis(), 2 * PROGRAMME + 2) voir("au sol : dit", A.v("CM_ETAT"), 1) A.J.leurres, A.J.paillettes = 120, 120 A.passer(1.5) voir("au sol : recomplété", A.v("CM_LEURRES"), 120) A.poser("S_SOL_VOL", 0)
 	A.poser("CDE_AUTOPROTECTION", 0) A.ordre(1, 3) voir("coupé : rien", A.partis(), 0) voir("coupé : dit", A.v("CM_ETAT"), 0) A.poser("CDE_AUTOPROTECTION", 1)
-	A.poser("ESM4_ETAT", 3) A.poser("ESM4_NOM", "SA-10") A.poser("ESM4_REL", -90) A.passer(3) voir("MAN : une alerte ne largue pas", A.partis(), 0) voir("alerte radar", A.v("CM_ALERTE"), 1) voir("alerte : texte", A.v("CM_ALERTE_T"), "LAUNCH SA-10  9 H") voir("alerte : voix", A.v("CM_SON_N"), 13) voir("alerte : une seule voix", A.v("CM_SON"), 1)
+	A.poser("ESM4_ETAT", 3) A.poser("ESM4_NOM", "SA-10") A.poser("ESM4_REL", -90) A.passer(3) voir("MAN : une alerte ne largue pas", A.partis(), 0) voir("alerte radar", A.v("CM_ALERTE"), 1) voir("alerte : texte", A.v("CM_ALERTE_T"), "LAUNCH SA-10  9 H") voir("alerte : voix", A.v("CM_SON_N"), 18) voir("alerte : une seule voix", A.v("CM_SON"), 1)
 	A.poser("ESM4_ETAT", 2) A.passer(1) A.poser("ESM4_ETAT", 3) A.passer(1) voir("alerte qui clignote : une seule", A.v("CM_SON"), 1) A.poser("ESM4_ETAT", 0) A.passer(3) voir("alerte finie", A.v("CM_ALERTE"), 0) voir("texte vidé", A.v("CM_ALERTE_T"), "---")
 	A.ordre(6) voir("brouilleur : jeu", A.J.ecm, true) voir("brouilleur : affiché", A.v("CM_BROUILLEUR"), 1) A.poser("ALIM_BARRE_SEC", 0) A.passer(0.2) voir("brouilleur : coupé avec le courant", A.J.ecm, false) A.poser("ALIM_BARRE_SEC", 1) A.passer(1) voir("brouilleur : ne repart pas seul", A.J.ecm, false)
 	A.ordre(5) voir("programme suivant", A.v("CM_PROG_NOM"), "HEAVY") A.ordre(5) voir("programme : retour au premier", A.v("CM_PROG_NOM"), "FLARES") A.ordre(1, 4) voir("FLARES : que des leurres", A.J.paillettes, 120) voir("FLARES : 8", A.J.leurres, 112)
@@ -58,7 +58,7 @@ end
 do -- AUTO
 	local A = avion() A.ordre(4) A.ordre(4) voir("mode AUTO", A.v("CM_MODE"), 3) A.passer(5) voir("AUTO : sans menace, rien", A.partis(), 0)
 	A.poser("ESM1_ETAT", 2) A.passer(5) voir("AUTO : poursuite radar, rien", A.partis(), 0)
-	A.poser("ESM1_ETAT", 3) A.poser("ESM1_NOM", "SA-6") A.passer(0.1) voir("AUTO : part tout de suite", A.partis() > 0, true) A.passer(4) voir("AUTO : un programme", A.partis(), PROGRAMME) A.passer(5) voir("AUTO : menace qui dure, un deuxième", A.partis(), 2 * PROGRAMME)
+	A.poser("ESM1_ETAT", 3) A.poser("ESM1_NOM", "SA-6") A.passer(0.1) voir("AUTO : part tout de suite", A.partis() > 0, true) A.passer(4) voir("AUTO : un programme", A.partis(), PROGRAMME) A.passer(8) voir("AUTO : menace qui dure, un deuxième", A.partis(), 2 * PROGRAMME)
 	A.passer(120) voir("AUTO : borné", A.partis(), 5 * PROGRAMME)
 	A.poser("ESM1_ETAT", 0) A.passer(3) A.poser("ESM1_ETAT", 3) A.passer(0.1) A.ordre(4) voir("OFF", A.v("CM_MODE"), 0) local n = A.partis() A.passer(20) voir("OFF : arrête tout", A.partis(), n) A.ordre(1, 3) voir("OFF : la touche ne fait rien", A.partis(), n) voir("OFF : dit", A.v("CM_ETAT"), 6)
 	A.poser("INVITE", 1) A.ordre(4, 1) voir("place invitée : ne calcule rien", A.v("CM_MODE"), 0)
@@ -73,6 +73,45 @@ do -- panneau du pylône
 	A.poser("CDE_CM_SEL_MODE", 0) A.passer(0.1) voir("rotatif : OFF", A.v("CM_MODE"), 0) local n = A.partis() presser("CM_TIR_PROG") presser("CM_TIR_LEURRE") A.passer(3) voir("OFF : les boutons ne font rien", A.partis(), n)
 	for k = 1, 3 do A.poser("CDE_CM_SEL_MODE", k * 0.1) A.passer(0.1) voir("rotatif MODE cran "..k, A.v("CM_MODE"), k) end for k = 0, 3 do A.poser("CDE_CM_SEL_PROG", k * 0.1) A.passer(0.1) voir("rotatif PROGRAM cran "..k, A.v("CM_PROG"), k + 1) end
 	A.poser("S_SOL_VOL", 1) A.passer(0.1) n = A.partis() presser("CM_TIR_LEURRE") presser("CM_TIR_PROG") A.passer(3) voir("au sol : les boutons ne font rien", A.partis(), n)
+end
+do -- menaces, conseil, page montrée d'office
+	local A = avion() local function esm(k, etat, nom, rel, dist, ami) for c, x in pairs({ETAT = etat, NOM = nom or "SA-6", REL = rel or 0, DIST = dist or 0, AMI = ami or 0}) do A.poser("ESM"..k.."_"..c, x) end end
+	local function maw(...) local l = {...} A.poser("MAW_ETAT", #l > 0 and 2 or 1) A.poser("MAW_NB", #l) for k = 1, 3 do local q, m = "MAW"..(k > 1 and k or "").."_", l[k] or {0, 0, 0} A.poser(q.."TYPE", m[1]) A.poser(q.."REL", m[2]) A.poser(q.."DIST", m[3]) end end
+	esm(1, 1) A.passer(2) voir("recherche : rien", A.v("CM_ECRAN") + A.v("CM_VERROU") + A.v("CM_CONSEIL"), 0)
+	esm(1, 2, "SA-6", 90, 20) A.passer(0.3) voir("éclair de radar : rien", A.v("CM_VERROU"), 0) A.passer(0.5)
+	voir("verrouillé : dit", A.v("CM_VERROU_T"), "LOCKED SA-6  3 H  20.0 NM") voir("verrouillé : page demandée", A.v("CM_ECRAN") + A.v("CM_ECRAN_N"), 2) voir("verrouillé : voix", A.v("CM_SON_N"), 19) voir("verrouillé : pas une alerte de tir", A.v("CM_ALERTE"), 0)
+	voir("verrouillé de loin : paillettes", A.v("CM_CONSEIL_T"), "CHAFF") voir("verrouillé : direction", A.v("CM_M1_REL"), 90) voir("verrouillé : ambre", A.v("CM_M1_ETAT"), 1)
+	A.passer(20) voir("verrouillage qui dure : une seule fois", A.v("CM_ECRAN_N") + A.v("CM_SON"), 2) esm(1, 2, "SA-6", 90, 3) A.passer(0.1) voir("verrouillé de près : leurres", A.v("CM_CONSEIL_T"), "FLARES")
+	esm(1, 3, "SA-6", 90, 3) A.passer(0.1) voir("tir : page demandée de nouveau", A.v("CM_ECRAN_N"), 2) voir("tir radar : paillettes, même de près", A.v("CM_CONSEIL_T"), "CHAFF") voir("tir : voix paillettes", A.v("CM_SON_N"), 18) voir("tir : plus de bandeau ambre", A.v("CM_VERROU"), 0) voir("tir : rouge", A.v("CM_M1_ETAT"), 2)
+	maw({1, 180, 2}) A.passer(0.1) voir("missile infrarouge en plus : les deux", A.v("CM_CONSEIL"), 3) voir("missile : d'abord", A.v("CM_ALERTE_T"), "MISSILE IR  6 H  2.0 NM") voir("missile : distance", A.v("CM_M1_DIST"), 2) voir("les deux directions", A.v("CM_M2_NOM"), "SA-6")
+	esm(1, 0) A.passer(0.1) voir("missile infrarouge : leurres", A.v("CM_CONSEIL_T"), "FLARES") A.passer(3) maw({0, 10, 2}) A.passer(0.1) voir("missile inconnu et proche : leurres", A.v("CM_CONSEIL_T"), "FLARES") maw({0, 10, 7}) A.passer(0.1) voir("missile inconnu et loin : paillettes", A.v("CM_CONSEIL_T"), "CHAFF") voir("raison", A.v("CM_CONSEIL_R"), "LONG RANGE")
+	maw({2, 10, 4}, {1, -60, 6}) A.passer(0.1) voir("deux missiles, deux sortes", A.v("CM_CONSEIL_T"), "FLARES + CHAFF") voir("MIXED convient", A.v("CM_CONSEIL_OK"), 1) A.ordre(5) A.ordre(5) voir("FLARES ne suffit pas", A.v("CM_CONSEIL_OK"), 0) A.ordre(5) maw({2, 10, 4}) A.passer(0.1) voir("CHAFF convient", A.v("CM_CONSEIL_OK"), 1)
+	A.J.paillettes = 0 A.passer(1.5) voir("plus de paillettes : dit", A.v("CM_CONSEIL_OK"), -1)
+	maw() A.passer(5) voir("fin : la page reste un peu", A.v("CM_ECRAN"), 1) voir("fin : plus de conseil", A.v("CM_CONSEIL"), 0) voir("fin : plus de direction", A.v("CM_M1_ETAT"), 0) A.passer(4) voir("fin : page rendue", A.v("CM_ECRAN"), 0)
+	esm(2, 2, "F-16C", 0, 0, 1) A.passer(2) voir("un ami nous éclaire : rien", A.v("CM_ECRAN"), 0) esm(2, 3, "F-16C", 0, 0, 1) A.passer(0.1) voir("un ami nous tire dessus : alerte", A.v("CM_ALERTE"), 1)
+	A.poser("S_SOL_VOL", 1) A.passer(12) voir("au sol : rien", A.v("CM_ECRAN"), 0)
+end
+do -- la liste des émetteurs bouge : le même tireur change de case, ce n'est pas une nouvelle menace
+	local A = avion() A.poser("ESM1_ETAT", 1) A.poser("ESM1_NOM", "PERRY") A.poser("ESM2_ETAT", 3) A.poser("ESM2_NOM", "Su-27") A.passer(0.2) local n = A.v("CM_SON")
+	A.poser("ESM1_ETAT", 3) A.poser("ESM1_NOM", "Su-27") A.poser("ESM2_ETAT", 1) A.poser("ESM2_NOM", "PERRY") A.passer(0.2) voir("même tireur, autre case : pas de nouvelle alerte", A.v("CM_SON"), n)
+	A.poser("ESM2_ETAT", 3) A.poser("ESM2_NOM", "Su-27") A.passer(0.2) voir("deuxième tireur du même type : nouvelle alerte", A.v("CM_SON"), n + 1)
+end
+do -- AUTO : menaces qui se suivent
+	local A = avion() A.ordre(4) A.ordre(4) A.poser("ESM1_ETAT", 3) A.poser("ESM1_NOM", "SA-10") A.passer(60) voir("AUTO : tir lointain, encore en réserve à la minute", A.partis(), 5 * PROGRAMME) A.passer(30)
+	A.poser("MAW_ETAT", 2) A.poser("MAW_NB", 1) A.poser("MAW_TYPE", 2) A.poser("MAW_DIST", 6) A.passer(0.1) voir("AUTO : missile enfin vu, ça repart", A.partis() > 5 * PROGRAMME, true) A.passer(4)
+	A.passer(60) local n = A.partis() A.poser("MAW_NB", 2) A.poser("MAW2_DIST", 7) A.passer(0.1) voir("AUTO : deuxième missile, ça repart", A.partis() > n, true)
+	for p, q in ipairs({{"FLARES", 8, 0}, {"CHAFF", 0, 8}, {"MIXED", 8, 8}, {"HEAVY", 24, 24}}) do -- le programme choisi part bien, seul, une fois par menace courte
+		local B = avion() B.poser("CDE_CM_SEL_MODE", 0.3) B.poser("CDE_CM_SEL_PROG", (p - 1) * 0.1) B.passer(0.1) B.poser("MAW_ETAT", 2) B.poser("MAW_TYPE", 1) B.passer(1) B.poser("MAW_ETAT", 1) B.passer(5)
+		voir("AUTO "..q[1].." : nom", B.v("CM_PROG_NOM"), q[1]) voir("AUTO "..q[1].." : leurres", 120 - B.J.leurres, q[2]) voir("AUTO "..q[1].." : paillettes", 120 - B.J.paillettes, q[3])
+	end
+end
+do -- Systems/ecran_force.lua : l'équipage garde la main
+	local V = {CM_ECRAN = 0, CM_ECRAN_N = 0} local E = setmetatable({get_param_handle = function(n) return {get = function() return V[n] end} end}, {__index = _G})
+	local l = assert(loadfile(S.."Systems/ecran_force.lua")) setfenv(l, E)
+	local page = 5 local f = l()(function() return page end, function(n) page = n end, 26) f() voir("page : rien sans menace", page, 5)
+	V.CM_ECRAN, V.CM_ECRAN_N = 1, 1 f() voir("page : montrée", page, 26) V.CM_ECRAN = 0 f() voir("page : rendue", page, 5)
+	V.CM_ECRAN, V.CM_ECRAN_N = 1, 2 f() page = 0 f() f() voir("page : quittée, on n'insiste pas", page, 0) V.CM_ECRAN_N = 3 f() voir("page : menace suivante", page, 26) f() V.CM_ECRAN_N = 4 f() V.CM_ECRAN = 0 f() voir("page : la bonne revient", page, 0)
+	page = 26 V.CM_ECRAN, V.CM_ECRAN_N = 1, 5 f() V.CM_ECRAN = 0 f() voir("page : déjà là, elle reste", page, 26)
 end
 do -- stock vide
 	local A = avion() for _ = 1, 40 do A.ordre(1, 3) end

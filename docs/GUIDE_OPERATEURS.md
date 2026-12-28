@@ -114,6 +114,9 @@ Le bloc COUNTERMEASURES en haut à droite montre le mode, le programme, le stock
 - **Modes** : OFF (rien ne part), MAN (on largue à la main, au départ), SEMI (le poste demande **CONFIRM ?**), AUTO (largue seul).
 - **Programmes** : FLARES (leurres, missiles infrarouges), CHAFF (paillettes, missiles radar), MIXED (les deux, au départ), HEAVY (beaucoup des deux).
 - Il faut l'interrupteur SELF PROT du plafond, et être en vol. Les pilotes ont les mêmes commandes.
+- **Menace** : la page ESM s'affiche seule au poste 3 dès qu'un radar nous verrouille (flèche ambre, LOCKED) ou qu'on nous tire dessus (flèche rouge, LAUNCH ou MISSILE). La page d'avant revient ensuite. Si l'opérateur change de page, elle ne s'impose plus jusqu'à la menace suivante.
+- **Conseil** : USE FLARES ou USE CHAFF en vert ; en ambre (SET), le programme choisi n'en contient pas ; en rouge, il n'en reste plus.
+- **Sites sol-air** : l'écoute donne leur direction dès que leur radar émet. Radar éteint, ou missile d'épaule sans radar : rien avant le départ du missile.
 - **MSL WARNER N/A** : ce serveur ne donne pas les missiles ; seuls les tirs guidés au radar sont annoncés.
 
 ## Identifier

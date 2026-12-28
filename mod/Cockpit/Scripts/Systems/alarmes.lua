@@ -3,7 +3,7 @@
 SYSTEME = "ALARMES"
 dofile(LockOn_Options.script_path.."Systems/commun.lua")
 
-local NUMEROS = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31}
+local NUMEROS = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31}
 local voix, rouge, ambre, en_cours = {}, nil, nil, nil
 local suivi = {}
 for _, n in ipairs({"SON_ROUGE", "SON_AMBRE", "VOIX_COMPTE", "CM_SON"}) do suivi[n] = {p = get_param_handle(n)} end

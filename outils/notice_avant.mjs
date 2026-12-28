@@ -467,10 +467,18 @@ page('Un missile arrive : les contre-mesures',
 		h('Quand la voix dit « MISSILE »') +
 		s(['Presser `PGM`, ou [[A]] : le programme choisi part.', 'Virer pour mettre le missile sur le côté, descendre.']),
 		i('blocs/contre_mesures.jpg', 'Le panneau, au pylône côté copilote.', 84) + E('pfd_missile', 'Le bandeau rouge : sorte, direction en heures, distance.')], 5),
-	t(['Mode', 'Ce qu’il fait'], [['**OFF**', 'Rien ne part'], ['**MAN** (au départ)', 'Alerte seulement. C’est toi qui largues'], ['**SEMI**', '`CONFIRM ?` s’affiche à l’alerte : [[A]] pour accepter'], ['**AUTO**', 'Largue seul, toutes les 5 secondes, cinq programmes au plus par alerte']], [26, 74]),
+	t(['Mode', 'Ce qu’il fait'], [['**OFF**', 'Rien ne part'], ['**MAN** (au départ)', 'Alerte seulement. C’est toi qui largues'], ['**SEMI**', '`CONFIRM ?` s’affiche à l’alerte : [[A]] pour accepter'], ['**AUTO**', 'Largue seul tant que la menace dure : toutes les 5 secondes, cinq programmes au plus. Un nouveau missile relance le compte']], [26, 74]),
 	t(['Programme', 'Contenu'], [['FLARES', '8 leurres en 2 secondes'], ['CHAFF', '8 paillettes en 2 secondes'], ['**MIXED** (au départ)', '8 de chaque'], ['HEAVY', '24 de chaque en 2 secondes : cinq fois, et c’est vide']], [26, 74]),
 	p('Une seule cartouche : `FLARE` ou [[Suppr]], un leurre ; `CHAFF` ou [[Inser]], une paillette. `PGM` clignote quand le mode SEMI attend ta réponse.'),
 	n('Rien ne part au sol. L’opérateur 3 a les mêmes commandes sur sa page ESM. Les missiles infrarouges ne sont signalés qu’en solo ou chez l’hôte ; sinon `MSL WARNER N/A`, et seuls les tirs guidés au radar sont annoncés.'),
+);
+
+page('Qui me vise, et que lancer ?',
+	p('Dès qu’un radar te verrouille ou qu’on te tire dessus, la page SELF PROT s’affiche seule sur l’écran du bas, et la page ESM sur l’écran de l’opérateur 3. La page d’avant revient 8 secondes après la fin de la menace. Si tu changes de page, l’avion n’insiste pas jusqu’à la menace suivante.'),
+	E('bas_26_autoprot', 'Flèche rouge : un missile infrarouge arrive de derrière, à 3,2 milles. Flèche ambre : un Su-27 te verrouille, devant à droite.'),
+	t(['Sur l’écran', 'Ce que cela veut dire'], [['**Flèche ambre**, `LOCKED`', 'Un radar te suit, personne n’a encore tiré'], ['**Flèche rouge**, `LAUNCH` ou `MISSILE`', 'On te tire dessus. Le losange blanc est le missile : il avance vers le centre'], ['`USE …` en vert', 'Ce qu’il faut lancer, et ton programme en contient'], ['`SET …` en ambre', 'Ce qu’il faut lancer, mais ton programme n’en contient pas : change-le'], ['`NO … LEFT` en rouge', 'Il n’en reste plus']], [36, 64]),
+	t(['La menace', 'Le conseil'], [['Missile infrarouge', 'FLARES'], ['Missile radar, ou tir d’un radar', 'CHAFF'], ['Les deux à la fois', 'FLARES + CHAFF'], ['Nature inconnue', 'Moins de 5 milles : FLARES. Plus loin : CHAFF']], [50, 50]),
+	n('C’est un conseil : le mode AUTO lance toujours le programme que tu as choisi. Un avion ami qui te passe au radar n’affiche rien.'),
 );
 
 page('Les urgences, geste par geste',

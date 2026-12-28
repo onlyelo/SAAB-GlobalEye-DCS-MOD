@@ -1,0 +1,4 @@
+wave = "Effects/GlobalEye_FR/voix_19"
+inner_radius = 10
+outer_radius = 100
+gain = 0.9

@@ -10,10 +10,10 @@ local lots = {} -- envoi en cours : morceaux déjà reçus
 
 function S.lire(m, t)
 	if m == "GEL1|1" then S.tache_t = t return end -- la passerelle confirme : la tache laser existe dans le jeu
-	local nb, tirs = m:match("^GEM1|(%d)|([%d,;%-]*)$") -- missiles qui nous visent : type (1 infrarouge, 2 radar), distance, x, z
+	local nb, tirs = m:match("^GEM1|(%d)|([%d,;%-]*)$") -- missiles qui nous visent : type (1 infrarouge, 2 radar, 0 autre), distance, x, z
 	if nb then
 		S.missiles, S.missiles_t = {}, t
-		for g, d, x, z in tirs:gmatch("([12]),(%d+),(%-?%d+),(%-?%d+)") do S.missiles[#S.missiles + 1] = {type = tonumber(g), dist = tonumber(d), x = tonumber(x), z = tonumber(z)} end
+		for g, d, x, z in tirs:gmatch("([0-2]),(%d+),(%-?%d+),(%-?%d+)") do S.missiles[#S.missiles + 1] = {type = tonumber(g), dist = tonumber(d), x = tonumber(x), z = tonumber(z)} end
 		return
 	end
 	if m:find("^GIF1|") then

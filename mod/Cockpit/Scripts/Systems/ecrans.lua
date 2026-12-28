@@ -14,7 +14,7 @@ for e, b in pairs(BARRE) do
 	if b == "M" then d = {13 + i * 0.7, 0.3 * i} elseif b == "P" then d = {4, 0.3 * i} end
 	alim[#alim + 1] = {p = get_param_handle("ALIM_"..e), barre = get_param_handle(b == "M" and "ALIM_MISSION" or b == "P" and "ALIM_OP"..i or "ALIM_BARRE_"..b), poste = b == "M" and get_param_handle("ALIM_OP"..i), boot = get_param_handle("BOOT_"..e), d = d, t = nil, coupe = 1e9}
 end
-local vecu = 0
+local vecu, forcer = 0, nil
 local function allumer(q, dt)
 	local barre = q.barre:get() > 0.5 and not (q.poste and q.poste:get() < 0.5) -- grand écran d'un poste : son interrupteur compte aussi
 	if not barre then
@@ -34,6 +34,7 @@ for c, a in pairs({[""] = "G", _D = "D"}) do VISEURS[#VISEURS + 1] = {bras = "VI
 function sur_temps(dt)
 	dt = dt or 0.05 vecu = vecu + dt
 	for _, q in ipairs(alim) do allumer(q, dt) end
+	forcer()
 	local e, m = lire("REV_EICAS"), lire("REV_MFD")
 	vue1:set(e < 0.05 and 1 or m < 0.05 and 2 or 0)
 	vue3:set(e > 0.15 and 1 or m > 0.15 and 2 or 0)
@@ -54,6 +55,7 @@ local menu, choix = get_param_handle("MENU_BAS"), get_param_handle("MENU_CHOIX")
 menu:set(0) choix:set(16)
 local function en_cours() return page:get() == 0 and 16 or page:get() end
 local function aller(n) page:set(n == 16 and 0 or n) menu:set(0) end
+forcer = dofile(LockOn_Options.script_path.."Systems/ecran_force.lua")(function() return page:get() end, function(n) page:set(n) menu:set(0) end, 26) -- menace : page SELF PROTECTION
 local function suivre(n, k) return (n - 1 + k) % 27 + 1 end
 local function curseur(t)
 	local ouvert = menu:get() > 0.5
