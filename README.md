@@ -74,12 +74,6 @@ Fait, mais pas encore vérifié dans une vraie partie :
 - **Casque** à mettre soi-même, bruits de cabine, équipage visible à l'arrière.
 - Cartes aéronautiques de Syrie, du Golfe et d'Afghanistan.
 
-## Ce qu'il ne fait pas
-- L'image infrarouge de la caméra est une imitation : elle ne mesure pas la chaleur.
-- Radar météo : la page existe, sans échos.
-- Une partie des boutons ne fait qu'afficher ou allumer un voyant : [liste complète](docs/BOUTONS.md).
-- Modèle de vol calculé à partir de chiffres publics, sans données de soufflerie.
-
 ## À plusieurs
 - 7 places : pilote, copilote et 5 opérateurs. **Tout le monde installe la même version.**
 - Le partage du poste passe par les messages de DCS : ni adresse ni port à régler. Une mise à jour de DCS peut le casser.
@@ -99,7 +93,6 @@ Ouvre un [ticket](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/issues/new/c
 ## Crédits
 - Conception et réalisation : Lucty (onlyelo), avec l'aide de Claude (Anthropic).
 - Équipage : personnages faits à partir de MetaHuman (Epic Games).
-- Caméra : méthode de l'auteur du SYNTAX Typhoon, reprise avec son accord ; code écrit pour ce mod.
 - Export du modèle : outil Blender d'Eagle Dynamics.
 - Visionneuse 3D : [three.js](https://threejs.org), licence MIT.
 - DCS World est un produit d'Eagle Dynamics. GlobalEye et Saab, Global 6500 et Bombardier sont des marques de leurs propriétaires.
