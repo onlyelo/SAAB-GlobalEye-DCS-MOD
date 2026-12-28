@@ -10,10 +10,9 @@ Dans les commandes, remplacer `0.3.0` par la version, `SERVEUR` par l'accès SSH
 2. Côté serveur, rien de spécial : servir un dossier. Exemple nginx, à placer dans le site déjà en HTTPS :
 
 ```nginx
-location /globaleye/ {
-    alias DOSSIER/;
-    location ~ version\.json$ { add_header Cache-Control "no-cache"; }
-}
+# DOSSIER = PARENT/globaleye
+location /globaleye/ { root PARENT; }
+location = /globaleye/version.json { root PARENT; add_header Cache-Control "no-cache"; }
 ```
 
 Trafic : 1,7 Go par première installation, donc 1,7 To pour 1000 joueurs. À comparer au forfait du serveur.
@@ -102,7 +101,7 @@ Ensuite n'envoyer que `main` vers `public`, jamais les anciennes branches.
 | Effacer les branches fusionnées | oui | `gh repo edit D --delete-branch-on-merge` |
 | Recherche de clés, blocage à l'envoi | oui, une fois public | `gh repo edit D --enable-secret-scanning --enable-secret-scanning-push-protection` |
 | Signalement privé d'une faille | oui, une fois public | `gh api -X PUT repos/D/private-vulnerability-reporting` |
-| Protection de `main` | ni effacement ni envoi forcé, une fois public | Settings, Rules, Rulesets, New branch ruleset : cible « Default branch », cocher « Restrict deletions » et « Block force pushes » |
+| Protection de `main` | ni effacement ni envoi forcé, une fois public | Settings, Rules, Rulesets, New branch ruleset : cible « Default branch », cocher « Restrict deletions » et « Block force pushes ». Disponibilité sur le forfait gratuit à constater sur place |
 | Actions | coupées tant que rien ne sert | Settings, Actions, General, « Disable actions » |
 | Image de partage | `docs/notice/img/vues/v09_nez.jpg` | Settings, General, Social preview |
 
