@@ -27,3 +27,20 @@ if ECRAN:find("^ECRAN_[1-4]$") or ECRAN:find("^ECRAN_TABLETTE") or ECRAN:find("^
 	v.controllers = {{"opacity_using_parameter", 0}}
 	Add(v)
 end
+-- écrans qui sautent au-delà de 2,3 G (Systems/vue.lua) : coupure brève de toute la dalle, et une barre sombre qui descend
+if ECRAN:find("^ECRAN_[1-4]$") or ECRAN == "ECRAN_SECOURS" or ECRAN:find("^ECRAN_OP_") then
+	for i, q in ipairs({{"MB_SAUT", 1}, {"MB_SAUT_BARRE", 0.09}}) do
+		local v, l, a = CreateElement "ceMeshPoly", DALLE_L / 2 + 0.002, (DALLE_H / 2 + 0.002) * q[2]
+		v.name = ECRAN.."_saut_"..i
+		v.primitivetype = "triangles"
+		v.material = MakeMaterial("arcade.tga", {0, 0, 0, 255})
+		v.vertices = {{-l, a}, {l, a}, {l, -a}, {-l, -a}}
+		v.indices = {0, 1, 2, 0, 2, 3}
+		v.h_clip_relation = h_clip_relations.COMPARE
+		v.level = 8
+		v.additive_alpha = false
+		v.element_params = {q[1], q[1], "MB_SAUT_Y"}
+		v.controllers = {{"parameter_in_range", 0, 0.004, 2}, {"opacity_using_parameter", 1}, i == 2 and {"move_up_down_using_parameter", 2, DALLE_H / 2} or nil}
+		Add(v)
+	end
+end

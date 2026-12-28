@@ -42,7 +42,7 @@ inline void commandes(double dt) {
 	double fv = A.volets_panne ? 0 : borner(std::max(A.hyd[1], A.hyd[2]) / 120, 0, 1) * (A.dc_sec ? 1 : 0); if (A.fige) fv = 1;
 	A.volets = vers(A.volets, CRANS_VOLETS[cran], 1.7 * fv * dt); A.becs = vers(A.becs, cran ? 1 : 0, 0.12 * fv * dt);
 	// spoilers : aide au roulis, aérofrein, et sortie complète au sol manettes réduites
-	bool ral = A.levier[0] < 0.05 && A.levier[1] < 0.05;
+	bool ral = A.levier[0] < 0.08 && A.levier[1] < 0.08;                 // une manette de jeu ne revient pas toujours tout à fait à zéro
 	static bool arme = false; if (!A.sol && A.jambe[1] > 0.95) arme = true; if (A.sol && e.cas * KT > 70 && !ral) arme = true; if (e.sol < 15 && A.sol) arme = false;
 	double but_sol = A.sol && ral && arme && A.t_sol > 0.3 && !A.fige ? 1 : 0; A.sol_spo = vers(A.sol_spo, but_sol, dt * 2.2 * au);
 	double lv = A.fige ? 0 : borner(CDE("LEVIER_SPOILERS"), 0, 1), aide = borner(fabs(A.gau) - 3, 0, 22) / 22;
@@ -95,7 +95,7 @@ inline void aero(double) {
 	moment = moment + Vec{c.croul * qs * ENV, c.clac * qs * ENV, c.cm * qs * CORDE};
 	// vibrations : approche du décrochage, volets ou train sortis trop vite, aérofreins
 	double m = cz_max(), pres = borner((c.cl / m - 0.9) * 4, 0, 1);
-	A.secousse = filtre(A.secousse, pres * 0.35 + (A.spo_g + A.spo_d) * 0.03 * borner(e.q / 8000, 0, 1) + (e.mach > 0.9 ? 0.15 : 0) + (A.sol ? e.sol / 80 * 0.04 : 0), 0.2, e.dt);
+	A.secousse = filtre(A.secousse, pres * 0.35 + (A.spo_g + A.spo_d) * 0.03 * borner(e.q / 8000, 0, 1) + (e.mach > 0.9 ? 0.15 : 0) + (A.sol ? e.sol / 80 * 0.04 : borner((e.nz - 2) / 2, 0, 1) * 0.12), 0.2, e.dt);   // au-delà de 2 G, tout vibre
 	// angle de décrochage, pour les alarmes et les échelles de vitesse
 	double M = std::min(e.mach, 0.82), a = 5.0 / sqrt(1 - pow(M * 0.86, 2)), hv = A.volets / 30;
 	A.alpha_max = (m * 0.98 - 0.10 - 0.95 * pow(hv, 0.8) + (A.spo_g + A.spo_d) / 2 * 0.42) / a * DEG;

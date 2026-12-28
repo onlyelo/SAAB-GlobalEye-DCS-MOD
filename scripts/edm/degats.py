@@ -22,7 +22,8 @@ REGLES = [(re.compile(r'(?:%s)$' % m), a) for m, a in (
     (r'NEZ_RADOME|BANDES_PARAFOUDRE', 146), (r'CABINE_PILOTAGE', 65), (r'FUSELAGE_AV|PORTE_PRINCIPALE', 154), (r'FUSELAGE_CENTRE', 153), (r'FUSELAGE_AR|QUILLE_[GD]|CARENAGE_QUILLE_[GD]|ECOPE_DOS_G', 158), (r'CONE_QUEUE|APU', 81),
     (r'KARMAN|RADOME_VENTRAL', 152), (r'RADAR_(?:CENTRE|ANTENNE_[GD]|AV|AR)|BARRETTES_RADAR_A[VR]|(?:CARENAGE_)?MAT_A[VR]_[GD]|CARENAGE_RADAR|CONTREFICHE_[GD]', 151))]
 AILES = {COTE[s][k]: s for s in 'GD' for k in ('OUT', 'AILERON', 'VOLET1', 'VOLET2')}   # bouts arraches portes par des os
-QUEUE = {COTE[s][k] for s in 'GD' for k in ('STAB_IN', 'STAB_OUT', 'PROF')} | {242, 247}   # bouts arraches caches
+STABS = {COTE[s][k]: s for s in 'GD' for k in ('STAB_IN', 'STAB_OUT', 'PROF')}          # de meme sur le stabilisateur
+QUEUE = {242, 247}                                                                      # bouts arraches caches
 
 def cellule(o):
     n = o.name
@@ -34,9 +35,11 @@ def cellule(o):
         return 154 if x > 5.66 else 153 if x > -1.83 else 158
     return -1
 def perte_aile(o):
-    """argument qui arrache cette piece d'aile, ou None"""
-    a = cellule(o); return a if a in AILES else None
-def cible(a): s = AILES[a]; return Vector((-2.2 if a in (223, 213, 226, 216) else 1.0 if a in (227, 217) else -1.2, (9.6 if a in (223, 213, 226, 216) else 4.2 if a in (227, 217) else 8.0) * (1 if s == 'G' else -1), -0.9))   # au coeur de l'aile restante
+    """argument qui arrache cette piece d'aile ou de stabilisateur, ou None"""
+    a = cellule(o); return a if a in AILES or a in STABS else None
+def cible(a):
+    if a in STABS: c = 1 if STABS[a] == 'G' else -1; return Vector((-12.0, 0, 4.4)) if a in (236, 234) else Vector((-12.3, c * 1.6, 4.13))   # au coeur du bulbe, ou de la racine restante
+    s = AILES[a]; return Vector((-2.2 if a in (223, 213, 226, 216) else 1.0 if a in (227, 217) else -1.2, (9.6 if a in (223, 213, 226, 216) else 4.2 if a in (227, 217) else 8.0) * (1 if s == 'G' else -1), -0.9))   # au coeur de l'aile restante
 
 # ---------------------------------------------------------------- coupes et cassures
 def couper(nom, nouveau, axe, val):
@@ -146,7 +149,7 @@ def poser(objets, image, os_ailes=True):
     monde = {o: o.matrix_world.copy() for o in bpy.data.objects}
     for o in pieces:
         a = cellule(o)
-        if (a in QUEUE or (a in AILES and not os_ailes)) and not (o.parent and cellule(o.parent) == a): cacher(o, a)
+        if (a in QUEUE or ((a in AILES or a in STABS) and not os_ailes)) and not (o.parent and cellule(o.parent) == a): cacher(o, a)
     for o in list(bpy.data.objects):      # lampes des bouts arraches
         if o.type != 'LIGHT': continue
         y = o.matrix_world.translation.y; s = 'G' if y > 0 else 'D'
@@ -156,6 +159,6 @@ def poser(objets, image, os_ailes=True):
     vues.update(); [print('BOUGE', o.name, o.parent and o.parent.name, o.parent_type, m.translation, o.matrix_world.translation) for o, m in monde.items() if (o.matrix_world.translation - m.translation).length > 1e-3]; e = max((o.matrix_world.translation - m.translation).length for o, m in monde.items()); assert e < 1e-3, e
     print('DEGATS', {a: len(l) for a, l in sorted(bilan.items())}, len(mats), 'matieres')
     # aucun numero de degat ne doit deja servir a une animation ou a un feu
-    pris = {int(x.name.split('_')[0]) for x in bpy.data.actions if re.match(r'\d+_', x.name) and 'PERTE' not in x.name and not x.name.startswith(tuple('%d_SQUELETTE' % a for a in AILES))}
+    pris = {int(x.name.split('_')[0]) for x in bpy.data.actions if re.match(r'\d+_', x.name) and 'PERTE' not in x.name and not x.name.startswith(tuple('%d_SQUELETTE' % a for a in (*AILES, *STABS)))}
     pris |= {o.EDMProps.EMISSIVE_ARG for o in pieces} | {o.EDMProps.LIGHT_POWER_ARG for o in bpy.data.objects if o.type == 'LIGHT'}
     assert not pris & set(bilan), pris & set(bilan)

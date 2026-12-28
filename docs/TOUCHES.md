@@ -18,7 +18,7 @@ Dans les réglages DCS, ce sont deux avions : « GlobalEye France » et « Globa
 | Gaz, par crans de 5 % | Page haut / Page bas |
 | Train | G |
 | Volets : sortir d'un cran / rentrer d'un cran / tout sortir | F / Ctrl gauche + F / Maj gauche + F |
-| Aérofreins | B |
+| Aérofreins (spoilers) | B |
 | Freins (garder appuyé) | Z (`W`) |
 | Frein de parc | Maj gauche + Z (`LShift + W`) |
 | Inverseurs de poussée | Alt gauche + R |

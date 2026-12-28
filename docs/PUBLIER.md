@@ -47,6 +47,7 @@ gh release create v0.3.0 export/serveur/0.3.0/3_github/GlobalEye_Installeur.exe 
 - Tant que le dépôt est privé, l'installeur est aussi sur le serveur (`DOSSIER/GlobalEye_Installeur.exe`) : le renvoyer par `scp` quand il change.
 - Ne jamais refaire un numéro déjà publié : en prendre un nouveau.
 - Sur le serveur, garder les paquets que l'outil affiche à la fin ; les autres peuvent être effacés.
+- Le dossier `1_paquets` contient aussi `GlobalEye_Installeur_<numéro>.exe` : c'est lui que les installeurs déjà distribués téléchargent pour se mettre à jour. L'envoyer avec les paquets, avant `version.json`.
 - Revenir en arrière : remettre l'ancien `version.json`. Un joueur déjà à jour verra « Revenir à la … » seulement si les paquets sont à côté de l'installeur ; sinon il attend la version suivante.
 
 ## En réserve : tout sur GitHub

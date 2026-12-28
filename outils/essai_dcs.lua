@@ -353,12 +353,12 @@ for id, c in pairs(creators) do
 	n.recues = (n.recues or 0) + total
 end
 -- Ecrans : chaque page doit se construire.
-for _, ind in ipairs(indicators) do n.ecrans_actifs = (n.ecrans_actifs or 0) + 1 if #ind[4][1] ~= 3 and not (#ind[4][1] == 0 and (ind[2]:find("TOILE_CAMERA") and ind[4][3] == CAMERA_BOULE.toile + 1 or ind[2]:find("TOILE_AVANT") and ind[4][3] == CAMERA_AVANT.toile + 1)) then faute(ind[2], "il faut 3 connecteurs") end end
-for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*ecran%("([%w_]+)"%)') if nom then
+for _, ind in ipairs(indicators) do n.ecrans_actifs = (n.ecrans_actifs or 0) + 1 if ind[2]:find("VOILE_VUE") then if ind[4] then faute(ind[2], "aucun connecteur attendu") end elseif #ind[4][1] ~= 3 and not (#ind[4][1] == 0 and (ind[2]:find("TOILE_CAMERA") and ind[4][3] == CAMERA_BOULE.toile + 1 or ind[2]:find("TOILE_AVANT") and ind[4][3] == CAMERA_AVANT.toile + 1)) then faute(ind[2], "il faut 3 connecteurs") end end
+for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*ecran%("([%w_]+)"%)') or ligne:match('Ecrans/(VOILE_VUE)/init') if nom then
 	n.ecrans = (n.ecrans or 0) + 1
 	dofile(S.."Ecrans/"..nom.."/init.lua")
 	local objets = 0
-	FOV = 1 MILLYRADIANS = 2 h_clip_relations = {REWRITE_LEVEL = 1, COMPARE = 2, NULL = 0, INCREASE_IF_LEVEL = 3, DECREASE_IF_LEVEL = 5}
+	ScreenType = {SCREENSPACE_TRUE = 1} FOV = 1 MILLYRADIANS = 2 h_clip_relations = {REWRITE_LEVEL = 1, COMPARE = 2, NULL = 0, INCREASE_IF_LEVEL = 3, DECREASE_IF_LEVEL = 5}
 	for _, page in ipairs(page_subsets) do
 		local ecran_lu = ECRAN ECRAN, HUD = nil, nil -- comme dans le jeu : rien ne passe d'un fichier à l'autre
 		local ok, err = pcall(function()
@@ -373,7 +373,7 @@ for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*e
 				local function copie(v) if type(v) ~= "table" then return v end local c = {} for k, x in pairs(v) do c[k] = copie(x) end return c end
 				return setmetatable({}, {__index = function(_, k) return copie(donnees[k]) end, __newindex = function(_, k, v) donnees[k] = copie(v) end})
 			end
-			Add = function(e) if not e.name or not (e.material or e.type == "ceSimple") then error("element incomplet") end if e.h_clip_relation == 1 then FOND = e.level elseif e.h_clip_relation == 3 then if e.level ~= FOND then error("decoupe : niveau") end FOND = FOND + 1 return elseif e.h_clip_relation == 5 then if e.level ~= FOND then error("decoupe : niveau") end FOND = FOND - 1 return elseif e.level ~= FOND then error("élément masqué : niveau "..tostring(e.level).." au lieu de "..FOND) end objets = objets + 1
+			Add = function(e) if not e.name or not (e.material or e.type == "ceSimple") then error("element incomplet") end if e.screenspace then if e.h_clip_relation ~= h_clip_relations.NULL then error("voile découpé") end objets = objets + 1 elseif e.h_clip_relation == 1 then FOND = e.level elseif e.h_clip_relation == 3 then if e.level ~= FOND then error("decoupe : niveau") end FOND = FOND + 1 return elseif e.h_clip_relation == 5 then if e.level ~= FOND then error("decoupe : niveau") end FOND = FOND - 1 return elseif e.level ~= FOND then error("élément masqué : niveau "..tostring(e.level).." au lieu de "..FOND) end objets = objets + 1
 				if e.type == "ceMeshPoly" and not e.cercle and #(e.indices or {}) < 3 then error("forme sans triangles : "..e.name) end
 				-- un format %s sur un paramètre encore à zéro fait planter DCS dès la première image
 				if e.formats and e.formats[1]:find("%%s") and DEPART[e.element_params[1]] ~= "string" then error("texte vide au depart : "..e.element_params[1]) end

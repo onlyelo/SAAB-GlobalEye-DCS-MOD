@@ -5,13 +5,14 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 using System.Security.Cryptography; using System.Text; using System.Threading; using System.Threading.Tasks; using System.Web.Script.Serialization;
 
 public class Fichier { public string chemin, sha256, paquet; public long taille, debut, stocke; }
-public class Version_ { public int format; public string version, date; public string[] notes; public Dictionary<string, string> paquets; public Fichier[] fichiers; }
-public class Journal { public string version, date; public bool complet; public Dictionary<string, string> fichiers = new Dictionary<string, string>(); }
+public class Outil { public string version, sha256, fichier; public long taille; }   // l'installeur lui-même, dans version.json
+public class Version_ { public int format; public string version, date; public string[] notes; public Outil installeur; public Dictionary<string, string> paquets; public Fichier[] fichiers; }
+public class Journal { public string version, date; public bool complet; public Dictionary<string, string> fichiers = new Dictionary<string, string>(); public bool Missions() { return fichiers.Keys.Any(c => c.StartsWith(Moteur.MISSIONS)); } }
 public class Ennui : Exception { public Ennui(string m) : base(m) { } }
 
 public class Moteur {
 	public const string MOD = "Mods/aircraft/GlobalEye_FR/", DOC = MOD + "Doc/GlobalEye_notice.pdf", HOOK = "Scripts/Hooks/GlobalEyePasserelle.lua", MISSIONS = "Missions/GLOBALEYE_ESSAI_", INDEX = "version.json";
-	public string dcs, origine = ""; public Version_ dispo; public bool enLigne; Uri index; public Action<string, double> avance = (t, x) => { }; public CancellationToken arret = CancellationToken.None;
+	public string dcs, origine = ""; public Version_ dispo; public Outil outil; public bool enLigne, missions; Uri index; public Action<string, double> avance = (t, x) => { }; public CancellationToken arret = CancellationToken.None;
 	static readonly JavaScriptSerializer J = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
 
 	// ---------- où
@@ -54,14 +55,34 @@ public class Moteur {
 	static int[] Numero(string v) { return (v ?? "0").Split('.', '-').Select(x => { int n; return int.TryParse(x, out n) ? n : 0; }).ToArray(); }
 	public static int Comparer(string a, string b) { var x = Numero(a); var y = Numero(b); for (int i = 0; i < Math.Max(x.Length, y.Length); i++) { int d = (i < x.Length ? x[i] : 0) - (i < y.Length ? y[i] : 0); if (d != 0) return d; } return 0; }
 	public void Chercher(string dossier, string adresse) {
-		Version_ local = null, loin = null; string souci = null;
+		Version_ local = null, loin = null; string souci = null; outil = null;
 		var f = Path.Combine(dossier, INDEX);
 		if (File.Exists(f)) try { local = Verifier(J.Deserialize<Version_>(File.ReadAllText(f, Encoding.UTF8))); } catch (Exception e) { souci = e.Message; }
-		if (!string.IsNullOrEmpty(adresse)) try { index = new Uri(adresse); using (var r = Demande(index).GetResponse()) using (var s = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) loin = Verifier(J.Deserialize<Version_>(s.ReadToEnd())); } catch (Ennui e) { souci = e.Message; } catch (Exception) { souci = souci ?? "Serveur de mise à jour injoignable."; }
+		if (!string.IsNullOrEmpty(adresse)) try { index = new Uri(adresse); using (var r = Demande(index).GetResponse()) using (var s = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { var v = J.Deserialize<Version_>(s.ReadToEnd()); var o = v == null ? null : v.installeur; if (o != null && !string.IsNullOrEmpty(o.fichier) && o.taille > 0 && o.taille < 50 << 20 && Comparer(o.version, MaVersion) > 0) outil = o; loin = Verifier(v); } } catch (Ennui e) { souci = e.Message; } catch (Exception) { souci = souci ?? "Serveur de mise à jour injoignable."; }
 		enLigne = loin != null && (local == null || Comparer(loin.version, local.version) > 0);
 		dispo = enLigne ? loin : local; origine = dossier;
 		if (dispo == null) throw new Ennui(souci ?? "Aucun paquet trouvé : gardez l'installeur dans le même dossier que les fichiers .gepak.");
 	}
+	// ---------- mise à jour de l'installeur lui-même : le nouvel exe prend la place de l'ancien, qui est effacé au lancement suivant
+	public static string Moi { get { return System.Reflection.Assembly.GetExecutingAssembly().Location; } }
+	public static string MaVersion { get { return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(); } }
+	public void MettreAJourOutil() {
+		var o = outil; string moi = Moi, neuf = moi + ".nouveau", vieux = moi + ".ancien"; if (o == null) throw new Ennui("L'installeur est déjà à jour.");
+		try {
+			using (var h = SHA256.Create()) {
+				using (var r = Demande(new Uri(index, o.fichier)).GetResponse()) using (var b = new Borne(r.GetResponseStream(), o.taille)) using (var f = new FileStream(neuf, FileMode.Create, FileAccess.Write, FileShare.None)) using (var c = new CryptoStream(f, h, CryptoStreamMode.Write)) {
+					var t = new byte[1 << 16]; long n = 0; int k; while (n < o.taille && (k = b.Read(t, 0, t.Length)) > 0) { arret.ThrowIfCancellationRequested(); c.Write(t, 0, k); n += k; avance("Téléchargement de l'installeur", (double)n / o.taille); }
+				}
+				if (Hexa(h.Hash) != (o.sha256 ?? "").ToLowerInvariant()) throw new Ennui("Le nouvel installeur est arrivé abîmé : rien n'a été changé.");
+			}
+			if (File.Exists(vieux)) File.Delete(vieux); File.Move(moi, vieux); try { File.Move(neuf, moi); } catch { File.Move(vieux, moi); throw; }
+		} finally { try { if (File.Exists(neuf)) File.Delete(neuf); } catch { } }
+	}
+	public static void ApresMiseAJour(int pid) {
+		try { using (var p = Process.GetProcessById(pid)) p.WaitForExit(15000); } catch { }
+		for (int i = 0; i < 10 && File.Exists(Moi + ".ancien"); i++) try { File.Delete(Moi + ".ancien"); } catch { Thread.Sleep(300); }
+	}
+	Fichier[] Voulus() { return dispo.fichiers.Where(f => missions || !f.chemin.StartsWith(MISSIONS)).ToArray(); }   // missions d'essai : au choix
 	Stream Ouvrir(string paquet, long debut, long n) {
 		if (!enLigne) {
 			var f = Path.Combine(origine, Path.GetFileName(paquet)); if (!File.Exists(f)) throw new Ennui("Il manque le fichier " + Path.GetFileName(paquet) + " à côté de l'installeur.");
@@ -75,8 +96,8 @@ public class Moteur {
 
 	// ---------- installer, mettre à jour, réparer
 	public List<Fichier> Manquants(double jusqua) {
-		var L = new List<Fichier>(); long fait = 0, total = Math.Max(1, dispo.fichiers.Sum(f => f.taille)); var verrou = new object();
-		Parallel.ForEach(dispo.fichiers, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = arret }, f => {
+		var L = new List<Fichier>(); var tous = Voulus(); long fait = 0, total = Math.Max(1, tous.Sum(f => f.taille)); var verrou = new object();
+		Parallel.ForEach(tous, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = arret }, f => {
 			var p = Ici(f.chemin); var i = new FileInfo(p); bool bon = i.Exists && i.Length == f.taille && Empreinte(p) == f.sha256;
 			lock (verrou) { if (!bon) L.Add(f); fait += f.taille; avance("Vérification des fichiers", jusqua * fait / total); }
 		});
@@ -90,7 +111,7 @@ public class Moteur {
 		var j = new Journal { version = dispo.version, date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), complet = false };
 		if (avant != null) foreach (var f in avant.fichiers) if (Permis(f.Key)) j.fichiers[f.Key] = f.Value;
 		if (avant == null && ModPresent()) Ranger();
-		var deja = new HashSet<string>(L.Select(f => f.chemin)); foreach (var f in dispo.fichiers) if (!deja.Contains(f.chemin)) j.fichiers[f.chemin] = f.sha256;
+		var deja = new HashSet<string>(L.Select(f => f.chemin)); foreach (var f in Voulus()) if (!deja.Contains(f.chemin)) j.fichiers[f.chemin] = f.sha256;
 		foreach (var f in L) { string vieux; j.fichiers[f.chemin] = f.sha256 + (j.fichiers.TryGetValue(f.chemin, out vieux) ? "," + vieux : ""); } Noter(j);   // en route : ancienne ou nouvelle empreinte
 		long fait = 0, total = Math.Max(1, L.Sum(f => f.stocke)); int k = 0, essais = 0; var montre = Stopwatch.StartNew();
 		while (k < L.Count) {
@@ -106,10 +127,10 @@ public class Moteur {
 				avance("Connexion perdue, nouvel essai…", V + (1 - V) * fait / total); if (arret.WaitHandle.WaitOne(2000 * essais)) throw new OperationCanceledException();
 			}
 		}
-		// fichiers d'une ancienne version qui ne servent plus : seulement ceux que l'installeur avait posés, et restés intacts
-		var garde = new HashSet<string>(dispo.fichiers.Select(f => f.chemin), StringComparer.OrdinalIgnoreCase);
+		// fichiers d'une ancienne version qui ne servent plus, et missions d'essai décochées : seulement ceux que l'installeur avait posés, et restés intacts
+		var garde = new HashSet<string>(Voulus().Select(f => f.chemin), StringComparer.OrdinalIgnoreCase);
 		foreach (var f in j.fichiers.Where(x => !garde.Contains(x.Key)).ToList()) { Effacer(f.Key, f.Value); j.fichiers.Remove(f.Key); }
-		foreach (var f in dispo.fichiers) j.fichiers[f.chemin] = f.sha256; j.complet = true; Noter(j); avance("Terminé", 1); return L.Count;
+		foreach (var f in Voulus()) j.fichiers[f.chemin] = f.sha256; j.complet = true; Noter(j); avance("Terminé", 1); return L.Count;
 	}
 	void Poser(Stream s, Fichier f) {
 		var p = Ici(f.chemin); Directory.CreateDirectory(Path.GetDirectoryName(p)); var t = p + ".tmp";

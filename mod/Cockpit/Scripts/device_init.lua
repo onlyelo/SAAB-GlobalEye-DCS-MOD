@@ -102,4 +102,6 @@ ecran("AFF_OP_INTER_5") -- 0.0728 x 0.068 m
 for nom, c in pairs({TOILE_CAMERA = CAMERA_BOULE, TOILE_AVANT = CAMERA_AVANT}) do if c.native then
 	indicators[#indicators + 1] = {"ccIndicator", LockOn_Options.script_path.."Ecrans/"..nom.."/init.lua", nil, {{}, {sw = 0, sh = -0.025}, c.toile + 1}}
 end end
+-- Voile devant les yeux du joueur : G et manque d'oxygène (Systems/vue.lua)
+indicators[#indicators + 1] = {"ccIndicator", LockOn_Options.script_path.."Ecrans/VOILE_VUE/init.lua"}
 dofile(LockOn_Options.common_script_path.."KNEEBOARD/declare_kneeboard_device.lua")

@@ -28,10 +28,14 @@ return function(folder, _, clavier, env, res, arriere)
 		iCommandAltimeterPressureIncrease = {"T_BARO", 1}, iCommandAltimeterPressureDecrease = {"T_BARO", -1},
 	}
 	local NOMS = {T_VOLETS_PLUS = "Volets : sortir d'un cran", T_VOLETS_PLEIN = "Volets : tout sortir", T_VOLETS_MOINS = "Volets : rentrer d'un cran", T_PORTE = "Porte : ouvrir / fermer",
-		T_AEROFREINS = "Aérofreins : sortir / rentrer", T_AEROFREINS_SORTIR = "Aérofreins : sortir", T_AEROFREINS_RENTRER = "Aérofreins : rentrer", T_MOTEURS_DEMARRER = "Moteurs : démarrage automatique",
+		T_AEROFREINS = "Aérofreins (spoilers) : sortir / rentrer", T_AEROFREINS_SORTIR = "Aérofreins (spoilers) : sortir", T_AEROFREINS_RENTRER = "Aérofreins (spoilers) : rentrer", T_MOTEURS_DEMARRER = "Moteurs : démarrage automatique",
 		T_BATTERIES = "Batteries : marche / arrêt", T_ECLAIRAGE = "Éclairage du poste", T_PHARES = "Phares : éteints / roulage / atterrissage", T_ACQUITTER = "Alarmes : acquitter",
 		T_CM_LARGUER = "Contre-mesures : larguer le programme (en SEMI : confirmer)", T_CM_LEURRE = "Contre-mesures : un leurre", T_CM_PAILLETTE = "Contre-mesures : une paillette", T_CM_BROUILLEUR = "Contre-mesures : brouilleur, marche / arrêt"}
-	local par_numero, sans_objet = {}, {}
+	-- « trim » et « spoilers » dans le nom : ce sont les mots que l'on tape dans la recherche
+	local TRIM = {iCommandPlaneTrimUp = "tangage, nez vers le haut", iCommandPlaneTrimDown = "tangage, nez vers le bas", iCommandPlaneTrimLeft = "roulis, aile gauche vers le bas", iCommandPlaneTrimRight = "roulis, aile droite vers le bas",
+		iCommandPlaneTrimLeftRudder = "direction, à gauche", iCommandPlaneTrimRightRudder = "direction, à droite"}
+	local par_numero, sans_objet, noms_trim = {}, {}, {}
+	for nom, t in pairs(TRIM) do if env[nom] then noms_trim[env[nom]] = "Trim (compensateur) : "..t end end
 	for nom, o in pairs(R) do if env[nom] then par_numero[env[nom]] = o end end
 	for _, nom in ipairs({"iCommandPlaneShipTakeOff", "iCommandPlaneWingtipSmokeOnOff", "iCommandPlaneParachute", "iCommandPlaneJettisonWeapons", "iCommandPlaneEject", "iCommandPlaneFuelOn", "iCommandPlaneFire", "iCommandPlaneChangeWeapon",
 		"iCommandPlaneModeCannon", "iCommandPlaneLaunchPermissionOverride", "iCommandPlaneDropSnar", "iCommandPlaneModeBVR",
@@ -45,7 +49,7 @@ return function(folder, _, clavier, env, res, arriere)
 		if o and not arriere then
 			a.down, a.pressed, a.up = device_commands[o[1]], nil, o[3] and device_commands[o[1]] or nil
 			a.value_down, a.value_up, a.cockpit_device_id, a.features = o[2], o[3], devices["TOUCHES"], nil
-			if NOMS[o[1]] then a.name = _(NOMS[o[1]]) end
+			if NOMS[o[1]] or noms_trim[c] then a.name = _(NOMS[o[1]] or noms_trim[c]) end
 		end
 		if not (c and (sans_objet[c] or arriere and o)) then garde[#garde + 1] = a end
 	end
@@ -179,7 +183,7 @@ return function(folder, _, clavier, env, res, arriere)
 		for nom, titre in pairs({iCommandWheelBrake = "Freins", iCommandLeftWheelBrake = "Frein gauche", iCommandRightWheelBrake = "Frein droit"}) do
 			if env[nom] then res.axisCommands[#res.axisCommands + 1] = {action = env[nom], name = _(titre)} end
 		end
-		res.axisCommands[#res.axisCommands + 1] = {action = device_commands["LEVIER_SPOILERS"], cockpit_device_id = devices["COMMANDES_VOL"], name = _("Aérofreins")}
+		res.axisCommands[#res.axisCommands + 1] = {action = device_commands["LEVIER_SPOILERS"], cockpit_device_id = devices["COMMANDES_VOL"], name = _("Aérofreins (spoilers)")}
 	end
 	if env.log then env.log.write("GLOBALEYE", env.log.INFO, "freins", tostring(env.iCommandWheelBrake), tostring(env.iCommandLeftWheelBrake), tostring(env.iCommandRightWheelBrake), "touches", #garde) end
 end

@@ -13,14 +13,14 @@ Liste de travail, dans l'ordre proposé. « Vu » : ce que dit le code avant tou
 - [x] **APU** : trop forte, plus que les moteurs, trop présente dans le poste.
 - [x] **Tête (TrackIR)** : autoriser plus de déport vers le centre et vers l'avant, pour ceux qui n'utilisent pas le zoom.
 
-## Lot 2 : pilotage et installeur
-- [ ] **Touches** : « Compensateur (trim) » et « Aérofreins (spoilers) » partout.
+## Lot 2 : pilotage et installeur (fait le 28/12, à vérifier en jeu ; le vario part avec le nouveau poste)
+- [x] **Touches** : « Compensateur (trim) » et « Aérofreins (spoilers) » partout.
 - [ ] **Vario du pilote automatique** : réglable en montée et en descente. Vu : le mode VS existe, réglé par la touche de compensateur ; aucune molette ne le montre.
-- [ ] **Automanette et spoilers** : sortie automatique au toucher. Vu : déjà faite, manettes réduites ; à contrôler en jeu.
-- [ ] **Souplesse de l'empennage** et des gouvernes de profondeur, comme les ailes (`efm/src/souplesse.h`).
-- [ ] **Installeur** : case « missions d'essai », décochée au départ. Se mettre à jour lui-même. Vu : il propose déjà la mise à jour du mod, pas la sienne.
-- [ ] **Hypoxie** en altitude si la pressurisation et l'oxygène sont oubliés.
-- [ ] **G** : brouillage de la vue et des écrans.
+- [x] **Automanette et spoilers** : sortie automatique au toucher. Vu : déjà faite, manettes réduites ; à contrôler en jeu.
+- [x] **Souplesse de l'empennage** et des gouvernes de profondeur, comme les ailes (`efm/src/souplesse.h`).
+- [x] **Installeur** : case « missions d'essai », décochée au départ. Se mettre à jour lui-même. Vu : il propose déjà la mise à jour du mod, pas la sienne.
+- [x] **Hypoxie** en altitude si la pressurisation et l'oxygène sont oubliés.
+- [x] **G** : brouillage de la vue et des écrans.
 
 ## Lot 3 : postes opérateurs
 - [ ] **Écrans cliquables** : essai technique d'abord. Si oui : distance et relèvement entre deux avions cliqués, par rapport au bullseye, etc. ; puis les écrans avant, écrans scindés, luminosité dans l'écran.

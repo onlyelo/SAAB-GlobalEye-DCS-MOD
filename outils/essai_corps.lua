@@ -12,7 +12,7 @@ local file = {}
 local faux = {udp = function() return {settimeout = function() end, setsockname = function() return 1 end, close = function() end, sendto = function(_, m) file[#file + 1] = m return #m end, receive = function() return table.remove(file, 1) end} end}
 LockOn_Options = {script_path = "S/"}
 local vrai = dofile
-dofile = function(f) if f:find("brique_reseau") then return faux end return vrai((f:gsub("^S/Systems/", "mod/Cockpit/Scripts/Systems/"))) end
+dofile = function(f) if f:find("brique_reseau") then return faux end return vrai((f:gsub("^S/", "mod/Cockpit/Scripts/"))) end
 local heure = 36000
 function avancer() heure = heure + 0.02 end
 function get_absolute_model_time() return heure end

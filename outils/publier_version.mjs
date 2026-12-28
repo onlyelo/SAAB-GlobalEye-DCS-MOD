@@ -41,7 +41,13 @@ for (let i = 0; i < S.length;) {
 	}
 }
 if (fd) fs.closeSync(fd);
-fs.writeFileSync(path.join(dIndex, 'version.json'), JSON.stringify({ format: 1, version, date: new Date().toLocaleDateString('sv'), notes, paquets, fichiers }));
-const exe = path.join(R, 'installeur/build/GlobalEye_Installeur.exe'); if (fs.existsSync(exe)) fs.copyFileSync(exe, path.join(dExe, 'GlobalEye_Installeur.exe')); else console.log("ATTENTION : installeur pas encore fabriqué (outils/fabriquer_installeur.mjs)");
+const exe = path.join(R, 'installeur/build/GlobalEye_Installeur.exe'); let installeur;
+if (serveur && fs.existsSync(exe)) {   // l'installeur se met à jour lui-même : exe au nom de sa version, à côté des paquets
+	const b = fs.readFileSync(exe), v = /AssemblyVersion\("([\d.]+)"\)/.exec(fs.readFileSync(path.join(R, 'installeur/Infos.cs'), 'utf8'))[1], fichier = `GlobalEye_Installeur_${v}.exe`;
+	if (!b.includes(Buffer.from(v, 'utf16le'))) throw new Error("exe plus ancien que Infos.cs : node outils/fabriquer_installeur.mjs");
+	installeur = { version: v, sha256: createHash('sha256').update(b).digest('hex'), taille: b.length, fichier }; fs.writeFileSync(path.join(dPaquets, fichier), b);
+}
+fs.writeFileSync(path.join(dIndex, 'version.json'), JSON.stringify({ format: 1, version, date: new Date().toLocaleDateString('sv'), notes, installeur, paquets, fichiers }));
+if (fs.existsSync(exe)) fs.copyFileSync(exe, path.join(dExe, 'GlobalEye_Installeur.exe')); else console.log("ATTENTION : installeur pas encore fabriqué (outils/fabriquer_installeur.mjs)");
 console.log(`${fichiers.length} fichiers, ${(fichiers.reduce((a, f) => a + f.taille, 0) / 1e9).toFixed(2)} Go -> ${num} paquet(s), ${(ecrit / 1e6).toFixed(0)} Mo ; ${repris} repris d'une version publiée ; ${((Date.now() - t0) / 1000).toFixed(0)} s -> ${sortie}`);
 if (serveur) console.log(`À garder sur le serveur : ${Object.keys(paquets).sort().join(', ')}. Les autres .gepak n'y servent plus.\nOrdre d'envoi : 1_paquets, puis 2_manifeste/version.json en dernier. Ensuite : node outils/publier_version.mjs ${version} --serveur --publiee`);

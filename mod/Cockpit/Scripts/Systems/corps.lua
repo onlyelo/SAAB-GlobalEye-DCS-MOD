@@ -148,4 +148,5 @@ function bouger_corps(dt)
 	end
 end
 local pas_commun = update
-function update() pas_commun() bouger_corps(0.02) end
+local vue = dofile(EQUIPAGE_CHEMIN.."vue.lua") -- vue trouble sous les G et sans oxygène
+function update() pas_commun() bouger_corps(0.02) vue(0.02, get_player_crew_index()) end

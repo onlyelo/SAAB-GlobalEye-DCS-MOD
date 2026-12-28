@@ -12,6 +12,13 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 - Feux extérieurs : ils n'éclairent plus l'aile, la cabine ni le poste à travers la coque.
 - APU beaucoup moins forte.
 - Tête plus libre vers l'avant et vers le centre.
+- Charge (G) : la vue se trouble dès 2 G environ, les bords s'assombrissent, puis le noir ; au-delà de 2,3 G les écrans sautent. *À vérifier en jeu.*
+- Manque d'oxygène : cabine dépressurisée sans masque, la vue baisse peu à peu. L'oxygène remet tout en ordre. *À vérifier en jeu.*
+- Effets réglables ou coupables : `Cockpit/Scripts/reglages_vue.lua`.
+- Empennage et gouvernes de profondeur souples, comme les ailes. *À vérifier en jeu.*
+- Spoilers : message `HI SPD USE SPOILERS` quand l'automanette a déjà tout réduit et que l'avion va encore trop vite.
+- Touches : cherchez « trim » ou « spoilers », les deux noms sont dans la liste.
+- Installeur 1.1 : missions d'essai au choix (case décochée), et mise à jour de l'installeur lui-même.
 
 ## 0.3.1 (28/12/2026, essai privé)
 - Équipage complet : un personnage à chacun des cinq postes arrière, mains à plat sur la souris.
