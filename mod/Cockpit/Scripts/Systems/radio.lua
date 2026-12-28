@@ -267,6 +267,7 @@ local function pour_srs(parle)
 		ptt = (parle > 0 or e == 7 and jeu.appuye) and 1 or 0
 	end
 	if not casque() then choix, ptt, v0, v = -1, 0, 0, {0, 0} end
+	publier("MB_REGARD_PARLE", ptt) -- sa bouche bouge pour les autres (Systems/reseau.lua, corps.lua)
 	publier("MB_SRS_CHOIX", choix) publier("MB_SRS_PTT", ptt) publier("MB_SRS_V0", v0) publier("MB_SRS_V1", v[1]) publier("MB_SRS_V2", v[2])
 	publier("MB_SRS_PRET", 1)
 end

@@ -31,7 +31,7 @@ def ilots(me):
     return R
 def est_pince(o, g):
     """fil et pince modeles avec le casque : les seuls morceaux tenus par le buste"""
-    return any(o.vertex_groups[w.group].name.startswith('BUSTE') and w.weight > .05 for i in g for w in o.data.vertices[i].groups)
+    return any('BUSTE' in o.vertex_groups[w.group].name and w.weight > .05 for i in g for w in o.data.vertices[i].groups)
 def bout_du_fil(o, g):
     """les deux derniers anneaux du fil du casque (sommets), du bout vers le haut"""
     z = min(g, key=lambda i: (o.matrix_world @ o.data.vertices[i].co).z); p = o.matrix_world @ o.data.vertices[z].co
@@ -40,6 +40,7 @@ def bout_du_fil(o, g):
 
 # ---- Arguments : commande du casque pose (cache quand il est porte), casque sur la tete du personnage, fil
 CASQUES = {'G': 7941, 'D': 7942, '1': 7943, '2': 7944, '3': 7945, '4': 7946, '5': 7947}
+METTRE = {'G': 4206, 'D': 4306, '1': 4406, '2': 4506, '3': 4606, '4': 4706, '5': 4806}   # geste de mettre son casque (cockpit/equipage_actions.json)
 SUR_LA_TETE = {'G': 7913, 'D': 7914, 'A1': 7951, 'A2': 7952, 'A3': 7953, 'A4': 7954, 'A5': 7955}
 FIL = {'G': 7966, 'D': 7967, 'A1': 7968, 'A2': 7969, 'A5': 7970, 'A3': 7978, 'A4': 7979}
 OS, RAYON, COTES = 12, .0026, 8          # os par fil ; rayon du fil (m) ; pans
@@ -60,6 +61,7 @@ def couper(o, nom, prendre):
     return n
 def poses(col):
     """casques accroches (pilotes) ou poses sur la table : le casque et son cordon partent quand on le met, la prise et le crochet restent"""
+    import cabine
     faits = []
     for c, arg in CASQUES.items():
         o = bpy.data.objects[('CASQUE_' if c in 'GD' else 'CB_CASQUE_') + c]; M = o.matrix_world; V = o.data.vertices
@@ -67,7 +69,7 @@ def poses(col):
             P = [M @ V[i].co for i in g]; a = [min(p[k] for p in P) for k in range(3)]; b = [max(p[k] for p in P) for k in range(3)]
             if c not in 'GD': return a[1] > .60
             return a[0] > 10.57 or a[0] > 10.535 and b[2] < .04 or a[0] > 10.445 and b[0] < 10.50
-        n = couper(o, o.name + '_PRISE', fixe); visible(o, arg, False); faits.append(n); print('CASQUE POSE', o.name, len(o.data.polygons), 'restent', len(n.data.polygons))
+        n = couper(o, o.name + '_PRISE', fixe); cabine.visible_plage(o, METTRE[c], 0, cabine.CASQUE_PRIS); faits.append(n); print('CASQUE POSE', o.name, len(o.data.polygons), 'restent', len(n.data.polygons))
     return faits
 def zones(col, oeil):
     """PTR_CASQUE_x : une zone sur le casque pose ; elle reste la quand il est porte (reposer le casque au meme endroit). Echelle = demi-taille."""

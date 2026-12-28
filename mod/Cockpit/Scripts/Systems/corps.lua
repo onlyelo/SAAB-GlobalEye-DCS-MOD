@@ -5,6 +5,8 @@
 -- Son buste se tient 10 cm derrière ses yeux (recul ; 4 cm au poste arrière) : plus près, on verrait l'intérieur du col en baissant la tête.
 -- Casque : chacun clique sur le sien (CDE_CASQUE_*). Porté, il se voit sur la tête des autres (MB_PORTE_*) et son fil relie la poitrine à la prise (MB_FIL_*).
 -- Le fil suit la tête et le buste par les mêmes arguments que le corps ; ce qui pend se balance en plus (MB_BALLANT_*, formes : scripts/edm/fils.py).
+-- Vie à bord : equipage_vivant.lua (PILOTE-3D) donne à chaque pas visages, mains, casque mis ou reposé, frappe, pause, café, cigare (MB_VIE_<place>_<ACTION>, cockpit/equipage_actions.json).
+-- Tout y dépend de l'heure de la mission et des valeurs déjà partagées : chaque PC montre la même chose. Un personnage caché ne fait rien (sa tasse reste posée).
 -- La touche du jeu « Show Pilot Body » (Maj droite + P) cache ou montre son corps.
 -- TEMPORAIRE (demande de Luke, 28/12/2026) : true = les sept personnages visibles, siège occupé ou non, pour les vérifier. Remettre false avant de publier : seuls les sièges occupés montrent alors leur personnage.
 EQUIPAGE_TOUJOURS_VISIBLE = true
@@ -20,6 +22,16 @@ local PLACES = {
 	[5] = {nom = "A4", oeil = {1.07, 0.06}, cap = 90, LACET = 80, TANGAGE = 40, COTE = 0.07, AVANT = 0.08, ARRIERE = 0.04, recul = 0.04}, -- homme n° 4
 	[6] = {nom = "A5", oeil = {0.02, 0.08}, cap = 90, LACET = 80, TANGAGE = 40, COTE = 0.07, AVANT = 0.08, ARRIERE = 0.04, recul = 0.04}, -- homme n° 3, plus penché vers l'écran
 }
+EQUIPAGE_CHEMIN = LockOn_Options.script_path.."Systems/"
+local vivant = dofile(EQUIPAGE_CHEMIN.."equipage_vivant.lua")
+local TOUS = "clignement bouche_ouverture bouche_forme regard_lacet regard_tangage respiration casque_mettre "
+local ACTIONS = {pilote = TOUS.."main_repos_gauche main_repos_droite suivi_tangage_gauche suivi_tangage_droite suivi_roulis_gauche suivi_roulis_droite pause_tete pause_menton",
+	arriere = TOUS.."frappe souris clic pause clavier frappe_droite", [4] = " cafe", [5] = " cafe", [6] = " cigare"}
+local AUTOMATIQUE = {LACET = "tete_lacet", TANGAGE = "tete_tangage", COTE = "tete_gauche_droite", AVANT = "tete_avant_arriere"} -- tête d'une place vide
+local valeurs = {}
+local function valeur(nom) local h = valeurs[nom] if not h then h = get_param_handle(nom) valeurs[nom] = h end return h:get() end
+local etat = {places = {}, lire = function(nom) return tonumber(valeur(nom)) or 0 end, texte = function(nom) return tostring(valeur(nom) or "") end}
+local cigare = {pose = get_param_handle("MB_CIGARE_POSE"), main = get_param_handle("MB_CIGARE_MAIN"), bouffee = get_param_handle("MB_CIGARE_BOUFFEE"), fumee = get_param_handle("MB_VIE_A5_FUMEE_MAIN")}
 local TOUR_FUMEE, fumee = 7, get_param_handle("MB_FUMEE") -- secondes par tour de fumée du cigare, au poste 5 (le début et la fin se raccordent)
 local places = {}
 for p, d in pairs(PLACES) do
@@ -28,11 +40,15 @@ for p, d in pairs(PLACES) do
 	for _, m in ipairs(MOUVEMENTS) do l.x[m], l.sortie[m] = 0, get_param_handle("MB_TETE_"..c.."_"..m) l.recu[m] = get_param_handle("TETE_"..c.."_"..m) end
 	l.casque, l.porte, l.fil = get_param_handle("CDE_CASQUE_"..c:gsub("^A", "OP")), get_param_handle("MB_PORTE_"..c), get_param_handle("MB_FIL_"..c)
 	l.ballant = {{h = get_param_handle("MB_BALLANT_"..c.."_C")}, {h = get_param_handle("MB_BALLANT_"..c.."_A")}} -- de côté, en avant (pour le siège de l'arrière, « de côté » est la longueur de l'avion)
+	l.vie, l.parle = {}, get_param_handle("TETE_"..c.."_PARLE")
+	for nom in (ACTIONS[p < 2 and "pilote" or "arriere"]..(ACTIONS[p] or "")):gmatch("%S+") do l.vie[nom] = get_param_handle("MB_VIE_"..c.."_"..nom:upper()) end
+	etat.places[p] = {}
 	places[p] = l
 end
 -- Tête des autres joueurs : chacun donne la sienne (MB_REGARD_*), Systems/reseau.lua la partage (TETE_<place>_*, environ cinq fois par seconde) ; elle est lissée ici.
 local RETARD_AUTRES, regard = 0.25, {}
 for _, m in ipairs(MOUVEMENTS) do regard[m] = get_param_handle("MB_REGARD_"..m) end
+local je_parle = get_param_handle("MB_REGARD_PARLE")
 -- Le milieu du fil est une petite masse tirée par la poitrine à travers un ressort : elle part en retard, dépasse, puis se calme en deux ou trois secondes.
 local PULSATION, AMORTI, COURSE, acceleration = 2 * math.pi * 1.1, 0.16, 0.045, get_param_handle("S_ACC") -- battements (rad/s), amortissement, balancement du modèle à 1 (m)
 local function balancer(b, ancre, pousse, dt)
@@ -72,9 +88,23 @@ function bouger_corps(dt)
 	local ici = get_player_crew_index()
 	fumee:set((fumee:get() + dt / TOUR_FUMEE) % 1)
 	for p, l in pairs(places) do
+		local h = etat.places[p]
+		h.ici, h.assis, h.porte = p == ici, p == ici or l.voisin:get() > 0.5, l.casque:get() > 0.5
+		h.parle = tonumber((h.ici and je_parle or l.parle):get()) or 0
+	end
+	etat.pilote = etat.places[1].assis and not etat.places[0].assis and 1 or 0 -- copilote seul à l'avant : c'est lui qui tient le volant
+	local vie = vivant.pas(dt, get_absolute_model_time(), etat)
+	for p, l in pairs(places) do
 		local vu = p ~= ici and (EQUIPAGE_TOUJOURS_VISIBLE or l.voisin:get() > 0.5) -- personnage entier, avec sa tête
 		l.vu:set(vu and 1 or 0)
-		l.corps:set((vu or p == ici and montre) and 1 or 0)
+		local visible, r = vu or p == ici and montre, vie[p]
+		l.corps:set(visible and 1 or 0)
+		for nom, h in pairs(l.vie) do h:set(visible and r[nom] or 0) end
+		if not visible then l.vie.casque_mettre:set(etat.places[p].porte and 1 or 0) end -- personne pour faire le geste : le casque change de place d'un coup
+		if p == 6 then
+			cigare.pose:set(visible and r.cigare_pose or 0) cigare.main:set(visible and 1 - r.cigare_pose or 0) cigare.bouffee:set(visible and r.bouffee or 0)
+			cigare.fumee:set(fumee:get())
+		end
 		for _, m in ipairs(MOUVEMENTS) do
 			local v = 0
 			if p == ici then
@@ -82,11 +112,13 @@ function bouger_corps(dt)
 				if m == "AVANT" then v = v - l.d.recul end
 				v = math.max(-1, math.min(1, v / (m == "AVANT" and v < 0 and l.d.ARRIERE or l.d[m])))
 				regard[m]:set(math.floor(v * 50 + 0.5) / 50) -- pas de 2 % : une tête immobile n'envoie rien
-			elseif l.voisin:get() > 0.5 then v = math.max(-1, math.min(1, tonumber(l.recu[m]:get()) or 0)) end
+				if m ~= "AVANT" then v = v * r.tete end -- son buste, lui, reste derrière ses yeux pendant un geste
+			elseif l.voisin:get() > 0.5 then v = math.max(-1, math.min(1, tonumber(l.recu[m]:get()) or 0)) * r.tete
+			elseif vu then v = r[AUTOMATIQUE[m]] or 0 end
 			l.x[m] = l.x[m] + (v - l.x[m]) * (1 - math.exp(-dt / (p == ici and RETARD or RETARD_AUTRES)))
 			l.sortie[m]:set(l.x[m])
 		end
-		local porte, gauche = l.casque:get() > 0.5, l.x.COTE * l.d.COTE + l.x.LACET * 0.02
+		local porte, gauche = r.casque_porte == 1, l.x.COTE * l.d.COTE + l.x.LACET * 0.02
 		local avant = l.x.AVANT * (l.x.AVANT < 0 and l.d.ARRIERE or l.d.AVANT)
 		l.porte:set(porte and vu and 1 or 0)
 		l.fil:set(porte and l.corps:get() > 0.5 and 1 or 0)

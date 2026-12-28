@@ -1,5 +1,5 @@
 """Cabine complete du poste (salle de repos, entree, fond ferme) et equipage du modele exterieur : appele par exporter.py."""
-import bpy, bmesh, os
+import bpy, bmesh, math, os
 from mathutils import Matrix, Vector
 FIXES = ('ISSUE_SECOURS', 'PORTE_PRINCIPALE', 'CADRE_PORTE', 'ESCALIER_HAUT', 'ESCALIER_BAS')   # vues du dedans, fermees : sans elles la cabine est ouverte
 # lampe : force, distance de coupure en metres. L'entree touche le poste de pilotage : courte et faible, le jeu ne coupe pas la lumiere aux cloisons.
@@ -99,19 +99,28 @@ def pieds_des_mats():
             if w.z < 1.20: w.z = 1.20; v.co = i @ w; n += 1
     print('MATS', n, 'sommets releves')
 
-EQUIPAGE = os.path.join('blender', 'equipage', 'PILOTES_DCS.blend')
+EQUIPAGE = os.path.join('blender', 'equipage', 'COMPLET_PILOTES.blend')
 # argument -> piece montree quand il vaut 1 : tete et casque pour un autre joueur, corps aussi pour le joueur lui-meme (Systems/corps.lua)
 import fils   # casques a mettre soi-meme et fil souple
-VISIBLE_POSTE = {'EQUIPAGE_G_TETE': 7905, 'EQUIPAGE_D_TETE': 7906, 'EQUIPAGE_G_CORPS': 7911, 'EQUIPAGE_D_CORPS': 7912, 'EQUIPAGE_G_CASQUE': 7913, 'EQUIPAGE_D_CASQUE': 7914}
+VISIBLE_POSTE = {'EQUIPAGE_G_TETE': 7905, 'EQUIPAGE_D_TETE': 7906, 'EQUIPAGE_G_BOUCHE': 7905, 'EQUIPAGE_D_BOUCHE': 7906, 'EQUIPAGE_G_CORPS': 7911, 'EQUIPAGE_D_CORPS': 7912, 'EQUIPAGE_G_CASQUE': 7913, 'EQUIPAGE_D_CASQUE': 7914}
 # postes arriere occupes : fichier de PILOTE-3D, argument du corps, argument de la tete, premier des 4 arguments de la tete
-ARRIERE = {1: ('FEMME1_ARRIERE.blend', 7916, 7917, 1661), 2: ('FEMME2_ARRIERE.blend', 7918, 7919, 1665), 5: ('HOMME3_ARRIERE.blend', 7938, 7939, 1669),
-    3: ('HOMME5_ARRIERE.blend', 7974, 7975, 1673), 4: ('HOMME4_ARRIERE.blend', 7976, 7977, 1677)}
+ARRIERE = {1: ('COMPLET_A1.blend', 7916, 7917, 1661), 2: ('COMPLET_A2.blend', 7918, 7919, 1665), 5: ('COMPLET_A5.blend', 7938, 7939, 1669),
+    3: ('COMPLET_A3.blend', 7974, 7975, 1673), 4: ('COMPLET_A4.blend', 7976, 7977, 1677)}
 FUMEE = 7940   # cigare de l'homme n° 3 : un tour de fumee de 0 a 1 (Systems/corps.lua)
+VIE = {1: 4400, 2: 4500, 3: 4600, 4: 4700, 5: 4800}   # premier des arguments de vie de chacun (cockpit/equipage_actions.json) : + 6 = mettre son casque
+CASQUE_PRIS, CASQUE_MIS = .28, .78   # mouvement + 6 : casque accroche avant, en main entre les deux, sur la tete apres (Systems/corps.lua)
+CIGARE = {'CIGARE_FUMANT': 4890, 'FUMEE': 4890, 'CIGARE_MAIN': 4891, 'FUMEE_MAIN': 4891, 'FUMEE_BOUFFEE': 4892}   # au cendrier, en main, fumee soufflee (Systems/corps.lua)
+PIECES = {3: ('TASSE',), 4: ('TASSE',), 5: ('CENDRIER', 'CIGARES', 'FUMEE_OS') + tuple(CIGARE)}   # pieces en plus : tasse, cendrier et cigares toujours la
 MOUVEMENTS_ARRIERE = ('tete_lacet', 'tete_tangage', 'tete_gauche_droite', 'tete_avant_arriere')
 def visible(o, arg, present=True):
     """present : montre quand l'argument vaut 1 ; sinon cache quand il vaut 1"""
     o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{o.name}')
     for f, v in ((100, not present), (149, not present), (150, present), (200, present)): o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
+def visible_plage(o, arg, a, b, dedans=True):
+    """montre (ou cache, dedans=False) la piece quand l'argument est entre a et b, de 0 a 1 : casque accroche, en main, tasse, cigare"""
+    o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{arg}_{o.name}'); a, b = round(100 + 100 * a), round(100 + 100 * b)
+    cles = ([(100, not dedans), (a - 1, not dedans)] if a > 100 else []) + [(a, dedans)] + ([(b - 1, dedans), (b, not dedans), (200, not dedans)] if b < 200 else [(200, dedans)])
+    for f, v in cles: o.VISIBLE = v; o.keyframe_insert('VISIBLE', frame=f)
 def equipage_arriere(racine, parent):
     """les personnes assises aux postes arriere, chacune dans son fichier de PILOTE-3D, deja posee a sa place. Corps complet : le joueur voit ses mains de pres ; tete et casque en version legere."""
     tout = []
@@ -119,31 +128,40 @@ def equipage_arriere(racine, parent):
         f = os.path.join(racine, 'blender', 'equipage', fichier); q = f'EQUIPAGE_A{poste}_'
         if not os.path.exists(f): raise SystemExit('EQUIPAGE ARRIERE ABSENT ' + f)
         connues = {m.name for m in bpy.data.materials}
-        with bpy.data.libraries.load(f) as (a, b): b.objects = [q + 'CORPS', q + 'TETE_LOD1', q + 'CASQUE_LOD1', q + 'OS']
+        with bpy.data.libraries.load(f) as (a, b): b.objects = [q + 'CORPS', q + 'TETE_LOD1', q + 'CASQUE_LOD1', q + 'OS', q + 'BOUCHE', q + 'CASQUE_MAIN'] + [q + n for n in PIECES.get(poste, ())]
         L = list(b.objects)
+        if None in L: raise SystemExit('EQUIPAGE INCOMPLET ' + f)
         for o in L: parent.objects.link(o); o['equipage'] = 1
-        for o in L[:3]:   # tenue et casque communs : une seule matiere pour tous
+        for o in L[:3] + L[4:]:   # tenue et casque communs : une seule matiere pour tous
             for t in o.material_slots:
                 n = t.material.name.rsplit('.', 1)[0] if t.material.name[-4:-3] == '.' else t.material.name
                 if n in connues: t.material = bpy.data.materials[n]
-            visible(o, corps if o is L[0] else tete if o is L[1] else fils.SUR_LA_TETE[f'A{poste}'])
+            if o in L[6:]:
+                if o.name[len(q):] in CIGARE: visible(o, CIGARE[o.name[len(q):]])
+            elif o is L[5]: visible_plage(o, VIE[poste] + 6, CASQUE_PRIS, CASQUE_MIS)
+            else: visible(o, corps if o is L[0] else tete if o in (L[1], L[4]) else fils.SUR_LA_TETE[f'A{poste}'])
         for t in L[3].animation_data.nla_tracks:   # l'exportateur lit le numero au debut du nom de l'action
-            st = t.strips[0]; k = next(i for i, m in enumerate(MOUVEMENTS_ARRIERE) if m in st.action.name); st.action.name = st.name = t.name = f'{debut + k}_{MOUVEMENTS_ARRIERE[k]}'
+            st = t.strips[0]
+            if st.action.name[:4].isdigit(): continue
+            k = next(i for i, m in enumerate(MOUVEMENTS_ARRIERE) if m in st.action.name); st.action.name = st.name = t.name = f'{debut + k}_{MOUVEMENTS_ARRIERE[k]}'
         tout += L + fils.fil(racine, parent, f'A{poste}', L[2])
-        if poste == 5:   # cendrier et cigares toujours la ; le cigare allume et sa fumee avec lui
-            with bpy.data.libraries.load(f) as (a, b): b.objects = [n for n in a.objects if n.startswith(q) and n[len(q):] in ('CENDRIER', 'CIGARES', 'CIGARE_FUMANT', 'FUMEE', 'FUMEE_OS')]
-            K = list(b.objects)
-            if len(K) != 5: raise SystemExit('ACCESSOIRES DU POSTE 5 INCOMPLETS')
-            for o in K:
-                parent.objects.link(o); o['equipage'] = 1
-                if o.name in (q + 'CIGARE_FUMANT', q + 'FUMEE'): visible(o, corps)
-                if o.name == q + 'FUMEE': o.EDMProps.TWO_SIDED = True
-                if o.type == 'ARMATURE':
-                    for t in o.animation_data.nla_tracks: st = t.strips[0]; st.action.name = st.name = t.name = f'{FUMEE}_fumee'
-            tout += K
+        for o in L[6:]:
+            if o.type == 'ARMATURE':
+                for t in o.animation_data.nla_tracks: st = t.strips[0]; st.action.name = st.name = t.name = f'{FUMEE}_fumee'
     bpy.context.view_layer.update()
     for o in tout: print('ARRIERE', o.name, [round(v, 3) for v in o.matrix_world.translation], [m.name for m in o.data.materials] if o.type == 'MESH' else '', o.parent and o.parent.name, [t.name for t in o.animation_data.nla_tracks] if o.animation_data else '')
     return tout
+def souris():
+    """la souris de chaque operateur suit sa main (argument du poste + 21, de -1 a 1 ; formule de PILOTE-3D)"""
+    for poste, debut in VIE.items():
+        o = bpy.data.objects[f'SOURIS_{poste}']; M = o.matrix_world.copy(); pivot = Matrix.Translation((4.2 - 1.05 * (poste - 1) + .26, .61, 0))
+        o.rotation_mode = 'QUATERNION'; o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(f'{debut + 21}_{o.name}')
+        for f, m in ((0, -1), (100, 0), (200, 1)):
+            N = Matrix.Translation((.0125 * m, .0085 * m, 0)) @ pivot @ Matrix.Rotation(math.radians(-3 * m), 4, 'Z') @ pivot.inverted() @ M
+            o.location, o.rotation_quaternion = N.translation, N.to_quaternion()
+            for v in ('location', 'rotation_quaternion'): o.keyframe_insert(v, frame=f)
+        for c in o.animation_data.action.fcurves:
+            for k in c.keyframe_points: k.interpolation = 'LINEAR'
 def prenoms(racine, parent):
     """post-it des cinq operateurs et plaques gravees des deux pilotes (PILOTE-3D), deja a leur place, sans argument"""
     tout = []

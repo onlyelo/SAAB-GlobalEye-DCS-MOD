@@ -425,7 +425,7 @@ do
 	for nom in pairs(P) do tous[nom] = true end
 	for k = 1, 32 do for _, c in ipairs({"ID", "NOM", "CAT", "NUM", "X", "Y", "ALT", "VIT", "RTE", "AGE", "SRC"}) do tous["PST"..k.."_"..c] = true end end -- pistes : écrites seulement quand il y en a
 	for _, c in ipairs({"X", "Y", "Z", "VX", "VZ"}) do tous["TUR_B"..c] = true end -- point visé par la caméra : écrit seulement quand elle en tient un
-	for _, p in ipairs({"G", "D", "A1", "A2"}) do for _, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do tous["TETE_"..p.."_"..m] = true end end -- tête de chacun (Systems/corps.lua)
+	for _, p in ipairs({"G", "D", "A1", "A2", "A3", "A4", "A5"}) do for _, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT", "PARLE"}) do tous["TETE_"..p.."_"..m] = true end end -- tête de chacun (Systems/corps.lua)
 	-- calculés sur chaque PC à partir de valeurs partagées : reçus par le réseau, ils avanceraient par à-coups
 	for _, nom in ipairs({"S_ESSUIE_G", "S_ESSUIE_D", "VOLANT_ROULIS", "VOLANT_TANGAGE", "PALONNIER"}) do tous[nom] = nil end
 	tous.S_ESSUIE_M_G, tous.S_ESSUIE_M_D = true, true

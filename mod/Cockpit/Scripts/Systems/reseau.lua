@@ -20,13 +20,13 @@ local SILENCE = 8 -- secondes sans rien recevoir : liaison perdue
 local invite = get_param_handle("INVITE")
 local equipage = get_param_handle("MB_EQUIPAGE") -- 1 : au moins un autre joueur relié (Systems/radio.lua)
 local voisin = {[0] = get_param_handle("MB_PILOTE_G"), [1] = get_param_handle("MB_PILOTE_D"), [2] = get_param_handle("MB_PILOTE_A1"), [3] = get_param_handle("MB_PILOTE_A2"), [4] = get_param_handle("MB_PILOTE_A3"), [5] = get_param_handle("MB_PILOTE_A4"), [6] = get_param_handle("MB_PILOTE_A5")} -- 1 : un autre joueur est assis à cette place (avant, ou postes arrière 1, 2 et 5), son personnage se montre
--- tête de chacun (Systems/corps.lua) : MB_REGARD_* celle du joueur de ce PC, TETE_<place>_* celle de tous, partagée
+-- tête de chacun (Systems/corps.lua) : MB_REGARD_* celle du joueur de ce PC, TETE_<place>_* celle de tous, partagée ; PARLE : 1 quand il parle à la radio (Systems/radio.lua), sa bouche bouge
 local REGARD, TETES, tete_vue = {}, {}, {}
-for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT"}) do
+for k, m in ipairs({"LACET", "TANGAGE", "COTE", "AVANT", "PARLE"}) do
 	REGARD[k] = get_param_handle("MB_REGARD_"..m)
 	for p, n in pairs({[0] = "G", "D", "A1", "A2", "A3", "A4", "A5"}) do TETES[p] = TETES[p] or {} TETES[p][k] = get_param_handle("TETE_"..n.."_"..m) end
 end
-local function poser_tete(p, a, b, c, d) if TETES[p] then for k, v in ipairs({a or 0, b or 0, c or 0, d or 0}) do TETES[p][k]:set(math.max(-1, math.min(1, tonumber(v) or 0))) end end end
+local function poser_tete(p, a, b, c, d, e) if TETES[p] then for k, v in ipairs({a or 0, b or 0, c or 0, d or 0, e or 0}) do TETES[p][k]:set(math.max(-1, math.min(1, tonumber(v) or 0))) end end end
 local prise, role, temps, siege_depart = nil, nil, 0, 0
 local poignee, est_commande, gestes, numero_t, par_nom = {}, {}, {}, {}, {}
 for id, c in pairs(COMMANDES) do gestes[id] = c if not par_nom[c.nom] then par_nom[c.nom] = id end end
@@ -39,7 +39,7 @@ local PRESSES = {}
 for i, nom in ipairs(LISTE_RESEAU) do if nom:find("^TETE_") or nom:find("^TUR_B") or nom:find("^MANCHE_") or nom == "TUR_CAP" or nom == "TUR_SITE_FIN" or nom == "TUR_CHAMP" then PRESSES[#PRESSES + 1] = i end end
 
 -- version : empreinte des deux listes, elle change dès qu'une valeur ou un bouton change
-local version = 7
+local version = 8
 do
 	local l = {}
 	for id, c in pairs(COMMANDES) do l[#l + 1] = id..c.nom end
@@ -152,8 +152,8 @@ local function ecouter_equipier(a, genre, reste)
 			if complet == "0" and balai == 0 and temps - balai_t > 2 or c.trou and numero - c.recu < V.route then balai, c.trou = N, nil end
 		end
 	elseif genre == "T" and clients[a] and (clients[a].place or 0) > 0 then
-		local l, t, x, y = reste:match("^(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)$")
-		if y then poser_tete(clients[a].place, l, t, x, y) end
+		local l, t, x, y, q = reste:match("^(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)|([01])$")
+		if q then poser_tete(clients[a].place, l, t, x, y, q) end
 	elseif genre == "G" and clients[a] then
 		local c = clients[a]
 		local s, n, l = reste:match("^(%w+)|(%d+)|(.*)$")
@@ -224,7 +224,7 @@ local function pilote()
 	releve = releve + dt
 	if releve < V.pas - 0.001 then return end
 	releve = 0
-	if get_player_crew_index() == 0 then poser_tete(0, REGARD[1]:get(), REGARD[2]:get(), REGARD[3]:get(), REGARD[4]:get()) end
+	if get_player_crew_index() == 0 then poser_tete(0, REGARD[1]:get(), REGARD[2]:get(), REGARD[3]:get(), REGARD[4]:get(), REGARD[5]:get()) end
 	for i = 1, N do local v = poignee[i]:get() if v ~= vue[i] then vue[i] = v vif[i] = vif[i] + 1 sale[i] = true end end
 	if temps - seconde >= 1 then seconde = temps for i = 1, N do vif[i] = vif[i] * 0.6 end end
 	du = math.min(N, du + N * V.pas / math.max(2, RESEAU.renvoi))
@@ -295,7 +295,7 @@ local function equipier()
 	-- tête du joueur : cinq fois par seconde quand elle bouge, sinon toutes les deux secondes ; perdu en route, le suivant suffit
 	tete_vue.t = (tete_vue.t or 0) + dt
 	if relie and entier and TETES[get_player_crew_index()] and tete_vue.t >= V.pas - 0.001 then
-		local m = string.format("%.2f|%.2f|%.2f|%.2f", REGARD[1]:get(), REGARD[2]:get(), REGARD[3]:get(), REGARD[4]:get())
+		local m = string.format("%.2f|%.2f|%.2f|%.2f|%d", REGARD[1]:get(), REGARD[2]:get(), REGARD[3]:get(), REGARD[4]:get(), REGARD[5]:get() > 0.5 and 1 or 0)
 		if m ~= tete_vue.m or tete_vue.t > 2 then tete_vue.m, tete_vue.t = m, 0 envoyer(maitre, TETE.."T|"..m) end
 	end
 	bonjour = bonjour - dt

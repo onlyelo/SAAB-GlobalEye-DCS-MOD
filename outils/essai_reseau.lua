@@ -200,12 +200,15 @@ do
 	verifier("manette : les deux axes arrivent, et leur retour au centre aussi ("..#A.E.gestes.." gestes)", fin[1] and math.abs(fin[1] + 0.145) < 1e-3 and fin[2] and math.abs(fin[2] + 0.245) < 1e-3 and #A.E.gestes < 90)
 end
 -- têtes : chacun voit celle des autres
-O.E.P.MB_REGARD_LACET:set(0.5) O.E.P.MB_REGARD_AVANT:set(-0.24) A.E.P.MB_REGARD_LACET:set(-0.3) passer(1.5)
+O.E.P.MB_REGARD_LACET:set(0.5) O.E.P.MB_REGARD_AVANT:set(-0.24) A.E.P.MB_REGARD_LACET:set(-0.3) O.E.P.MB_REGARD_PARLE:set(1) passer(1.5)
 verifier("tête de l'opératrice vue par le pilote et les autres", A.E.P.TETE_A1_LACET.v == 0.5 and A.E.P.TETE_A1_AVANT.v == -0.24 and C.E.P.TETE_A1_LACET.v == 0.5)
 verifier("tête du pilote vue par les équipiers", O.E.P.TETE_G_LACET.v == -0.3 and C.E.P.TETE_G_LACET.v == -0.3)
+verifier("bouche : l'opératrice parle chez les autres, le pilote se tait", A.E.P.TETE_A1_PARLE.v == 1 and C.E.P.TETE_A1_PARLE.v == 1 and C.E.P.TETE_G_PARLE.v == 0)
+O.E.P.MB_REGARD_PARLE:set(0) A.E.P.MB_REGARD_PARLE:set(1) passer(1.5)
+verifier("bouche : le pilote parle à son tour", A.E.P.TETE_A1_PARLE.v == 0 and C.E.P.TETE_G_PARLE.v == 1)
 partir(6) passer(10)
 verifier("opératrice partie : son siège est vide", A.E.P.MB_PILOTE_A1.v == 0 and C.E.P.MB_PILOTE_A1.v == 0)
-verifier("sa tête revient droite", A.E.P.TETE_A1_LACET.v == 0)
+verifier("sa tête revient droite", A.E.P.TETE_A1_LACET.v == 0 and A.E.P.TETE_A1_PARLE.v == 0)
 verifier("poste 2 : le joueur s'y voit occupé par les autres", A.E.P.MB_PILOTE_A2.v == 1 and D.E.P.MB_PILOTE_A2.v == 1 and C.E.P.MB_PILOTE_A2.v == 0)
 partir(1) passer(12)
 verifier("pilote parti : les équipiers sont prévenus une seule fois", recu(C, "liaison perdue") == 1)

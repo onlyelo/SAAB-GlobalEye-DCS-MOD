@@ -120,6 +120,8 @@ def convertir(m, descriptions):
         n = t.nodes.new('ShaderNodeTexImage'); n.image = bpy.data.images.get('mfd3') or bpy.data.images.new('mfd3', 4, 4)
         t.links.new(n.outputs['Color'], g.inputs['Base Color']); lier('roughmet', 'RoughMet (Non-Color)'); return
     if not lier('col', 'Base Color'): g.inputs['Base Color'].default_value = coul if sum(coul[:3]) else (0.002, 0.002, 0.002, 1)
+    if m.name.startswith(('EQUIPAGE_PATCH_', 'EQUIPAGE_NOM_', 'EQUIPAGE_GRADE_')):   # insignes : forme decoupee par la transparence de l'image, remplacable par une livree
+        g.transparency = 'Z_TEST'; n = next(n for n in t.nodes if n.type == 'TEX_IMAGE'); t.links.new(n.outputs['Alpha'], next(i for i in g.inputs if i.name.startswith('Base Alpha')))
     lier('roughmet', 'RoughMet (Non-Color)')
     lier('nrm', 'Normal (Non-Color)')
     if QUOI == 'cockpit' and os.path.exists(os.path.join(RACINE, 'mod', 'Textures', PREFIXE + 'OMBRES_POSTE_roughmet.dds')):   # ombres douces cuites (scripts/edm/ombres.py)
@@ -257,7 +259,7 @@ elif QUOI == 'cockpit':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import boutons, cabine, essuie, tablettes; tablettes.en_portrait(); garde += cabine.completer(garde); cabine.porte_arriere(7904); garde += essuie.monter(C['Export'], (7902, 7903))   # avant d'enlever le pare-brise, qui sert de guide
     import pare_brise; eau = bpy.data.materials['GE_VERRE_POSTE'].copy(); eau.name = 'VERRE_PB_EAU'; garde += pare_brise.monter(C['Export'], eau)
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
-    garde += cabine.equipage(RACINE, C['Export'], True) + cabine.equipage_arriere(RACINE, C['Export']) + cabine.prenoms(RACINE, C['Export']) + cabine.joints(C['Export'])   # les pilotes : corps du joueur, voisin si sa place est occupee
+    garde += cabine.equipage(RACINE, C['Export'], True) + cabine.equipage_arriere(RACINE, C['Export']) + cabine.prenoms(RACINE, C['Export']) + cabine.joints(C['Export']); cabine.souris()   # les pilotes : corps du joueur, voisin si sa place est occupee
     import fils, planchettes; garde += fils.poses(C['Export']) + planchettes.poser(RACINE, C['Export'])
     garde += boutons.irs(C['Export']) + boutons.toga(C['Export']) + boutons.fms(C['Export'])
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
@@ -322,7 +324,7 @@ elif QUOI == 'cockpit':
     ombres.appliquer(RACINE, garde)
     matieres()
     for o in garde:
-        if o.type == 'MESH': o.EDMProps.TWO_SIDED = (not o.get('equipage') or 'TETE' in o.name or 'POCHETTE' in o.name); o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
+        if o.type == 'MESH': o.EDMProps.TWO_SIDED = (not o.get('equipage') or any(n in o.name for n in ('TETE', 'POCHETTE', 'FUMEE'))); o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
         elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = 7900 if o['arg_lum'] == 1710 else int(o['arg_lum'])
     # salle sans hublot : lampes plus fortes, sinon noires a cote du plein jour des vitres
     for o in garde:

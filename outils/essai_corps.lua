@@ -7,12 +7,15 @@ local P, place, arg7915 = {}, 0, 0
 function get_param_handle(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = v end, get = function(s) return s.v end} return P[n] end
 function get_player_crew_index() return place end
 function get_cockpit_draw_argument_value() return arg7915 end
-function update() end
+function update() avancer() end
 local file = {}
 local faux = {udp = function() return {settimeout = function() end, setsockname = function() return 1 end, close = function() end, sendto = function(_, m) file[#file + 1] = m return #m end, receive = function() return table.remove(file, 1) end} end}
 LockOn_Options = {script_path = "S/"}
 local vrai = dofile
-dofile = function(f) if f:find("brique_reseau") then return faux end return vrai(f) end
+dofile = function(f) if f:find("brique_reseau") then return faux end return vrai((f:gsub("^S/Systems/", "mod/Cockpit/Scripts/Systems/"))) end
+local heure = 36000
+function avancer() heure = heure + 0.02 end
+function get_absolute_model_time() return heure end
 vrai("mod/Cockpit/Scripts/Systems/corps.lua")
 for ici = 0, 6 do -- réglage de vérification : tous visibles sauf ma propre tête
 	EQUIPAGE_TOUJOURS_VISIBLE, place = true, ici update()
@@ -40,6 +43,7 @@ local function jouer(cap, tang, incl, lacet, site, avant, haut, droite)
 	for _ = 1, 100 do t = t + 0.03 cb.onSimulationFrame() update() end
 end
 local function v(n) return P["MB_"..n].v end
+local function pas(s) for _ = 1, s / 0.02 do update() end end
 local function attendre(n) for _ = 1, n or 100 do t = t + 0.03 cb.onSimulationFrame() update() end end
 for _, a in ipairs({{0, 0, 0}, {200, 5, 30}, {305, -8, -25}}) do
 	local n = " (cap "..a[1]..", inclinaison "..a[3]..")"
@@ -92,7 +96,34 @@ place, GLOBALEYE_PLACE = 0, 0 jouer(0, 0, 0, 0, 0, 11.10, 0.61, -0.53) attendre(
 voir("casque posé : pas de fil", v("FIL_G"), 0) P.CDE_CASQUE_G.v = 1 update() voir("casque porté : fil", v("FIL_G"), 1) voir("son propre casque : pas devant ses yeux", v("PORTE_G"), 0) voir("voisin absent : pas de fil", v("FIL_D"), 0)
 arg7915 = 1 update() voir("corps caché : fil caché", v("FIL_G"), 0) arg7915 = 0 update()
 P.MB_PILOTE_D.v = 1 update() voir("voisin sans casque : tête nue", v("PORTE_D"), 0) P.CDE_CASQUE_D.v = 1 update() voir("voisin casqué", v("PORTE_D"), 1) voir("voisin : son fil", v("FIL_D"), 1) P.MB_PILOTE_D.v, P.CDE_CASQUE_D.v = 0, 0
-for n = 1, 5 do local c = "A"..n P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 1, 1 update() voir("opérateur "..n.." casqué", v("PORTE_"..c), 1) voir("opérateur "..n.." : fil", v("FIL_"..c), 1) P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 0, 0 end
+for n = 1, 5 do local c = "A"..n P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 1, 1 update() voir("opérateur "..n.." : pas encore casqué", v("PORTE_"..c), 0) pas(6.5) voir("opérateur "..n.." casqué", v("PORTE_"..c), 1) voir("opérateur "..n.." : fil", v("FIL_"..c), 1) P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 0, 0 pas(0.1) voir("opérateur "..n.." parti : casque reposé d'un coup", v("VIE_"..c.."_CASQUE_METTRE"), 0) pas(8) end
+-- vie à bord (equipage_vivant.lua) : chaque mouvement de la liste existe, reste dans ses bornes et bouge ; un personnage caché ne fait rien
+do
+	local L, f = {}, io.open("cockpit/equipage_actions.json") for x in f:lines() do local n, q, a, b = x:match('"nom": "([%w_]+)"'), x:match('"parametre": "([%w_]+)"'), x:match('"mini": (%-?%d+)'), x:match('"maxi": (%-?%d+)') if q then L[#L + 1] = {q = q, n = n, a = tonumber(a), b = tonumber(b), bas = 9, haut = -9} end end f:close()
+	voir("mouvements de la liste", #L > 90 and 1 or 0, 1)
+	for _, m in ipairs(L) do voir("mouvement branché : "..m.q, P[m.q] and 1 or 0, 1) end
+	local function suivre(duree) for _, m in ipairs(L) do m.bas, m.haut = 9, -9 end for _ = 1, duree / 0.02 do update() for _, m in ipairs(L) do local x = P[m.q].v m.bas, m.haut = math.min(m.bas, x), math.max(m.haut, x) end end end
+	local actif = {pause_tete = false, pause_menton = false, casque_mettre = false, fumee_main = true}
+	local function n(k) return get_param_handle(k) end
+	pas(1) suivre(20) for _, m in ipairs(L) do if not m.q:find("_G_") and m.n ~= "fumee_main" then voir("siège vide : rien ne bouge "..m.q, m.haut - m.bas, 0) end end
+	EQUIPAGE_TOUJOURS_VISIBLE = true
+	n("S_SOL_VOL").v, n("S_RA").v, n("S_SOL").v, n("PA_ENGAGE").v = 0, 30000, 400, 1 for i = 1, 3 do n("S_TRAIN"..i).v = 0 end
+	n("VOLANT_ROULIS").v, n("VOLANT_TANGAGE").v = 0.4, -0.3
+	for c in ("G D A1 A2 A3 A4 A5"):gmatch("%S+") do n("TETE_"..c.."_PARLE").v = 1 end n("MB_REGARD_PARLE").v = 1 pas(4) suivre(10)
+	for _, m in ipairs(L) do if m.n == "bouche_ouverture" then voir("parle : bouche "..m.q, m.haut > 0.2 and 1 or 0, 1) end end
+	for c in ("G D A1 A2 A3 A4 A5"):gmatch("%S+") do n("TETE_"..c.."_PARLE").v = 0 end n("MB_REGARD_PARLE").v = 0 pas(4) suivre(1200)
+	for _, m in ipairs(L) do
+		voir("dans ses bornes : "..m.q, m.bas >= m.a - 0.001 and m.haut <= m.b + 0.001 and 1 or 0, 1)
+		if not m.n:find("^bouche") and not m.n:find("^main_repos") and actif[m.n] == nil and not m.n:find("^suivi") then voir("bouge : "..m.q, m.haut - m.bas > 0.3 and 1 or 0, 1) end
+	end
+	local pose, main = 1, 0 for _ = 1, 60000 do update() pose, main = math.min(pose, v("CIGARE_POSE")), math.max(main, v("CIGARE_MAIN")) if v("CIGARE_POSE") + v("CIGARE_MAIN") ~= 1 then pose = 9 break end end
+	voir("cigare : quitte le cendrier", pose, 0) voir("cigare : en main", main, 1)
+	-- volant : tenu à deux mains par les deux au décollage et en approche, sur les cuisses du copilote sinon
+	voir("croisière : copilote mains sur les cuisses", v("VIE_D_MAIN_REPOS_GAUCHE"), 1) voir("croisière : ses bras ne suivent plus le volant", v("VIE_D_SUIVI_ROULIS_GAUCHE"), 0)
+	n("S_FMA_LAT").v = "LOC" pas(4) for _, c in ipairs({"G", "D"}) do for _, m in ipairs({"GAUCHE", "DROITE"}) do voir("approche : main "..c.." "..m, v("VIE_"..c.."_MAIN_REPOS_"..m), 0) voir("approche : bras "..c.." "..m, v("VIE_"..c.."_SUIVI_ROULIS_"..m), 0.4) voir("approche : bras "..c.." "..m, v("VIE_"..c.."_SUIVI_TANGAGE_"..m), -0.3) end end
+	n("S_FMA_LAT").v, n("VOLANT_ROULIS").v, n("VOLANT_TANGAGE").v = "", 0, 0
+	EQUIPAGE_TOUJOURS_VISIBLE = false
+end
 update()
 -- ballant du fil : nul au repos, borné, il dépasse puis se calme
 voir("fil au repos : immobile", v("BALLANT_G_C"), 0, 0.02)
