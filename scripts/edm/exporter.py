@@ -261,7 +261,7 @@ elif QUOI == 'cockpit':
     for o in [o for o in bpy.data.objects if o not in set(garde)]: bpy.data.objects.remove(o)
     garde += cabine.equipage(RACINE, C['Export'], True) + cabine.equipage_arriere(RACINE, C['Export']) + cabine.prenoms(RACINE, C['Export']) + cabine.joints(C['Export']); cabine.souris()   # les pilotes : corps du joueur, voisin si sa place est occupee
     import fils, planchettes; garde += fils.poses(C['Export']) + planchettes.poser(RACINE, C['Export'])
-    garde += boutons.irs(C['Export']) + boutons.toga(C['Export']) + boutons.fms(C['Export'])
+    garde += boutons.irs(C['Export']) + boutons.toga(C['Export']) + boutons.fms(C['Export']) + boutons.intercom(C['Export'])
     ARG_FEU['INT_LUMIERE'] = 7900   # dans le poste, 1710 est deja le poussoir de degivrage des sondes
     porte = bpy.data.objects['PORTE_POSTE'].animation_data.action; print('porte :', porte.name); porte.name = '7901_PORTE_POSTE'   # 1704 est deja l'interrupteur du feu d'aile
     ancre = bpy.data.objects.new('POSTE', None); C['Export'].objects.link(ancre)

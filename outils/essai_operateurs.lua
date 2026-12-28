@@ -112,8 +112,20 @@ poser("ORD_CAM", 0) tenir("OP4_RAD_NAV") cran(4, 1) voir("zoom", v("ORD_TUR_ZOOM
 voir("liaison 16 : pistes reçues", v("EOP5_NB"), 2)
 
 tenir("OP1_RAD_COM") cran(1, 3) clic("OP1_RAD_CANAL_APPUI") voir("émettre sur UHF 1", v("OPS1_EMIS"), 4)
-tenir("OP1_AUD_EMISSION") voir("émission", v("EOP1_MODE"), 3) voir("une seule touche de mode", v("CDE_OP1_AUD_VEILLE"), 0) voir("niveau entendu", v("EOP1_NIVEAU"), 36) voir("le poste 2 le voit parler", v("EOP2_PARLE"), 1)
-tenir("OP1_INT_L3") voir("ligne 3", v("EOP1_LIGNE"), 3) voir("seul sur la ligne", v("EOP1_AVEC"), "ALONE") voir("le poste 2 ne l'entend plus", v("EOP2_PARLE"), 0) voir("autres postes", v("EOP2_AVEC"), "WITH STN 3 4 5")
+tenir("OP1_AUD_EMISSION") voir("émission", v("EOP1_MODE"), 3) voir("une seule touche de mode", v("CDE_OP1_AUD_VEILLE"), 0) voir("niveau entendu", v("EOP1_NIVEAU"), 36) 
+-- interphone : AFT, CKPT, ALL, OFF ; trois joueurs, pilote (0), poste 2 (moi) et poste 4
+do
+	local avant = place place = 3 for _, n in ipairs({"G", "A4"}) do poser("MB_PILOTE_"..n, 1) end for _, n in ipairs({"G", "OP2", "OP4"}) do poser("CDE_CASQUE_"..n, 1) end passer(0.5)
+	voir("au départ : tout l'avion", v("EOP1_LIGNE"), 3) voir("qui m'entend", v("EOP2_AVEC"), "HEARD BY P 4")
+	poser("CDE_CASQUE_OP4", 0) passer(0.3) voir("casque posé : il n'entend pas", v("EOP2_AVEC"), "HEARD BY P") poser("CDE_CASQUE_OP4", 1)
+	tenir("OP2_INT_L1") voir("cabine arrière", v("EOP2_LIGNE"), 1) voir("pas le pilote", v("EOP2_AVEC"), "HEARD BY 4") voir("une seule touche", v("CDE_OP2_INT_L3"), 0)
+	poser("CDE_LAT_G_INTERCOM", 1) poser("TETE_G_PARLE", 1) passer(0.3) voir("pilotes entre eux : je ne vois rien", v("EOP2_PARLE"), 0)
+	tenir("OP2_INT_L2") voir("poste de pilotage", v("EOP2_AVEC"), "HEARD BY P") voir("j'entends le pilote", v("EOP2_PARLE"), 6)
+	poser("TETE_G_PARLE", 0) poser("TETE_A4_PARLE", 1) passer(0.3) voir("le poste 4 parle à tous", v("EOP2_PARLE"), 4)
+	tenir("OP2_INT_L4") voir("coupé", v("EOP2_AVEC"), "INTERCOM OFF") voir("coupé : n'entend personne", v("EOP2_PARLE"), 0) tenir("OP2_INT_L3")
+	poser("TETE_A4_PARLE", 0) poser("CDE_LAT_G_INTERCOM", 0) for _, n in ipairs({"G", "A4"}) do poser("MB_PILOTE_"..n, 0) end for _, n in ipairs({"G", "OP2", "OP4"}) do poser("CDE_CASQUE_"..n, 0) end passer(0.3)
+	voir("personne", v("EOP2_AVEC"), "NO ONE LISTENING") place = avant
+end
 clic("OP1_OXYGENE", 0.2) voir("oxygène secours", v("EOP1_OXY"), 2) clic("OP1_RAD_VOL", 0.25) voir("volume", v("EOP1_VOL1"), 25)
 tenir("OP2_AUD_ALERTE") voir("alerte", v("ALERTE_OP"), 2) voir("voyant d'appel devant", v("APPEL_OP2"), 1) voir("message", messages[#messages], "ALERTE GÉNÉRALE : poste opérateur 2") voir("carillon", sons, 1)
 OPE.SetCommand(cmd.OP2_AUD_ALERTE, 0) passer(0.5) voir("alerte finie", v("ALERTE_OP"), 0) voir("appel fini", v("APPEL_OP2"), 0)

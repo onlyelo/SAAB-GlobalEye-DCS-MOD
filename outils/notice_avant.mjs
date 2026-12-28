@@ -420,7 +420,7 @@ page('Les radios',
 	p('**La planchette** : un clic la fait passer du tableau de bord au volant, puis sur le côté ; clic droit pour revenir. Elle montre le bloc-notes de DCS, avec ses touches habituelles pour tourner les pages.'),
 	p('**Demander les commandes** : à deux pilotes, un clic au centre du volant envoie la demande de DCS. Une touche peut aussi être choisie dans les réglages (« Demander les commandes »).'),
 	h('SRS, la radio entre joueurs'),
-	p('Le mod donne à SRS ses radios COM 1 et COM 2, l’interphone et son transpondeur, si SRS est installé chez toi.'),
+	p('Le mod donne à SRS ses radios COM 1 et COM 2, l’interphone et son transpondeur, si SRS 2.5 (ou plus récent) est installé chez toi.')+p('**Interphone** : interrupteur `INTERCOM` du panneau latéral, à côté de `SPKR`. `ALL` : tout l’avion. `COCKPIT` : les deux pilotes seulement. Parler : [[Ctrl droite]] [[Maj droite]] [[*]]. Casque posé, rien ne passe.'),
 	w('VHF 3, HF et SATCOM sont des indicateurs : les boutons s’allument, mais aucune de ces radios n’existe dans DCS.'),
 );
 

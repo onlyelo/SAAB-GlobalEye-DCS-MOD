@@ -258,7 +258,11 @@ Dans la fiche de la piste, la ligne IFF donne les codes répondus (1, 2, 3, C) p
 Toutes s'assignent aussi à une manette (réglages DCS, avion « GlobalEye France : postes arrière »). La caméra a en plus trois axes : azimut, site et zoom.
 
 ## Parler et écouter
-Le bas de l'écran montre les radios écoutées (en vert), le mode (STANDBY, LISTEN, TRANSMIT), la ligne d'interphone et l'oxygène. Deux postes sur la même ligne (L1 à L4) sont ensemble. Ces réglages sont affichés, ils ne changent pas le son de DCS.
+Le bas de l'écran montre les radios écoutées (en vert), le mode (STANDBY, LISTEN, TRANSMIT), l'interphone et l'oxygène.
+
+**Interphone** : quatre touches sous le petit écran INTERCOM. **AFT** : la cabine arrière seule. **CKPT** : les pilotes ; tu leur parles et tu les entends. **ALL** : tout l'avion (au départ). **OFF** : coupé. Tu entends toujours ce qui est dit à ta cabine ou à tout l'avion. « HEARD BY P 2 4 » : le pilote et les postes 2 et 4 t'entendent, casque sur la tête. Parler : Ctrl droite + Maj droite + * , ou la touche Intercom de SRS. La voix passe par SRS (2.5 au moins). Casque posé : tu n'entends rien et tu ne peux pas parler.
+
+**Radio** : MONITOR pour entendre, XMIT pour émettre, sur VHF 1 (COM 1 des pilotes) ou UHF 1 (COM 2). Parler : Ctrl droite + * . Les autres radios sont affichées seulement.
 
 **Éclat des écrans** : chaque poste a trois molettes, une pour le grand écran, une pour le boîtier radio, une pour le boîtier interphone.
 

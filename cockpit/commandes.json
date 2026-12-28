@@ -7067,12 +7067,9 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
-   "defaut": 1,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 1 interphone ligne 1",
+   "defaut": 0,
+   "positions": [],
+   "titre": "Interphone opérateur 1 : cabine arrière",
    "lampe": 7119,
    "groupe": "OP1_LIGNE",
    "zone": "OP1"
@@ -7088,11 +7085,8 @@
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 1 interphone ligne 2",
+   "positions": [],
+   "titre": "Interphone opérateur 1 : poste de pilotage",
    "lampe": 7120,
    "groupe": "OP1_LIGNE",
    "zone": "OP1"
@@ -7107,12 +7101,9 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 1 interphone ligne 3",
+   "defaut": 1,
+   "positions": [],
+   "titre": "Interphone opérateur 1 : tout l’avion",
    "lampe": 7121,
    "groupe": "OP1_LIGNE",
    "zone": "OP1"
@@ -7128,11 +7119,8 @@
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 1 interphone ligne 4",
+   "positions": [],
+   "titre": "Interphone opérateur 1 : coupé",
    "lampe": 7122,
    "groupe": "OP1_LIGNE",
    "zone": "OP1"
@@ -8031,12 +8019,9 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
-   "defaut": 1,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 2 interphone ligne 1",
+   "defaut": 0,
+   "positions": [],
+   "titre": "Interphone opérateur 2 : cabine arrière",
    "lampe": 7219,
    "groupe": "OP2_LIGNE",
    "zone": "OP2"
@@ -8052,11 +8037,8 @@
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 2 interphone ligne 2",
+   "positions": [],
+   "titre": "Interphone opérateur 2 : poste de pilotage",
    "lampe": 7220,
    "groupe": "OP2_LIGNE",
    "zone": "OP2"
@@ -8071,12 +8053,9 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 2 interphone ligne 3",
+   "defaut": 1,
+   "positions": [],
+   "titre": "Interphone opérateur 2 : tout l’avion",
    "lampe": 7221,
    "groupe": "OP2_LIGNE",
    "zone": "OP2"
@@ -8092,11 +8071,8 @@
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 2 interphone ligne 4",
+   "positions": [],
+   "titre": "Interphone opérateur 2 : coupé",
    "lampe": 7222,
    "groupe": "OP2_LIGNE",
    "zone": "OP2"
@@ -8995,12 +8971,9 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
-   "defaut": 1,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 3 interphone ligne 1",
+   "defaut": 0,
+   "positions": [],
+   "titre": "Interphone opérateur 3 : cabine arrière",
    "lampe": 7319,
    "groupe": "OP3_LIGNE",
    "zone": "OP3"
@@ -9016,11 +8989,8 @@
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 3 interphone ligne 2",
+   "positions": [],
+   "titre": "Interphone opérateur 3 : poste de pilotage",
    "lampe": 7320,
    "groupe": "OP3_LIGNE",
    "zone": "OP3"
@@ -9035,12 +9005,9 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 3 interphone ligne 3",
+   "defaut": 1,
+   "positions": [],
+   "titre": "Interphone opérateur 3 : tout l’avion",
    "lampe": 7321,
    "groupe": "OP3_LIGNE",
    "zone": "OP3"
@@ -9056,11 +9023,8 @@
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 3 interphone ligne 4",
+   "positions": [],
+   "titre": "Interphone opérateur 3 : coupé",
    "lampe": 7322,
    "groupe": "OP3_LIGNE",
    "zone": "OP3"
@@ -9959,12 +9923,9 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
-   "defaut": 1,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 4 interphone ligne 1",
+   "defaut": 0,
+   "positions": [],
+   "titre": "Interphone opérateur 4 : cabine arrière",
    "lampe": 7419,
    "groupe": "OP4_LIGNE",
    "zone": "OP4"
@@ -9980,11 +9941,8 @@
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 4 interphone ligne 2",
+   "positions": [],
+   "titre": "Interphone opérateur 4 : poste de pilotage",
    "lampe": 7420,
    "groupe": "OP4_LIGNE",
    "zone": "OP4"
@@ -9999,12 +9957,9 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 4 interphone ligne 3",
+   "defaut": 1,
+   "positions": [],
+   "titre": "Interphone opérateur 4 : tout l’avion",
    "lampe": 7421,
    "groupe": "OP4_LIGNE",
    "zone": "OP4"
@@ -10020,11 +9975,8 @@
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 4 interphone ligne 4",
+   "positions": [],
+   "titre": "Interphone opérateur 4 : coupé",
    "lampe": 7422,
    "groupe": "OP4_LIGNE",
    "zone": "OP4"
@@ -10923,12 +10875,9 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
-   "defaut": 1,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 5 interphone ligne 1",
+   "defaut": 0,
+   "positions": [],
+   "titre": "Interphone opérateur 5 : cabine arrière",
    "lampe": 7519,
    "groupe": "OP5_LIGNE",
    "zone": "OP5"
@@ -10944,11 +10893,8 @@
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 5 interphone ligne 2",
+   "positions": [],
+   "titre": "Interphone opérateur 5 : poste de pilotage",
    "lampe": 7520,
    "groupe": "OP5_LIGNE",
    "zone": "OP5"
@@ -10963,12 +10909,9 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 1,
-   "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 5 interphone ligne 3",
+   "defaut": 1,
+   "positions": [],
+   "titre": "Interphone opérateur 5 : tout l’avion",
    "lampe": 7521,
    "groupe": "OP5_LIGNE",
    "zone": "OP5"
@@ -10984,11 +10927,8 @@
    "vmax": 1,
    "pas": 1,
    "defaut": 0,
-   "positions": [
-    "ARRET",
-    "MARCHE"
-   ],
-   "titre": "Poste 5 interphone ligne 4",
+   "positions": [],
+   "titre": "Interphone opérateur 5 : coupé",
    "lampe": 7522,
    "groupe": "OP5_LIGNE",
    "zone": "OP5"
@@ -12214,6 +12154,42 @@
    "positions": [],
    "titre": "Cigares de l’opérateur 5 : tirer une bouffée",
    "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "LAT_G_INTERCOM",
+   "objet": "CK_LAT_G_HAUT_PARLEUR",
+   "connecteur": "PTR_LAT_G_INTERCOM",
+   "typ": "BASCULE2",
+   "systeme": "RADIO",
+   "arg": 7996,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "TOUT L’AVION",
+    "PILOTES SEULEMENT"
+   ],
+   "titre": "Interphone gauche, à qui je parle",
+   "zone": "PLANCHE_G"
+  },
+  {
+   "nom": "LAT_D_INTERCOM",
+   "objet": "CK_LAT_D_HAUT_PARLEUR",
+   "connecteur": "PTR_LAT_D_INTERCOM",
+   "typ": "BASCULE2",
+   "systeme": "RADIO",
+   "arg": 7997,
+   "vmin": 0,
+   "vmax": 1,
+   "pas": 1,
+   "defaut": 0,
+   "positions": [
+    "TOUT L’AVION",
+    "PILOTES SEULEMENT"
+   ],
+   "titre": "Interphone droit, à qui je parle",
+   "zone": "PLANCHE_D"
   }
  ],
  "ecrans": [

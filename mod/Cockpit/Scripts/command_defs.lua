@@ -739,6 +739,8 @@ device_commands["CAFE_OP3"] = suivant()
 device_commands["CAFE_OP4"] = suivant()
 device_commands["CIGARE_OP5"] = suivant()
 device_commands["BOITE_CIGARES_OP5"] = suivant()
+device_commands["LAT_G_INTERCOM"] = suivant()
+device_commands["LAT_D_INTERCOM"] = suivant()
 -- Clavier et manettes, reçus par Systems/touches.lua. Jamais au-delà de 3999 : DCS transmet alors une valeur fausse ; la suite est donc à partir de 3800
 device_commands["T_TANGAGE"] = 3900
 device_commands["T_ROULIS"] = 3901
@@ -882,3 +884,6 @@ device_commands["T_OP_CM_PROG"] = 3838
 device_commands["T_OP_CM_BROUILLEUR"] = 3839
 device_commands["T_CASQUE"] = 3840
 device_commands["T_DEMANDE_COMMANDES"] = 3841
+device_commands["T_PARLER_INTER"] = 3842
+device_commands["T_PARLER_RADIO"] = 3843
+device_commands["T_INTER_CHOIX"] = 3844

@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-720 commandes, 42 écrans, 243 voyants.
+722 commandes, 42 écrans, 243 voyants.
 
 ## AIR
 
@@ -476,10 +476,10 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5116 | Poste 1 radio page NAV (`PTR_OP1_RAD_NAV`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7116 | 0 |
 | 5117 | Poste 1 radio page DATA (`PTR_OP1_RAD_DATA`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7117 | 0 |
 | 5118 | Poste 1 radio page MENU (`PTR_OP1_RAD_MENU`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7118 | 0 |
-| 5119 | Poste 1 interphone ligne 1 (`PTR_OP1_INT_L1`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7119 | 1 |
-| 5120 | Poste 1 interphone ligne 2 (`PTR_OP1_INT_L2`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7120 | 0 |
-| 5121 | Poste 1 interphone ligne 3 (`PTR_OP1_INT_L3`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7121 | 0 |
-| 5122 | Poste 1 interphone ligne 4 (`PTR_OP1_INT_L4`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7122 | 0 |
+| 5119 | Interphone opérateur 1 : cabine arrière (`PTR_OP1_INT_L1`) | poussoir maintenu | 0 à 1 | 7119 | 0 |
+| 5120 | Interphone opérateur 1 : poste de pilotage (`PTR_OP1_INT_L2`) | poussoir maintenu | 0 à 1 | 7120 | 0 |
+| 5121 | Interphone opérateur 1 : tout l’avion (`PTR_OP1_INT_L3`) | poussoir maintenu | 0 à 1 | 7121 | 1 |
+| 5122 | Interphone opérateur 1 : coupé (`PTR_OP1_INT_L4`) | poussoir maintenu | 0 à 1 | 7122 | 0 |
 | 5123 | Poste 1 appel (`PTR_OP1_APPEL`) | poussoir à impulsion | 0 à 1 | 7123 | 0 |
 | 5124 | Poste 1 chrono marche/arrêt (`PTR_OP1_CHRONO`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5125 | Poste 1 chrono remise à zéro (`PTR_OP1_CHRONO_RAZ`) | poussoir à impulsion | 0 à 1 |  | 0 |
@@ -530,10 +530,10 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5216 | Poste 2 radio page NAV (`PTR_OP2_RAD_NAV`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7216 | 0 |
 | 5217 | Poste 2 radio page DATA (`PTR_OP2_RAD_DATA`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7217 | 0 |
 | 5218 | Poste 2 radio page MENU (`PTR_OP2_RAD_MENU`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7218 | 0 |
-| 5219 | Poste 2 interphone ligne 1 (`PTR_OP2_INT_L1`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7219 | 1 |
-| 5220 | Poste 2 interphone ligne 2 (`PTR_OP2_INT_L2`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7220 | 0 |
-| 5221 | Poste 2 interphone ligne 3 (`PTR_OP2_INT_L3`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7221 | 0 |
-| 5222 | Poste 2 interphone ligne 4 (`PTR_OP2_INT_L4`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7222 | 0 |
+| 5219 | Interphone opérateur 2 : cabine arrière (`PTR_OP2_INT_L1`) | poussoir maintenu | 0 à 1 | 7219 | 0 |
+| 5220 | Interphone opérateur 2 : poste de pilotage (`PTR_OP2_INT_L2`) | poussoir maintenu | 0 à 1 | 7220 | 0 |
+| 5221 | Interphone opérateur 2 : tout l’avion (`PTR_OP2_INT_L3`) | poussoir maintenu | 0 à 1 | 7221 | 1 |
+| 5222 | Interphone opérateur 2 : coupé (`PTR_OP2_INT_L4`) | poussoir maintenu | 0 à 1 | 7222 | 0 |
 | 5223 | Poste 2 appel (`PTR_OP2_APPEL`) | poussoir à impulsion | 0 à 1 | 7223 | 0 |
 | 5224 | Poste 2 chrono marche/arrêt (`PTR_OP2_CHRONO`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5225 | Poste 2 chrono remise à zéro (`PTR_OP2_CHRONO_RAZ`) | poussoir à impulsion | 0 à 1 |  | 0 |
@@ -584,10 +584,10 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5316 | Poste 3 radio page NAV (`PTR_OP3_RAD_NAV`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7316 | 0 |
 | 5317 | Poste 3 radio page DATA (`PTR_OP3_RAD_DATA`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7317 | 0 |
 | 5318 | Poste 3 radio page MENU (`PTR_OP3_RAD_MENU`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7318 | 0 |
-| 5319 | Poste 3 interphone ligne 1 (`PTR_OP3_INT_L1`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7319 | 1 |
-| 5320 | Poste 3 interphone ligne 2 (`PTR_OP3_INT_L2`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7320 | 0 |
-| 5321 | Poste 3 interphone ligne 3 (`PTR_OP3_INT_L3`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7321 | 0 |
-| 5322 | Poste 3 interphone ligne 4 (`PTR_OP3_INT_L4`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7322 | 0 |
+| 5319 | Interphone opérateur 3 : cabine arrière (`PTR_OP3_INT_L1`) | poussoir maintenu | 0 à 1 | 7319 | 0 |
+| 5320 | Interphone opérateur 3 : poste de pilotage (`PTR_OP3_INT_L2`) | poussoir maintenu | 0 à 1 | 7320 | 0 |
+| 5321 | Interphone opérateur 3 : tout l’avion (`PTR_OP3_INT_L3`) | poussoir maintenu | 0 à 1 | 7321 | 1 |
+| 5322 | Interphone opérateur 3 : coupé (`PTR_OP3_INT_L4`) | poussoir maintenu | 0 à 1 | 7322 | 0 |
 | 5323 | Poste 3 appel (`PTR_OP3_APPEL`) | poussoir à impulsion | 0 à 1 | 7323 | 0 |
 | 5324 | Poste 3 chrono marche/arrêt (`PTR_OP3_CHRONO`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5325 | Poste 3 chrono remise à zéro (`PTR_OP3_CHRONO_RAZ`) | poussoir à impulsion | 0 à 1 |  | 0 |
@@ -638,10 +638,10 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5416 | Poste 4 radio page NAV (`PTR_OP4_RAD_NAV`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7416 | 0 |
 | 5417 | Poste 4 radio page DATA (`PTR_OP4_RAD_DATA`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7417 | 0 |
 | 5418 | Poste 4 radio page MENU (`PTR_OP4_RAD_MENU`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7418 | 0 |
-| 5419 | Poste 4 interphone ligne 1 (`PTR_OP4_INT_L1`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7419 | 1 |
-| 5420 | Poste 4 interphone ligne 2 (`PTR_OP4_INT_L2`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7420 | 0 |
-| 5421 | Poste 4 interphone ligne 3 (`PTR_OP4_INT_L3`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7421 | 0 |
-| 5422 | Poste 4 interphone ligne 4 (`PTR_OP4_INT_L4`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7422 | 0 |
+| 5419 | Interphone opérateur 4 : cabine arrière (`PTR_OP4_INT_L1`) | poussoir maintenu | 0 à 1 | 7419 | 0 |
+| 5420 | Interphone opérateur 4 : poste de pilotage (`PTR_OP4_INT_L2`) | poussoir maintenu | 0 à 1 | 7420 | 0 |
+| 5421 | Interphone opérateur 4 : tout l’avion (`PTR_OP4_INT_L3`) | poussoir maintenu | 0 à 1 | 7421 | 1 |
+| 5422 | Interphone opérateur 4 : coupé (`PTR_OP4_INT_L4`) | poussoir maintenu | 0 à 1 | 7422 | 0 |
 | 5423 | Poste 4 appel (`PTR_OP4_APPEL`) | poussoir à impulsion | 0 à 1 | 7423 | 0 |
 | 5424 | Poste 4 chrono marche/arrêt (`PTR_OP4_CHRONO`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5425 | Poste 4 chrono remise à zéro (`PTR_OP4_CHRONO_RAZ`) | poussoir à impulsion | 0 à 1 |  | 0 |
@@ -692,10 +692,10 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5516 | Poste 5 radio page NAV (`PTR_OP5_RAD_NAV`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7516 | 0 |
 | 5517 | Poste 5 radio page DATA (`PTR_OP5_RAD_DATA`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7517 | 0 |
 | 5518 | Poste 5 radio page MENU (`PTR_OP5_RAD_MENU`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7518 | 0 |
-| 5519 | Poste 5 interphone ligne 1 (`PTR_OP5_INT_L1`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7519 | 1 |
-| 5520 | Poste 5 interphone ligne 2 (`PTR_OP5_INT_L2`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7520 | 0 |
-| 5521 | Poste 5 interphone ligne 3 (`PTR_OP5_INT_L3`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7521 | 0 |
-| 5522 | Poste 5 interphone ligne 4 (`PTR_OP5_INT_L4`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 7522 | 0 |
+| 5519 | Interphone opérateur 5 : cabine arrière (`PTR_OP5_INT_L1`) | poussoir maintenu | 0 à 1 | 7519 | 0 |
+| 5520 | Interphone opérateur 5 : poste de pilotage (`PTR_OP5_INT_L2`) | poussoir maintenu | 0 à 1 | 7520 | 0 |
+| 5521 | Interphone opérateur 5 : tout l’avion (`PTR_OP5_INT_L3`) | poussoir maintenu | 0 à 1 | 7521 | 1 |
+| 5522 | Interphone opérateur 5 : coupé (`PTR_OP5_INT_L4`) | poussoir maintenu | 0 à 1 | 7522 | 0 |
 | 5523 | Poste 5 appel (`PTR_OP5_APPEL`) | poussoir à impulsion | 0 à 1 | 7523 | 0 |
 | 5524 | Poste 5 chrono marche/arrêt (`PTR_OP5_CHRONO`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 5525 | Poste 5 chrono remise à zéro (`PTR_OP5_CHRONO_RAZ`) | poussoir à impulsion | 0 à 1 |  | 0 |
@@ -807,6 +807,8 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 1506 | Appel mission (`PTR_APPEL_MISSION`) | poussoir à impulsion | 0 à 1 | 3506 | 0 |
 | 1515 | ACARS (`PTR_ACARS`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 1716 | Radio secours (`PTR_RADIO_SECOURS`) | poussoir maintenu | ARRET = 0, MARCHE = 1 | 3716 | 0 |
+| 7996 | Interphone gauche, à qui je parle (`PTR_LAT_G_INTERCOM`) | bascule 2 positions | TOUT L’AVION = 0, PILOTES SEULEMENT = 1 |  | 0 |
+| 7997 | Interphone droit, à qui je parle (`PTR_LAT_D_INTERCOM`) | bascule 2 positions | TOUT L’AVION = 0, PILOTES SEULEMENT = 1 |  | 0 |
 
 ## RESEAU
 

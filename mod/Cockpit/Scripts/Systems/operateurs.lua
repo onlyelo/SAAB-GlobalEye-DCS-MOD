@@ -1251,15 +1251,21 @@ local function ecran(i)
 	local ecoute = false
 	for _, q in ipairs(OP.radios) do if lire("OP"..i.."_"..q[1]) > 0.5 then ecoute = true end end
 	mettre(E.."NIVEAU", mode > 1 and ecoute and math.floor(lire("OP"..i.."_AUD_VOL") * lire("OP"..i.."_RAD_VOL") * 100 + 0.5) or 0)
-	local ligne = 1
-	for k = 1, 4 do if lire("OP"..i.."_INT_L"..k) > 0.5 then ligne = k end end
+	local function choix(q) for k = 1, 4 do if lire("OP"..q.."_INT_L"..k) > 0.5 then return k end end return 3 end -- 1 cabine arrière, 2 poste de pilotage, 3 tout l'avion, 4 coupé
+	local ligne = choix(i)
 	mettre(E.."LIGNE", ligne)
 	local avec, parle = {}, nil
-	for q = 1, 5 do if q ~= i and lire("OP"..q.."_INT_L"..ligne) > 0.5 and lire_param("ALIM_OP"..q) > 0.5 then
-		avec[#avec + 1] = q
-		if lire("OP"..q.."_AUD_EMISSION") > 0.5 then parle = parle or q end
-	end end
-	mettre(E.."AVEC", #avec > 0 and "WITH STN "..table.concat(avec, " ") or "ALONE")
+	-- qui m'entend : les autres joueurs, casque sur la tête, à qui je parle ; qui parle : ceux que j'entends (PARLE : 1 à 5, 6 pilote, 7 copilote)
+	local moi = get_player_crew_index and get_player_crew_index() or 0
+	for p, n in ipairs({"G", "D", "A1", "A2", "A3", "A4", "A5"}) do
+		local q = p - 2 -- poste arrière, ou 0 et moins : pilotes
+		if q ~= i and (p - 1 == moi or lire_param("MB_PILOTE_"..n) > 0.5) and lire("CASQUE_"..n:gsub("A", "OP")) > 0.5 then
+			local k = q > 0 and choix(q) or lire("LAT_"..n.."_INTERCOM") > 0.5 and 2 or 3
+			if ligne ~= 4 and k ~= 4 and (ligne == 3 or ligne == 1 and q > 0 or ligne == 2 and (q <= 0 or k == 2)) then avec[#avec + 1] = q > 0 and q or ({"P", "C"})[p] end
+			if ligne ~= 4 and (k == 3 or k == 1 or k == 2 and ligne == 2) and lire_param("TETE_"..n.."_PARLE") > 0.5 then parle = parle or q > 0 and q or p + 5 end
+		end
+	end
+	mettre(E.."AVEC", ligne == 4 and "INTERCOM OFF" or #avec > 0 and "HEARD BY "..table.concat(avec, " ") or "NO ONE LISTENING")
 	mettre(E.."PARLE", parle or 0)
 end
 local function communs()

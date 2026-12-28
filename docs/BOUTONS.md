@@ -63,7 +63,8 @@
 | OPERATEURS | `OP1 à 5_AUD_ESSAI` | Essai des voyants du poste de mission. |
 | OPERATEURS | `OP1 à 5_AUD_VHF1`, `OP1 à 5_AUD_VHF2`, `OP1 à 5_AUD_VHF3`, `OP1 à 5_AUD_UHF1`, `OP1 à 5_AUD_UHF2`, `OP1 à 5_AUD_HF`, `OP1 à 5_AUD_L16`, `OP1 à 5_AUD_SATCOM`, `OP1 à 5_AUD_INT1`, `OP1 à 5_AUD_INT2`, `OP1 à 5_AUD_CABINE`, `OP1 à 5_AUD_PILOTE` | Choix des écoutes du poste de mission : seul le voyant du bouton change. |
 | OPERATEURS | `OP1 à 5_AUD_ECOUTE`, `OP1 à 5_AUD_EMISSION`, `OP1 à 5_AUD_VEILLE` | Mode audio du poste : texte et barre de niveau, pas de voix transmise. |
-| OPERATEURS | `OP1 à 5_INT_L1`, `OP1 à 5_INT_L2`, `OP1 à 5_INT_L3`, `OP1 à 5_INT_L4` | Lignes d'interphone : la liste « WITH STN » change, pas de voix transmise. |
+| OPERATEURS | `OP1 à 5_INT_L1`, `OP1 à 5_INT_L2`, `OP1 à 5_INT_L3`, `OP1 à 5_INT_L4` | Interphone, gravées AFT, CKPT, ALL, OFF : à qui le poste parle. Voix transmise par SRS. |
+| RADIO | `LAT_G_INTERCOM`, `LAT_D_INTERCOM` | Interphone des pilotes : ALL (tout l'avion) ou COCKPIT (pilotes seulement). Voix transmise par SRS. |
 | OPERATEURS | `OP1 à 5_RAD_VOL`, `OP1 à 5_RAD_SQL`, `OP1 à 5_INT_VOL`, `OP1 à 5_INT_MICRO`, `OP1 à 5_INT_SONNERIE`, `OP1 à 5_AUD_VOL`, `OP1 à 5_AUD_SQL`, `OP1 à 5_HAUT_VOL` | Volumes et silencieux du poste : barres à l'écran, aucun son réglé. |
 | OPERATEURS | `OP1 à 5_OXYGENE` | Oxygène du poste de mission : texte à l'écran. |
 

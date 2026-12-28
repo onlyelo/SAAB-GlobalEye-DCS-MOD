@@ -444,9 +444,9 @@ COMMANDES[device_commands["OP1_RAD_COM"]] = {nom = "OP1_RAD_COM", systeme = "OPE
 COMMANDES[device_commands["OP1_RAD_NAV"]] = {nom = "OP1_RAD_NAV", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP1", groupe = "OP1_RADIO"}
 COMMANDES[device_commands["OP1_RAD_DATA"]] = {nom = "OP1_RAD_DATA", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP1", groupe = "OP1_RADIO"}
 COMMANDES[device_commands["OP1_RAD_MENU"]] = {nom = "OP1_RAD_MENU", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP1", groupe = "OP1_RADIO"}
-COMMANDES[device_commands["OP1_INT_L1"]] = {nom = "OP1_INT_L1", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP1", groupe = "OP1_LIGNE"}
+COMMANDES[device_commands["OP1_INT_L1"]] = {nom = "OP1_INT_L1", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP1", groupe = "OP1_LIGNE"}
 COMMANDES[device_commands["OP1_INT_L2"]] = {nom = "OP1_INT_L2", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP1", groupe = "OP1_LIGNE"}
-COMMANDES[device_commands["OP1_INT_L3"]] = {nom = "OP1_INT_L3", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP1", groupe = "OP1_LIGNE"}
+COMMANDES[device_commands["OP1_INT_L3"]] = {nom = "OP1_INT_L3", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP1", groupe = "OP1_LIGNE"}
 COMMANDES[device_commands["OP1_INT_L4"]] = {nom = "OP1_INT_L4", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP1", groupe = "OP1_LIGNE"}
 COMMANDES[device_commands["OP1_APPEL"]] = {nom = "OP1_APPEL", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP1"}
 COMMANDES[device_commands["OP1_CHRONO"]] = {nom = "OP1_CHRONO", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0}
@@ -499,9 +499,9 @@ COMMANDES[device_commands["OP2_RAD_COM"]] = {nom = "OP2_RAD_COM", systeme = "OPE
 COMMANDES[device_commands["OP2_RAD_NAV"]] = {nom = "OP2_RAD_NAV", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP2", groupe = "OP2_RADIO"}
 COMMANDES[device_commands["OP2_RAD_DATA"]] = {nom = "OP2_RAD_DATA", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP2", groupe = "OP2_RADIO"}
 COMMANDES[device_commands["OP2_RAD_MENU"]] = {nom = "OP2_RAD_MENU", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP2", groupe = "OP2_RADIO"}
-COMMANDES[device_commands["OP2_INT_L1"]] = {nom = "OP2_INT_L1", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP2", groupe = "OP2_LIGNE"}
+COMMANDES[device_commands["OP2_INT_L1"]] = {nom = "OP2_INT_L1", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP2", groupe = "OP2_LIGNE"}
 COMMANDES[device_commands["OP2_INT_L2"]] = {nom = "OP2_INT_L2", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP2", groupe = "OP2_LIGNE"}
-COMMANDES[device_commands["OP2_INT_L3"]] = {nom = "OP2_INT_L3", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP2", groupe = "OP2_LIGNE"}
+COMMANDES[device_commands["OP2_INT_L3"]] = {nom = "OP2_INT_L3", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP2", groupe = "OP2_LIGNE"}
 COMMANDES[device_commands["OP2_INT_L4"]] = {nom = "OP2_INT_L4", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP2", groupe = "OP2_LIGNE"}
 COMMANDES[device_commands["OP2_APPEL"]] = {nom = "OP2_APPEL", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP2"}
 COMMANDES[device_commands["OP2_CHRONO"]] = {nom = "OP2_CHRONO", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0}
@@ -554,9 +554,9 @@ COMMANDES[device_commands["OP3_RAD_COM"]] = {nom = "OP3_RAD_COM", systeme = "OPE
 COMMANDES[device_commands["OP3_RAD_NAV"]] = {nom = "OP3_RAD_NAV", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP3", groupe = "OP3_RADIO"}
 COMMANDES[device_commands["OP3_RAD_DATA"]] = {nom = "OP3_RAD_DATA", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP3", groupe = "OP3_RADIO"}
 COMMANDES[device_commands["OP3_RAD_MENU"]] = {nom = "OP3_RAD_MENU", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP3", groupe = "OP3_RADIO"}
-COMMANDES[device_commands["OP3_INT_L1"]] = {nom = "OP3_INT_L1", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP3", groupe = "OP3_LIGNE"}
+COMMANDES[device_commands["OP3_INT_L1"]] = {nom = "OP3_INT_L1", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP3", groupe = "OP3_LIGNE"}
 COMMANDES[device_commands["OP3_INT_L2"]] = {nom = "OP3_INT_L2", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP3", groupe = "OP3_LIGNE"}
-COMMANDES[device_commands["OP3_INT_L3"]] = {nom = "OP3_INT_L3", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP3", groupe = "OP3_LIGNE"}
+COMMANDES[device_commands["OP3_INT_L3"]] = {nom = "OP3_INT_L3", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP3", groupe = "OP3_LIGNE"}
 COMMANDES[device_commands["OP3_INT_L4"]] = {nom = "OP3_INT_L4", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP3", groupe = "OP3_LIGNE"}
 COMMANDES[device_commands["OP3_APPEL"]] = {nom = "OP3_APPEL", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP3"}
 COMMANDES[device_commands["OP3_CHRONO"]] = {nom = "OP3_CHRONO", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0}
@@ -609,9 +609,9 @@ COMMANDES[device_commands["OP4_RAD_COM"]] = {nom = "OP4_RAD_COM", systeme = "OPE
 COMMANDES[device_commands["OP4_RAD_NAV"]] = {nom = "OP4_RAD_NAV", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP4", groupe = "OP4_RADIO"}
 COMMANDES[device_commands["OP4_RAD_DATA"]] = {nom = "OP4_RAD_DATA", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP4", groupe = "OP4_RADIO"}
 COMMANDES[device_commands["OP4_RAD_MENU"]] = {nom = "OP4_RAD_MENU", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP4", groupe = "OP4_RADIO"}
-COMMANDES[device_commands["OP4_INT_L1"]] = {nom = "OP4_INT_L1", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP4", groupe = "OP4_LIGNE"}
+COMMANDES[device_commands["OP4_INT_L1"]] = {nom = "OP4_INT_L1", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP4", groupe = "OP4_LIGNE"}
 COMMANDES[device_commands["OP4_INT_L2"]] = {nom = "OP4_INT_L2", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP4", groupe = "OP4_LIGNE"}
-COMMANDES[device_commands["OP4_INT_L3"]] = {nom = "OP4_INT_L3", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP4", groupe = "OP4_LIGNE"}
+COMMANDES[device_commands["OP4_INT_L3"]] = {nom = "OP4_INT_L3", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP4", groupe = "OP4_LIGNE"}
 COMMANDES[device_commands["OP4_INT_L4"]] = {nom = "OP4_INT_L4", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP4", groupe = "OP4_LIGNE"}
 COMMANDES[device_commands["OP4_APPEL"]] = {nom = "OP4_APPEL", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP4"}
 COMMANDES[device_commands["OP4_CHRONO"]] = {nom = "OP4_CHRONO", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0}
@@ -664,9 +664,9 @@ COMMANDES[device_commands["OP5_RAD_COM"]] = {nom = "OP5_RAD_COM", systeme = "OPE
 COMMANDES[device_commands["OP5_RAD_NAV"]] = {nom = "OP5_RAD_NAV", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP5", groupe = "OP5_RADIO"}
 COMMANDES[device_commands["OP5_RAD_DATA"]] = {nom = "OP5_RAD_DATA", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP5", groupe = "OP5_RADIO"}
 COMMANDES[device_commands["OP5_RAD_MENU"]] = {nom = "OP5_RAD_MENU", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP5", groupe = "OP5_RADIO"}
-COMMANDES[device_commands["OP5_INT_L1"]] = {nom = "OP5_INT_L1", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP5", groupe = "OP5_LIGNE"}
+COMMANDES[device_commands["OP5_INT_L1"]] = {nom = "OP5_INT_L1", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP5", groupe = "OP5_LIGNE"}
 COMMANDES[device_commands["OP5_INT_L2"]] = {nom = "OP5_INT_L2", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP5", groupe = "OP5_LIGNE"}
-COMMANDES[device_commands["OP5_INT_L3"]] = {nom = "OP5_INT_L3", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP5", groupe = "OP5_LIGNE"}
+COMMANDES[device_commands["OP5_INT_L3"]] = {nom = "OP5_INT_L3", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 1, lampe = true, zone = "OP5", groupe = "OP5_LIGNE"}
 COMMANDES[device_commands["OP5_INT_L4"]] = {nom = "OP5_INT_L4", systeme = "OPERATEURS", typ = "POUSSOIR", defaut = 0, lampe = true, zone = "OP5", groupe = "OP5_LIGNE"}
 COMMANDES[device_commands["OP5_APPEL"]] = {nom = "OP5_APPEL", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}
 COMMANDES[device_commands["OP5_CHRONO"]] = {nom = "OP5_CHRONO", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0}
@@ -737,3 +737,5 @@ COMMANDES[device_commands["CAFE_OP3"]] = {nom = "CAFE_OP3", systeme = "CABINE", 
 COMMANDES[device_commands["CAFE_OP4"]] = {nom = "CAFE_OP4", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["CIGARE_OP5"]] = {nom = "CIGARE_OP5", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["BOITE_CIGARES_OP5"]] = {nom = "BOITE_CIGARES_OP5", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["LAT_G_INTERCOM"]] = {nom = "LAT_G_INTERCOM", systeme = "RADIO", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["LAT_D_INTERCOM"]] = {nom = "LAT_D_INTERCOM", systeme = "RADIO", typ = "BASCULE2", defaut = 0}

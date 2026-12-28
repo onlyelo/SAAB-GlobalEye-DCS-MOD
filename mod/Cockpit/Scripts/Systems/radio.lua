@@ -227,9 +227,11 @@ local PAROLE, MENU_RADIO, BREF = {1731, 1732}, 179, 0.35
 local parole = nil -- {radio, durée}
 local function alternat(dt)
 	local c = cote_joueur()
-	local oui = P["CDE_VOLANT_"..c.."_ALTERNAT"]:get() > 0.5
+	local arriere, demande = get_player_crew_index and get_player_crew_index() >= 2, P.MB_PARLER:get()
+	local oui = P["CDE_VOLANT_"..c.."_ALTERNAT"]:get() > 0.5 and not (arriere and P["MB_EQUIPAGE"]:get() > 0.5) -- à l'arrière, le volant est celui d'un autre
 	if P["MB_EQUIPAGE"]:get() < 0.5 then oui = oui or P["CDE_VOLANT_"..(c == "G" and "D" or "G").."_ALTERNAT"]:get() > 0.5 end -- seul à bord : les deux volants parlent
-	rappeler(dt, oui and not jeu.appuye)
+	rappeler(dt, oui and not jeu.appuye or demande > 0 and jeu.demande == 0)
+	jeu.demande = demande
 	oui = oui and casque()
 	local k = P["EMIS_"..c.."_COM"]:get()
 	if parole then
@@ -248,25 +250,37 @@ local function alternat(dt)
 end
 
 -- Pour SRS (mod/SRS/autoload.lua), propre à chaque joueur : radio où il parle (0 interphone, 1 COM 1, 2 COM 2, -1 aucune), alternat, volumes.
--- Devant : panneau audio et alternat du volant. Derrière : console du poste ; elle n'a pas d'alternat, chacun garde sa touche de SRS.
+-- Devant : panneau audio et alternat du volant. Derrière : console du poste. Partout : touches « parler » de DCS (MB_PARLER 1 interphone, 2 radio ; Systems/touches.lua) ou celles de SRS.
+-- Interphone, MB_SRS_RESEAU, à qui il parle : 0 tout l'avion, 1 poste de pilotage, 2 cabine arrière, -1 coupé. Chacun entend toujours ce qui est dit à tout l'avion et à sa cabine (MB_SRS_CABINE) ;
+--   un opérateur sur « poste de pilotage » entend aussi les pilotes. Casque posé (MB_SRS_CASQUE 0) : SRS n'a plus aucune radio, même sa propre touche ne parle pas.
 local function pour_srs(parle)
 	local place = get_player_crew_index and get_player_crew_index() or 0
-	local choix, ptt, v0, v = 0, 0, 1, {0, 0}
+	local choix, ptt, v0, v, reseau, cabine, demande = 0, 0, 1, {0, 0}, 0, 1, P.MB_PARLER:get()
 	if place >= 2 and place <= 6 then
 		local O, C = "OPS"..(place - 1).."_", "CDE_OP"..(place - 1).."_"
-		v0 = P[C.."INT_VOL"]:get()
+		v0, cabine = P[C.."AUD_INT1"]:get() > 0.5 and P[C.."INT_VOL"]:get() or 0, 2
+		for k, q in ipairs({2, 1, 0, -1}) do if P[C.."INT_L"..k]:get() > 0.5 then reseau = q end end
 		if P["ALIM_OP"..(place - 1)]:get() > 0.5 and P[C.."AUD_VEILLE"]:get() < 0.5 then
 			for i, n in ipairs({"VHF1", "UHF1"}) do v[i] = P[C.."AUD_"..n]:get() > 0.5 and P[C.."RAD_VOL"]:get() * P[C.."AUD_VOL"]:get() or 0 end
 			if P[C.."AUD_EMISSION"]:get() > 0.5 then choix = ({[1] = 1, [4] = 2})[P[O.."EMIS"]:get()] or -1 end
 		end
+		if demande == 2 then
+			choix = ({[1] = 1, [4] = 2})[P[O.."EMIS"]:get()] or -1
+			if choix > 0 then ptt = 1 elseif jeu.demande_radio ~= 2 and casque() then print_message_to_user("Choisis VHF 1 ou UHF 1 pour émettre : les autres radios n'existent pas dans DCS.", 8) end
+		end
+		jeu.demande_radio = demande
 	else
 		local c = cote_joueur()
 		local e = P["EMIS_"..c]:get()
 		for i = 1, 2 do v[i] = P["ECOUTE_"..c.."_COM"..i]:get() > 0.5 and P["RADIO"..i.."_VOLUME"]:get() or 0 end
+		v0, reseau = P["ECOUTE_"..c.."_INTERPHONE"]:get() > 0.5 and 1 or 0, P["CDE_LAT_"..c.."_INTERCOM"]:get() > 0.5 and 1 or 0
 		if e ~= 7 then choix = P["EMIS_"..c.."_COM"]:get() if choix < 1 then choix = -1 end end -- 7 : cabine
 		ptt = (parle > 0 or e == 7 and jeu.appuye) and 1 or 0
 	end
+	if demande == 1 then choix, ptt = 0, 1 end
+	if reseau < 0 then v0 = 0 if choix == 0 then choix, ptt = -1, 0 end end
 	if not casque() then choix, ptt, v0, v = -1, 0, 0, {0, 0} end
+	publier("MB_SRS_RESEAU", reseau) publier("MB_SRS_CABINE", cabine) publier("MB_SRS_CASQUE", casque() and 1 or 0)
 	publier("MB_REGARD_PARLE", ptt) -- sa bouche bouge pour les autres (Systems/reseau.lua, corps.lua)
 	publier("MB_SRS_CHOIX", choix) publier("MB_SRS_PTT", ptt) publier("MB_SRS_V0", v0) publier("MB_SRS_V1", v[1]) publier("MB_SRS_V2", v[2])
 	publier("MB_SRS_PRET", 1)

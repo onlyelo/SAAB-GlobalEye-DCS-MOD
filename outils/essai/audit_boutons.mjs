@@ -53,7 +53,7 @@ const INDICATEUR = [
 	[/^OP\d_AUD_ESSAI$/, 'Essai des voyants du poste de mission.'],
 	[/^OP\d_AUD_(VHF[123]|UHF[12]|HF|L16|SATCOM|INT[12]|CABINE|PILOTE)$/, 'Choix des écoutes du poste de mission : seul le voyant du bouton change.'],
 	[/^OP\d_AUD_(ECOUTE|EMISSION|VEILLE)$/, 'Mode audio du poste : texte et barre de niveau, pas de voix transmise.'],
-	[/^OP\d_INT_L[1-4]$/, 'Lignes d\'interphone : la liste « WITH STN » change, pas de voix transmise.'],
+	[/^OP\d_INT_L[1-4]$/, 'Interphone, à qui le poste parle : voix transmise par SRS.'],
 	[/^OP\d_(RAD_VOL|RAD_SQL|INT_VOL|INT_MICRO|INT_SONNERIE|AUD_VOL|AUD_SQL|HAUT_VOL)$/, 'Volumes et silencieux du poste : barres à l\'écran, aucun son réglé.'],
 	[/^OP\d_OXYGENE$/, 'Oxygène du poste de mission : texte à l\'écran.'],
 ];

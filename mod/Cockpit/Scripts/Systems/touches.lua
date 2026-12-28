@@ -76,10 +76,24 @@ local ORDRES = {
 	T_TRIM_TANGAGE = function(v) h("ENT_TRIM_TANGAGE"):set(v) end,
 	T_TRIM_ROULIS = function(v) h("ENT_TRIM_ROULIS"):set(v) end,
 	T_TRIM_LACET = function(v) h("ENT_TRIM_LACET"):set(v) end,
+	T_PARLER_INTER = function(v) h("MB_PARLER"):set(v > 0.5 and 1 or 0) end, -- propres à ce joueur (Systems/radio.lua)
+	T_PARLER_RADIO = function(v) h("MB_PARLER"):set(v > 0.5 and 2 or 0) end,
 	T_FREIN = function(v) h("ENT_FREIN"):set(v) if v > 0.5 and lire("FREIN_PARC") > 0.5 then geste("FREIN_PARC", 0) end end,
 }
 local APPUIS = {
 	T_CASQUE = function() local n = ({[0] = "G", "D", "OP1", "OP2", "OP3", "OP4", "OP5"})[get_player_crew_index()] if n then bascule("CASQUE_"..n) end end, -- le sien : mettre ou reposer
+	T_INTER_CHOIX = function() -- à qui je parle à l'interphone : pilotes, l'interrupteur ; arrière, touche suivante (coupé sauté)
+		local p = get_player_crew_index()
+		if p < 2 then
+			local n = "LAT_"..(p == 1 and "D" or "G").."_INTERCOM"
+			dire(lire(n) > 0.5 and "Interphone : tout l'avion" or "Interphone : pilotes seulement") bascule(n)
+		elseif p <= 6 then
+			local n, k = "OP"..(p - 1).."_INT_L", 3
+			for j = 1, 4 do if lire(n..j) > 0.5 then k = j end end
+			k = k >= 3 and 1 or k + 1
+			geste(n..k, 1) dire("Interphone : "..({"cabine arrière", "poste de pilotage", "tout l'avion"})[k])
+		end
+	end,
 	T_PLACE = function() dispatch_action(nil, 1602, (get_player_crew_index() + 1) % 7 + 1) end, -- place suivante
 	T_DEMANDE_COMMANDES = function() -- clic au centre du volant : la demande du jeu (iCommandNetCrewRequestControl), faite sur le PC de celui qui clique
 		if get_player_crew_index() > 1 then dire("Demander les commandes : réservé aux deux pilotes") return end

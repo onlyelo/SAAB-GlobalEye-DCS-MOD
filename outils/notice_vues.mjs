@@ -18,7 +18,7 @@ VUES.push({ nom: 'op_boot', ecran: 'ECRAN_OP_1', dump: D, plus: { BOOT_ECRAN_OP_
 	{ nom: 'op_menu', ecran: 'ECRAN_OP_1', dump: D, plus: { OPS1_MENU: 4, OPS1_ACTION: 3 } }, { nom: 'op_menu2', ecran: 'ECRAN_OP_3', dump: D, plus: { OPS3_MENU: 4, OPS3_ACTION: 47 } }, { nom: 'op_radios', ecran: 'ECRAN_OP_1', dump: D, plus: { OPS1_MENU: 1 } },
 	{ nom: 'op_radio', ecran: 'AFF_OP_RADIO_1', dump: D, large: 500 }, { nom: 'op_inter', ecran: 'AFF_OP_INTER_1', dump: D, large: 440 }, { nom: 'op_haut', ecran: 'AFF_OP_HAUT_1', dump: D, large: 500 }, { nom: 'op_chrono', ecran: 'AFF_OP_CHRONO_1', dump: D, large: 640 });
 for (const v of VUES) { const m = v.nom.match(/^bas_(19|22|23|24|25|26)_/); if (m) v.dump = ['efm/build/etats/op' + m[1] + '.txt']; }
-for (const v of VUES) if (/^AFF_OP/.test(v.ecran)) v.plus = { ['ALIM_' + v.ecran]: 1, EOP1_CHRONO: '02:35' };
+for (const v of VUES) if (/^AFF_OP/.test(v.ecran)) v.plus = { ['ALIM_' + v.ecran]: 1, EOP1_CHRONO: '02:35', CDE_CASQUE_OP1: 1, EOP1_LIGNE: 3, EOP1_AVEC: 'HEARD BY P C 2 4' };
 VUES.push({ nom: 'radio_com2', ecran: 'AFF_RADIO_D', large: 520 }, { nom: 'radio_nav', ecran: 'AFF_RADIO_G', etat: 'approche', large: 520, plus: { RADIO_G_PAGE: 3, NAV1_MANUEL: 0 } }, { nom: 'radio_atc', ecran: 'AFF_RADIO_G', large: 520, plus: { RADIO_G_PAGE: 5 } },
 	...[1, 2, 3, 4].map(k => ({ nom: 'lat_' + k, ecran: 'ECRAN_LAT_G', large: 900, plus: { PAGE_LAT_G: k, LUM_LAT_G_ECLAIRAGE_PLANCHE: 0.7, LUM_LAT_G_ECLAIRAGE_ECRANS: 1, LUM_LAT_G_ECLAIRAGE_SOL: 0.4, LUM_ECLAIRAGE_PYLONE: 0.7, VOLUME_SATCOM: 0.6, ATC_CODE: 1000, S_VOL_MIN: 47 } })));
 VUES.push({ nom: 'bas_saisie', ecran: 'ECRAN_4', plus: { PAGE_BAS: 0, FMS_VU: 1, FMS_SAISIE: 'KUTAISI', FMS_MSG: ' ' } });

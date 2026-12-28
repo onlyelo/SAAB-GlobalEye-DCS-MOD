@@ -26,9 +26,18 @@ local DESSINS = {
 	end,
 	INTER = function()
 		titre("INTERCOM")
-		TEXTE("gris", 30, 190, 62, "g", "LINE") VAL("cyan", L - 30, 190, 74, "d", "%.0f", E.."LIGNE")
-		TEXTE("gris", 30, 320, 62, "g", "MODE") ETAT(L - 30, 320, 62, "d", E.."MODE", {{"STANDBY", "gris", 0.5, 1.5}, {"LISTEN", "vert", 1.5, 2.5}, {"TRANSMIT", "ambre", 2.5, 3.5}})
-		TEXTE("gris", 30, 450, 62, "g", "PILOT") ETAT(L - 30, 450, 62, "d", "APPEL_POSTE", {{"NO CALL", "gris", -0.5, 0.5}, {"CALL", "ambre", 0.5, 1.5}})
-		VAL("blanc", 30, 580, 50, "g", "%s", E.."AVEC")
+		est("APPEL_POSTE", 1, function() TEXTE("ambre", L - 30, 54, 54, "d", "CALL") end)
+		for k, q in ipairs({"AFT CABIN", "COCKPIT", "WHOLE AIRCRAFT", "OFF"}) do -- mêmes touches, dans l'ordre : AFT, CKPT, ALL, OFF
+			local y = 168 + (k - 1) * 104
+			est(E.."LIGNE", k, function() RECT("choix", 12, y - 48, L - 24, 96) TEXTE(k == 4 and "ambre" or "cyan", 30, y, 62, "g", q) end)
+			SI(E.."LIGNE", -0.5, k - 0.5, function() TEXTE("gris", 30, y, 62, "g", q) end) SI(E.."LIGNE", k + 0.5, 4.5, function() TEXTE("gris", 30, y, 62, "g", q) end)
+		end
+		RECT("trait", 24, 536, L - 48, 3)
+		est("CDE_CASQUE_OP"..N, 0, function() TEXTE("ambre", 30, 600, 50, "g", "HEADSET STOWED") end)
+		est("CDE_CASQUE_OP"..N, 1, function()
+			SI(E.."PARLE", -0.5, 0.5, function() VAL("blanc", 30, 600, 50, "g", "%s", E.."AVEC") end)
+			SI(E.."PARLE", 0.5, 5.5, function() VAL("vert", 30, 600, 50, "g", "STATION %.0f SPEAKING", E.."PARLE") end)
+			est(E.."PARLE", 6, function() TEXTE("vert", 30, 600, 50, "g", "PILOT SPEAKING") end) est(E.."PARLE", 7, function() TEXTE("vert", 30, 600, 50, "g", "COPILOT SPEAKING") end)
+		end)
 	end}
 SI("ALIM_"..ECRAN, 0.5, 1.5, DESSINS[genre]) vider()

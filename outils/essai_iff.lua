@@ -43,9 +43,43 @@ end
 local function srs(E) -- faux SRS : même table de départ que son script d'export
 	local c = assert(loadfile("mod/SRS/autoload.lua")) setfenv(c, setmetatable({get_param_handle = E.get_param_handle}, {__index = _G}))
 	local SR = {exporters = {}} c().register(SR)
-	local d = {selected = 1, ptt = false, radios = {}, control = 0, iff = {status = 0, mode1 = 0, mode2 = -1, mode3 = 0, mode4 = 0, control = 1, expansion = false, mic = -1}}
+	local d = {unitId = 16778240, selected = 1, ptt = false, radios = {}, control = 0, iff = {status = 0, mode1 = 0, mode2 = -1, mode3 = 0, mode4 = 0, control = 1, expansion = false, mic = -1}}
 	for i = 1, 6 do d.radios[i] = {name = "", freq = i == 1 and 100 or 0, modulation = 3, volume = 1, secFreq = 0, freqMin = 1, freqMax = 1, encKey = 0, enc = false, encMode = 0, freqMode = 0, guardFreqMode = 0, volMode = 0, expansion = false, rtMode = 2} end
 	return SR.exporters.GlobalEye_FR(d)
+end
+print("--- interphone : à qui chacun parle, qui l'entend, casque")
+do
+	-- même règle que SRS : le paquet porte le numéro du réseau choisi (sinon celui de l'avion) ; on l'entend si c'est celui de l'avion ou d'une de ses radios d'interphone
+	local function envoi(d) local r = d.radios[d.selected + 1] if not d.ptt or not r or r.modulation == 3 or r.rxOnly then return end return r.modulation == 2 and (r.IntercomUnitId > 0 and r.IntercomUnitId or d.unitId) or "radio "..d.selected end
+	local function entend(d, n) for _, r in ipairs(d.radios) do if r.modulation == 2 and r.volume > 0 and (n == d.unitId or r.IntercomUnitId == n) then return true end end return false end
+	local noms, E = {[0] = "G", "D", "OP1", "OP2", "OP3"}, {}
+	for p, n in pairs(noms) do place = p E[p] = poste_radio() E[p].regler("CDE_CASQUE_"..n, 1) E[p].regler("ALIM_OP"..math.max(1, p - 1), 1) end
+	local function donner(n, v) for _, e in pairs(E) do e.regler(n, v) end end -- valeurs partagées
+	for q = 1, 5 do donner("CDE_OP"..q.."_INT_L3", 1) donner("CDE_OP"..q.."_INT_L1", 0) donner("CDE_OP"..q.."_INT_VOL", 0.6) donner("CDE_OP"..q.."_AUD_INT1", 1) end
+	local function table_srs(p) place = p E[p].passer(0.1) return srs(E[p]) end
+	local function qui(p) -- p tient sa touche « parler à l'interphone » : la liste de ceux qui l'entendent
+		E[p].regler("MB_PARLER", 1) local n, l = envoi(table_srs(p)), "" E[p].regler("MB_PARLER", 0) table_srs(p)
+		for a = 0, 4 do if a ~= p and n and entend(table_srs(a), n) then l = l..a end end
+		return l
+	end
+	voir("pilote, tout l'avion", qui(0), "1234") voir("opérateur 1, tous", qui(2), "0134")
+	donner("CDE_LAT_G_INTERCOM", 1) voir("pilote, pilotes seulement : l'arrière n'entend rien", qui(0), "1") voir("le copilote, resté sur tous", qui(1), "0234") voir("il entend toujours l'opérateur 1", qui(2), "0134")
+	donner("CDE_OP2_INT_L3", 0) donner("CDE_OP2_INT_L1", 1) voir("opérateur 2, cabine arrière : pas les pilotes", qui(3), "24")
+	donner("CDE_OP2_INT_L1", 0) donner("CDE_OP2_INT_L2", 1) voir("opérateur 2, poste de pilotage : les pilotes seulement", qui(3), "01") voir("et il entend les pilotes entre eux", qui(0), "13") voir("il entend encore sa cabine", qui(4), "0123")
+	donner("CDE_OP2_INT_L2", 0) donner("CDE_OP2_INT_L4", 1) voir("coupé : ne parle pas", qui(3), "") voir("coupé : n'entend pas", qui(2), "014")
+	donner("CDE_OP2_INT_L4", 0) donner("CDE_OP2_INT_L3", 1)
+	-- casque posé
+	E[3].regler("CDE_CASQUE_OP2", 0) voir("casque posé : ne parle pas", qui(3), "") voir("casque posé : n'entend pas", qui(2), "014") voir("rappel affiché", E[3].messages[#E[3].messages], "Casque posé : clique dessus pour entendre la radio et parler.")
+	local d, n = table_srs(3), 0 for _, r in ipairs(d.radios) do if r.modulation ~= 3 then n = n + 1 end end voir("casque posé : aucune radio, même pour la touche de SRS", n, 0)
+	E[3].regler("CDE_CASQUE_OP2", 1) voir("casque remis : tout revient", qui(3), "0124")
+	-- la touche de l'interphone n'emmène pas la radio, et l'inverse
+	d = table_srs(0) voir("au repos : COM 1 choisie, rien ne part", d.selected == 1 and envoi(d) == nil, true)
+	E[0].regler("CDE_VOLANT_G_ALTERNAT", 1) voir("alternat du volant : COM 1", envoi(table_srs(0)), "radio 1") E[0].regler("CDE_VOLANT_G_ALTERNAT", 0) table_srs(0)
+	for _, e in pairs(E) do e.regler("MB_EQUIPAGE", 1) end E[2].ordre = nil E[2].regler("CDE_VOLANT_G_ALTERNAT", 1) table_srs(2) voir("le pilote appuie : la radio de l'opérateur ne part pas", E[2].ordre, nil) E[2].regler("CDE_VOLANT_G_ALTERNAT", 0) table_srs(2)
+	E[2].regler("OPS1_EMIS", 4) E[2].regler("MB_PARLER", 2) voir("opérateur : parler sur UHF 1", envoi(table_srs(2)), "radio 2") E[2].regler("OPS1_EMIS", 6) voir("HF : n'existe pas, rien ne part", envoi(table_srs(2)), nil) E[2].regler("MB_PARLER", 0)
+	E[0].regler("CDE_CASQUE_G", 0) E[0].regler("CDE_VOLANT_G_ALTERNAT", 1) voir("pilote sans casque : l'alternat ne part pas", envoi(table_srs(0)), nil) E[0].regler("CDE_VOLANT_G_ALTERNAT", 0) E[0].regler("CDE_CASQUE_G", 1)
+	place = 0 E[0].appui("AUDIO_G_07") voir("écoute interphone coupée au panneau audio", table_srs(0).radios[1].volume, 0) E[0].appui("AUDIO_G_07") voir("rallumée", table_srs(0).radios[1].volume, 1)
+	place = 0
 end
 do
 	local E = poste_radio() E.passer(1)
@@ -96,7 +130,7 @@ do -- radios vues par SRS
 	local E = poste_radio() E.passer(1)
 	local d = srs(E)
 	voir("interphone", d.radios[1].modulation, 2) voir("COM 1 : fréquence en hertz", d.radios[2].freq, math.floor(E.v("RADIO1_ACTIVE") * 1000 + 0.5) * 1000) voir("COM 2", d.radios[3].freq, math.floor(E.v("RADIO2_ACTIVE") * 1000 + 0.5) * 1000)
-	voir("AM", d.radios[2].modulation, 0) voir("la quatrième reste coupée", d.radios[4].modulation, 3) voir("volume de la molette", d.radios[2].volume, E.v("RADIO1_VOLUME")) voir("pilote : parle sur COM 1", d.selected, 1) voir("choix suivi", d.control, 1)
+	voir("AM", d.radios[2].modulation, 0) voir("la quatrième écoute la cabine, sans émettre", d.radios[4].modulation == 2 and d.radios[4].rxOnly and d.radios[4].IntercomUnitId, 516778240) voir("la cinquième reste coupée", d.radios[5].modulation, 3) voir("volume de la molette", d.radios[2].volume, E.v("RADIO1_VOLUME")) voir("pilote : parle sur COM 1", d.selected, 1) voir("choix suivi", d.control, 1)
 	E.regler("CDE_VOLANT_G_ALTERNAT", 1) E.passer(0.2) voir("alternat du volant", srs(E).ptt, true) E.regler("CDE_VOLANT_G_ALTERNAT", 0) E.passer(0.2) voir("relâché", srs(E).ptt, false)
 	E.appui("AUDIO_G_18") voir("émission sur COM 2", srs(E).selected, 2) E.appui("AUDIO_G_21") voir("cabine : interphone", srs(E).selected, 0) E.appui("AUDIO_G_19") voir("HF : pas de radio", srs(E).selected, -1) E.appui("AUDIO_G_15")
 	E.appui("AUDIO_G_02") E.appui("AUDIO_G_04") voir("écoute de COM 2 coupée", srs(E).radios[3].volume, 0)
@@ -105,7 +139,7 @@ do -- radios vues par SRS
 	place = 1 E.regler("INVITE", 1) E.passer(0.2) voir("copilote : parle sur COM 2", srs(E).selected, 2) voir("copilote : même transpondeur", srs(E).iff.mode3, 2000)
 	-- opérateur 2
 	place = 3
-	for k, x in pairs({ALIM_OP2 = 1, OPS2_EMIS = 1, CDE_OP2_AUD_VHF1 = 1, CDE_OP2_AUD_UHF1 = 1, CDE_OP2_RAD_VOL = 0.5, CDE_OP2_AUD_VOL = 0.5, CDE_OP2_INT_VOL = 0.6, CDE_OP2_AUD_VEILLE = 1}) do E.regler(k, x) end
+	for k, x in pairs({ALIM_OP2 = 1, OPS2_EMIS = 1, CDE_OP2_AUD_VHF1 = 1, CDE_OP2_AUD_UHF1 = 1, CDE_OP2_RAD_VOL = 0.5, CDE_OP2_AUD_VOL = 0.5, CDE_OP2_INT_VOL = 0.6, CDE_OP2_AUD_INT1 = 1, CDE_OP2_AUD_VEILLE = 1}) do E.regler(k, x) end
 	E.passer(0.2) d = srs(E) voir("poste en veille : interphone seul", d.selected, 0) voir("son volume", d.radios[1].volume, 0.6) voir("radios muettes", d.radios[2].volume, 0)
 	E.regler("CDE_OP2_AUD_VEILLE", 0) E.regler("CDE_OP2_AUD_EMISSION", 1) E.passer(0.2) d = srs(E) voir("émission : VHF 1 = COM 1", d.selected, 1) voir("volume : radio x casque", d.radios[2].volume, 0.25)
 	E.regler("OPS2_EMIS", 4) E.passer(0.2) voir("UHF 1 = COM 2", srs(E).selected, 2) E.regler("OPS2_EMIS", 6) E.passer(0.2) voir("HF : pas de radio", srs(E).selected, -1)
