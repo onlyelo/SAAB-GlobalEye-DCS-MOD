@@ -57,7 +57,7 @@ function installer() {
 	if (!l.length) return console.log('Rien à poser : tout est déjà pareil.');
 	const autres = etrangers(l);
 	if (autres.length && !mots.includes('quand-meme')) arreter(AVERTIR + autres.join('\n  ') + '\nRien n\'a été posé.');
-	if (!fs.existsSync(path.join(M, 'Cockpit/Scripts/Systems/camera_native.lua')) || !fs.existsSync(path.join(M, 'bin/GlobalEyeCamera.dll'))) console.log('Attention : camera_native.lua ou GlobalEyeCamera.dll manque, l\'image restera celle du miroir.');
+	if (!fs.existsSync(path.join(M, 'Cockpit/Scripts/Systems/camera_native.lua')) || !fs.existsSync(path.join(M, 'bin/GlobalEyeCamera.dll'))) console.log('Attention : camera_native.lua ou GlobalEyeCamera.dll manque, il n\'y aura pas d\'image.');
 	for (const p of l) { const aFaire = []; for (let d = path.dirname(p); d !== '.' && !fs.existsSync(path.join(D, d)) && !dossiers.includes(d); d = path.dirname(d)) aFaire.unshift(d); dossiers.push(...aFaire); }
 	// d'abord toutes les copies et leur liste, ensuite seulement les remplacements : une pose interrompue se retire aussi
 	const fichiers = l.map(p => ({ p, avant: empreinte(path.join(D, p)), pose: empreinte(path.join(M, p)) }));

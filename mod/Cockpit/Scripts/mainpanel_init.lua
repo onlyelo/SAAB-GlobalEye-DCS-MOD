@@ -366,20 +366,6 @@ LAMPE_OP5_AUD_LAMPE = jauge(7548, "LAMPE_OP5_AUD_LAMPE", 0, 1)
 LAMPE_OP5_CAMERA = jauge(7551, "LAMPE_OP5_CAMERA", 0, 1)
 LAMPE_OP5_CAMERA_ATT = jauge(8551, "LAMPE_OP5_CAMERA_ATT", 0, 1)
 LAMPE_OP5_LASER = jauge(7552, "LAMPE_OP5_LASER", 0, 1)
--- Caméra avant
-dofile(LockOn_Options.script_path.."camera_avant.lua")
-if CAMERA then
-	mirrors_data, mirrors_data_1 = CAMERA_MIROIR("G"), CAMERA_MIROIR("D") -- pilote ; copilote (le jeu compte les places à partir de 0)
-	mirrors_draw = CreateGauge()
-	mirrors_draw.arg_number = 8100
-	mirrors_draw.input = {0, 1}
-	mirrors_draw.output = {1, 0}
-	mirrors_draw.controller = controllers.mirrors_draw
-end
--- Caméra de la boule : un miroir par poste arrière (le jeu compte les places à partir de 0 : postes 1 à 5 = 2 à 6), orienté par Systems/boule.lua
-dofile(LockOn_Options.script_path.."camera_boule.lua")
-for p = 1, 5 do _G["mirrors_data_"..(p + 1)] = CAMERA_BOULE.miroir(p) end
-for i, n in ipairs({"MB_AZ", "MB_SITE", "MB_LONG", "MB_ROULIS"}) do _G[n] = jauge(8109 + i, n, -1, 1) end
 -- Pilote voisin : montré si un autre joueur occupe la place (Systems/reseau.lua)
 MB_PILOTE_G, MB_PILOTE_D = jauge(7905, "MB_VU_G", 0, 1), jauge(7906, "MB_VU_D", 0, 1)
 -- Corps des pilotes (Systems/corps.lua) : montré ou non, puis tête (lacet, tangage, de côté, en avant)

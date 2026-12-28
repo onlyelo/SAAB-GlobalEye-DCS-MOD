@@ -707,12 +707,12 @@ COMMANDES[device_commands["FEU_ECLAT_MODE"]] = {nom = "FEU_ECLAT_MODE", systeme 
 COMMANDES[device_commands["VTH_LUM"]] = {nom = "VTH_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
 COMMANDES[device_commands["VTH_CTR"]] = {nom = "VTH_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["VTH_ST_LUM"]] = {nom = "VTH_ST_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.6}
-COMMANDES[device_commands["VTH_ST_CTR"]] = {nom = "VTH_ST_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.5}
+COMMANDES[device_commands["VTH_ST_CTR"]] = {nom = "VTH_ST_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.75}
 COMMANDES[device_commands["VTH_ST_ON"]] = {nom = "VTH_ST_ON", systeme = "ECLAIRAGE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["VTH_D_LUM"]] = {nom = "VTH_D_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 1}
 COMMANDES[device_commands["VTH_D_CTR"]] = {nom = "VTH_D_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["VTH_D_ST_LUM"]] = {nom = "VTH_D_ST_LUM", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.6}
-COMMANDES[device_commands["VTH_D_ST_CTR"]] = {nom = "VTH_D_ST_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.5}
+COMMANDES[device_commands["VTH_D_ST_CTR"]] = {nom = "VTH_D_ST_CTR", systeme = "ECLAIRAGE", typ = "AXE", defaut = 0.75}
 COMMANDES[device_commands["VTH_D_ST_ON"]] = {nom = "VTH_D_ST_ON", systeme = "ECLAIRAGE", typ = "BASCULE2", defaut = 0}
 COMMANDES[device_commands["VISEUR_BRAS_D"]] = {nom = "VISEUR_BRAS_D", systeme = "ECRANS", typ = "LEVIER", defaut = 0}
 COMMANDES[device_commands["CLAVIER_G_PREV"]] = {nom = "CLAVIER_G_PREV", systeme = "ECRANS", typ = "BOUTON", defaut = 0}

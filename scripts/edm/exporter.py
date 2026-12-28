@@ -318,29 +318,6 @@ elif QUOI == 'cockpit':
     if os.environ.get('OMBRES'): ombres.cuire(RACINE, garde, S); sys.exit()
     ombres.appliquer(RACINE, garde)
     matieres()
-    if os.environ.get('ESSAI_CAMERA'):   # vignettes d'essai : l'image des retroviseurs (livree Cockpit_GlobalEye) selon trois matieres
-        import materials.material_tools as mt
-        d = mt.build_material_descriptions()
-        for i, (nom, genre, mode) in enumerate((('CAM_MIROIR', 'Mirror', None), ('CAM_AJOUT', 'Default', 'SUM_BLENDING_SI'), ('CAM_ALPHA', 'Default', 'ALPHA_BLENDING'))):
-            m = bpy.data.materials.new(nom); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
-            g = nt.nodes.new('Edm' + genre + 'ShaderNodeType'); g.post_init(d['EDM_' + genre + '_Material'])
-            s = nt.nodes.new('ShaderNodeOutputMaterial')
-            if g.outputs: nt.links.new(g.outputs[0], s.inputs[0])
-            def lier(tex, entree):
-                n = nt.nodes.new('ShaderNodeTexImage'); n.image = image(tex); nt.links.new(n.outputs['Color'], g.inputs[entree])
-            lier('INT_ECRANS_col', 'Base Color')
-            if mode:
-                lier('INT_ECRANS_emi', 'Emissive'); g.inputs['Emissive Value'].default_value = 1.5
-                print('CAM', nom, [(k.name, k.bl_idname) for k in g.inputs if 'ranspar' in k.name], hasattr(g, 'transparency'))
-                for k in g.inputs:
-                    if 'ranspar' in k.name: k.default_value = mode
-                if hasattr(g, 'transparency'): g.transparency = mode
-            me = bpy.data.meshes.new(nom); y, l, h = 0.65 - 0.12 * i, 0.055, 0.032; x, z = 11.40 - OEIL[0], 0.62 - OEIL[2]; y -= OEIL[1]
-            co = [(x, y + l, z - h), (x, y - l, z - h), (x, y - l, z + h), (x, y + l, z + h)]
-            me.from_pydata(co + [(a + 0.001, b, c) for a, b, c in co], [], [(3, 2, 1, 0), (4, 5, 6, 7)]); uv = me.uv_layers.new(name='Float2')
-            U = [(0, 0), (1, 0), (1, 1), (0, 1)]
-            for b in me.loops: uv.data[b.index].uv = U[b.vertex_index % 4]
-            me.materials.append(m); o = bpy.data.objects.new(nom, me); C['Export'].objects.link(o); o.parent = ancre
     for o in garde:
         if o.type == 'MESH': o.EDMProps.TWO_SIDED = (not o.get('equipage') or 'TETE' in o.name); o.EDMProps.EMISSIVE_ARG = int(o.get('lampe') or o.get('retro') or -1)
         elif o.type == 'LIGHT': o.EDMProps.LIGHT_POWER_ARG = 7900 if o['arg_lum'] == 1710 else int(o['arg_lum'])
@@ -353,32 +330,6 @@ elif QUOI == 'cockpit':
                 for q in c.keyframe_points: q.co.y *= k; q.handle_left.y *= k; q.handle_right.y *= k
         o.data.cutoff_distance = coupure
     cabine.entree_vers_l_arriere(); cabine.veilleuse_porte(C['Export'], ancre)
-    # Camera de la boule : un miroir invisible par poste arriere, au bout d'un bras anime parti de l'oeil de l'operateur (camera_boule.lua).
-    # Arguments : 8110 azimut (-1 a 1 = -180 a 180 degres, positif a gauche), 8111 site (-1 a 1 = -90 a 90, positif vers le bas), 8112 distance (0 a 1 = 0 a 190 m derriere l'oeil),
-    # 8113 roulis autour de l'axe de visee (-1 a 1 = -180 a 180, positif a droite), sans effet : le jeu ignore le roulis du miroir.
-    for p in range(1, 6):
-        parent = ancre; ou = ((4.22, 0.03, 0.42), (3.17, 0.03, 0.42), (2.12, 0.10, 0.42), (1.07, 0.06, 0.42), (0.02, 0.08, 0.42))[p - 1]   # comme PLACES dans mod/Views.lua (y change de signe)
-        for i, (nom, arg) in enumerate((('AZ', 8110), ('SITE', 8111), ('DIST', 8112), ('ROULIS', 8113))):
-            e = bpy.data.objects.new(f'MB{p}_{nom}', None); C['Export'].objects.link(e); e.parent = parent
-            if i == 0: e.location = ou
-            e.animation_data_create(); e.animation_data.action = bpy.data.actions.new(f'{arg}_MB{p}_{nom}')
-            for f in range(100 if i == 2 else 0, 201, 5):
-                a = (f - 100) / 100
-                if i == 0: e.rotation_euler = (0, 0, math.pi * a)
-                elif i == 1: e.rotation_euler = (0, math.pi / 2 * a, 0)
-                elif i == 2: e.location = (-190 * a, 0, 0)
-                else: e.rotation_euler = (math.pi * a, 0, 0)
-                e.keyframe_insert('location' if i == 2 else 'rotation_euler', frame=f)
-            for c in e.animation_data.action.fcurves:
-                for k in c.keyframe_points: k.interpolation = 'LINEAR'
-            parent = e
-        e = bpy.data.objects.new(f'MIROIR_BOULE_{p}', None); C['Export'].objects.link(e); e.parent = parent
-        e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
-    # Camera avant des viseurs : un miroir droit derriere l'oeil de chaque pilote, meme sens que ceux des postes (camera_avant.lua, qui donne le recul)
-    recul = float(re.search(r'RECUL = ([\d.]+)', open(os.path.join(RACINE, 'mod', 'Cockpit', 'Scripts', 'camera_avant.lua'), encoding='utf-8').read()).group(1))
-    for nom, cote in (('MIROIR_VTH_G', 1), ('MIROIR_VTH_D', -1)):
-        e = bpy.data.objects.new(nom, None); C['Export'].objects.link(e); e.parent = ancre; e.location = (OEIL[0] - recul, cote * OEIL[1], OEIL[2])
-        e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
     S.frame_set(100)
     boite('BOITE_UTILE', 'USER_BOX', (-11.9, -2, -1.8), (2.5, 1.2, 1.2))
     boite('BOITE_TOTALE', 'BOUNDING_BOX', (-12, -2.1, -1.9), (2.6, 1.3, 1.3))

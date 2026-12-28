@@ -167,19 +167,26 @@ function ETAT(x, y, h, a, p, cas, o)
 	end
 end
 -- image fournie par le jeu (caméra), posée sur le monde. uv(x, y) : où lire l'image pour chaque direction du verre
--- opacite : paramètre 0 à 1 ; niveau : paramètre entier, de 0 (noir) à #teintes - 1 ; teintes : {rouge, vert, bleu} de 0 à 1
-function IMAGE_GRILLE(nom, bords, uv, nx, ny, opacite, niveau, teintes)
-	local e, s, c, ind = CreateElement "ceTexPoly", {}, {}, {}
+-- opacite : paramètre 0 à 1 ; niveau : paramètre entier, de 0 (noir) à #teintes - 1 ; teintes : {rouge, vert, bleu} de l'image
+-- seuil : lumière de l'image rendue noire. Image à moitié transparente sur un fond de couleur négative : teinte x (image - seuil)
+function IMAGE_GRILLE(nom, bords, uv, nx, ny, opacite, niveau, teintes, seuil)
+	local s, tex, ind = {}, {}, {}
 	for j = 0, ny do for i = 0, nx do
 		local x, y = bords.g + (bords.d - bords.g) * i / nx, bords.b + (bords.h - bords.b) * j / ny
-		s[#s + 1] = {x * 1000 * K, y * 1000 * K} c[#c + 1] = {uv(x, y)}
+		s[#s + 1] = {x * 1000 * K, y * 1000 * K} tex[#tex + 1] = {uv(x, y)}
 		if i < nx and j < ny then local a = j * (nx + 1) + i for _, k in ipairs({a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1}) do ind[#ind + 1] = k end end
 	end end
-	e.material = MakeMaterial(nom, {255, 255, 255, 255})
-	e.vertices, e.indices, e.tex_coords = s, ind, c
-	local c = {{"opacity_using_parameter", 0}}
-	for i, t in ipairs(teintes) do c[#c + 1] = {"change_color_when_parameter_equal_to_number", 1, i - 1, t[1], t[2], t[3]} end
-	return poser(e, {x = 0, y = 0, plein = true, p = {opacite, niveau}, c = c})
+	local function couche(e, matiere, gain)
+		e.material, e.vertices, e.indices = matiere, s, ind
+		local c = {{"opacity_using_parameter", 0}}
+		for i, t in ipairs(teintes) do c[#c + 1] = {"change_color_when_parameter_equal_to_number", 1, i - 1, gain * t[1], gain * t[2], gain * t[3]} end
+		return poser(e, {x = 0, y = 0, plein = true, p = {opacite, niveau}, c = c})
+	end
+	local n, f, e = CreateElement "ceTexPoly", CreateElement "ceMeshPoly", CreateElement "ceTexPoly"
+	n.tex_coords, f.primitivetype, e.tex_coords = tex, "triangles", tex
+	couche(n, MakeMaterial(nom, {255, 255, 255, 255}), 0) -- noir opaque : cache le paysage, le fond négatif ne le fait pas
+	couche(f, MakeMaterial("arcade.tga", {255, 255, 255, 255}), -2 * (seuil or 0))
+	return couche(e, MakeMaterial(nom, {255, 255, 255, 127.5}), 2)
 end
 -- trait dont les deux bouts bougent : paramètres <p> (visible), <p>X1, <p>Y1, <p>X2, <p>Y2 (y vers le haut)
 function TRAIT_MOBILE(coul, p, e, gain)

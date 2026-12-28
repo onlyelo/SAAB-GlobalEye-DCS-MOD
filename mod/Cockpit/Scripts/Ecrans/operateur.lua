@@ -160,7 +160,7 @@ local function tourelle_avant() -- répétiteur des pilotes : dessin seul, l'ima
 		SI("TUR_SITE", -90.5, 20.5, function() REPERE(780, 280, {dy = {"TUR_SITE", -4}}, function() POLY("cyan", {{-4, 0}, {-20, -9}, {-20, 9}}) end) end)
 	end)
 end
--- page tourelle des postes : grande image de la boule (vraie caméra du jeu ou miroir, camera_boule.lua) et colonne étroite
+-- page tourelle des postes : grande image de la boule (vraie caméra du jeu, camera_boule.lua) et colonne étroite
 local function croix(x, y, l, e) for _, c in ipairs({{"noir", e + 3, 2}, {"blanc", e, 0}}) do for _, a in ipairs({-1, 1}) do
 	RECT(c[1], x + (a < 0 and -l or 28) - c[3], y - c[2] / 2, l - 28 + 2 * c[3], c[2]) RECT(c[1], x - c[2] / 2, y + (a < 0 and -l or 28) - c[3], c[2], l - 28 + 2 * c[3])
 end end end
@@ -184,19 +184,29 @@ local function pistes_etroites(x, l, y1, y2)
 end
 local function rond(coul, r) local t = {} for i = 0, 47 do t[#t + 1] = {POL(0, 0, r, i * 7.5)} end POLY(coul, t) end
 local function entre(t, n) local k = math.floor(n) return n == k and t[k] or math.sqrt(t[k] * t[k + 1]) end -- demi-cran entre deux réglages
+-- voile noir de la nuit sur l'image, comme celui des autres écrans (MB_CAM_VOILE, Systems/boule.lua)
+local function voile(x, y, l)
+	local f, L, H = CreateElement "ceMeshPoly", l * K, l * 0.75 * K
+	f.primitivetype, f.material, f.vertices, f.indices = "triangles", MakeMaterial("arcade.tga", {0, 0, 0, 255}), {{-L, H}, {L, H}, {L, -H}, {-L, -H}}, {0, 1, 2, 0, 2, 3}
+	poser(f, {x = x, y = y, p = {"MB_CAM_VOILE"}, c = {{"opacity_using_parameter", 0}}})
+end
 -- une image de la boule, demi-largeur l : p donne son numéro dans CAMERA_BOULE.images ; sauf : numéros à passer
+-- L'image est mélangée à moitié avec un fond uni, qui peut être négatif : cela décale le niveau, et une couleur négative inverse l'image (noir chaud).
 local function vue(x, y, l, p, sauf)
-	local haut = l * 0.75
-	for v, m in ipairs(CAMERA_BOULE.images) do local gains = {1, m.gains[1], m.gains[2], m.gains[3]} if not (sauf and sauf[v]) then est(p, v, function()
-		for n = 1, #m.contrastes, 0.5 do local contraste = entre(m.contrastes, n) SI("TUR_CONTRASTE", n - 0.25, n + 0.25, function()
+	local haut, B = l * 0.75, CAMERA_BOULE
+	local coins, faces = {{-l * K, haut * K}, {l * K, haut * K}, {l * K, -haut * K}, {-l * K, -haut * K}}, {0, 1, 2, 0, 2, 3}
+	for v, m in ipairs(B.images) do if not (sauf and sauf[v]) then est(p, v, function()
+		for n = 1, #B.pentes, 0.5 do SI("TUR_CONTRASTE", n - 0.25, n + 0.25, function()
+			local pente = m.sens * entre(B.pentes, n)
+			local f, fond = CreateElement "ceMeshPoly", 2 * (m.gris - pente * m.niveau)
+			f.primitivetype, f.material, f.vertices, f.indices = "triangles", MakeMaterial("arcade.tga", {255, 255, 255, 255}), coins, faces
+			poser(f, {x = x, y = y, p = {p}, c = {{"change_color_when_parameter_equal_to_number", 0, v, fond, fond, fond}}})
 			local e = CreateElement "ceTexPoly"
-			e.material = MakeMaterial(m.texture, m.teinte)
-			e.vertices = {{-l * K, haut * K}, {l * K, haut * K}, {l * K, -haut * K}, {-l * K, -haut * K}}
-			e.indices, e.tex_coords = {0, 1, 2, 0, 2, 3}, {{0, 0}, {1, 0}, {1, 1}, {0, 1}}
-			local c = {{"opacity_using_parameter", 0}, {"set_contrast_raw", contraste}}
-			-- luminosité au-dessus de zéro : couleur multipliée au-delà de 1, comme un amplificateur de lumière (le jeu l'accepte)
-			for lum = -3, 3, 0.5 do local g = lum > 0 and entre(gains, lum + 1) or 1 c[#c + 1] = {"change_color_when_parameter_equal_to_number", 1, lum, m.fond * g, g, m.fond * g} end
-			poser(e, {x = x, y = y, p = {"TUR_FORCE", "TUR_LUM"}, c = c})
+			e.material = MakeMaterial("mfd"..B.toile, {255, 255, 255, 127.5})
+			e.vertices, e.indices, e.tex_coords = coins, faces, {{0, 0}, {1, 0}, {1, 1}, {0, 1}}
+			local c = {}
+			for lum = -3, 3, 0.5 do local g = 2 * pente * entre(m.lumieres, lum + 4) c[#c + 1] = {"change_color_when_parameter_equal_to_number", 0, lum, g, g, g} end
+			poser(e, {x = x, y = y, p = {"TUR_LUM"}, c = c})
 		end) end
 		-- le soleil, trop fort pour l'écran : disque opaque par-dessus (Systems/boule.lua)
 		if m.soleil then FENETRE(BORDS(x - l, y - haut, 2 * l, 2 * haut), function()
@@ -220,21 +230,14 @@ local function tourelle()
 	RECT("noir", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h)
 	est("CDE_OPTRONIQUE_MISSION", 0, function() TEXTE("ambre", I.x, I.y, 44, "m", "TURRET OFF") end)
 	SI("MB_IMAGE", 0.5, 1.5, function()
-		vue(I.x, I.y, I.l, "MB_CAM_IMAGE")
-		-- d'où vient l'image et, si la vraie caméra manque alors qu'on la demande, pourquoi (Systems/camera_toile.lua)
-		SI("MB_CAM_IMAGE", 2.5, 6.5, function() TEXTE("gris", 36, 80, 18, "g", "SOURCE: CAMERA") end)
-		est("MB_CAM_IMAGE", 0, function() TEXTE("gris", I.x, I.y - 60, 30, "m", "CAMERA STARTING") end)
-		SI("MB_CAM_IMAGE", 0.5, 2.5, function() TEXTE("gris", 36, 80, 18, "g", "SOURCE: MIRROR")
-			do
-				ETAT(36, 102, 18, "g", "MB_CAM_ETAT", {{"CAMERA NOT INSTALLED", "gris", 0.5, 1.5}, {"CAMERA OFF", "gris", 1.5, 2.5}, {"CAMERA UNAVAILABLE", "gris", 2.5, 3.5}, {"CAMERA STARTING", "gris", 3.5, 5.5}})
-			end
-		end)
-		est("MB_PETIT", -1, function() TEXTE("gris", OP.petite.x, OP.petite.y + OP.petite.l * 0.75 - 12, 18, "m", "NO SECOND PICTURE WITH IR") end)
-		SI("MB_PETIT", 0.5, 6.5, function() -- petite image, en bas à droite
+		vue(I.x, I.y, I.l, "MB_CAM_IMAGE") voile(I.x, I.y, I.l)
+		est("MB_CAM_IMAGE", 0, function() ETAT(I.x, I.y - 60, 30, "m", "MB_CAM_ETAT", {{"CAMERA NOT INSTALLED", "ambre", 0.5, 1.5}, {"CAMERA OFF", "ambre", 1.5, 2.5}, {"CAMERA UNAVAILABLE", "ambre", 2.5, 3.5}, {"CAMERA STARTING", "gris", 3.5, 5.5}}) end)
+		est("MB_PETIT", -1, function() TEXTE("gris", OP.petite.x, OP.petite.y + OP.petite.l * 0.75 - 12, 18, "m", "SECOND PICTURE: IR ONLY") end)
+		SI("MB_PETIT", 1.5, 3.5, function() -- petite image, en bas à droite : l'autre infrarouge
 			local l = OP.petite.l
-			RECT("noir", OP.petite.x - l - 3, OP.petite.y - l * 0.75 - 3, 2 * l + 6, l * 1.5 + 6) vue(OP.petite.x, OP.petite.y, l, "MB_PETIT", {[4] = true, [5] = true})
+			RECT("noir", OP.petite.x - l - 3, OP.petite.y - l * 0.75 - 3, 2 * l + 6, l * 1.5 + 6) vue(OP.petite.x, OP.petite.y, l, "MB_PETIT", {true}) voile(OP.petite.x, OP.petite.y, l)
 			croix(OP.petite.x, OP.petite.y, 50, 2) CADRE("blanc", OP.petite.x - l, OP.petite.y - l * 0.75, 2 * l, l * 1.5, 2)
-			for v = 1, 2 do est("TUR_PETIT", v, function() TEXTE("ambre", OP.petite.x - l + 10, OP.petite.y - l * 0.75 + 16, 21, "g", CAMERA_BOULE.voies[v]) end) end
+			for v = 2, 3 do est("MB_PETIT", v, function() TEXTE("ambre", OP.petite.x - l + 10, OP.petite.y - l * 0.75 + 16, 21, "g", CAMERA_BOULE.voies[v]) end) end
 		end)
 		croix(I.x, I.y, 100, 3)
 		-- verrouillée : quatre coins autour de la croix ; point du sol tenu : petit losange au centre
@@ -254,7 +257,7 @@ local function tourelle()
 	local g, d, m, y, pas = x + 14, x + l - 14, x + 178, 118, 29
 	ETAT(g, y, 25, "g", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}, {"GROUND POINT", "vert", 3.5, 4.5}})
 	SI("TUR_PISTE", 0.5, 1e6, function() VAL("vert", d, y, 25, "d", "TRK %.0f", "TUR_PISTE") end)
-	TEXTE("gris", g, y + pas, 22, "g", "SENSOR") for v, q in ipairs(CAMERA_BOULE.images) do est("MB_CAM_IMAGE", v, function() TEXTE("cyan", d, y + pas, 25, "d", CAMERA_BOULE.voies[q.voie]) end) end -- la voie vraiment montrée
+	TEXTE("gris", g, y + pas, 22, "g", "SENSOR") for v, nom in ipairs(CAMERA_BOULE.voies) do est("MB_CAM_IMAGE", v, function() TEXTE("cyan", d, y + pas, 25, "d", nom) end) end -- la voie vraiment montrée
 	local function paire(k, t1, f1, p1, t2, f2, p2) local q = y + pas * k TEXTE("gris", g, q, 22, "g", t1) VAL("vert", m, q, 25, "d", f1, p1) TEXTE("gris", m + 18, q, 22, "g", t2) VAL("vert", d, q, 25, "d", f2, p2) end
 	paire(2, "FOV", "%.1f", "TUR_CHAMP", "NM", "%.1f", "TUR_DIST") paire(3, "AZ", "%+.1f", "TUR_AZ", "EL", "%+.1f", "TUR_SITE") paire(4, "CONT", "%.1f", "TUR_CONTRASTE", "BRT", "%+.1f", "TUR_LUM")
 	TEXTE("gris", g, y + 5 * pas, 22, "g", "LASER") VAL("vert", d, y + 5 * pas, 25, "d", "%.0f", "ORD_LAS_CODE") TEXTE("gris", d - 74, y + 5 * pas, 22, "d", "CODE")

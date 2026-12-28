@@ -15,13 +15,14 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 		poser(fond, {plein = true, p = {CDE.."CTR"}, c = {{"opacity_using_parameter", 0}}})
 	end)
 	-- image de la caméra : luminosité en onze teintes de vert, contraste = part de l'image devant le vrai paysage
-	if CAMERA then SI("S_CAMERA"..COTE_VTH, 0.5, 1.5, function()
-		local teintes = {}
-		for i = 0, 10 do teintes[i + 1] = {0.0067 * i, 0.098 * i, 0.023 * i} end
-		-- MB_AVANT_IMAGE (Systems/boule.lua) : 0 miroir (caméra en panne), 1 vraie caméra, 2 elle démarre : rien
-		SI("MB_AVANT_IMAGE", -0.5, 0.5, function() IMAGE_GRILLE("mirrors", CAMERA_BORDS, camera_uv, 12, 8, CDE.."ST_CTR", "VTH_ST_NIVEAU"..COTE_VTH, teintes) end)
-		if CAMERA_AVANT.native then SI("MB_AVANT_IMAGE", 0.5, 1.5, function() IMAGE_GRILLE("mfd"..CAMERA_AVANT.toile, CAMERA_BORDS, camera_uv_native, 12, 8, CDE.."ST_CTR", "VTH_ST_NIVEAU"..COTE_VTH, teintes) end) end
-	end) end
+	SI("S_CAMERA"..COTE_VTH, 0.5, 1.5, function() SI("MB_AVANT_IMAGE", 0.5, 1.5, function() -- 1 : elle est prête (Systems/boule.lua)
+		for cran = 0, 8 do SI("MB_NUIT_CRAN", cran - 0.5, cran + 0.5, function() -- du jour à la nuit (Systems/eclairage.lua)
+			local A, teintes = CAMERA_AVANT, {}
+			local eclat = A.eclat * (A.eclat_nuit / A.eclat) ^ (cran / 8)
+			for i = 0, 10 do local n = eclat * i / 10 teintes[i + 1] = {0.068 * n, n, 0.235 * n} end
+			IMAGE_GRILLE("mfd"..A.toile, CAMERA_BORDS, camera_uv, 12, 8, CDE.."ST_CTR", "VTH_ST_NIVEAU"..COTE_VTH, teintes, A.seuil + (A.seuil_nuit - A.seuil) * cran / 8)
+		end) end
+	end) end)
 	-- horizon et échelle de tangage
 	FENETRE(BORDS(-215, -250, 430, 480), function()
 		REPERE(0, 0, {rot = {"S_ROULIS", 1}}, function() REPERE(0, 0, {dy = {"H_TANG", 1}}, function()

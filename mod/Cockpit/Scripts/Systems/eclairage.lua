@@ -15,6 +15,8 @@ for _, c in ipairs({"", "_D"}) do
 	VTH[#VTH + 1] = {cde = "VTH"..c.."_", eclat = get_param_handle("ECLAT_VTH"..c), image = get_param_handle("S_CAMERA"..c), niveau = get_param_handle("VTH_ST_NIVEAU"..c), alim = get_param_handle("ALIM_VERRE_VISEUR"..c)}
 end
 local TITRES = {LUM = "HUD BRT", CTR = "HUD CTRST", ST_LUM = "SEE THRU BRT", ST_CTR = "SEE THRU CTRST"}
+local assombri = get_param_handle("MB_NUIT") -- 0 le jour, 1 la nuit : pour l'image des caméras
+local cran_nuit = get_param_handle("MB_NUIT_CRAN") -- le même, de 0 à 8, pour celle de la VTH
 local vecu, message, delai = 0, nil, 0 -- valeur affichée quand la molette s'arrête
 function sur_commande(nom, valeur)
 	local t = TITRES[nom:match("^VTH_D_(.+)$") or nom:match("^VTH_(.+)$") or ""]
@@ -26,6 +28,7 @@ local function nuit() -- 0 le jour, 1 la nuit, passage en une heure et demie
 end
 function sur_temps(dt)
 	local noir = nuit()
+	assombri:set(noir) cran_nuit:set(math.floor(noir * 8 + 0.5))
 	vecu, delai = vecu + dt, delai - dt
 	if message and delai <= 0 then print_message_to_user(message, 1.5) message = nil end
 	for _, v in ipairs(VTH) do

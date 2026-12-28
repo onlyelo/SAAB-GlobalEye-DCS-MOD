@@ -89,7 +89,7 @@ dofile(S.."mainpanel_init.lua")
 local lus = {}
 for _, g in ipairs(jauges) do
 	n.jauges = (n.jauges or 0) + 1
-	if not g.arg_number or not (g.parameter_name or g == mirrors_draw) then faute("jauge incomplete") end
+	if not g.arg_number or not g.parameter_name then faute("jauge incomplete") end
 	if lus[g.arg_number] or args[g.arg_number] then faute("jauge sur un argument deja pris", g.arg_number) end
 	lus[g.arg_number] = true
 end
@@ -127,17 +127,15 @@ do
 	viser(30, 0) voir("droit devant", dessin[1702], 0) voir("a l'horizon", dessin[1703], 0)
 	viser(120, -45) voir("a droite", dessin[1702], -0.5) voir("vers le bas", dessin[1703], 0.5)
 	r = 10 viser(120, 0) voir("incline a droite", dessin[1703], -0.5) r, q = 0, 10 viser(30, 0) voir("cabre", dessin[1703], 10 / 90)
-	-- image des postes : bras du miroir (azimut + à gauche, site + vers le bas, roulis + à droite), allumée seulement au poste, page tourelle
-	r, q = 0, 0 viser(120, -45) voir("bras azimut", h("MB_AZ"):get(), -0.5) voir("bras site", h("MB_SITE"):get(), 0.5) voir("bras droit", h("MB_ROULIS"):get(), 0)
-	voir("bras long", h("MB_LONG"):get(), CAMERA_BOULE.largeur / 2 / math.tan(math.rad(1)) / CAMERA_BOULE.bras)
-	r = 20 viser(30, 0) voir("horizon penche devant", h("MB_ROULIS"):get(), -20 / 180) viser(120, 0) voir("incline, de cote", h("MB_ROULIS"):get(), 0) r = 0
-	-- le jeu garde un état allumé ou éteint par place : l'ordre 1625 ne change que celui de la place occupée
-	local siege, place, ordre, miroir = 0, get_player_crew_index, dispatch_action, {}
+	r, q = 20, 0 viser(30, 0) voir("horizon redresse", h("MB_CAM_ROULIS"):get(), -20) viser(120, 0) voir("incline, de cote", h("MB_CAM_ROULIS"):get(), 0) r = 0
+	-- image demandée seulement à la place qui la montre, jamais par la commande 1625 des miroirs
+	local siege, place, ordre = 0, get_player_crew_index, dispatch_action
 	get_player_crew_index = function() return siege end
-	dispatch_action = function(_, c) if c == 1625 then miroir[siege] = not miroir[siege] end end
+	dispatch_action = function(_, c) if c == 1625 then faute("boule : miroirs du jeu touches") end end
+	h("MB_AVANT_PRETE"):set(1)
 	local function etat(titre, s, attendu)
-		siege = s for _ = 1, 60 do update() end
-		voir(titre..", miroirs", miroir[s] and 1 or 0, attendu) voir(titre..", image", h("MB_IMAGE"):get(), s >= 2 and attendu or 0)
+		siege = s for i = 1, 60 do h("MB_CAM_VIE"):set(i) update() end
+		voir(titre..", image", s >= 2 and h("MB_IMAGE"):get() or h("MB_AVANT_IMAGE"):get(), attendu)
 	end
 	h("S_CAMERA"):set(0) h("PAGE_OP4"):set(4) etat("place du pilote", 0, 0) etat("poste 4", 5, 1) etat("retour devant", 0, 0) etat("deuxieme visite", 5, 1)
 	etat("poste 3, autre page", 4, 0) h("TUR_MODE"):set(1) etat("tourelle arretee", 5, 0) h("S_CAMERA"):set(1) etat("camera de la VTH pas au poste", 5, 0)

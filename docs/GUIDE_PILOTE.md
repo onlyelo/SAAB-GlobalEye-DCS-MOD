@@ -54,9 +54,9 @@ Les épingles ambre sont les points marqués par les postes arrière. Pour y all
 Erreur de frappe : **CLR**. Relire le dernier message : **MSG** (un second appui l'efface). Approche automatique : **DEP/ARR**, puis Alt gauche + 3.
 
 ## La vitre devant le pilote (VTH) et la caméra
-Alt gauche + , (virgule) allume ou coupe l'image de la caméra avant dans la vitre : infrarouge avec la vraie caméra du jeu (à l'essai), sinon l'image normale du miroir. La page CAM du pylône dit laquelle (SOURCE). La piste dessinée en trait apparaît toute seule quand on approche d'un terrain.
+Alt gauche + , (virgule) allume ou coupe l'image de la caméra avant dans la vitre : infrarouge, avec la vraie caméra du jeu. La page CAM du pylône dit si elle est prête (INFRARED CAMERA). La piste dessinée en trait apparaît toute seule quand on approche d'un terrain.
 
-C'est l'image normale du jeu, teintée en vert : elle reste sombre la nuit. Sa netteté suit le réglage « résolution des miroirs » de DCS, et elle marche même si les miroirs sont désactivés. Éteinte, elle ne coûte rien.
+Le chaud est clair, de jour comme de nuit. Lumière et contraste : molettes SEE THRU. Éteinte, elle ne coûte rien.
 
 ## La vitesse du pilote auto
 Le bouton **SPD MAN** dit qui choisit la vitesse. Sous le chiffre du haut de l'écran de vol :

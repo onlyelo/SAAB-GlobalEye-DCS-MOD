@@ -1,48 +1,21 @@
 -- Image de la boule optronique, dans l'écran des postes arrière seulement (page EO TURRET). La caméra de la VTH est à part (camera_avant.lua).
--- Deux sources : la vraie caméra du jeu, TV et infrarouge (Systems/camera_toile.lua), et le miroir ci-dessous, qui prend le relais quand elle manque.
--- Un miroir par poste, invisible, tenu par un bras du modèle du poste qui part de l'œil de l'opérateur (scripts/edm/exporter.py, connecteurs MIROIR_BOULE_n).
--- Le bras se place à l'opposé de la visée : l'œil y voit donc, en reflet, ce qui est devant la boule. Plus le bras est long, plus le champ est étroit.
+-- Une seule source : la vraie caméra du jeu, TV et infrarouge (Systems/camera_toile.lua). Sans elle, pas d'image : l'écran dit pourquoi.
 CAMERA_BOULE = {
-	bras	= 190,	-- mètres pour l'argument 8112 à 1
-	largeur	= 2.6,	-- largeur du miroir (m)
 	format	= 4 / 3,
-	contrastes = {0.6, 1, 1.5, 2, 3, 4.5}, contraste_depart = 4,	-- la brume du jeu pâlit l'image : 1 = image brute
-	contraste_nuit = 2,	-- image brute : un fort contraste écrase les tons sombres
-	voies	= {"DAY TV", "LOW LIGHT", "IR WHITE HOT", "IR BLACK HOT"},	-- couleurs ; vert monochrome ; infrarouge du jeu, par la vraie caméra seulement (jamais imité, aucune unité dessinée)
-	native	= true,	-- vraie caméra du jeu ; false : miroir seul, comme avant
+	voies	= {"DAY TV", "IR WHITE HOT", "IR BLACK HOT"},	-- couleurs ; infrarouge du jeu, jamais imité, aucune unité dessinée. Le noir chaud est la même image infrarouge, inversée
+	native	= true,	-- false : caméra coupée, pas d'image
 	toile	= 2,	-- elle dessine dans l'image « mfd2 ». Le bloc-notes du jeu prend mfd3 (il compte à partir de 1 : son numéro 4)
-	stabilisee = true,	-- horizon droit en virage, avec la vraie caméra
+	stabilisee = true,	-- horizon droit en virage
 	sens_roulis = 1,	-- -1 si l'horizon penche deux fois plus en virage au lieu de rester droit
-	oeil	= {gauche = 0, haut = 0},	-- œil par rapport à la place (EyePoint de mod/Views.lua, siège tourné vers la gauche), corrigé dans Systems/boule.lua
-	proche	= 400,	-- distance depuis l'œil reflété : l'avion lui-même reste hors de l'image
+	-- Écran = gris + pente x (image x lumière - niveau), pente négative pour le noir chaud (Ecrans/operateur.lua, vue). Réglé en jeu le 28/12/2026, de jour et de nuit.
+	pentes	= {0.3, 0.5, 0.8, 1.2, 2, 3.5}, contraste_depart = 4,	-- contraste 1 à 6
 }
--- images possibles à l'écran, numérotées comme MB_CAM_IMAGE (Systems/boule.lua) : les deux premières viennent du miroir, qui ne sert plus que si la vraie caméra est en panne. 0 : elle démarre.
--- gains : luminosité +1 à +3, lumière multipliée ; fond : part de rouge et de bleu ; soleil : disque opaque posé dessus (rien sur l'infrarouge)
+-- gris : gris moyen de l'écran, plus sombre en blanc chaud pour que les véhicules ressortent ; niveau : lumière de l'image qui tombe sur le gris moyen ; lumieres : ce que multiplient les réglages -3 à 3 ; nuit : réglage de lumière au départ d'une mission de nuit ; voile : part de lumière retirée à l'écran en pleine nuit, quand le jeu ouvre son iris et que tout ce qui est clair sature ; soleil : disque opaque posé dessus
 do
-	local toile, blanc, neutres = "mfd"..CAMERA_BOULE.toile, {255, 255, 255, 255}, {0.7, 0.9, 1, 1.1, 1.4, 1.8} -- la vraie caméra n'a pas la brume du miroir : contraste presque brut au départ
-	CAMERA_BOULE.images = {
-		{voie = 1, texture = "mirrors", teinte = blanc, fond = 1, gains = {1.5, 4, 12}, contrastes = CAMERA_BOULE.contrastes, soleil = ""},
-		{voie = 2, texture = "mirrors", teinte = {20, 255, 20, 255}, fond = 0.08, gains = {3, 12, 60}, contrastes = CAMERA_BOULE.contrastes, soleil = "_v"},
-		{voie = 1, texture = toile, teinte = blanc, fond = 1, gains = {1.5, 4, 12}, contrastes = neutres, soleil = ""},
-		{voie = 3, texture = toile, teinte = blanc, fond = 1, gains = {1.1, 1.2, 1.3}, contrastes = neutres},
-		{voie = 4, texture = toile, teinte = blanc, fond = 1, gains = {1.1, 1.2, 1.3}, contrastes = neutres},
-		{voie = 2, texture = toile, teinte = {20, 255, 20, 255}, fond = 0.08, gains = {3, 12, 60}, contrastes = neutres, soleil = "_v"},
-	}
-	CAMERA_BOULE.native_de = {3, 6, 4, 5} -- voie donnée par la vraie caméra -> numéro d'image
-end
-function CAMERA_BOULE.longueur(champ) return math.min(1, CAMERA_BOULE.largeur / (2 * math.tan(math.rad(champ) / 2)) / CAMERA_BOULE.bras) end
-function CAMERA_BOULE.miroir(poste)
-	return {
-		connector		= "MIROIR_BOULE_"..poste,
-		connector_flip	= true,
-		center_point	= {0, 0, 0},
-		width			= CAMERA_BOULE.largeur,
-		aspect			= CAMERA_BOULE.format,
-		rotation		= 0,
-		use_z_correction = false,
-		animation_speed	= 0,
-		near_clip		= CAMERA_BOULE.proche,
-		middle_clip		= 1000,
-		far_clip		= 60000,
+	local tv, ir = {0.4, 0.6, 0.8, 1, 1.5, 4, 12}, {0.51, 0.64, 0.8, 1, 1.25, 1.56, 1.95}
+	CAMERA_BOULE.images = { -- numérotées comme les voies (TUR_VOIE) et l'image montrée (MB_CAM_IMAGE)
+		{sens = 1, gris = 0.2, niveau = 0.62, lumieres = tv, nuit = 3, voile = 0.5, soleil = ""},
+		{sens = 1, gris = 0.12, niveau = 0.68, lumieres = ir, nuit = -0.5, voile = 0.88}, -- la nuit, le jeu donne une image infrarouge plus claire
+		{sens = -1, gris = 0.25, niveau = 0.68, lumieres = ir, nuit = -1.5, voile = 0.95},
 	}
 end

@@ -153,12 +153,12 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 9120 | VTH : luminosité des symboles (`PTR_VTH_LUM`) | molette à butées | 0 à 1 |  | 1 |
 | 9121 | VTH : contraste des symboles (`PTR_VTH_CTR`) | molette à butées | 0 à 1 |  | 0 |
 | 9122 | VTH : luminosité de l'image caméra (`PTR_VTH_ST_LUM`) | molette à butées | 0 à 1 |  | 0.6 |
-| 9123 | VTH : contraste de l'image caméra (`PTR_VTH_ST_CTR`) | molette à butées | 0 à 1 |  | 0.5 |
+| 9123 | VTH : contraste de l'image caméra (`PTR_VTH_ST_CTR`) | molette à butées | 0 à 1 |  | 0.75 |
 | 9124 | VTH : image caméra (see through) (`PTR_VTH_ST_ON`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
 | 9125 | VTH copilote : luminosité des symboles (`PTR_VTH_D_LUM`) | molette à butées | 0 à 1 |  | 1 |
 | 9126 | VTH copilote : contraste des symboles (`PTR_VTH_D_CTR`) | molette à butées | 0 à 1 |  | 0 |
 | 9127 | VTH copilote : luminosité de l'image caméra (`PTR_VTH_D_ST_LUM`) | molette à butées | 0 à 1 |  | 0.6 |
-| 9128 | VTH copilote : contraste de l'image caméra (`PTR_VTH_D_ST_CTR`) | molette à butées | 0 à 1 |  | 0.5 |
+| 9128 | VTH copilote : contraste de l'image caméra (`PTR_VTH_D_ST_CTR`) | molette à butées | 0 à 1 |  | 0.75 |
 | 9129 | VTH copilote : image caméra (see through) (`PTR_VTH_D_ST_ON`) | bascule 2 positions | ARRET = 0, MARCHE = 1 |  | 0 |
 
 ## ECRANS

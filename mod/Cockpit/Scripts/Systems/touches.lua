@@ -201,7 +201,7 @@ end
 local OPERATEUR, poste_tenu = {}, nil
 for k, n in pairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PRECEDENTE", "IFF", "AMI", "HOSTILE", "NEUTRE", "INCONNU", "TOURELLE_PISTE", "ZOOM_PLUS", "ZOOM_MOINS", "TOURELLE_G", "TOURELLE_D", "TOURELLE_H", "TOURELLE_B", "RADAR", "", "", "", "", "", "CONTRASTE_PLUS", "CONTRASTE_MOINS", "LUM_PLUS", "LUM_MOINS",
 	[39] = "LASER_ARMER", [41] = "N0", [42] = "N1", [43] = "N2", [44] = "N3", [45] = "N4", [46] = "N5", [47] = "N6", [48] = "N7", [49] = "N8", [50] = "N9", [51] = "SAISIE_EFFACER", [52] = "SAISIE_VALIDER", [53] = "CAMERA_ROUTE", [54] = "CAMERA_MARQUE",
-	[66] = "CM_LARGUER", [67] = "CM_LEURRE", [68] = "CM_PAILLETTE", [69] = "CM_MODE", [70] = "CM_PROG", [71] = "CM_BROUILLEUR", [74] = "GENRE_TV"}) do
+	[66] = "CM_LARGUER", [67] = "CM_LEURRE", [68] = "CM_PAILLETTE", [69] = "CM_MODE", [70] = "CM_PROG", [71] = "CM_BROUILLEUR"}) do
 	local id = device_commands["T_OP_"..n]
 	if id then OPERATEUR[id] = k GetSelf():listen_command(id) end
 end
@@ -224,7 +224,7 @@ local function camera(e, v) -- vrai si la touche a servi à la caméra
 	local pg = poste >= 1 and poste <= 5 and tonumber(h("PAGE_OP"..poste):get()) or 0
 	local ici = pg > 0 and (pg ~= 3 or x == 3 or x == 10 or x == 37)
 	if ici and pg ~= 4 and type(x) == "number" then x = SUR_CARTE[x] or 0 end
-	if pg == 4 and x == 22 and h("MB_CAM_IR"):get() > 0.5 then x = h("MB_CAM_IR"):get() > 1.5 and 72 or 73 end -- infrarouge possible sur ce PC : quatre voies, ou trois sans le chaud noir
+	if pg == 4 and x == 22 and h("MB_CAM_IR"):get() > 0.5 then x = 72 end -- infrarouge possible sur ce PC : trois voies
 	if v > 0.5 and not ici or v <= 0.5 and not tenues[nom] then return nom:find("^T_EO") or nom == "T_TRAIN" and poste >= 1 or v <= 0.5 and nom == "T_PA" end
 	if v > 0.5 then poste_eo = "OP"..poste.."_RAD_CANAL_APPUI" end
 	if type(x) == "number" then

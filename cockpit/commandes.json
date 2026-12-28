@@ -11710,7 +11710,7 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 0.05,
-   "defaut": 0.5,
+   "defaut": 0.75,
    "positions": [],
    "titre": "VTH : contraste de l'image caméra",
    "zone": "PLANCHE_G"
@@ -11788,7 +11788,7 @@
    "vmin": 0,
    "vmax": 1,
    "pas": 0.05,
-   "defaut": 0.5,
+   "defaut": 0.75,
    "positions": [],
    "titre": "VTH copilote : contraste de l'image caméra",
    "zone": "PLANCHE_D"

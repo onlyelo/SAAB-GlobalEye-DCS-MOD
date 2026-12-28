@@ -870,4 +870,3 @@ device_commands["T_OP_CM_MODE"] = 3837
 device_commands["T_OP_CM_PROG"] = 3838
 device_commands["T_OP_CM_BROUILLEUR"] = 3839
 device_commands["T_CASQUE"] = 3840
-device_commands["T_OP_GENRE_TV"] = 3841

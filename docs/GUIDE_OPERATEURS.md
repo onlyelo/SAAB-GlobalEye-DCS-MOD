@@ -142,9 +142,9 @@ Ces touches marchent assis à un poste, page OPTRONIQUE ouverte. Sur les autres 
 | Tourner la caméra (garder appuyé : elle accélère en douceur) | Z / Q / S / D ou flèches |
 | Réglage fin | Maj gauche + Z / Q / S / D |
 | Zoom continu avant / arrière (garder appuyé ; il s'arrête où tu lâches) | E / A |
-| Changer de voie : couleurs (DAY TV), vert (LOW LIGHT), et infrarouge si la vraie caméra marche (voir plus bas) | R |
-| Petite image de l'autre voie : montrer / cacher | C |
-| Échanger la grande et la petite image | V |
+| Changer de voie : couleurs (DAY TV), infrarouge chaud en blanc (IR WHITE HOT), chaud en noir (IR BLACK HOT) | R |
+| Petite image de l'autre infrarouge : montrer / cacher | C |
+| Passer de chaud en blanc à chaud en noir, et retour | V |
 | Piste suivante | T |
 | Suivre la piste choisie avec T, verrouiller ce qui est sous la croix, ou lâcher | F |
 | Contraste + / − | Alt droite + C / X |
@@ -154,28 +154,24 @@ Ces touches marchent assis à un poste, page OPTRONIQUE ouverte. Sur les autres 
 - **Verrouiller à la volée** : amener la croix sur la cible, F. La plus proche de la croix est prise, même si le radar ne l'avait pas trouvée.
 - **Fixer le sol** : lâcher les touches suffit, la caméra garde le point visé (GROUND POINT, losange vert). F avec rien sous la croix le confirme. Z, Q, S ou D reprend la main.
 - **Zoom** : de 60 à 0,8 degré. Au plus fort, un gros avion remplit la moitié de l'image à 4 NM.
-- **La nuit** : voie LOW LIGHT avec luminosité +3, la lumière est amplifiée 60 fois. C'est réglé d'office si la mission commence entre 21 h et 5 h. De jour, garder la luminosité à 0, sinon l'image devient blanche.
+- **La nuit** : infrarouge. Si la mission commence entre 21 h et 5 h, l'image s'ouvre d'office en IR WHITE HOT, plus sombre.
 - **À droite de l'image** : champ (FOV), distance (NM) et position du point visé, direction (AZ, EL).
 - La caméra est commune aux cinq postes, réglages compris : un seul poste la commande à la fois (voir juste dessous).
-- En virage, l'horizon penche quand on regarde vers l'avant ou l'arrière, comme l'avion. De côté, il reste droit.
+- En virage, l'horizon reste droit.
 
-### Les voies de l'image (version d'essai « vraie caméra »)
-La touche R les fait défiler ; il faut tenir la caméra (H).
+### Les voies de l'image
+Une seule caméra : celle du jeu, comme une nacelle Litening. La touche R fait défiler ses voies ; il faut tenir la caméra (H).
 
-| Voie | Ce qu'on voit | D'où vient l'image |
-|---|---|---|
-| DAY TV | Couleurs | Vraie caméra du jeu, sinon miroir |
-| LOW LIGHT | Vert, lumière amplifiée | Miroir, toujours |
-| IR WHITE HOT | Infrarouge du jeu : le chaud est blanc | Vraie caméra seulement |
-| IR BLACK HOT | Infrarouge du jeu : le chaud est noir | Vraie caméra seulement |
+| Voie | Ce qu'on voit |
+|---|---|
+| DAY TV | Couleurs |
+| IR WHITE HOT | Infrarouge du jeu : le chaud est blanc |
+| IR BLACK HOT | La même image infrarouge, inversée : le chaud est noir |
 
-- **En haut à gauche de l'image**, en petit : `SOURCE: CAMERA` (vraie caméra) ou `SOURCE: MIRROR` (miroir). Sous MIRROR, la raison : `CAMERA NOT INSTALLED` (fichier absent), `CAMERA STARTING` (elle démarre, une seconde), `CAMERA OFF` ou `CAMERA UNAVAILABLE` (elle ne marche pas ici).
-- **Si la vraie caméra manque ou tombe en panne**, le miroir prend le relais tout seul et R ne propose plus que DAY TV et LOW LIGHT. Pour la réessayer : éteindre puis rallumer la tourelle (EO TURRET) au poste de pilotage.
-- **IR BLACK HOT peut manquer** tant que son réglage n'est pas trouvé (`reglages_camera_native.lua`) : R passe alors de IR WHITE HOT à DAY TV.
-- **La nuit**, l'image s'ouvre en LOW LIGHT. Attendre une seconde, puis R : IR WHITE HOT.
-- **Petite image** (C) : DAY TV sous le vert ou l'infrarouge, LOW LIGHT sous les couleurs. V revient de l'infrarouge à DAY TV. Elle rallume le miroir : la fermer si le jeu ralentit.
-- **À plusieurs** : chaque PC dessine sa propre image à partir de la même visée. Un équipier sans vraie caméra voit DAY TV ou LOW LIGHT pendant que les autres voient l'infrarouge.
-- **En virage**, l'horizon reste droit avec la vraie caméra ; il penche avec le miroir.
+- **Lumière et contraste** : molettes CAM BRT et CAM CONT du pupitre. Chaque voie garde son réglage. Monter le contraste pour chercher un véhicule, le baisser pour lire le terrain.
+- **Pas d'image** : la raison est écrite au milieu. `CAMERA STARTING` (elle démarre, une seconde), `CAMERA NOT INSTALLED` (fichier absent), `CAMERA OFF` ou `CAMERA UNAVAILABLE` (elle ne marche pas ici). Pour la réessayer : éteindre puis rallumer la tourelle (EO TURRET) au poste de pilotage.
+- **Petite image** (C) : l'autre infrarouge. Rien à côté des couleurs : il n'y a qu'une caméra par poste.
+- **À plusieurs** : chaque PC dessine sa propre image à partir de la même visée.
 - Le menu MENU (NEXT SENSOR) ne propose l'infrarouge qu'au joueur qui héberge l'avion ; au clavier, R marche pour tous.
 
 **Qui tient la caméra ? Bouton CAM du pupitre, ou touche H**
