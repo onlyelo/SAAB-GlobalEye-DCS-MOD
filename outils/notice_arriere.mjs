@@ -11,7 +11,7 @@ page('S’asseoir et allumer le poste',
 	r('jeu/poste_4.jpg', 78, 'Le poste 4 en vol : grand écran, puis de gauche à droite le boîtier COM, le boîtier INTERCOM, le pupitre et le panneau audio.'),
 	h('Ce que l’on touche'),
 	t(['Boîtier', 'Commandes'], [
-		['**Pupitre** (beige)', 'Interrupteur, cinq pages, CAM, LASER, chrono, CALL, éclat du grand écran'],
+		['**Pupitre** (beige)', 'Interrupteur, cinq pages, CAM, LASER, chrono, CALL, éclat du grand écran. **CAM BRT** et **CAM CONT** : lumière et contraste de la caméra'],
 		['**COM**', 'La molette `CHAN`, la plus utile du poste, et quatre touches qui changent son rôle : COM, NAV, DATA, MENU'],
 		['**INTERCOM**', 'Quatre lignes d’interphone L1 à L4, volumes'],
 		['**Panneau audio**', 'Radios écoutées, appel des pilotes, ALERTE'],
@@ -22,7 +22,7 @@ page('S’asseoir et allumer le poste',
 
 page('Le pupitre et le grand écran',
 	g('106mm 1fr', [i('poste/e2_poste.jpg'),
-		h('Le pupitre') + t(['N°', 'Rôle'], [['1', 'Allumer ou éteindre le poste'], ['2', 'Choisir la page'], ['3', 'Prendre, demander ou rendre la caméra'], ['4', 'Armer le laser'], ['5', 'Éclat du grand écran']], [16, 84]) +
+		h('Le pupitre') + t(['N°', 'Rôle'], [['1', 'Allumer ou éteindre le poste'], ['2', 'Choisir la page'], ['3', 'Prendre, demander ou rendre la caméra'], ['4', 'Armer le laser'], ['5', 'Éclat du grand écran'], ['6', 'Lumière et contraste de la caméra']], [16, 84]) +
 		h('L’écran') + t(['', 'Zone'], [['A', 'La carte, l’avion au centre, l’avant en haut'], ['B', 'La fiche de la piste choisie'], ['C', 'La liste des pistes, ou les actions, ou les radios'], ['D', 'Le rôle de la molette (en bleu), le dernier message, les radios, l’oxygène, qui tient la caméra']], [16, 84]) +
 		h('Lire une piste') + l(['Triangle : avion. Bateau : navire. Carré : véhicule.', 'Bleu : ami. Rouge : hostile. Vert : neutre. **Jaune : inconnu.**', 'Le trait : où elle sera dans deux minutes.', '`AGE` : secondes depuis la dernière détection. Elle monte, la piste se perd.'])], 5),
 	n('Les deux traits sombres devant et derrière l’avion sont les zones où le grand radar ne voit rien. Pour surveiller un endroit, l’avion doit passer **à côté**, pas foncer dessus.'),
@@ -60,7 +60,7 @@ page('Les 50 actions du sous-mode MENU',
 	g(2, [
 		t(['Pistes', 'Touche'], [['INTERROGATE IFF', '[[I]]'], ['SET FRIEND', '[[Alt droite]] [[1]]'], ['SET HOSTILE', '[[Alt droite]] [[2]]'], ['SET NEUTRAL', '[[Alt droite]] [[3]]'], ['SET UNKNOWN', '[[Alt droite]] [[4]]'], ['IFF SECTOR : tout un côté', ''], ['IFF AUTO ON / OFF', '']], [62, 38]) +
 		t(['Radar et cartes', 'Touche'], [['RADAR MODE : air, mer, les deux', '[[Alt droite]] [[R]]'], ['DECLUTTER SIDE : un seul côté', '[[X]]'], ['NOSE UP / SIDE UP', '[[W]]'], ['MARK / UNMARK', '[[B]]'], ['CLEAR ALL MARKS', ''], ['MAP BACKGROUND', '[[N]]'], ['RADAR SCREEN : radar du sol', '[[R]]'], ['RADAR MAP MODE : RBM, GMT, HRM', '[[C]]'], ['RADAR IMAGE : image fine', '[[V]]'], ['RADAR SCAN WIDTH : balayage', ''], ['RADAR FREEZE', '[[G]]'], ['CAMERA ON RADAR : caméra à côté', '[[P]]'], ['CAMERA WIDTH : largeur de sol', '[[O]]'], ['CAMERA BY HAND', '[[Espace]]'], ['IMAGE SIZE SMALLER, LARGER', '[[Y]] / [[U]]'], ['SURF MIX / SEA / GND', '[[J]]']], [62, 38]),
-		t(['Caméra', 'Touche'], [['TAKE / GIVE CAMERA', '[[H]]'], ['SLAVE TURRET : aller sur la piste', '[[F]]'], ['RELEASE TURRET : lâcher', '[[F]]'], ['TURRET LEFT, RIGHT, UP, DOWN', '[[Q]] [[D]] [[Z]] [[S]]'], ['ZOOM IN, ZOOM OUT', '[[E]] / [[A]]'], ['NEXT SENSOR : jour, basse lumière', '[[R]]'], ['PICTURE IN PICTURE', '[[C]]'], ['SWAP PICTURES', '[[V]]'], ['CONTRAST UP, DOWN', '[[Alt droite]] [[C]] / [[X]]'], ['BRIGHTNESS UP, DOWN', '[[Alt droite]] [[V]] / [[K]]'], ['CAMERA TO WAYPOINT', '[[Alt droite]] [[W]]'], ['CAMERA TO MARK', '[[Alt droite]] [[H]]']], [60, 40]) +
+		t(['Caméra', 'Touche'], [['TAKE / GIVE CAMERA', '[[H]]'], ['SLAVE TURRET : aller sur la piste', '[[F]]'], ['RELEASE TURRET : lâcher', '[[F]]'], ['TURRET LEFT, RIGHT, UP, DOWN', '[[Q]] [[D]] [[Z]] [[S]]'], ['ZOOM IN, ZOOM OUT', '[[E]] / [[A]]'], ['NEXT SENSOR : jour, basse lumière', '[[R]]'], ['PICTURE IN PICTURE', '[[C]]'], ['SWAP PICTURES', '[[V]]'], ['CONTRAST UP, DOWN', '[[Alt droite]] [[C]] / [[X]]'], ['BRIGHTNESS UP, DOWN', '[[Alt droite]] [[V]] / [[K]]'], ['TV PICTURE TYPE : genre d’image de jour', '[[Alt droite]] [[N]]'], ['CAMERA TO WAYPOINT', '[[Alt droite]] [[W]]'], ['CAMERA TO MARK', '[[Alt droite]] [[H]]']], [60, 40]) +
 		t(['Laser', 'Touche'], [['LASER ARM / SAFE', '[[Alt droite]] [[L]]'], ['LASER FIRE / STOP', '[[L]]'], ['LASER CODE UP, DOWN', 'ou saisie directe']], [60, 40]) +
 		t(['Contre-mesures, poste 3', 'Touche'], [['CM: RELEASE / CONF : larguer', '[[Maj droite]] [[Espace]]'], ['CM: NEXT MODE', '[[Alt droite]] [[,]]'], ['CM: NEXT PROGRAM', '[[Alt droite]] [[P]]'], ['CM: JAMMER ON / OFF', '[[Alt droite]] [[J]]']], [54, 46]),
 	], 5),

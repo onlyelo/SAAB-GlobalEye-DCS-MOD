@@ -64,17 +64,19 @@ function M.viser(azimut, site, roulis, lieu) -- roulis : degrés, positif vers l
 end
 function M.champ(degres) if D then D.champ(degres) end end
 function M.voie(nom) return D ~= nil and VOIES[nom] ~= nil and D.voie(VOIES[nom]) == true end
+function M.genre(n) if D and D.genre then D.genre(n) end end -- genre TV imposé, tant que ecran_tv vaut 0 ; 0 : chacun son tour
 function M.etat()
 	if not D then return sans, pourquoi end
 	return D.etat()
 end
 function M.pas()
-	if not D then return end
+	if not D then return 0 end
 	local n = tonumber(D.pas()) or 0
 	if n ~= essai then
 		essai = n
 		if n > 0 and print_message_to_user then pcall(print_message_to_user, "CAMERA : essai du genre d'ecran "..n, 7) end
 	end
+	return n
 end
 return M
 end

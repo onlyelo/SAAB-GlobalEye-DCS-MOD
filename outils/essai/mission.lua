@@ -4,7 +4,7 @@ local AX, AY = -284860.5, 683839.4 -- Kutaisi
 local function pt(t) t.alt_type = "BARO"; t.speed_locked = true; t.ETA_locked = t.ETA_locked or false; t.ETA = 0; t.formation_template = ""; t.task = t.task or {id = "ComboTask", params = {tasks = {}}}; return t end
 local function tour(x, y, alt, v) return {id = "ComboTask", params = {tasks = {{number = 1, auto = false, id = "Orbit", enabled = true, params = {altitude = alt, pattern = "Circle", speed = v}}}}} end
 local function unite(id, nom, x, y, alt, v, cap) return {type = "GlobalEye_FR", unitId = id, name = nom, x = x, y = y, alt = alt, alt_type = "BARO", speed = v, heading = cap, psi = -cap, skill = "High", livery_id = "AAE", onboard_num = "010",
-	payload = {pylons = {}, fuel = 9000, flare = 0, chaff = 0, gun = 100}, callsign = {1, 1, id, name = "Overlord1" .. id}} end
+	payload = {pylons = {}, fuel = 9000, flare = 120, chaff = 120, gun = 100}, callsign = {1, 1, id, name = "Overlord1" .. id}} end
 local function groupe(id, nom, u, pts) return {groupId = id, name = nom, task = "AWACS", uncontrolled = false, communication = true, start_time = 0, frequency = 251, modulation = 0, hidden = false, x = u.x, y = u.y, units = {u}, route = {points = pts}, tasks = {}} end
 local g1 = groupe(1, "DECOLLAGE", unite(1, "DECOLLAGE-1", AX, AY, 45, 70, 1.29), {
 	pt{type = "TakeOff", action = "From Runway", airdromeId = 25, x = AX, y = AY, alt = 45, speed = 70, ETA_locked = true},

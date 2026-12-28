@@ -201,7 +201,7 @@ end
 local OPERATEUR, poste_tenu = {}, nil
 for k, n in pairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PRECEDENTE", "IFF", "AMI", "HOSTILE", "NEUTRE", "INCONNU", "TOURELLE_PISTE", "ZOOM_PLUS", "ZOOM_MOINS", "TOURELLE_G", "TOURELLE_D", "TOURELLE_H", "TOURELLE_B", "RADAR", "", "", "", "", "", "CONTRASTE_PLUS", "CONTRASTE_MOINS", "LUM_PLUS", "LUM_MOINS",
 	[39] = "LASER_ARMER", [41] = "N0", [42] = "N1", [43] = "N2", [44] = "N3", [45] = "N4", [46] = "N5", [47] = "N6", [48] = "N7", [49] = "N8", [50] = "N9", [51] = "SAISIE_EFFACER", [52] = "SAISIE_VALIDER", [53] = "CAMERA_ROUTE", [54] = "CAMERA_MARQUE",
-	[66] = "CM_LARGUER", [67] = "CM_LEURRE", [68] = "CM_PAILLETTE", [69] = "CM_MODE", [70] = "CM_PROG", [71] = "CM_BROUILLEUR"}) do
+	[66] = "CM_LARGUER", [67] = "CM_LEURRE", [68] = "CM_PAILLETTE", [69] = "CM_MODE", [70] = "CM_PROG", [71] = "CM_BROUILLEUR", [74] = "GENRE_TV"}) do
 	local id = device_commands["T_OP_"..n]
 	if id then OPERATEUR[id] = k GetSelf():listen_command(id) end
 end

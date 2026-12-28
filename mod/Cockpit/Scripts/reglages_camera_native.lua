@@ -7,10 +7,10 @@ CAMERA_NATIVE = {
 	ecran_tv	= 0,
 	ecran_ir_noir	= 0,	-- infrarouge « chaud en noir » : 0 = pas connu, voie refusée. Le « chaud en blanc » est demandé au jeu.
 	essai_s	= 8,	-- secondes par genre essayé
-	boule	= {10.498, -1.60, 0},	-- la boule sous l'avion (x avant, y haut, z droite, mètres) : pièce EO_AZIMUT du modèle
+	boule	= {10.12, -1.644, 0},	-- la boule sous l'avion (x avant, y haut, z droite, mètres) : pièce EO_AZIMUT du modèle
 	oeil	= {11.10, 0.61, -0.53},	-- œil du pilote, origine du modèle du poste
-	vth	= {[0] = {11.10, 0.61, -0.53}, {11.10, 0.61, 0.53}},	-- caméra avant de la VTH : à l'œil du pilote (0) ou du copilote (1), pour que l'image se pose sur le paysage
-	vth_proche = 4.5,	-- mètres : la cabine et le nez restent hors de son image
+	vth	= {[0] = {13.43, 0.09, 0}, {13.43, 0.09, 0}},	-- caméra avant de la VTH : dans l'optique noire du nez (pièce EVS_VITRE). Près du sol, l'image paraît un peu plus basse que le paysage ; à l'œil du pilote : {11.10, 0.61, -0.53} et {11.10, 0.61, 0.53}
+	vth_proche = 1,	-- mètres ; à l'œil du pilote : 4.5, pour laisser la cabine et le nez hors de son image
 	format	= 4 / 3,	-- largeur / hauteur de la toile (device_init.lua)
 	proche	= 1,	-- mètres : rien n'est dessiné plus près
 	loin	= 150000,	-- ni plus loin

@@ -121,6 +121,19 @@ TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 1) TOU.SetCommand(cmd.T_EO_DROITE, 1) passer(
 TOU.SetCommand(cmd.T_EO_LENT_D, 1) passer(2) voir("caméra lente : vitesse constante", math.abs(v("ORD_TUR_AZ") - 0.08) < 0.001, true) TOU.SetCommand(cmd.T_EO_HAUT, 1) passer(0.2) voir("caméra lente : en biais", v("ORD_TUR_SITE") > 0.07, true) TOU.SetCommand(cmd.T_EO_HAUT, 0) TOU.SetCommand(cmd.T_EO_LENT_D, 0) passer(0.1) voir("caméra lente : arrêtée", v("ORD_TUR_AZ") + v("ORD_TUR_SITE"), 0)
 TOU.SetCommand(cmd.T_EO_AXE_AZ, 0.5) TOU.SetCommand(cmd.T_EO_AXE_ZOOM, -1) passer(0.2) voir("manette : à droite, fin", math.abs(v("ORD_TUR_AZ") - 0.224) < 0.01, true) voir("manette : zoom arrière", math.abs(v("ORD_TUR_ZOOMER") + 1) < 0.01, true) TOU.SetCommand(cmd.T_EO_AXE_AZ, 0.01) TOU.SetCommand(cmd.T_EO_AXE_ZOOM, 0) passer(0.1) voir("manette : au centre", math.abs(v("ORD_TUR_AZ")) + math.abs(v("ORD_TUR_ZOOMER")), 0)
 TOU.SetCommand(cmd.T_EO_VOIE, 1) TOU.SetCommand(cmd.T_EO_VOIE, 0) voir("voie suivante", v("TUR_VOIE"), 2) touche("CONTRASTE_PLUS") voir("contraste", v("TUR_CONTRASTE"), 5) touche("LUM_MOINS") voir("plus sombre", v("TUR_LUM") * v("TUR_FORCE"), -0.8)
+-- molettes CAM BRT et CAM CONT : elles suivent les touches aux cinq pupitres, règlent par demi-crans, et ne prennent rien à un autre poste
+do
+	local function pres(a, b) return math.abs(a - b) < 0.001 end
+	voir("molettes : suivent les touches", pres(v("CDE_OP2_CAM_LUM"), 2 / 6) and pres(v("CDE_OP2_CAM_CTR"), 0.8) and pres(v("CDE_OP5_CAM_CTR"), 0.8), true)
+	local mien = v("ORD_CAM") voir("molettes : la caméra n'a pas changé de main", mien, 4)
+	OPE.SetCommand(cmd.OP4_CAM_LUM, 0.75) passer(0.1) voir("molette : plus claire", v("TUR_LUM") * 10 + v("TUR_FORCE"), 16) voir("molette : les autres suivent", pres(v("CDE_OP1_CAM_LUM"), 0.75), true)
+	OPE.SetCommand(cmd.OP4_CAM_CTR, 0.3) voir("molette : contraste, demi-cran", v("TUR_CONTRASTE"), 2.5)
+	OPE.SetCommand(cmd.OP2_CAM_CTR, 1) voir("molette d'un autre poste : refusée", v("TUR_CONTRASTE"), 2.5) passer(0.1) voir("molette d'un autre poste : remise en place", pres(v("CDE_OP2_CAM_CTR"), 0.3), true)
+	poser("ORD_CAM", 0) OPE.SetCommand(cmd.OP2_CAM_CTR, 0.4) voir("caméra libre : la molette la prend", v("ORD_CAM") * 10 + v("TUR_CONTRASTE"), 23) poser("ORD_CAM", 4)
+	poser("MB_CAM_GENRE", 3) touche("GENRE_TV") voir("genre TV : garde celui de l'écran", v("TUR_GENRE"), 3) touche("GENRE_TV") voir("genre TV : suivant", v("TUR_GENRE"), 4) poser("TUR_GENRE", 6) touche("GENRE_TV") voir("genre TV : retour au premier", v("TUR_GENRE"), 1) poser("TUR_GENRE", 0) poser("MB_CAM_GENRE", 0)
+	local function voie() TOU.SetCommand(cmd.T_EO_VOIE, 1) TOU.SetCommand(cmd.T_EO_VOIE, 0) end
+	voie() voir("autre voie : son propre réglage", v("TUR_LUM") * 10 + v("TUR_CONTRASTE"), 4) voie() voir("retour : réglage retrouvé", v("TUR_LUM") * 10 + v("TUR_CONTRASTE"), 18)
+end
 local function appui(n) TOU.SetCommand(cmd["T_EO_"..n], 1) TOU.SetCommand(cmd["T_EO_"..n], 0) end
 appui("INCRUSTER") voir("petite image : TV sous le vert", v("TUR_PETIT"), 1) appui("ECHANGER") voir("échange", v("TUR_VOIE") * 10 + v("TUR_PETIT"), 12) appui("VOIE")
 appui("INCRUSTER") voir("petite image fermée", v("TUR_PETIT"), 0)
@@ -312,6 +325,6 @@ do
 	voir("contre-mesures : le poste 2 est renvoyé au 3", v("OPS2_MSG"), "COUNTERMEASURES: STATION 3")
 	t("T_OP_CM_MODE", 4) voir("contre-mesures : mode dit", v("OPS3_MSG"), "COUNTERMEASURES SEMI-AUTO")
 	poser("CM_ETAT", 1) voir("contre-mesures, au sol : refusé", t("T_OP_CM_LARGUER", 4), 0) voir("contre-mesures, au sol : dit", v("OPS3_MSG"), "NO RELEASE ON GROUND")
-	poser("CM_ETAT", 2) poser("OPS3_MENU", 4) for i, k in ipairs({1, 4, 5, 6}) do poser("OPS3_ACTION", #OPE.OP.actions - 4 + i) poser("NB_CM_DEMANDE", 0) OPE.SetCommand(cmd.OP3_RAD_CANAL_APPUI, 1) voir("contre-mesures, menu : "..OPE.OP.actions[#OPE.OP.actions - 4 + i], v("NB_CM_DEMANDE"), k) end
+	poser("CM_ETAT", 2) poser("OPS3_MENU", 4) for i, k in ipairs({1, 4, 5, 6}) do poser("OPS3_ACTION", #OPE.OP.actions - 5 + i) poser("NB_CM_DEMANDE", 0) OPE.SetCommand(cmd.OP3_RAD_CANAL_APPUI, 1) voir("contre-mesures, menu : "..OPE.OP.actions[#OPE.OP.actions - 5 + i], v("NB_CM_DEMANDE"), k) end
 end
 print(essais.." essais, "..fautes.." faute(s)")

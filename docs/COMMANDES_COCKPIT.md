@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-699 commandes, 42 écrans, 243 voyants.
+709 commandes, 42 écrans, 243 voyants.
 
 ## AIR
 
@@ -499,6 +499,8 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5150 | Poste 1 luminosité écrans (`PTR_OP1_LUM_ECRAN`) | molette à butées | 0 à 1 |  | 0.85 |
 | 5151 | Poste 1 caméra : la prendre, la demander ou la rendre (`PTR_OP1_CAMERA`) | poussoir à impulsion | 0 à 1 | 7151 | 0 |
 | 5152 | Poste 1 laser : armer / sécurité (`PTR_OP1_LASER`) | poussoir à impulsion | 0 à 1 | 7152 | 0 |
+| 5153 | Poste 1 luminosité de la caméra (`PTR_OP1_CAM_LUM`) | molette à butées | 0 à 1 |  | 0.5 |
+| 5154 | Poste 1 contraste de la caméra (`PTR_OP1_CAM_CTR`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5201 | Poste 2 radio volume (`PTR_OP2_RAD_VOL`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5202 | Poste 2 radio silencieux (`PTR_OP2_RAD_SQL`) | molette à butées | 0 à 1 |  | 0.4 |
 | 5203 | Poste 2 radio canal (`PTR_OP2_RAD_CANAL`) | molette sans fin + appui | rotation ; appui (arg 8203) : VALIDER |  | 0 |
@@ -551,6 +553,8 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5250 | Poste 2 luminosité écrans (`PTR_OP2_LUM_ECRAN`) | molette à butées | 0 à 1 |  | 0.85 |
 | 5251 | Poste 2 caméra : la prendre, la demander ou la rendre (`PTR_OP2_CAMERA`) | poussoir à impulsion | 0 à 1 | 7251 | 0 |
 | 5252 | Poste 2 laser : armer / sécurité (`PTR_OP2_LASER`) | poussoir à impulsion | 0 à 1 | 7252 | 0 |
+| 5253 | Poste 2 luminosité de la caméra (`PTR_OP2_CAM_LUM`) | molette à butées | 0 à 1 |  | 0.5 |
+| 5254 | Poste 2 contraste de la caméra (`PTR_OP2_CAM_CTR`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5301 | Poste 3 radio volume (`PTR_OP3_RAD_VOL`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5302 | Poste 3 radio silencieux (`PTR_OP3_RAD_SQL`) | molette à butées | 0 à 1 |  | 0.4 |
 | 5303 | Poste 3 radio canal (`PTR_OP3_RAD_CANAL`) | molette sans fin + appui | rotation ; appui (arg 8303) : VALIDER |  | 0 |
@@ -603,6 +607,8 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5350 | Poste 3 luminosité écrans (`PTR_OP3_LUM_ECRAN`) | molette à butées | 0 à 1 |  | 0.85 |
 | 5351 | Poste 3 caméra : la prendre, la demander ou la rendre (`PTR_OP3_CAMERA`) | poussoir à impulsion | 0 à 1 | 7351 | 0 |
 | 5352 | Poste 3 laser : armer / sécurité (`PTR_OP3_LASER`) | poussoir à impulsion | 0 à 1 | 7352 | 0 |
+| 5353 | Poste 3 luminosité de la caméra (`PTR_OP3_CAM_LUM`) | molette à butées | 0 à 1 |  | 0.5 |
+| 5354 | Poste 3 contraste de la caméra (`PTR_OP3_CAM_CTR`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5401 | Poste 4 radio volume (`PTR_OP4_RAD_VOL`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5402 | Poste 4 radio silencieux (`PTR_OP4_RAD_SQL`) | molette à butées | 0 à 1 |  | 0.4 |
 | 5403 | Poste 4 radio canal (`PTR_OP4_RAD_CANAL`) | molette sans fin + appui | rotation ; appui (arg 8403) : VALIDER |  | 0 |
@@ -655,6 +661,8 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5450 | Poste 4 luminosité écrans (`PTR_OP4_LUM_ECRAN`) | molette à butées | 0 à 1 |  | 0.85 |
 | 5451 | Poste 4 caméra : la prendre, la demander ou la rendre (`PTR_OP4_CAMERA`) | poussoir à impulsion | 0 à 1 | 7451 | 0 |
 | 5452 | Poste 4 laser : armer / sécurité (`PTR_OP4_LASER`) | poussoir à impulsion | 0 à 1 | 7452 | 0 |
+| 5453 | Poste 4 luminosité de la caméra (`PTR_OP4_CAM_LUM`) | molette à butées | 0 à 1 |  | 0.5 |
+| 5454 | Poste 4 contraste de la caméra (`PTR_OP4_CAM_CTR`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5501 | Poste 5 radio volume (`PTR_OP5_RAD_VOL`) | molette à butées | 0 à 1 |  | 0.6 |
 | 5502 | Poste 5 radio silencieux (`PTR_OP5_RAD_SQL`) | molette à butées | 0 à 1 |  | 0.4 |
 | 5503 | Poste 5 radio canal (`PTR_OP5_RAD_CANAL`) | molette sans fin + appui | rotation ; appui (arg 8503) : VALIDER |  | 0 |
@@ -707,6 +715,8 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 5550 | Poste 5 luminosité écrans (`PTR_OP5_LUM_ECRAN`) | molette à butées | 0 à 1 |  | 0.85 |
 | 5551 | Poste 5 caméra : la prendre, la demander ou la rendre (`PTR_OP5_CAMERA`) | poussoir à impulsion | 0 à 1 | 7551 | 0 |
 | 5552 | Poste 5 laser : armer / sécurité (`PTR_OP5_LASER`) | poussoir à impulsion | 0 à 1 | 7552 | 0 |
+| 5553 | Poste 5 luminosité de la caméra (`PTR_OP5_CAM_LUM`) | molette à butées | 0 à 1 |  | 0.5 |
+| 5554 | Poste 5 contraste de la caméra (`PTR_OP5_CAM_CTR`) | molette à butées | 0 à 1 |  | 0.6 |
 
 ## PILOTE_AUTO
 

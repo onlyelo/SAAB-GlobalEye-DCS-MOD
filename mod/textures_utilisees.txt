@@ -34,6 +34,9 @@ gefr_GE_ANTICOLLISION_roughmet
 gefr_GE_BLANC_col
 gefr_GE_BLANC_nrm
 gefr_GE_BLANC_roughmet
+gefr_GE_BOULE_col
+gefr_GE_BOULE_nrm
+gefr_GE_BOULE_roughmet
 gefr_GE_CHROME_col
 gefr_GE_CHROME_nrm
 gefr_GE_CHROME_roughmet

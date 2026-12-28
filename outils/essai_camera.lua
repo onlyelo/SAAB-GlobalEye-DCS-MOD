@@ -33,8 +33,9 @@ local function faux_(faux, o)
 	m.demarrer = function(...) noter("demarrer", ...) if m.refuse then return false end m.marche, m.depuis = true, 0 return true end
 	m.arreter = function() noter("arreter") m.marche = false end
 	m.viser = function(...) noter("viser", ...) end m.champ = function(x) noter("champ", x) end
+	m.genre = function(x) noter("genre", x) end
 	m.voie = function(x) noter("voie", x) return x == "TV" or m.marche and m.depuis >= m.delai and m.etat_voulu == "active" and not m.sans_ir and not (m.sans_noir and x == "IR_CHAUD_NOIR") end -- comme la DLL : infrarouge refusé tant qu'elle n'est pas active
-	m.pas = function(dt) noter("pas", dt) m.depuis = m.depuis + dt end
+	m.pas = function(dt) noter("pas", dt) m.depuis = m.depuis + dt return m.genre_vu and m.genre_vu[1] or 0 end
 	m.etat = function() noter("etat") if not m.marche then return m.etat_voulu == "active" and "prete" or m.etat_voulu, "" end return m.depuis >= m.delai and m.etat_voulu or "prete", "essai" end
 	if not (o and o.seul) then m.avant = faux({seul = true, etat_voulu = o and o.avant_etat, plante = o and o.avant_plante, refuse = o and o.avant_refuse}) end m.seul = nil
 	return m
@@ -165,8 +166,8 @@ do
 	depart(faux()) local a = FAUX.avant devant(0, 0, 4) voir("VTH éteinte : caméra éteinte", a.marche, false) voir("VTH éteinte : miroir éteint", miroir[0] or false, false)
 	voir("VTH : pas de trou", devant(0, 1, 3) <= 31, true) voir("VTH : vraie image", v("MB_AVANT_IMAGE"), 1) voir("VTH : miroir éteint ensuite", miroir[0], false)
 	voir("VTH : sa toile, celle de la boule", a.demarrer_vu[1] * 10 + a.demarrer_vu[2], CAMERA_AVANT.toile * 10 + CAMERA_BOULE.toile) voir("VTH : fixe", a.demarrer_vu[3].fixe, 1) voir("VTH : infrarouge", a.demarrer_vu[3].voie, 1)
-	voir("VTH : droit devant", a.viser_vu[1] + a.viser_vu[2] + a.viser_vu[3], 0) voir("VTH : à l'œil du pilote", a.viser_vu[4][3], -0.53) voir("VTH : champ", math.tan(math.rad(a.champ_vu[1] / 2)), CAMERA_BORDS.d) voir("VTH : boule éteinte", FAUX.marche, false)
-	devant(1, 1, 2) voir("copilote : son œil", a.viser_vu[4][3], 0.53) voir("copilote : vraie image", v("MB_AVANT_IMAGE"), 1)
+	voir("VTH : droit devant", a.viser_vu[1] + a.viser_vu[2] + a.viser_vu[3], 0) voir("VTH : dans l'optique du nez", a.viser_vu[4][1], 13.43) voir("VTH : champ", math.tan(math.rad(a.champ_vu[1] / 2)), CAMERA_BORDS.d) voir("VTH : boule éteinte", FAUX.marche, false)
+	devant(1, 1, 2) voir("copilote : même optique", a.viser_vu[4][1], 13.43) voir("copilote : vraie image", v("MB_AVANT_IMAGE"), 1)
 	devant(1, 0, 4) voir("VTH éteinte : tout éteint", a.marche, false) voir("VTH éteinte : miroir aussi", miroir[1] or false, false)
 	place = 5 passer(5, true) voir("au poste : la boule, pas l'avant", v("MB_CAM_IMAGE") * 10 + (a.marche and 1 or 0), 30)
 	devant(0, 1, 5) a.etat_voulu = "indisponible" devant(0, 1, 0.02) voir("perdue : miroir aussitôt", v("MB_AVANT_IMAGE") + (miroir[0] and 10 or 0), 10) a.etat_voulu = "active" devant(0, 1, 2) voir("revenue", v("MB_AVANT_IMAGE"), 1)
@@ -204,6 +205,16 @@ do
 			if e.value and e.value:find("^IR ") then ir = true end if e.value and e.value:find("^SOURCE") then source[#source + 1] = e.value end
 		end end
 		voir("page, image "..k..", voie "..demande.." : une image", #images, 1) voir("page, image "..k.." : texture", images[1], m.texture) voir("page, image "..k.." : IR écrit", ir, m.voie > 2) voir("page, image "..k.." : source", table.concat(source, "+"), k > 2 and "SOURCE: CAMERA" or "SOURCE: MIRROR")
+	end end
+	-- genre TV : demandé à la caméra, rendu à la page ; module absent : 0, sans erreur
+	depart(faux()) poser("TUR_GENRE", 4) passer(3) voir("genre TV : transmis", v("MB_CAM_GENRE"), 4) poser("TUR_GENRE", 0) passer(0.5) voir("genre TV : rendu", v("MB_CAM_GENRE"), 0)
+	depart(nil) passer(2) voir("module absent : genre 0", v("MB_CAM_GENRE"), 0)
+	-- chaque demi-cran des molettes montre une image, une seule
+	poser("MB_CAM_IMAGE", 3) poser("TUR_VOIE", 1) poser("MB_CAM_ETAT", 5)
+	for ctr = 1, 6, 0.5 do poser("TUR_CONTRASTE", ctr) for lum = -3, 3, 0.5 do
+		local n, teinte = 0, 0
+		for _, e in ipairs(E) do if e.type == "ceTexPoly" and tostring(e.material):find("^mfd") and visible(e) then n = n + 1 for _, q in ipairs(e.controllers) do if q[1] == "change_color_when_parameter_equal_to_number" and q[3] == lum then teinte = teinte + 1 end end end end
+		voir("molettes "..ctr.." / "..lum..": une image, une teinte", n * 10 + teinte, 11)
 	end end
 	-- toile vide
 	E = {} ordinaire(S.."Ecrans/TOILE_CAMERA/init.lua") voir("toile : hors écran", purposes[1], render_purpose.BAKE) voir("toile : toujours dessinée", render_target_always, true) ordinaire(page_subsets[1]) voir("toile : rien de dessiné", #E == 1 and E[1].type, "ceSimple")

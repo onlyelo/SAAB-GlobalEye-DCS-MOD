@@ -164,6 +164,7 @@ for id, c in pairs(creators) do
 	local total = 0
 	for i in pairs(ecoute) do
 		total = total + 1
+		if COMMANDES[i].nom:find("_CAM_[LC]") then get_param_handle("ORD_CAM"):set(0) end -- molettes de la caméra : refusées si un autre poste la tient
 		SetCommand(i, 1) update()
 		local k = COMMANDES[i]
 		if P["CDE_"..k.nom].v ~= 1 and k.typ ~= "MOLETTE_P" then faute(k.nom, "valeur non recue") end

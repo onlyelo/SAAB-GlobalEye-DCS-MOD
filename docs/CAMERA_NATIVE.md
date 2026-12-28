@@ -32,6 +32,17 @@ L'infrarouge ne demande pas de connaître la valeur « TV » : la VTH démarre d
 
 **Ce qui manque** : la valeur « TV » du genre d'écran n'est publiée nulle part. Avec `ecran_tv = 0`, la page EO TURRET en DAY TV montre les genres 1 à 6, 8 secondes chacun, avec leur numéro en haut à droite. Noter celui qui donne une image normale, l'écrire dans `ecran_tv`. « Chaud en noir » reste refusé tant que `ecran_ir_noir` vaut 0.
 
+En jeu : touche Alt droite + N ou action `TV PICTURE TYPE` du menu ACTIONS. Le premier appui garde le genre affiché, les suivants passent au numéro d'après (`TUR_GENRE`, partagé ; 0 = chacun son tour).
+
+## Où sont les caméras
+Places dans `mod/Cockpit/Scripts/reglages_camera_native.lua`, égales à celles du modèle :
+- Boule : 10,12 m en avant, 1,644 m plus bas, au centre (`EO_AZIMUT`, `scripts/blender/245_boule_optronique.py`). Reculée de 38 cm d'après les photos.
+- VTH : 13,43 m en avant, 0,09 m plus haut, au centre, dans l'optique noire du nez (`EVS_VITRE`, `scripts/blender/244_camera_du_nez.py`). Elle était à l'œil du pilote : près du sol, l'image paraît maintenant un peu plus basse que le paysage. Les anciennes valeurs sont en commentaire dans le fichier.
+
+## Lumière et contraste
+- Molettes CAM BRT et CAM CONT de chaque pupitre, touches et menu règlent les mêmes valeurs partagées (`TUR_LUM` -3 à 3, `TUR_CONTRASTE` 1 à 6), par demi-crans pour les molettes. Les dix molettes suivent le réglage en cours ; elles n'agissent que si la caméra est libre ou au poste.
+- Chaque voie garde son propre réglage.
+
 ## Couper, lire
 - Tout couper : fichier vide `camera_native.off` dans le dossier du mod installé (pris en compte en une seconde, même en vol).
 - Après un arrêt net du jeu : un fichier témoin reste (`Saved Games/DCS/Logs/GlobalEyeCamera_boule.en_cours` ou `_avant.en_cours`) et cette caméra reste coupée, miroir à la place. L'effacer pour réessayer. Il n'est posé que pendant les cinq premières secondes de chaque branchement ou nouveau genre d'écran.

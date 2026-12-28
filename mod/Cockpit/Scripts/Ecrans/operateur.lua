@@ -183,18 +183,19 @@ local function pistes_etroites(x, l, y1, y2)
 	end
 end
 local function rond(coul, r) local t = {} for i = 0, 47 do t[#t + 1] = {POL(0, 0, r, i * 7.5)} end POLY(coul, t) end
+local function entre(t, n) local k = math.floor(n) return n == k and t[k] or math.sqrt(t[k] * t[k + 1]) end -- demi-cran entre deux réglages
 -- une image de la boule, demi-largeur l : p donne son numéro dans CAMERA_BOULE.images ; nb : s'arrêter là (2 : le miroir seul)
 local function vue(x, y, l, p, nb)
 	local haut = l * 0.75
-	for v = 1, nb or #CAMERA_BOULE.images do local m = CAMERA_BOULE.images[v] est(p, v, function()
-		for n, contraste in ipairs(m.contrastes) do est("TUR_CONTRASTE", n, function()
+	for v = 1, nb or #CAMERA_BOULE.images do local m = CAMERA_BOULE.images[v] local gains = {1, m.gains[1], m.gains[2], m.gains[3]} est(p, v, function()
+		for n = 1, #m.contrastes, 0.5 do local contraste = entre(m.contrastes, n) SI("TUR_CONTRASTE", n - 0.25, n + 0.25, function()
 			local e = CreateElement "ceTexPoly"
 			e.material = MakeMaterial(m.texture, m.teinte)
 			e.vertices = {{-l * K, haut * K}, {l * K, haut * K}, {l * K, -haut * K}, {-l * K, -haut * K}}
 			e.indices, e.tex_coords = {0, 1, 2, 0, 2, 3}, {{0, 0}, {1, 0}, {1, 1}, {0, 1}}
 			local c = {{"opacity_using_parameter", 0}, {"set_contrast_raw", contraste}}
 			-- luminosité au-dessus de zéro : couleur multipliée au-delà de 1, comme un amplificateur de lumière (le jeu l'accepte)
-			for lum = -3, 3 do local g = lum > 0 and m.gains[lum] or 1 c[#c + 1] = {"change_color_when_parameter_equal_to_number", 1, lum, m.fond * g, g, m.fond * g} end
+			for lum = -3, 3, 0.5 do local g = lum > 0 and entre(gains, lum + 1) or 1 c[#c + 1] = {"change_color_when_parameter_equal_to_number", 1, lum, m.fond * g, g, m.fond * g} end
 			poser(e, {x = x, y = y, p = {"TUR_FORCE", "TUR_LUM"}, c = c})
 		end) end
 		-- le soleil, trop fort pour l'écran : disque opaque par-dessus (Systems/boule.lua)
@@ -253,7 +254,7 @@ local function tourelle()
 	SI("TUR_PISTE", 0.5, 1e6, function() VAL("vert", d, y, 25, "d", "TRK %.0f", "TUR_PISTE") end)
 	TEXTE("gris", g, y + pas, 22, "g", "SENSOR") for v, q in ipairs(CAMERA_BOULE.images) do est("MB_CAM_IMAGE", v, function() TEXTE("cyan", d, y + pas, 25, "d", CAMERA_BOULE.voies[q.voie]) end) end -- la voie vraiment montrée
 	local function paire(k, t1, f1, p1, t2, f2, p2) local q = y + pas * k TEXTE("gris", g, q, 22, "g", t1) VAL("vert", m, q, 25, "d", f1, p1) TEXTE("gris", m + 18, q, 22, "g", t2) VAL("vert", d, q, 25, "d", f2, p2) end
-	paire(2, "FOV", "%.1f", "TUR_CHAMP", "NM", "%.1f", "TUR_DIST") paire(3, "AZ", "%+.1f", "TUR_AZ", "EL", "%+.1f", "TUR_SITE") paire(4, "CONT", "%.0f", "TUR_CONTRASTE", "BRT", "%+.0f", "TUR_LUM")
+	paire(2, "FOV", "%.1f", "TUR_CHAMP", "NM", "%.1f", "TUR_DIST") paire(3, "AZ", "%+.1f", "TUR_AZ", "EL", "%+.1f", "TUR_SITE") paire(4, "CONT", "%.1f", "TUR_CONTRASTE", "BRT", "%+.1f", "TUR_LUM")
 	TEXTE("gris", g, y + 5 * pas, 22, "g", "LASER") VAL("vert", d, y + 5 * pas, 25, "d", "%.0f", "ORD_LAS_CODE") TEXTE("gris", d - 74, y + 5 * pas, 22, "d", "CODE")
 	ETAT(g + 82, y + 5 * pas, 25, "g", "LAS_ETAT", {{"SAFE", "gris", -0.5, 0.5}, {"ARMED", "ambre", 0.5, 2.5}, {"LASING", "rouge", 2.5, 3.5}, {"NO SPOT", "ambre", 3.5, 4.5}})
 	VAL("vert", g, y + 6 * pas, 23, "g", "%s", "EOP_TURLAT") VAL("vert", d, y + 6 * pas, 23, "d", "%s", "EOP_TURLON")

@@ -12,7 +12,7 @@ export const consoles=objets=>{const o1=objets.get('CONSOLE_1');if(!o1)return[];
  {nom:'CONSOLE_RADIOS',piece:'CONSOLE_1',frame:BAS,x0:3.771-X,y0:-.085,w:.34,h:.17,W:2048,H:1024,instances,plaques:[
   radio([-.456,-.315],-.385,'RADIO',['VOL','SQL','CHAN','BRT']),radio([-.268,-.162],-.215,'INTERPHONE',['VOL','MIC','RINGER','BRT'])]},
  {nom:'CONSOLE_AUDIO',piece:'CONSOLE_1',frame:BAS,x0:4.127-X,y0:-.075,w:.60,h:.15,W:4096,H:1024,instances,plaques:[
-  {x:0,y:0,w:.24,h:.145,titre:'OPERATOR STATION',c:S,zones:[{x:0,y:-.0225,w:.224,titre:'DISPLAY',c:S}],autour:[A('MISSION TIME',.02,b(.788,-.043),'bas',.0024,S),A('ON',-.094,-.0435,'haut',.0021,S),A('OFF',-.094,-.0435,'bas',.0021,S),A('BRT',.0985,-.0435,'bas',.0022,S)]},
+  {x:0,y:0,w:.24,h:.145,titre:'OPERATOR STATION',c:S,zones:[{x:0,y:-.0225,w:.224,titre:'DISPLAY',c:S}],autour:[A("CAM BRT",-.0605,.0245,"bas",.0021,S),A("CAM CONT",-.0605,-.0035,"bas",.0021,S),A('MISSION TIME',.02,b(.788,-.043),'bas',.0024,S),A('ON',-.094,-.0435,'haut',.0021,S),A('OFF',-.094,-.0435,'bas',.0021,S),A('BRT',.0985,-.0435,'bas',.0022,S)]},
   {x:.23,y:0,w:.18,h:.145,titre:'AUDIO',autour:['VOL','SQL','LIGHT'].map((t,i)=>A(t,.18+.05*i,b(.741,-.089),'bas',.0022))},
   {x:.405,y:0,w:.13,h:.145,titre:'OXYGEN',rayons:[['NORMAL',1],['100 %',0],['EMER',-1]].map(([t,k])=>({t,x:.405,y:ox,ang:Math.PI/2+k*D,h:.0026}))}]},
  {nom:'CONSOLE_HAUT',piece:'CONSOLE_1',frame:HAUT,x0:-.11,y0:-.22,w:.22,h:.44,W:1024,H:2048,instances,plaques:[

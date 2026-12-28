@@ -75,6 +75,7 @@ struct Canal {
 	volatile LONG ecran = 0, demandes = 0, pannes = 0;
 	void *volatile contexte = nullptr;
 	volatile LONG origine = 0;              // d'où part la position donnée par le poste : 1 l'avion, 2 l'œil du pilote, 0 pas sûr (position calculée)
+	int impose = 0;                         // genre TV choisi par l'opérateur, tant que le bon n'est pas connu
 	int voie_voulue = 0, essai = 0, dernier = 0, votes[3];
 	double essai_q, recherche_q, attente_q, off_q, active_q, ecran_q, mesure[3];
 	LONG demandes_vues = 0, demandes_essai = 0;
@@ -344,6 +345,7 @@ void Canal::choisir_ecran(double q) { // genre d'écran donné au jeu
 	int e = R.tv;
 	if (voie_voulue == 1 && R.palier >= 4) e = R.ir;
 	if (voie_voulue == 2 && R.palier >= 4) e = R.ir_noir;
+	if (e <= 0 && voie_voulue != 2 && impose > 0) e = (impose - 1) % (R.ir - 1) + 1;
 	if (e <= 0) { // genre TV pas encore connu : on montre l'un après l'autre ceux qui précèdent l'infrarouge
 		int nb = R.ir - 1;
 		if (!essai || q - essai_q > R.essai_s) {
@@ -475,6 +477,7 @@ static int l_voie(lua_State *l) { // 0 TV, 1 blanc chaud, 2 noir chaud ; faux si
 	L.pushboolean(l, bon);
 	return 1;
 }
+static int l_genre(lua_State *l) { canal(l).impose = L.type(l, 1) == 3 ? (int)L.tonumber(l, 1) : 0; return 0; }
 static int l_pas(lua_State *l) { Canal &c = canal(l); c.pas(); L.pushnumber(l, c.essai); return 1; }
 static int l_etat(lua_State *l) { Canal &c = canal(l); L.pushstring(l, NOMS[c.etat]); L.pushstring(l, c.raison); return 2; }
 static int l_fin(lua_State *) { for (Canal &c : CANAUX) { qui = c.nom; c.arreter("fin du système Lua"); } return 0; }
@@ -488,10 +491,10 @@ extern "C" __declspec(dllexport) int luaopen_GlobalEyeCamera(lua_State *l) {
 		for (int i = 0; i < 2; i++) if (char *b = strrchr(interrupteur, '\\')) *b = 0;
 		strcat_s(interrupteur, "\\camera_native.off");
 	}
-	static const struct { const char *nom; int (*f)(lua_State *); } F[] = {{"demarrer", l_demarrer}, {"arreter", l_arreter}, {"viser", l_viser}, {"champ", l_champ}, {"voie", l_voie}, {"pas", l_pas}, {"etat", l_etat}};
-	L.createtable(l, 0, 9); // la boule ; dans « avant », les mêmes fonctions pour la caméra de la VTH
+	static const struct { const char *nom; int (*f)(lua_State *); } F[] = {{"demarrer", l_demarrer}, {"arreter", l_arreter}, {"viser", l_viser}, {"champ", l_champ}, {"voie", l_voie}, {"genre", l_genre}, {"pas", l_pas}, {"etat", l_etat}};
+	L.createtable(l, 0, 10); // la boule ; dans « avant », les mêmes fonctions pour la caméra de la VTH
 	for (int k = 0; k < 2; k++) {
-		if (k) L.createtable(l, 0, 7);
+		if (k) L.createtable(l, 0, 8);
 		for (auto &f : F) { L.pushnumber(l, k); L.pushcclosure(l, f.f, 1); L.setfield(l, -2, f.nom); }
 		if (k) L.setfield(l, -2, "avant");
 	}

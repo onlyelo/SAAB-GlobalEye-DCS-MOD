@@ -478,6 +478,8 @@ COMMANDES[device_commands["OP1_ALIM"]] = {nom = "OP1_ALIM", systeme = "OPERATEUR
 COMMANDES[device_commands["OP1_LUM_ECRAN"]] = {nom = "OP1_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
 COMMANDES[device_commands["OP1_CAMERA"]] = {nom = "OP1_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP1"}
 COMMANDES[device_commands["OP1_LASER"]] = {nom = "OP1_LASER", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP1"}
+COMMANDES[device_commands["OP1_CAM_LUM"]] = {nom = "OP1_CAM_LUM", systeme = "OPERATEURS", typ = "AXE", defaut = 0.5}
+COMMANDES[device_commands["OP1_CAM_CTR"]] = {nom = "OP1_CAM_CTR", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP2_RAD_VOL"]] = {nom = "OP2_RAD_VOL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP2_RAD_SQL"]] = {nom = "OP2_RAD_SQL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.4}
 COMMANDES[device_commands["OP2_RAD_CANAL"]] = {nom = "OP2_RAD_CANAL", systeme = "OPERATEURS", typ = "MOLETTE_P", defaut = 0}
@@ -531,6 +533,8 @@ COMMANDES[device_commands["OP2_ALIM"]] = {nom = "OP2_ALIM", systeme = "OPERATEUR
 COMMANDES[device_commands["OP2_LUM_ECRAN"]] = {nom = "OP2_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
 COMMANDES[device_commands["OP2_CAMERA"]] = {nom = "OP2_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP2"}
 COMMANDES[device_commands["OP2_LASER"]] = {nom = "OP2_LASER", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP2"}
+COMMANDES[device_commands["OP2_CAM_LUM"]] = {nom = "OP2_CAM_LUM", systeme = "OPERATEURS", typ = "AXE", defaut = 0.5}
+COMMANDES[device_commands["OP2_CAM_CTR"]] = {nom = "OP2_CAM_CTR", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP3_RAD_VOL"]] = {nom = "OP3_RAD_VOL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP3_RAD_SQL"]] = {nom = "OP3_RAD_SQL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.4}
 COMMANDES[device_commands["OP3_RAD_CANAL"]] = {nom = "OP3_RAD_CANAL", systeme = "OPERATEURS", typ = "MOLETTE_P", defaut = 0}
@@ -584,6 +588,8 @@ COMMANDES[device_commands["OP3_ALIM"]] = {nom = "OP3_ALIM", systeme = "OPERATEUR
 COMMANDES[device_commands["OP3_LUM_ECRAN"]] = {nom = "OP3_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
 COMMANDES[device_commands["OP3_CAMERA"]] = {nom = "OP3_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP3"}
 COMMANDES[device_commands["OP3_LASER"]] = {nom = "OP3_LASER", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP3"}
+COMMANDES[device_commands["OP3_CAM_LUM"]] = {nom = "OP3_CAM_LUM", systeme = "OPERATEURS", typ = "AXE", defaut = 0.5}
+COMMANDES[device_commands["OP3_CAM_CTR"]] = {nom = "OP3_CAM_CTR", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP4_RAD_VOL"]] = {nom = "OP4_RAD_VOL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP4_RAD_SQL"]] = {nom = "OP4_RAD_SQL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.4}
 COMMANDES[device_commands["OP4_RAD_CANAL"]] = {nom = "OP4_RAD_CANAL", systeme = "OPERATEURS", typ = "MOLETTE_P", defaut = 0}
@@ -637,6 +643,8 @@ COMMANDES[device_commands["OP4_ALIM"]] = {nom = "OP4_ALIM", systeme = "OPERATEUR
 COMMANDES[device_commands["OP4_LUM_ECRAN"]] = {nom = "OP4_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
 COMMANDES[device_commands["OP4_CAMERA"]] = {nom = "OP4_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP4"}
 COMMANDES[device_commands["OP4_LASER"]] = {nom = "OP4_LASER", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP4"}
+COMMANDES[device_commands["OP4_CAM_LUM"]] = {nom = "OP4_CAM_LUM", systeme = "OPERATEURS", typ = "AXE", defaut = 0.5}
+COMMANDES[device_commands["OP4_CAM_CTR"]] = {nom = "OP4_CAM_CTR", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP5_RAD_VOL"]] = {nom = "OP5_RAD_VOL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["OP5_RAD_SQL"]] = {nom = "OP5_RAD_SQL", systeme = "OPERATEURS", typ = "AXE", defaut = 0.4}
 COMMANDES[device_commands["OP5_RAD_CANAL"]] = {nom = "OP5_RAD_CANAL", systeme = "OPERATEURS", typ = "MOLETTE_P", defaut = 0}
@@ -690,6 +698,8 @@ COMMANDES[device_commands["OP5_ALIM"]] = {nom = "OP5_ALIM", systeme = "OPERATEUR
 COMMANDES[device_commands["OP5_LUM_ECRAN"]] = {nom = "OP5_LUM_ECRAN", systeme = "OPERATEURS", typ = "AXE", defaut = 0.85}
 COMMANDES[device_commands["OP5_CAMERA"]] = {nom = "OP5_CAMERA", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}
 COMMANDES[device_commands["OP5_LASER"]] = {nom = "OP5_LASER", systeme = "OPERATEURS", typ = "BOUTON", defaut = 0, lampe = true, zone = "OP5"}
+COMMANDES[device_commands["OP5_CAM_LUM"]] = {nom = "OP5_CAM_LUM", systeme = "OPERATEURS", typ = "AXE", defaut = 0.5}
+COMMANDES[device_commands["OP5_CAM_CTR"]] = {nom = "OP5_CAM_CTR", systeme = "OPERATEURS", typ = "AXE", defaut = 0.6}
 COMMANDES[device_commands["FEU_FORMATION"]] = {nom = "FEU_FORMATION", systeme = "FEUX_EXT", typ = "AXE", defaut = 0}
 COMMANDES[device_commands["FEU_NAV_MODE"]] = {nom = "FEU_NAV_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0}
 COMMANDES[device_commands["FEU_BALISE_MODE"]] = {nom = "FEU_BALISE_MODE", systeme = "FEUX_EXT", typ = "SELECTEUR", defaut = 0}

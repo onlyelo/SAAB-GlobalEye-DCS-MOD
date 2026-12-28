@@ -64,6 +64,7 @@ local function cycle()
 	if tourne then
 		appel("viser", lire("MB_CAM_AZ"), lire("MB_CAM_SITE"), lire("MB_CAM_ROULIS"))
 		appel("champ", lire("MB_CHAMP"))
+		if M and M.genre then appel("genre", lire("TUR_GENRE")) end
 		-- le module n'accepte l'infrarouge qu'une fois active : départ en TV, puis chaque infrarouge est demandé une fois pour savoir ; l'image n'en change pas, la vraie voie suit aussitôt
 		if not sondee and active_t >= STABLE then
 			sondee, voie, ir = true, nil, appel("voie", VOIES[3]) ~= true and 0 or appel("voie", VOIES[4]) ~= true and 1 or 2
@@ -74,7 +75,8 @@ local function cycle()
 			voie, voie_t = w, 0.05
 		end
 	end
-	appel("pas", dt)
+	local genre = appel("pas", dt) -- genre TV à l'essai, 0 ou rien sinon
+	P.MB_CAM_GENRE:set(tonumber(genre) or 0)
 	local etat, raison = appel("etat")
 	if voie_t > 0 then voie_t = voie_t - dt elseif voie and (v < 3 or sondee) then vue = voie end -- infrarouge demandé : pas d'éclair en couleurs avant lui
 	if tourne and etat == "active" then active_t, perdue_t = active_t + dt, 0 else active_t, perdue_t = 0, tourne and perdue_t + dt or 0 end

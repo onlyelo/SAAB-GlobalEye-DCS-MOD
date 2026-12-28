@@ -565,7 +565,15 @@ local function choisir_surface(i)
 	h("OPS"..i.."_SURF"):set(s) dire(i, "SURFACE TRACKS "..SURF[s])
 end
 -- image de la boule : voie, contraste, luminosité (-3 à 3). TUR_FORCE : part de l'image devant un fond noir (plus sombre) ou blanc (plus claire).
+-- Contraste : 1 à 6. Les deux vont par demi-crans (molettes CAM BRT et CAM CONT de chaque pupitre) ou par crans entiers (touches, menu).
+local IMAGE = {voies = {}, depuis = 0} -- une seule table : Lua refuse plus de 200 variables par fichier. voies : lumière et contraste laissés à chaque voie : on les retrouve en y revenant
+function IMAGE.regler(lum, contraste)
+	h("TUR_LUM"):set(lum) h("TUR_CONTRASTE"):set(contraste)
+	h("TUR_FORCE"):set(1 + math.min(lum, 0) * 0.2)
+end
 local function mettre_voie(i, n) -- petite image : l'autre voie (TV si la grande est en vert)
+	local avant = math.max(1, lire_param("TUR_VOIE"))
+	if avant ~= n then IMAGE.voies[avant] = {lire_param("TUR_LUM"), lire_param("TUR_CONTRASTE")} if IMAGE.voies[n] then IMAGE.regler(IMAGE.voies[n][1], IMAGE.voies[n][2]) end end
 	h("TUR_VOIE"):set(n) h("TUR_PETIT"):set(lire_param("TUR_PIP") > 0.5 and (n == 1 and 2 or 1) or 0) dire(i, n > 2 and "SENSOR CHANGE ASKED" or "SENSOR "..CAMERA_BOULE.voies[n]) -- l'écran n'écrit IR que lorsque l'image l'est
 end
 -- voie suivante : deux par le miroir ; trois ou quatre si le PC de l'opérateur a l'infrarouge (ordres directs 72 et 73, Systems/touches.lua ; menu MENU : celui-ci)
@@ -579,9 +587,34 @@ taille_sol_i = taille_sol
 local function incruster(i) if not permis(i) then return end h("TUR_PIP"):set(1 - lire_param("TUR_PIP")) mettre_voie(i, math.max(1, lire_param("TUR_VOIE"))) end
 local function echanger(i) voie_2(i) end
 local function contraste(n) return reserve(function(i) local c = borner(lire_param("TUR_CONTRASTE") + n, 1, #CAMERA_BOULE.contrastes) h("TUR_CONTRASTE"):set(c) dire(i, "CONTRAST "..c) end) end
-local function luminosite(n) return reserve(function(i) local avant = lire_param("TUR_LUM") local l = borner(avant + n, -3, 3) h("TUR_LUM"):set(l)
-	if (l > 0) ~= (avant > 0) then h("TUR_CONTRASTE"):set(l > 0 and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) end -- amplifiée : image brute
-	h("TUR_FORCE"):set(1 + math.min(l, 0) * 0.2) dire(i, "BRIGHTNESS "..l) end) end
+local function luminosite(n) return reserve(function(i) local avant = lire_param("TUR_LUM") local l, c = borner(avant + n, -3, 3), lire_param("TUR_CONTRASTE")
+	if (l > 0) ~= (avant > 0) and lire_param("TUR_VOIE") < 2.5 and lire_param("MB_CAM_IMAGE") < 2.5 then c = l > 0 and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart end -- miroir amplifié : image brute
+	IMAGE.regler(l, c) dire(i, "BRIGHTNESS "..l) end) end
+-- molettes du pupitre : une position = un réglage, en demi-crans. Une seule caméra, donc les dix molettes montrent toujours le réglage en cours (IMAGE.aligner).
+IMAGE.molettes = {
+	CAM_LUM = {nom = "TUR_LUM", dit = "BRIGHTNESS ", cran = function(v) return math.floor((v * 6 - 3) * 2 + 0.5) / 2 end, place = function(n) return (n + 3) / 6 end},
+	CAM_CTR = {nom = "TUR_CONTRASTE", dit = "CONTRAST ", cran = function(v) return 1 + math.floor(v * 10 + 0.5) / 2 end, place = function(n) return (n - 1) / 5 end},
+}
+function IMAGE.tourner(i, m, v)
+	local n = m.cran(v)
+	if IMAGE.depuis < 1 or n == lire_param(m.nom) or not permis(i) then return end -- positions données au départ, ou molette remise en place
+	h(m.nom):set(n) IMAGE.regler(lire_param("TUR_LUM"), lire_param("TUR_CONTRASTE")) dire(i, m.dit..n)
+end
+function IMAGE.aligner(dt)
+	IMAGE.depuis = IMAGE.depuis + dt
+	if IMAGE.depuis < 1 then return end
+	for i = 1, 5 do for suf, m in pairs(IMAGE.molettes) do
+		local nom, n = "OP"..i.."_"..suf, lire_param(m.nom)
+		if m.cran(lire(nom)) ~= n then geste(nom, m.place(n)) end
+	end end
+end
+-- genre d'image TV (reglages_camera_native.lua, ecran_tv) : le premier appui garde celui qui est à l'écran, les suivants passent au numéro d'après
+function IMAGE.genre(i)
+	if not permis(i) then return end
+	local g = lire_param("TUR_GENRE")
+	g = g < 1 and math.max(1, lire_param("MB_CAM_GENRE")) or g % 6 + 1
+	h("TUR_GENRE"):set(g) dire(i, "TV PICTURE TYPE "..g)
+end
 -- Laser de la boule : ORD_LAS_ARME (sécurité), ORD_LAS_TIR (demandé), ORD_LAS_CODE. Il éclaire ce que vise la caméra ; Systems/mission.lua dit ce qui se passe vraiment (LAS_ETAT).
 local function armer_laser(i)
 	if not permis(i) then return end
@@ -695,7 +728,7 @@ end end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
 local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander,
 	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique, taille_directe(1), taille_directe(-1), choisir_surface,
-	contre_mesure(1), contre_mesure(4), contre_mesure(5), contre_mesure(6)}
+	contre_mesure(1), contre_mesure(4), contre_mesure(5), contre_mesure(6), IMAGE.genre}
 -- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
 local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
@@ -710,6 +743,7 @@ DIRECTS[63], DIRECTS[64] = taille_directe(1), taille_directe(-1) -- U, Y : zone 
 DIRECTS[65] = choisir_surface
 for k = 1, 6 do DIRECTS[65 + k] = contre_mesure(k) end
 DIRECTS[72], DIRECTS[73] = voie_4, voie_3
+DIRECTS[74] = IMAGE.genre
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
 local function molette(i, n)
@@ -775,6 +809,7 @@ function sur_commande(nom, v)
 		for k = 1, 5 do if lire("OP"..k.."_AUD_ALERTE") > 0.5 then h("ALERTE_OP"):set(k) end end
 		if v > 0.5 then h("ALERTE_OP"):set(i) end
 	elseif suf == "CAMERA" then if v > 0.5 then demander(i) end
+	elseif IMAGE.molettes[suf] then IMAGE.tourner(i, IMAGE.molettes[suf], v)
 	elseif suf == "LASER" then if v > 0.5 then armer_laser(i) end
 	elseif suf == "RAD_CANAL" then molette(i, v)
 	elseif suf == "RAD_CANAL_APPUI" then
@@ -792,6 +827,7 @@ function sur_commande(nom, v)
 end
 
 function sur_temps(dt)
+	IMAGE.aligner(dt)
 	local heure = (get_absolute_model_time() / 3600) % 24
 	local jour = heure > 6.5 and heure < 20
 	local courant = math.max(lire_param("ALIM_BARRE_1"), lire_param("ALIM_BARRE_2")) > 0.5
@@ -1238,8 +1274,9 @@ h("ORD_SOL_MODE"):set(1) h("ORD_SOL_P"):set(RADAR_IMAGE.portee_depart) h("ORD_SO
 for k = 1, OP.marques do for _, c in ipairs({"", "_X", "_Z"}) do h("MRQ"..k..c):set(0) end end
 local heure = (get_absolute_model_time() / 3600) % 24
 local nuit = heure >= 21 or heure < 5 -- départ de nuit : voie verte amplifiée d'office
-h("TUR_VOIE"):set(nuit and 2 or 1) h("TUR_PIP"):set(0) h("TUR_PETIT"):set(0) h("TUR_FORCE"):set(1)
-h("TUR_CONTRASTE"):set(nuit and CAMERA_BOULE.contraste_nuit or CAMERA_BOULE.contraste_depart) h("TUR_LUM"):set(nuit and 3 or 0)
+h("TUR_VOIE"):set(nuit and 2 or 1) h("TUR_PIP"):set(0) h("TUR_PETIT"):set(0) h("TUR_GENRE"):set(0)
+for k = 1, 4 do IMAGE.voies[k] = nuit and k < 3 and {3, CAMERA_BOULE.contraste_nuit} or {0, CAMERA_BOULE.contraste_depart} end -- l'infrarouge n'a pas besoin d'être amplifié
+IMAGE.regler(IMAGE.voies[1][1], IMAGE.voies[1][2])
 for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_ZOOMER", "ORD_TUR_PISTE", "ORD_TUR_POINT", "ORD_TUR_PX", "ORD_TUR_PY", "ORD_TUR_VERROU", "ORD_CAM", "ORD_TUR_SUIVI", "ORD_TUR_MAIN", "ORD_TUR_LARGE", "ORD_SOL", "ORD_SOL_PX", "ORD_SOL_PY", "ORD_IFF", "ORD_IFF_PISTE", "ORD_IFF_SECT", "ORD_IFF_AZ", "ORD_IFF_DEMI", "ORD_IFF_COUPE", "IFF_S_REP", "IFF_S_N", "IFF_S_AMIS", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
 
 function apres_depart() for i = 1, 5 do geste("OP"..i.."_RAD_DATA", 1) end end -- molette sur les pistes dès le départ
