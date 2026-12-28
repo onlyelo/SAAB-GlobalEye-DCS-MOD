@@ -1,0 +1,63 @@
+name: Signaler un problème
+description: Quelque chose ne marche pas dans le mod ou l'installeur
+title: "[Problème] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Regarde d'abord si le même problème est déjà signalé.
+        **Ce ticket est public.** Le journal de DCS peut contenir des **adresses IP**, des **pseudos** et le **nom de ta session Windows** : efface-les avant de le joindre.
+  - type: input
+    id: version
+    attributes:
+      label: Version du mod
+      description: Affichée par l'installeur
+      placeholder: 0.3.0
+    validations:
+      required: true
+  - type: input
+    id: dcs
+    attributes:
+      label: Version de DCS
+      description: En bas à droite du menu de DCS
+      placeholder: 2.9.x.x
+    validations:
+      required: true
+  - type: dropdown
+    id: ou
+    attributes:
+      label: Où ?
+      options: [Installeur, Poste de pilotage, Poste arrière, Modèle 3D ou textures, Vol, Sons, Autre]
+    validations:
+      required: true
+  - type: dropdown
+    id: partie
+    attributes:
+      label: Type de partie
+      options: [Solo, Multijoueur en tant qu'hôte, Multijoueur en tant qu'invité, Sans objet]
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Que se passe-t-il ?
+      description: Ce que tu as fait, ce que tu attendais, ce que tu as vu. Une capture aide.
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Autres mods installés
+  - type: textarea
+    id: journal
+    attributes:
+      label: Journal de DCS
+      description: "Glisse ici `Parties enregistrées\\DCS\\Logs\\dcs.log`, pris juste après le problème (25 Mo au plus, en .log ou .zip)."
+  - type: checkboxes
+    id: prive
+    attributes:
+      label: Vie privée
+      options:
+        - label: J'ai relu mon journal et retiré les adresses IP, les pseudos et mon nom de session.
+          required: true

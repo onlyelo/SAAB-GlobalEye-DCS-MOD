@@ -101,7 +101,7 @@ for s,c0,c1 in((-1,.87,8.785),(1,6.28,8.785)):
 for v in [v for v in bm.verts if not v.link_faces]: bm.verts.remove(v)
 bm.to_mesh(P);P.update();bm.free();print(len(P.vertices),len(P.polygons))
 S=D.scenes["RENDU"];e0=S.view_settings.exposure;S.view_settings.exposure=.75
-p="C:\\Users\\lukem\\AppData\\Local\\Temp\\claude\\s\\752409464844\\scratchpad\\"
+p="C:\\Users\\JOUEUR\\AppData\\Local\\Temp\\claude\\s\\752409464844\\scratchpad\\"
 for c,f in(("RI_test","hub.png"),("RI_repos","hub2.png"),("RI_consoles","hub3.png")):
     S.camera=O[c];S.render.filepath=p+f;bpy.ops.render.render(write_still=True,scene="RENDU")
 S.view_settings.exposure=e0

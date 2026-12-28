@@ -4,7 +4,7 @@ using System; using System.Diagnostics; using System.IO; using System.Linq; usin
 public class Fenetre {
 	readonly Window w; readonly Moteur m; readonly string source; string mode = ""; CancellationTokenSource stop; bool occupe, sur; string annonce;
 	T Q<T>(string n) where T : class { return (T)w.FindName(n); }
-	static Stream Interne(string n) { return Assembly.GetExecutingAssembly().GetManifestResourceStream(n); }
+	public static Stream Interne(string n) { return Assembly.GetExecutingAssembly().GetManifestResourceStream(n); }
 	public static BitmapImage Image(string n) { var i = new BitmapImage(); i.BeginInit(); i.StreamSource = Interne(n); i.CacheOption = BitmapCacheOption.OnLoad; i.EndInit(); i.Freeze(); return i; }
 
 	public Fenetre(Moteur m, string source) {
@@ -81,11 +81,12 @@ public class Fenetre {
 	}
 }
 public static class Programme {
-	const string SOURCE = "https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/releases/latest/download/version.json";
+	// adresse.txt, rangé dans l'exe : première ligne sans « # » ; tant qu'elle n'est pas remplie, seuls les paquets à côté de l'installeur servent
+	static string Adresse() { using (var s = new StreamReader(Fenetre.Interne("adresse.txt"))) { var l = s.ReadToEnd().Split('\n').Select(x => x.Trim()).FirstOrDefault(x => x != "" && !x.StartsWith("#")) ?? ""; return l.Contains("A_REMPLACER") ? "" : l; } }
 	[System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool AttachConsole(int p);
 	[STAThread] public static int Main(string[] a) {
 		Func<string, string> val = n => { int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; };
-		var m = new Moteur { dcs = val("--dcs") }; string source = val("--source") ?? SOURCE, paquets = val("--paquets") ?? AppDomain.CurrentDomain.BaseDirectory; if (source == "non") source = "";
+		var m = new Moteur { dcs = val("--dcs") }; string source = val("--source") ?? Adresse(), paquets = val("--paquets") ?? AppDomain.CurrentDomain.BaseDirectory; if (source == "non") source = "";
 		bool console = a.Contains("--installer") || a.Contains("--retirer") || a.Contains("--etat"), capture = a.Contains("--capture");
 		if (!console && !capture) { bool seul; using (new Mutex(true, "GlobalEye_Installeur", out seul)) { if (!seul) return 0; var f = new Fenetre(m, source); f.Vue.Loaded += (s, e) => f.Demarrer(); new Application().Run(f.Vue); return 0; } }
 		AttachConsole(-1); try { Console.OutputEncoding = new System.Text.UTF8Encoding(false); } catch { } try {
