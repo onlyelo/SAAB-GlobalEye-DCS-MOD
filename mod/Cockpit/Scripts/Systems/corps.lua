@@ -9,7 +9,7 @@
 -- Tout y dépend de l'heure de la mission et des valeurs déjà partagées : chaque PC montre la même chose. Un personnage caché ne fait rien (sa tasse reste posée).
 -- La touche du jeu « Show Pilot Body » (Maj droite + P) cache ou montre son corps.
 -- TEMPORAIRE (demande de Luke, 28/12/2026) : true = les sept personnages visibles, siège occupé ou non, pour les vérifier. Remettre false avant de publier : seuls les sièges occupés montrent alors leur personnage.
-EQUIPAGE_TOUJOURS_VISIBLE = true
+EQUIPAGE_TOUJOURS_VISIBLE = false
 local PORT, RETARD, SILENCE = 10321, 0.12, 1
 local MOUVEMENTS = {"LACET", "TANGAGE", "COTE", "AVANT"}
 -- Par place : nom, œil (mod/Views.lua : vers l'avant, vers la gauche), cap du siège (degrés, à gauche), course du modèle à 1 (degrés puis mètres ; ARRIERE à -1), recul du buste.

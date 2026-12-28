@@ -21,6 +21,9 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 - Page ESM : la molette NAV règle l'échelle.
 - Radar moins omniscient : trois échos avant d'afficher une piste ; 550 km au plus, pour les très gros avions ; chasseurs vers 200 à 370 km.
 - Véhicules arrêtés : une zone à fouiller qui rétrécit (10, 5 puis 2 NM) au lieu d'une position exacte. La caméra (F, en zoomant) les fixe.
+- Interphone par SRS : interrupteur INTERCOM des pilotes (tout l'avion ou poste de pilotage), touches AFT, CKPT, ALL et OFF aux postes arrière. SRS 2.5 au moins. *À l'essai, pas encore entendu à plusieurs.*
+- Casque posé : ni écoute ni parole.
+- Équipage vivant : visages, mains, café, cigare. Un clic sur la tasse (postes 3 et 4) ou le cigare (poste 5) lance le geste. *À l'essai.*
 
 ## 0.3.0 (28/12/2026, essai privé)
 
