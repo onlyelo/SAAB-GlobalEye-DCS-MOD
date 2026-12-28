@@ -3,6 +3,7 @@
 --   local vivant = dofile(EQUIPAGE_CHEMIN.."equipage_vivant.lua")
 --   local r = vivant.pas(dt, t, etat)     à chaque pas, t = heure de la mission en secondes (la même sur tous les PC)
 --     etat = {places = {[0] = {assis =, ici =, porte =, parle =}, ... [6]}, lire = function(nom) ... end, texte = function(nom) ... end, pilote = 0}
+--       demande (facultatif) : "cafe" ou "cigare" pendant un seul pas, quand un joueur clique sur l'objet
 --       assis : un joueur tient la place ; ici : c'est le joueur de ce PC ; porte : casque voulu sur la tête (CDE_CASQUE_*) ; parle : 0 ou 1 ; pochette (facultatif) : sa planchette est prise, ni café, ni cigare, ni pause
 --       lire("S_RA") rend un nombre, texte("S_FMA_LAT") un texte (volant_pilotes.lua) ; pilote : 0 ou 1, qui tient le manche
 --   r[p][nom] : valeur de l'action <nom>, noms de actions.json (0 au repos)
@@ -24,6 +25,7 @@ E.GESTES = {[2] = {{"pause", 4}, {"clavier", 5}, {false, 1}}, [3] = {{"pause", 4
 -- aller, tenue, retour (s) ; cycle : 0 et 1 sont le repos, un seul passage de 0 à 1 ; tete : la tête se met au neutre ; souris : la main droite doit d'abord être au repos ; vite : retour quand on est interrompu
 local DUREES = {pause = {1.1, 2.2, 1.1, tete = true, vite = 0.7}, cafe = {3.4, 1.8, 3.2, tete = true, vite = 1.6}, cigare = {20, 0, 6, tete = true, cycle = true}, clavier = {0.9, 9, 0.9, vite = 0.5}}
 E.DUREES = DUREES
+local ATTENTE = 12                           -- geste demandé d'un clic (h.demande = "cafe" ou "cigare", un seul pas) : on attend au plus ce temps que la place soit libre
 local etats = {}
 
 local function hasard(a, b, c) local x = math.sin(a * 12.9898 + b * 78.233 + c * 37.719 + 2.3) * 43758.5453 return x - math.floor(x) end
@@ -41,8 +43,17 @@ end
 
 -- le geste en cours à une place arrière : choix, aller, tenue, retour
 local function geste(s, p, t, dt, h, occupe, parle)
+	-- demandé d'un clic : il passe avant le tirage, et le joueur assis là le voit aussi ; ni casque porté pour le café, ni radio
+	if h.demande and s.g == h.demande and not s.fin then s.voulu = true          -- déjà en train de le faire
+	elseif h.demande then s.demande, s.reste = h.demande, ATTENTE end
+	if s.demande then
+		s.reste = s.reste - dt
+		if s.reste <= 0 or s.demande == "cafe" and h.porte then s.demande = nil
+		elseif s.g then s.fin, s.vite = true, true                              -- le geste en cours finit vite
+		elseif not occupe and not parle then s.g, s.t, s.x, s.fin, s.voulu, s.demande = s.demande, 0, 0, false, true, nil end
+	end
 	local n = math.floor((t + p * 17) / PERIODE)
-	if not s.g and s.n ~= n then
+	if not s.g and not s.demande and s.n ~= n then
 		local depart = n * PERIODE - p * 17 + hasard(n, p, 1) * (PERIODE - 25)
 		if t >= depart then
 			s.n = n
@@ -52,12 +63,12 @@ local function geste(s, p, t, dt, h, occupe, parle)
 			local nom
 			for _, g in ipairs(L) do x = x - g[2] if x < 0 then nom = g[1] break end end
 			local tete = nom and DUREES[nom].tete
-			if nom and t < depart + 2 and not occupe and not (tete and (h.ici or parle or h.pochette)) and not (nom == "cafe" and h.porte) then s.g, s.t, s.x, s.fin = nom, 0, 0, false end
+			if nom and t < depart + 2 and not occupe and not (tete and (h.ici or parle or h.pochette)) and not (nom == "cafe" and h.porte) then s.g, s.t, s.x, s.fin, s.voulu = nom, 0, 0, false, nil end
 		end
 	end
 	if not s.g then return end
 	local d = DUREES[s.g]
-	if occupe or d.tete and parle or s.g == "cafe" and h.porte or d.tete and (h.ici or h.pochette) then s.fin, s.vite = true, true end
+	if occupe or d.tete and parle or s.g == "cafe" and h.porte or d.tete and not s.voulu and (h.ici or h.pochette) then s.fin, s.vite = true, true end
 	if s.t == 0 and s.x == 0 and (s.lib > 0 or s.f > 0) and not s.fin then return end -- la main finit d'abord ce qu'elle fait
 	s.t = s.t + dt
 	if d.cycle then                                                          -- cigare : interrompu, il finit vite par le bout le plus proche

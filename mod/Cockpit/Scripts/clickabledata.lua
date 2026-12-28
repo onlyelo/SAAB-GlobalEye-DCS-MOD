@@ -721,6 +721,10 @@ elements["PTR_PLANCHETTE_OP2"] = crans(_("Planchette de l'opérateur 2 : AU-DESS
 elements["PTR_PLANCHETTE_OP3"] = crans(_("Planchette de l'opérateur 3 : AU-DESSUS DE L’ÉCRAN / BUREAU / CUISSES"), devices["CABINE"], device_commands["PLANCHETTE_OP3"], 7988, 0, 1, 0.5, 0.7)
 elements["PTR_PLANCHETTE_OP4"] = crans(_("Planchette de l'opérateur 4 : AU-DESSUS DE L’ÉCRAN / BUREAU / CUISSES"), devices["CABINE"], device_commands["PLANCHETTE_OP4"], 7989, 0, 1, 0.5, 0.7)
 elements["PTR_PLANCHETTE_OP5"] = crans(_("Planchette de l'opérateur 5 : AU-DESSUS DE L’ÉCRAN / BUREAU / CUISSES"), devices["CABINE"], device_commands["PLANCHETTE_OP5"], 7990, 0, 1, 0.5, 0.7)
+elements["PTR_CAFE_OP3"] = deux_positions(_("Tasse de l’opérateur 3 : boire une gorgée"), devices["CABINE"], device_commands["CAFE_OP3"], 7991)
+elements["PTR_CAFE_OP4"] = deux_positions(_("Tasse de l’opérateur 4 : boire une gorgée"), devices["CABINE"], device_commands["CAFE_OP4"], 7992)
+elements["PTR_CIGARE_OP5"] = deux_positions(_("Cigare de l’opérateur 5 : tirer une bouffée"), devices["CABINE"], device_commands["CIGARE_OP5"], 7993)
+elements["PTR_BOITE_CIGARES_OP5"] = deux_positions(_("Cigares de l’opérateur 5 : tirer une bouffée"), devices["CABINE"], device_commands["BOITE_CIGARES_OP5"], 7994)
 -- Tablettes des pilotes : clic gauche = page suivante, clic droit = page précédente (Systems/touches.lua)
 for c, n in pairs({G = "gauche", D = "droite"}) do
 	elements["PTR_TAB_"..c] = {class = {class_type.BTN, class_type.BTN}, hint = _("Tablette "..n.." : page suivante / précédente"), device = devices["TOUCHES"], action = {device_commands["T_TAB_"..c.."_SUIV"], device_commands["T_TAB_"..c.."_PREC"]}, arg = {c == "G" and 5558 or 5559, c == "G" and 5558 or 5559}, arg_value = {1, 1}, arg_lim = {{0, 1}, {0, 1}}, use_OBB = true}

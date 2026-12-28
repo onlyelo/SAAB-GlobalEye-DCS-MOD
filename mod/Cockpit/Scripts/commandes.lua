@@ -733,3 +733,7 @@ COMMANDES[device_commands["PLANCHETTE_OP2"]] = {nom = "PLANCHETTE_OP2", systeme 
 COMMANDES[device_commands["PLANCHETTE_OP3"]] = {nom = "PLANCHETTE_OP3", systeme = "CABINE", typ = "SELECTEUR", defaut = 0}
 COMMANDES[device_commands["PLANCHETTE_OP4"]] = {nom = "PLANCHETTE_OP4", systeme = "CABINE", typ = "SELECTEUR", defaut = 0}
 COMMANDES[device_commands["PLANCHETTE_OP5"]] = {nom = "PLANCHETTE_OP5", systeme = "CABINE", typ = "SELECTEUR", defaut = 0}
+COMMANDES[device_commands["CAFE_OP3"]] = {nom = "CAFE_OP3", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["CAFE_OP4"]] = {nom = "CAFE_OP4", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["CIGARE_OP5"]] = {nom = "CIGARE_OP5", systeme = "CABINE", typ = "BASCULE2", defaut = 0}
+COMMANDES[device_commands["BOITE_CIGARES_OP5"]] = {nom = "BOITE_CIGARES_OP5", systeme = "CABINE", typ = "BASCULE2", defaut = 0}

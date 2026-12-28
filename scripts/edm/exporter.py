@@ -305,7 +305,7 @@ elif QUOI == 'cockpit':
     for o in ptr:
         x, y, z, *c = ZONES[o.name[4:]]; q = Matrix((c[3:6], c[6:9], c[9:12])).to_quaternion(); c = [k / 2 for k in c[:3]]   # le jeu prend l'echelle comme une demi-taille (mesure a la souris en jeu : boite deux fois trop grande sinon)
         o.matrix_world = Matrix.LocRotScale((x - OEIL[0], y - OEIL[1], z - OEIL[2]), q, c)
-    garde += tablettes.zones(C['Export'], OEIL) + boutons.zones(C['Export'], OEIL) + fils.zones(C['Export'], OEIL) + planchettes.zones(C['Export'])
+    garde += tablettes.zones(C['Export'], OEIL) + boutons.zones(C['Export'], OEIL) + fils.zones(C['Export'], OEIL) + planchettes.zones(C['Export']) + cabine.zones(C['Export'])
     print('ZONES', len(ptr))
     bpy.context.view_layer.update()
     garde = [p for o in garde for p in (eclater(o) if o.type == 'MESH' else [o])]

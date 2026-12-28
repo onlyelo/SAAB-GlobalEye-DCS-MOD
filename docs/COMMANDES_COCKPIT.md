@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/generer_cockpit.mjs`.
 
-716 commandes, 42 écrans, 243 voyants.
+720 commandes, 42 écrans, 243 voyants.
 
 ## AIR
 
@@ -86,6 +86,10 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 7988 | Planchette de l'opérateur 3 (`PTR_PLANCHETTE_OP3`) | sélecteur à crans | AU-DESSUS DE L’ÉCRAN = 0, BUREAU = 0.5, CUISSES = 1 |  | 0 |
 | 7989 | Planchette de l'opérateur 4 (`PTR_PLANCHETTE_OP4`) | sélecteur à crans | AU-DESSUS DE L’ÉCRAN = 0, BUREAU = 0.5, CUISSES = 1 |  | 0 |
 | 7990 | Planchette de l'opérateur 5 (`PTR_PLANCHETTE_OP5`) | sélecteur à crans | AU-DESSUS DE L’ÉCRAN = 0, BUREAU = 0.5, CUISSES = 1 |  | 0 |
+| 7991 | Tasse de l’opérateur 3 : boire une gorgée (`PTR_CAFE_OP3`) | bascule 2 positions | 0 à 1 |  | 0 |
+| 7992 | Tasse de l’opérateur 4 : boire une gorgée (`PTR_CAFE_OP4`) | bascule 2 positions | 0 à 1 |  | 0 |
+| 7993 | Cigare de l’opérateur 5 : tirer une bouffée (`PTR_CIGARE_OP5`) | bascule 2 positions | 0 à 1 |  | 0 |
+| 7994 | Cigares de l’opérateur 5 : tirer une bouffée (`PTR_BOITE_CIGARES_OP5`) | bascule 2 positions | 0 à 1 |  | 0 |
 
 ## CARBURANT
 

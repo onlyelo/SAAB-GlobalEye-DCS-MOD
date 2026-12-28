@@ -129,6 +129,25 @@ do
 	place, GLOBALEYE_PLACE = 0, 0 pas(4)
 	local pose, main = 1, 0 for _ = 1, 60000 do update() pose, main = math.min(pose, v("CIGARE_POSE")), math.max(main, v("CIGARE_MAIN")) if v("CIGARE_POSE") + v("CIGARE_MAIN") ~= 1 then pose = 9 break end end
 	voir("cigare : quitte le cendrier", pose, 0) voir("cigare : en main", main, 1)
+	-- tasses et cigares : un clic lance le geste, à la place d'un autre comme à la sienne
+	do
+		local message = "" local ancien = print_message_to_user print_message_to_user = function(m) message = m end
+		local function clic(nom) local h = n("CDE_"..nom) h.v = 1 - (h.v or 0) update() end
+		local function pic(q, duree) local m, saut, avant = 0, 0, v(q) for _ = 1, duree / 0.02 do update() local x = v(q) m = math.max(m, x) if x > 0 and avant > 0 then saut = math.max(saut, math.abs(x - avant)) end avant = x end return m, saut end
+		for c, q in pairs({CAFE_OP3 = "VIE_A3_CAFE", CAFE_OP4 = "VIE_A4_CAFE", CIGARE_OP5 = "VIE_A5_CIGARE", BOITE_CIGARES_OP5 = "VIE_A5_CIGARE"}) do
+			for k = 1, 3 do -- à trois moments, dont un pendant d'autres gestes
+				pas(31 * k) for _ = 1, 3000 do if v(q) == 0 then break end update() end
+				clic(c) local m, saut = pic(q, q:find("CAFE") and 9 or 24) voir("clic "..c.." : geste entier", m > 0.97 and 1 or 0, 1) voir("clic "..c.." : sans saut", saut < 0.05 and 1 or 0, 1)
+			end
+		end
+		for _, x in ipairs({{4, "CAFE_OP3", "VIE_A3_CAFE", "A3", 9}, {6, "CIGARE_OP5", "VIE_A5_CIGARE", "A5", 24}}) do
+			place, GLOBALEYE_PLACE = x[1], x[1] pas(12) voir("joueur assis : pas de geste tout seul "..x[4], (pic(x[3], 200)), 0) clic(x[2]) voir("joueur assis : son clic marche "..x[4], pic(x[3], x[5]) > 0.97 and 1 or 0, 1) pas(8)
+		end
+		place, GLOBALEYE_PLACE = 0, 0
+		n("CDE_CASQUE_OP3").v = 1 pas(12) message = "" clic("CAFE_OP3") voir("casque porté : pas de café", (pic("VIE_A3_CAFE", 14)), 0) voir("casque porté : un message le dit", message:find("casque") and 1 or 0, 1) n("CDE_CASQUE_OP3").v = 0 pas(8)
+		n("TETE_A4_PARLE").v = 1 pas(8) clic("CAFE_OP4") voir("en train de parler : il attend", (pic("VIE_A4_CAFE", 4)), 0) n("TETE_A4_PARLE").v = 0 voir("puis il boit", pic("VIE_A4_CAFE", 9) > 0.97 and 1 or 0, 1)
+		print_message_to_user = ancien
+	end
 	-- volant : tenu à deux mains par les deux au décollage et en approche, sur les cuisses du copilote sinon
 	voir("croisière : copilote mains sur les cuisses", v("VIE_D_MAIN_REPOS_GAUCHE"), 1) voir("croisière : ses bras ne suivent plus le volant", v("VIE_D_SUIVI_ROULIS_GAUCHE"), 0)
 	n("S_FMA_LAT").v = "LOC" pas(4) for _, c in ipairs({"G", "D"}) do for _, m in ipairs({"GAUCHE", "DROITE"}) do voir("approche : main "..c.." "..m, v("VIE_"..c.."_MAIN_REPOS_"..m), 0) voir("approche : bras "..c.." "..m, v("VIE_"..c.."_SUIVI_ROULIS_"..m), 0.4) voir("approche : bras "..c.." "..m, v("VIE_"..c.."_SUIVI_TANGAGE_"..m), -0.3) end end

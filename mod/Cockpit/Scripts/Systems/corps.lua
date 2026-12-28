@@ -34,6 +34,20 @@ local function valeur(nom) local h = valeurs[nom] if not h then h = get_param_ha
 local etat = {places = {}, lire = function(nom) return tonumber(valeur(nom)) or 0 end, texte = function(nom) return tostring(valeur(nom) or "") end}
 local cigare = {pose = get_param_handle("MB_CIGARE_POSE"), main = get_param_handle("MB_CIGARE_MAIN"), bouffee = get_param_handle("MB_CIGARE_BOUFFEE"), fumee = get_param_handle("MB_VIE_A5_FUMEE_MAIN")}
 local TOUR_FUMEE, fumee = 7, get_param_handle("MB_FUMEE") -- secondes par tour de fumée du cigare, au poste 5 (le début et la fin se raccordent)
+-- Tasses et cigares : un clic change CDE_<objet>, partagée entre les joueurs ; chaque changement demande le geste, sur tous les PC.
+local CLICS = {{4, "cafe", "CAFE_OP3"}, {5, "cafe", "CAFE_OP4"}, {6, "cigare", "CIGARE_OP5"}, {6, "cigare", "BOITE_CIGARES_OP5"}}
+for _, c in ipairs(CLICS) do c.h = get_param_handle("CDE_"..c[3]) end
+local function demandes()
+	for p = 4, 6 do etat.places[p].demande = nil end
+	for _, c in ipairs(CLICS) do
+		local v = (tonumber(c.h:get()) or 0) > 0.5
+		if c.v ~= nil and c.v ~= v then
+			etat.places[c[1]].demande = c[2]
+			if c[2] == "cafe" and etat.places[c[1]].porte then print_message_to_user("Opérateur "..(c[1] - 1).." : casque sur la tête, il ne peut pas boire. Clique sur son casque pour le reposer.", 6) end
+		end
+		c.v = v
+	end
+end
 local places = {}
 for p, d in pairs(PLACES) do
 	local c = d.nom
@@ -93,6 +107,7 @@ function bouger_corps(dt)
 		h.ici, h.assis, h.porte = p == ici, p == ici or l.voisin:get() > 0.5, l.casque:get() > 0.5
 		h.parle = tonumber((h.ici and je_parle or l.parle):get()) or 0
 	end
+	demandes()
 	etat.pilote = etat.places[1].assis and not etat.places[0].assis and 1 or 0 -- copilote seul à l'avant : c'est lui qui tient le volant
 	local vie = vivant.pas(dt, get_absolute_model_time(), etat)
 	for p, l in pairs(places) do

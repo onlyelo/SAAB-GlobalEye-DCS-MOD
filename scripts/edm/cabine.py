@@ -153,6 +153,17 @@ def equipage_arriere(racine, parent):
     bpy.context.view_layer.update()
     for o in tout: print('ARRIERE', o.name, [round(v, 3) for v in o.matrix_world.translation], [m.name for m in o.data.materials] if o.type == 'MESH' else '', o.parent and o.parent.name, [t.name for t in o.animation_data.nla_tracks] if o.animation_data else '')
     return tout
+CLICS = {'CAFE_OP3': ('EQUIPAGE_A3_TASSE',), 'CAFE_OP4': ('EQUIPAGE_A4_TASSE',), 'CIGARE_OP5': ('EQUIPAGE_A5_CENDRIER', 'EQUIPAGE_A5_CIGARE_FUMANT'), 'BOITE_CIGARES_OP5': ('EQUIPAGE_A5_CIGARES',)}
+def zones(col):
+    """PTR_x sur les tasses, le cendrier et la boite a cigares, a leur place de repos. Echelle = demi-taille, 1 cm de marge."""
+    faits = []
+    for nom, objets in CLICS.items():
+        P = [o.matrix_world @ v.co for o in (bpy.data.objects[n] for n in objets) for v in o.data.vertices]
+        a = [min(p[k] for p in P) for k in range(3)]; b = [max(p[k] for p in P) for k in range(3)]
+        e = bpy.data.objects.new('PTR_' + nom, None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'; e.parent = bpy.data.objects['POSTE']
+        e.matrix_world = Matrix.LocRotScale(Vector([(a[k] + b[k]) / 2 for k in range(3)]), None, Vector([(b[k] - a[k]) / 2 + .01 for k in range(3)])); faits.append(e)
+        print('CLIC', nom, [round(v, 3) for v in e.matrix_world.translation], [round(v, 3) for v in e.matrix_world.to_scale()])
+    return faits
 def souris():
     """la souris de chaque operateur suit sa main (argument du poste + 21, de -1 a 1 ; formule de PILOTE-3D)"""
     for poste, debut in VIE.items():
