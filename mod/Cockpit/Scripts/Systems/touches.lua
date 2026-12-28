@@ -223,6 +223,7 @@ local function camera(e, v) -- vrai si la touche a servi à la caméra
 	local pg = poste >= 1 and poste <= 5 and tonumber(h("PAGE_OP"..poste):get()) or 0
 	local ici = pg > 0 and (pg ~= 3 or x == 3 or x == 10 or x == 37)
 	if ici and pg ~= 4 and type(x) == "number" then x = SUR_CARTE[x] or 0 end
+	if pg == 4 and x == 22 and h("MB_CAM_IR"):get() > 0.5 then x = h("MB_CAM_IR"):get() > 1.5 and 72 or 73 end -- infrarouge possible sur ce PC : quatre voies, ou trois sans le chaud noir
 	if v > 0.5 and not ici or v <= 0.5 and not tenues[nom] then return nom:find("^T_EO") or nom == "T_TRAIN" and poste >= 1 or v <= 0.5 and nom == "T_PA" end
 	if v > 0.5 then poste_eo = "OP"..poste.."_RAD_CANAL_APPUI" end
 	if type(x) == "number" then

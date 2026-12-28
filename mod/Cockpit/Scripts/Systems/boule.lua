@@ -3,7 +3,7 @@
 -- La visée est recalculée ici à chaque pas, depuis la vraie place de l'avion : le mouvement de l'avion ne fait donc pas trembler l'image.
 -- Quand le point change (piste corrigée par un capteur, main, nouvelle cible), l'image y glisse au lieu de sauter. MB_VUE_* : direction réellement montrée, pour les repères (operateurs.lua).
 -- Oriente aussi le miroir qui fait l'image des postes (camera_boule.lua, MB_*) et allume les miroirs du jeu (commande 1625, sans état lisible : suivi ici) :
--- au poste si sa page EO TURRET est affichée, ou la caméra à côté du radar du sol, et la tourelle en marche ; devant si la caméra de la VTH de sa place est demandée (S_CAMERA, S_CAMERA_D). Propre à chaque joueur, jamais partagé.
+-- au poste si sa page EO TURRET est affichée, ou la caméra à côté du radar du sol, la tourelle en marche, et si la vraie caméra (Systems/camera_toile.lua) ne suffit pas ; devant si la caméra de la VTH de sa place est demandée (S_CAMERA, S_CAMERA_D). Propre à chaque joueur, jamais partagé.
 local dt = 0.01
 make_default_activity(dt)
 dofile(LockOn_Options.script_path.."camera_boule.lua")
@@ -18,10 +18,25 @@ local cap, site, champ, ecap, esite, point = nil, 0, 40, 0, 0, nil -- montré ; 
 local function vers(p, x, y, z) local a, b = p.x - x, p.z - z return deg(math.atan2(b, a)), deg(math.atan2(p.y - y, math.max(1, math.sqrt(a * a + b * b)))) end
 
 local allumee, assis, attente = {}, nil, 0 -- le jeu garde un état allumé ou éteint par place, et l'image se fige quand c'est éteint
+-- Image montrée (MB_CAM_IMAGE, numéro dans CAMERA_BOULE.images) : la vraie caméra dès qu'elle est prête, le miroir sinon.
+-- Le miroir s'éteint une seconde après l'arrivée de la vraie caméra et se rallume avant qu'elle parte ; si elle tombe en panne, il revient aussitôt.
+local montree, relais, miroir_t, vie, vie_t = false, 0, 1, nil, 0
+local function choisir_image(page) -- page : l'image est affichée à la place du joueur. Rend vrai s'il faut le miroir
+	local v, n, petite = math.max(1, lire("TUR_VOIE")), lire("MB_CAM_NATIVE"), lire("TUR_PETIT") > 0.5
+	if lire("MB_CAM_VIE") ~= vie then vie, vie_t = lire("MB_CAM_VIE"), 0 else vie_t = vie_t + dt end
+	if vie_t > 0.5 or not page then n = 0 end -- système de la caméra arrêté : on ne compte plus sur elle
+	if n < 1 then montree = false
+	elseif v ~= 2 then montree, relais = true, 0.15
+	else relais = relais - dt montree = montree and relais > 0 end
+	miroir_t = montree and v ~= 2 and not petite and miroir_t - dt or 1
+	local repli = v < 3 and v or lire("TUR_LUM") > 0 and 2 or 1 -- infrarouge demandé mais absent sur ce PC : image amplifiée si la lumière l'est, sinon couleurs
+	P.MB_CAM_IMAGE:set(montree and (n < 3 and 3 or n + 1) or repli)
+	return page and miroir_t > 0
+end
 local function allumer(place)
 	if allumee[place] == nil then allumee[place] = (LockOn_Options.cockpit and LockOn_Options.cockpit.mirrors) and true or false end -- option « rétroviseurs » de DCS
 	local image = place >= 2 and (lire("PAGE_OP"..(place - 1)) == 4 or lire("EOP"..(place - 1).."_CAM") > 0.5) and lire("TUR_MODE") > 1.5
-	local voulue = image or place < 2 and lire(place == 1 and "S_CAMERA_D" or "S_CAMERA") > 0.5
+	local voulue = choisir_image(image) or place < 2 and lire(place == 1 and "S_CAMERA_D" or "S_CAMERA") > 0.5
 	if place ~= assis then assis, attente = place, 0.3 end
 	if attente > 0 then attente = attente - dt image = false -- le temps que le changement de place soit fini
 	elseif voulue ~= allumee[place] then dispatch_action(nil, 1625) allumee[place] = voulue end
@@ -64,7 +79,7 @@ local function cacher_soleil(g, v) -- g : azimut de la visée depuis le nord du 
 		local a, s = soleil.az - g, soleil.site
 		local devant = cos(s) * cos(a) * cos(v) + sin(s) * sin(v)
 		if devant > 0.1 then
-			local I, r = OP.image, math.pi * lire("MB_ROULIS")
+			local I, r = OP.image, math.pi * lire("MB_ROULIS_VU")
 			local k = I.l / math.tan(rad(champ / 2))
 			local x, y = cos(s) * sin(a) * k / devant, -(sin(s) * cos(v) - cos(s) * cos(a) * sin(v)) * k / devant
 			x, y = x * cos(r) - y * sin(r), x * sin(r) + y * cos(r)
@@ -109,6 +124,7 @@ function update()
 	local q, r = capteurs.getPitch(), capteurs.getRoll()
 	local a, d, h = en_avion(cos(e) * cos(g), cos(e) * sin(g), sin(e), q, r)
 	local az, el = deg(math.atan2(d, a)), deg(math.asin(math.max(-1, math.min(1, h))))
+	P.MB_CAM_AZ:set(-az) P.MB_CAM_SITE:set(el) -- pour la vraie caméra : degrés, positif à gauche et vers le haut
 	-- pièces EO_AZIMUT (positif à gauche) et EO_BOULE (0 à 1 : jusqu'à 90 degrés vers le bas ; 0 à -1 : 20 degrés vers le haut)
 	set_aircraft_draw_argument_value(1702, -az / 180)
 	set_aircraft_draw_argument_value(1703, math.max(-1, el < 0 and -el / 90 or -el / 20))
@@ -125,6 +141,10 @@ function update()
 	local ha, hd, hh = en_avion(-sin(e) * cos(g), -sin(e) * sin(g), cos(e), q, r)
 	local A, E = rad(az), rad(el)
 	P.MB_ROULIS:set(math.atan2(hd * cos(A) - ha * sin(A), hh * cos(E) - sin(E) * (ha * cos(A) + hd * sin(A))) / math.pi)
+	-- la vraie caméra, elle, sait pencher : roulis en degrés, positif vers la droite. MB_ROULIS_VU : ce qui reste d'inclinaison dans l'image montrée
+	local droite = CAMERA_BOULE.stabilisee
+	P.MB_CAM_ROULIS:set(droite and 180 * CAMERA_BOULE.sens_roulis * lire("MB_ROULIS") or 0)
+	P.MB_ROULIS_VU:set(montree and droite and 0 or lire("MB_ROULIS"))
 	cacher_soleil(g, e)
 	allumer(get_player_crew_index())
 end

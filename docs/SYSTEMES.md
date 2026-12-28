@@ -70,7 +70,7 @@ Le calcul (radar, navigation, calculateurs) est dans la DLL de chaque avion, com
 | Interrogateur IFF | à ajouter | Ami ou inconnu | Lua, sur les pistes du radar | 4. Capteurs |
 | Écoute radar | en jeu | Radars qui nous éclairent | avSimpleRWR | 4. Capteurs |
 | Contre-mesures | `CONTRE_MESURES` | Leurres, paillettes, brouilleur, alerte missile | avSimpleWeaponSystem ; alerte par la passerelle | 4. Capteurs |
-| Optronique | en jeu | Vraie image aux postes arrière, zoom, suivi, deux voies | Miroir orientable du jeu ; ni infrarouge ni photos | 4. Capteurs |
+| Optronique | en jeu ; vraie caméra à essayer | Vraie image aux postes arrière, zoom, suivi, deux voies, infrarouge avec la vraie caméra | Miroir orientable du jeu, vraie caméra du jeu par une DLL (branche camera-tgp) | 4. Capteurs |
 | Fusion des pistes | à ajouter | Une seule piste par avion ou navire, toutes sources réunies | Lua, plus une petite DLL si besoin | 4. Capteurs |
 | Radios et interphone | `RADIO` | VHF, UHF, HF, satellite, équipage | avDefaultLuaRadio et avIntercom | 5. Liaisons |
 | Liaisons 16 et 22, messages | à ajouter | Partage des pistes avec la chasse et les navires | Simulées en Lua, vraie Liaison 16 en C++ plus tard | 5. Liaisons |
@@ -235,7 +235,12 @@ Simulé : DCS ne fournit pas de carte des pluies. Échos placés d'après la mé
   - Le jeu ignore le roulis du connecteur (8113, essayé) : l'horizon penche en virage. Les repères sont inclinés d'autant.
   - Contraste : contrôleur `{"set_contrast_raw", valeur}` ; plus sombre : opacité devant un fond noir ; **amplification de lumière** : contrôleur `change_color_when_parameter_equal_to_number` avec une couleur au-delà de 1 (jusqu'à 60, essayé de nuit) ; vert : couleur du matériau `mirrors`.
   - Suivi : les échos du radar sont placés depuis notre position au moment de la mesure (`autrefois` dans `capteurs_source.lua`), sinon 40 m d'erreur.
-- **Infrarouge : fermé aux mods.** Le rendu thermique de DCS n'est appelé que par les DLL des modules payants. Luke ne veut pas d'unités dessinées par-dessus l'image : ne rien appeler « IR ».
+- **Vraie caméra du jeu** (branche camera-tgp, pas encore vue en jeu). Module `Systems/camera_native.lua` (voir `CAMERA_NATIVE.md`), conduit par `Systems/camera_toile.lua`.
+  - Toile : `Ecrans/TOILE_CAMERA`, un `ccIndicator` vide sans connecteur. Le jeu compte ces images à partir de 1 : le numéro 3 donne la matière `mfd2` ; le 4 (`mfd3`) est au bloc-notes du jeu.
+  - `boule.lua` choisit l'image montrée, `MB_CAM_IMAGE` (liste `CAMERA_BOULE.images`), et allume le miroir quand il le faut. Réglages dans `camera_boule.lua` : `native = false` revient au miroir seul, `sens_roulis = -1` si l'horizon penche double.
+  - Allumée seulement si une page la montre à la place du joueur, éteinte 3 s après. Tout est local (noms en `MB_`) : rien de plus sur le réseau. Le PC de l'opérateur sait s'il a l'infrarouge : R envoie l'ordre 72 (quatre voies) ou 73 (sans le chaud noir) au lieu de 22.
+  - Contrôle : `luae outils/essai_camera.lua`. Pose et retrait : `node outils/installer_camera.mjs`, puis `retirer`.
+- **Infrarouge : fermé aux mods par le Lua seul.** Le rendu thermique de DCS n'est appelé que par les DLL des modules payants. Luke ne veut pas d'unités dessinées par-dessus l'image : ne rien appeler « IR ».
 - **Boule 3D** : `Systems/boule.lua` écrit les arguments 1702 (azimut, -1 à 1 = 180 degrés, positif à gauche) et 1703 (0 à 1 = jusqu'à 90 degrés vers le bas, 0 à -1 = 20 degrés vers le haut). Sens vérifiés dans le modèle.
 - **Essais du 25/12/2026** :
   - `ccGunCamera` (ciné-mitrailleuse standard) : chargée sans erreur avec l'option `gunCamera` à 2 et l'ordre de tir 84, mais les textures `render_target_1`, `render_target_2`, `mfd0` et `mfd1` restent vides. De toute façon fixe : position et champ lus au chargement.

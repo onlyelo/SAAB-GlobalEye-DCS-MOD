@@ -160,7 +160,7 @@ local function tourelle_avant() -- répétiteur des pilotes : dessin seul, l'ima
 		SI("TUR_SITE", -90.5, 20.5, function() REPERE(780, 280, {dy = {"TUR_SITE", -4}}, function() POLY("cyan", {{-4, 0}, {-20, -9}, {-20, 9}}) end) end)
 	end)
 end
--- page tourelle des postes : grande image de la boule (miroir du jeu, camera_boule.lua) et colonne étroite
+-- page tourelle des postes : grande image de la boule (vraie caméra du jeu ou miroir, camera_boule.lua) et colonne étroite
 local function croix(x, y, l, e) for _, c in ipairs({{"noir", e + 3, 2}, {"blanc", e, 0}}) do for _, a in ipairs({-1, 1}) do
 	RECT(c[1], x + (a < 0 and -l or 28) - c[3], y - c[2] / 2, l - 28 + 2 * c[3], c[2]) RECT(c[1], x - c[2] / 2, y + (a < 0 and -l or 28) - c[3], c[2], l - 28 + 2 * c[3])
 end end end
@@ -183,30 +183,30 @@ local function pistes_etroites(x, l, y1, y2)
 	end
 end
 local function rond(coul, r) local t = {} for i = 0, 47 do t[#t + 1] = {POL(0, 0, r, i * 7.5)} end POLY(coul, t) end
--- une image de la boule, demi-largeur l, selon la voie lue dans p
-local function vue(x, y, l, p)
+-- une image de la boule, demi-largeur l : p donne son numéro dans CAMERA_BOULE.images ; nb : s'arrêter là (2 : le miroir seul)
+local function vue(x, y, l, p, nb)
 	local haut = l * 0.75
-	for v = 1, #CAMERA_BOULE.voies do est(p, v, function()
-		for n, contraste in ipairs(CAMERA_BOULE.contrastes) do est("TUR_CONTRASTE", n, function()
+	for v = 1, nb or #CAMERA_BOULE.images do local m = CAMERA_BOULE.images[v] est(p, v, function()
+		for n, contraste in ipairs(m.contrastes) do est("TUR_CONTRASTE", n, function()
 			local e = CreateElement "ceTexPoly"
-			e.material = MakeMaterial("mirrors", v == 2 and {20, 255, 20, 255} or {255, 255, 255, 255})
+			e.material = MakeMaterial(m.texture, m.teinte)
 			e.vertices = {{-l * K, haut * K}, {l * K, haut * K}, {l * K, -haut * K}, {-l * K, -haut * K}}
 			e.indices, e.tex_coords = {0, 1, 2, 0, 2, 3}, {{0, 0}, {1, 0}, {1, 1}, {0, 1}}
 			local c = {{"opacity_using_parameter", 0}, {"set_contrast_raw", contraste}}
 			-- luminosité au-dessus de zéro : couleur multipliée au-delà de 1, comme un amplificateur de lumière (le jeu l'accepte)
-			for lum = -3, 3 do local g = lum > 0 and CAMERA_BOULE.gains[v][lum] or 1 c[#c + 1] = {"change_color_when_parameter_equal_to_number", 1, lum, (v == 2 and 0.08 or 1) * g, g, (v == 2 and 0.08 or 1) * g} end
+			for lum = -3, 3 do local g = lum > 0 and m.gains[lum] or 1 c[#c + 1] = {"change_color_when_parameter_equal_to_number", 1, lum, m.fond * g, g, m.fond * g} end
 			poser(e, {x = x, y = y, p = {"TUR_FORCE", "TUR_LUM"}, c = c})
 		end) end
 		-- le soleil, trop fort pour l'écran : disque opaque par-dessus (Systems/boule.lua)
-		FENETRE(BORDS(x - l, y - haut, 2 * l, 2 * haut), function()
-			local q, fin = l / OP.image.l, v == 2 and "_v" or ""
+		if m.soleil then FENETRE(BORDS(x - l, y - haut, 2 * l, 2 * haut), function()
+			local q, fin = l / OP.image.l, m.soleil
 			for n, r in ipairs(OP.soleil) do est("MB_SOLEIL", n, function()
 				REPERE(x, y, {dx = {"MB_SOLEIL_X", q}, dy = {"MB_SOLEIL_Y", q}}, function()
 					for k = 3, 1, -1 do rond("halo"..fin, r * q * (1 + 0.1 * k)) end
 					rond("eclat"..fin, r * q)
 				end)
 			end) end
-		end)
+		end) end
 	end) end
 end
 -- laser sous la croix : rouge quand il éclaire vraiment
@@ -219,10 +219,17 @@ local function tourelle()
 	RECT("noir", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h)
 	est("CDE_OPTRONIQUE_MISSION", 0, function() TEXTE("ambre", I.x, I.y, 44, "m", "TURRET OFF") end)
 	SI("MB_IMAGE", 0.5, 1.5, function()
-		vue(I.x, I.y, I.l, "TUR_VOIE")
+		vue(I.x, I.y, I.l, "MB_CAM_IMAGE")
+		-- d'où vient l'image et, si la vraie caméra manque alors qu'on la demande, pourquoi (Systems/camera_toile.lua)
+		SI("MB_CAM_IMAGE", 2.5, 5.5, function() TEXTE("gris", 36, 80, 18, "g", "SOURCE: CAMERA") end)
+		SI("MB_CAM_IMAGE", 0.5, 2.5, function() TEXTE("gris", 36, 80, 18, "g", "SOURCE: MIRROR")
+			for _, q in ipairs({{0.5, 1.5}, {2.5, 4.5}}) do SI("TUR_VOIE", q[1], q[2], function()
+				ETAT(36, 102, 18, "g", "MB_CAM_ETAT", {{"CAMERA NOT INSTALLED", "gris", 0.5, 1.5}, {"CAMERA OFF", "gris", 1.5, 2.5}, {"CAMERA UNAVAILABLE", "gris", 2.5, 3.5}, {"CAMERA STARTING", "gris", 3.5, 5.5}})
+			end) end
+		end)
 		SI("TUR_PETIT", 0.5, 3.5, function() -- petite image, en bas à droite
 			local l = OP.petite.l
-			RECT("noir", OP.petite.x - l - 3, OP.petite.y - l * 0.75 - 3, 2 * l + 6, l * 1.5 + 6) vue(OP.petite.x, OP.petite.y, l, "TUR_PETIT")
+			RECT("noir", OP.petite.x - l - 3, OP.petite.y - l * 0.75 - 3, 2 * l + 6, l * 1.5 + 6) vue(OP.petite.x, OP.petite.y, l, "TUR_PETIT", 2)
 			croix(OP.petite.x, OP.petite.y, 50, 2) CADRE("blanc", OP.petite.x - l, OP.petite.y - l * 0.75, 2 * l, l * 1.5, 2)
 			for v = 1, 2 do est("TUR_PETIT", v, function() TEXTE("ambre", OP.petite.x - l + 10, OP.petite.y - l * 0.75 + 16, 21, "g", CAMERA_BOULE.voies[v]) end) end
 		end)
@@ -244,7 +251,7 @@ local function tourelle()
 	local g, d, m, y, pas = x + 14, x + l - 14, x + 178, 118, 29
 	ETAT(g, y, 25, "g", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}, {"GROUND POINT", "vert", 3.5, 4.5}})
 	SI("TUR_PISTE", 0.5, 1e6, function() VAL("vert", d, y, 25, "d", "TRK %.0f", "TUR_PISTE") end)
-	TEXTE("gris", g, y + pas, 22, "g", "SENSOR") for v, n in ipairs(CAMERA_BOULE.voies) do est("TUR_VOIE", v, function() TEXTE("cyan", d, y + pas, 25, "d", n) end) end
+	TEXTE("gris", g, y + pas, 22, "g", "SENSOR") for v, q in ipairs(CAMERA_BOULE.images) do est("MB_CAM_IMAGE", v, function() TEXTE("cyan", d, y + pas, 25, "d", CAMERA_BOULE.voies[q.voie]) end) end -- la voie vraiment montrée
 	local function paire(k, t1, f1, p1, t2, f2, p2) local q = y + pas * k TEXTE("gris", g, q, 22, "g", t1) VAL("vert", m, q, 25, "d", f1, p1) TEXTE("gris", m + 18, q, 22, "g", t2) VAL("vert", d, q, 25, "d", f2, p2) end
 	paire(2, "FOV", "%.1f", "TUR_CHAMP", "NM", "%.1f", "TUR_DIST") paire(3, "AZ", "%+.1f", "TUR_AZ", "EL", "%+.1f", "TUR_SITE") paire(4, "CONT", "%.0f", "TUR_CONTRASTE", "BRT", "%+.0f", "TUR_LUM")
 	TEXTE("gris", g, y + 5 * pas, 22, "g", "LASER") VAL("vert", d, y + 5 * pas, 25, "d", "%.0f", "ORD_LAS_CODE") TEXTE("gris", d - 74, y + 5 * pas, 22, "d", "CODE")
@@ -332,7 +339,7 @@ local function cadre_camera(x, y0, l, main)
 	if main then est(E.."CAMS", 2, function() TEXTE("blanc", x + 14, y0 + 21, 24, "g", "CAMERA BY HAND") end) est(E.."CAMS", 3, function() VAL("ambre", x + 14, y0 + 21, 24, "g", "%s", E.."CAMT") end) else a_qui(x + 14, y0 + 21, 24, "g") end
 	RECT("noir", m - dl, y - dl * 0.75, 2 * dl, 1.5 * dl)
 	est("CDE_OPTRONIQUE_MISSION", 0, function() TEXTE("ambre", m, y, 34, "m", "TURRET OFF") end)
-	SI("MB_IMAGE", 0.5, 1.5, function() vue(m, y, dl, "TUR_VOIE") croix(m, y, main and 80 or 62, 2) end)
+	SI("MB_IMAGE", 0.5, 1.5, function() vue(m, y, dl, "MB_CAM_IMAGE") croix(m, y, main and 80 or 62, 2) end)
 	est("CDE_OPTRONIQUE_MISSION", 1, function()
 		ETAT(x + l - 14, y0 + 21, 22, "d", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"GROUND POINT", "vert", 3.5, 4.5}})
 		est("TUR_MODE", 3, function()

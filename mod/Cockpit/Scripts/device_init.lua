@@ -43,6 +43,9 @@ end
 creators[devices["CONTRE_MESURES"]] = {"avSimpleWeaponSystem", LockOn_Options.script_path.."Systems/contre_mesures.lua"}
 -- Boule optronique : le modèle suit la visée des postes arrière
 creators[devices["BOULE"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/boule.lua"}
+-- Vraie caméra du jeu, coupée par CAMERA_BOULE.native = false
+dofile(LockOn_Options.script_path.."camera_boule.lua")
+if CAMERA_BOULE.native then creators[devices["CAMERA_TOILE"]] = {"avLuaDevice", LockOn_Options.script_path.."Systems/camera_toile.lua"} end
 indicators = {}
 -- Le jeu écrit à l'envers les écrans posés à plus d'un demi-mètre à droite de l'axe : demi-tour (tour = 180) ; la VTH du copilote est posée depuis le repère du pilote, décalée de 1,06 m.
 local function ecran(nom, tour, repere, droite)
@@ -93,4 +96,8 @@ ecran("AFF_OP_INTER_2") -- 0.0728 x 0.068 m
 ecran("AFF_OP_INTER_3") -- 0.0728 x 0.068 m
 ecran("AFF_OP_INTER_4") -- 0.0728 x 0.068 m
 ecran("AFF_OP_INTER_5") -- 0.0728 x 0.068 m
+-- Toile vide de la vraie caméra : aucun connecteur ; format 4:3 (demi-tailles ajoutées à 0,1) ; le jeu compte les images à partir de 1 : le numéro 3 est « mfd2 »
+if CAMERA_BOULE.native then
+	indicators[#indicators + 1] = {"ccIndicator", LockOn_Options.script_path.."Ecrans/TOILE_CAMERA/init.lua", nil, {{}, {sw = 0, sh = -0.025}, CAMERA_BOULE.toile + 1}}
+end
 dofile(LockOn_Options.common_script_path.."KNEEBOARD/declare_kneeboard_device.lua")

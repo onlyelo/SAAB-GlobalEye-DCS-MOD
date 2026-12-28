@@ -119,6 +119,7 @@ do
 	base.getRoll, base.getPitch = function() return math.rad(r) end, function() return math.rad(q) end
 	get_base_data = function() return base end
 	local soi = GetSelf GetSelf = function() return {} end dofile(creators[devices.CONTRE_MESURES][2]) post_initialize() update() creators[devices.CONTRE_MESURES], GetSelf = nil, soi -- essayé par outils/essai_contre_mesures.lua
+	dofile(creators[devices.CAMERA_TOILE][2]) post_initialize() update() creators[devices.CAMERA_TOILE] = nil -- essayé par outils/essai_camera.lua
 	dofile(creators[devices.BOULE][2]) post_initialize() creators[devices.BOULE] = nil
 	local h = get_param_handle
 	local function voir(titre, lu, attendu) n.essais_boule = (n.essais_boule or 0) + 1 if math.abs(lu - attendu) > 0.01 then faute("boule :", titre, lu, "au lieu de", attendu) end end
@@ -332,7 +333,7 @@ for id, c in pairs(creators) do
 	n.recues = (n.recues or 0) + total
 end
 -- Ecrans : chaque page doit se construire.
-for _, ind in ipairs(indicators) do n.ecrans_actifs = (n.ecrans_actifs or 0) + 1 if #ind[4][1] ~= 3 then faute(ind[2], "il faut 3 connecteurs") end end
+for _, ind in ipairs(indicators) do n.ecrans_actifs = (n.ecrans_actifs or 0) + 1 if #ind[4][1] ~= 3 and not (ind[2]:find("TOILE_CAMERA") and #ind[4][1] == 0 and ind[4][3] == CAMERA_BOULE.toile + 1) then faute(ind[2], "il faut 3 connecteurs") end end
 for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*ecran%("([%w_]+)"%)') if nom then
 	n.ecrans = (n.ecrans or 0) + 1
 	dofile(S.."Ecrans/"..nom.."/init.lua")
