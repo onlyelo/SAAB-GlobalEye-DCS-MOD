@@ -29,7 +29,7 @@ Un avion de guet pour **DCS World**, en version française imaginée : un gros r
 
 Windows peut afficher « Windows a protégé votre ordinateur », car l'exécutable n'est pas signé. Vérifie qu'il vient bien de cette page, puis « Informations complémentaires », « Exécuter quand même ».
 
-**D'où viennent les fichiers ?** L'installeur est ici, sur GitHub. Le mod, lui, est lourd : l'installeur va le chercher en HTTPS sur le serveur du projet, environ 1,7 Go la première fois. Il lit d'abord une liste (nom, taille et empreinte de chaque fichier), compare avec ton disque, et ne prend que ce qui manque ou a changé. Chaque fichier reçu est vérifié avec son empreinte. Le code de l'installeur est dans [`installeur/`](installeur/).
+**D'où viennent les fichiers ?** L'installeur est ici, sur GitHub. Le mod, lui, est lourd : l'installeur va le chercher en HTTPS sur le serveur du projet, environ 2,5 Go la première fois. Il lit d'abord une liste (nom, taille et empreinte de chaque fichier), compare avec ton disque, et ne prend que ce qui manque ou a changé. Chaque fichier reçu est vérifié avec son empreinte. Le code de l'installeur est dans [`installeur/`](installeur/).
 
 **Première sortie :** mission `GLOBALEYE_ESSAI_PISTE` (sur la piste, moteurs en marche) ou `GLOBALEYE_ESSAI_FROID` (tout éteint). Démarrage automatique : Windows gauche + Début.
 
@@ -42,7 +42,7 @@ L'installeur n'écrit que dans `Parties enregistrées\DCS` : `Mods\aircraft\Glob
 
 ### Ce qu'il faut
 - Windows 10 ou 11 en 64 bits, et DCS World à jour (essais faits avec la version 2.9).
-- 4 Go libres sur le disque de `Parties enregistrées`.
+- 5 Go libres sur le disque de `Parties enregistrées`.
 - Aucun module payant. Les missions d'essai sont sur la carte du Caucase, gratuite.
 - Mémoire et carte graphique : pas encore mesuré. Les textures sont lourdes (3 Go).
 
@@ -57,14 +57,16 @@ Vu dans DCS, sur un seul PC :
 ## Ce qui est à l'essai
 
 Fait, mais pas encore vérifié dans une vraie partie :
-- **Jouer à plusieurs dans le même avion** : essayé avec un joueur simulé, jamais entre deux PC.
+- **Jouer à plusieurs dans le même avion** : un premier vol entre deux PC, beaucoup reste à vérifier.
+- **Interphone** par SRS (2.5 au moins) : tout l'avion, cabine arrière ou poste de pilotage. Pas encore entendu à plusieurs.
+- **Équipage animé** : clic sur la tasse ou le cigare.
 - **Contre-mesures** (leurres, paillettes, brouilleur) et alerte missile.
 - **Transpondeur et IFF**, lien avec SRS.
 - **Casque** à mettre soi-même, bruits de cabine, équipage visible à l'arrière.
 - Cartes aéronautiques de Syrie, du Golfe et d'Afghanistan.
 
 ## Ce qu'il ne fait pas
-- Pas d'image infrarouge.
+- L'image infrarouge de la caméra est une imitation : elle ne mesure pas la chaleur.
 - Radar météo : la page existe, sans échos.
 - Une partie des boutons ne fait qu'afficher ou allumer un voyant : [liste complète](docs/BOUTONS.md).
 - Modèle de vol calculé à partir de chiffres publics, sans données de soufflerie.
@@ -88,6 +90,7 @@ Ouvre un [ticket](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/issues/new/c
 ## Crédits
 - Conception et réalisation : Lucty (onlyelo), avec l'aide de Claude (Anthropic).
 - Équipage : personnages faits à partir de MetaHuman (Epic Games).
+- Caméra : méthode de l'auteur du SYNTAX Typhoon, reprise avec son accord ; code écrit pour ce mod.
 - Export du modèle : outil Blender d'Eagle Dynamics.
 - Visionneuse 3D : [three.js](https://threejs.org), licence MIT.
 - DCS World est un produit d'Eagle Dynamics. GlobalEye et Saab, Global 6500 et Bombardier sont des marques de leurs propriétaires.
@@ -95,6 +98,6 @@ Ouvre un [ticket](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/issues/new/c
 ## English summary
 **GlobalEye France** is a free, fan-made airborne early warning aircraft for DCS World: 7 playable seats (2 pilots, 5 operators), clickable cockpit, custom flight model, autopilot, FMS, radar tracks, ground mapping radar, steerable camera. Cockpit labels and screens are in English; tooltips, key names and the manual are in French.
 
-**Install:** close DCS, run [GlobalEye_Installeur.exe](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/releases/latest/download/GlobalEye_Installeur.exe), click **Installer**. It downloads about 1.7 GB from the project server the first time, then only what changed. 4 GB of free disk space needed.
+**Install:** close DCS, run [GlobalEye_Installeur.exe](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/releases/latest/download/GlobalEye_Installeur.exe), click **Installer**. It downloads about 2.5 GB from the project server the first time, then only what changed. 5 GB of free disk space needed.
 
-**Status:** early version. Shared cockpit between two real PCs, countermeasures and IFF have not been tested in a real session yet. Not affiliated with Saab, Bombardier or Eagle Dynamics. THIS MATERIAL IS NOT MADE OR SUPPORTED BY EAGLE DYNAMICS SA.
+**Status:** early version. Shared cockpit had one first flight between two PCs; intercom over SRS and IFF have not been tested in a real session yet. Not affiliated with Saab, Bombardier or Eagle Dynamics. THIS MATERIAL IS NOT MADE OR SUPPORTED BY EAGLE DYNAMICS SA.

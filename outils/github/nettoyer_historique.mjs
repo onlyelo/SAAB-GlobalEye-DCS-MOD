@@ -11,11 +11,14 @@ const RETIRER = [                                  // un dossier finit par /
 	'docs/photos_ecartees/',                       // photo d'un tiers (F-16)
 	'docs/EDM_Blender_Plugin_Manual.pdf',          // manuel d'Eagle Dynamics
 	'docs/archives/',                              // vieux correctif, avec une adresse du réseau local
+	'docs/TEASER_SCENARIO.md', 'docs/LICENCE_A_CHOISIR.md',   // notes de travail
 	'docs/notice/GlobalEye_notice_nouvelle.pdf',   // double périmé de la notice
 ];
 const DERNIERE_SEULEMENT = ['docs/notice/GlobalEye_notice.pdf'];   // lourd : les anciennes versions partent, celle du bout de chaque branche reste
 const REMPLACER = [                                // [à remplacer, par quoi, recherche équivalente pour git grep]
 	[/C:(\\\\|\\|\/)Users\1lukem/gi, 'C:$1Users$1JOUEUR', 'Users.{1,2}lukem'],
+	[/- \*\*Serveur SRS priv[^\n]*\n?/g, '', 'Serveur SRS pri[v]'],
+	[/46\.225\.6\.183/g, '192.0.2.1', '46\\.225\\.6\\.183'],
 	[/192\.168\.\d{1,3}\.\d{1,3}/g, '192.0.2.1', '192\\.168\\.[0-9]+\\.[0-9]+'],
 ];
 
