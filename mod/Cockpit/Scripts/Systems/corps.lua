@@ -24,7 +24,6 @@ local PLACES = {
 }
 EQUIPAGE_CHEMIN = LockOn_Options.script_path.."Systems/"
 local vivant = dofile(EQUIPAGE_CHEMIN.."equipage_vivant.lua")
-vivant.CASQUE[1] = nil -- copilote : son geste attend l'accord de Luke ; sans lui, son casque passe d'un coup du crochet à la tête
 local TOUS = "clignement bouche_ouverture bouche_forme regard_lacet regard_tangage respiration casque_mettre "
 local ACTIONS = {pilote = TOUS.."main_repos_gauche main_repos_droite suivi_tangage_gauche suivi_tangage_droite suivi_roulis_gauche suivi_roulis_droite pause_tete pause_menton",
 	arriere = TOUS.."frappe souris clic pause clavier frappe_droite", [4] = " cafe", [5] = " cafe", [6] = " cigare"}
@@ -107,8 +106,13 @@ function bouger_corps(dt)
 		h.ici, h.assis, h.porte = p == ici, p == ici or l.voisin:get() > 0.5, l.casque:get() > 0.5
 		h.parle = tonumber((h.ici and je_parle or l.parle):get()) or 0
 	end
+	for p, l in pairs(places) do -- au journal : de quoi comparer deux PC
+		local x = etat.places[p].porte
+		if l.casque_vu ~= nil and l.casque_vu ~= x and log and log.write then log.write("GLOBALEYE", log.INFO, string.format("casque %s : %s, vu depuis la place %d", l.d.nom, x and "mis" or "reposé", ici)) end
+		l.casque_vu = x
+	end
 	demandes()
-	etat.pilote = etat.places[1].assis and not etat.places[0].assis and 1 or 0 -- copilote seul à l'avant : c'est lui qui tient le volant
+	etat.pilote = etat.places[1].assis and (not etat.places[0].assis or valeur("QUI_PILOTE") > 0.5) and 1 or 0 -- copilote seul à l'avant, ou commandes passées : c'est lui qui tient le volant
 	local vie = vivant.pas(dt, get_absolute_model_time(), etat)
 	for p, l in pairs(places) do
 		local vu = p ~= ici and (EQUIPAGE_TOUJOURS_VISIBLE or l.voisin:get() > 0.5) -- personnage entier, avec sa tête

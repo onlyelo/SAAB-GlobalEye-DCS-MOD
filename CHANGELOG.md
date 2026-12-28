@@ -2,6 +2,17 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
+## Prochaine version (en préparation)
+- Un seul pilote à la fois : l'autre demande au centre du volant, celui qui pilote accepte du même clic. *À vérifier à deux.*
+- Volant : il tourne du bon côté.
+- Casques à deux : le geste part à chaque clic et se voit sur les deux PC. *À vérifier à deux.*
+- Croix rose d'approche stable, cachée quand aucun mode n'est choisi ; losanges de l'ILS plus grands.
+- Clavier du poste 5 : lettres revenues, comme aux postes 2 à 4.
+- Écrans : plus de grillage selon l'angle de vue. *À vérifier en jeu.*
+- Feux extérieurs : ils n'éclairent plus l'aile, la cabine ni le poste à travers la coque.
+- APU beaucoup moins forte.
+- Tête plus libre vers l'avant et vers le centre.
+
 ## 0.3.1 (28/12/2026, essai privé)
 - Équipage complet : un personnage à chacun des cinq postes arrière, mains à plat sur la souris.
 - Planchette de vol à chaque place : un clic la pose sur le volant, sur le côté ou sur le tableau de bord ; à l'arrière, au-dessus de l'écran, sur le bureau ou sur les cuisses. *À l'essai.*

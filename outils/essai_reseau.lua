@@ -143,16 +143,57 @@ verifier("pas d'écho sans fin", #A.E.gestes == nb)
 C.E.gestes = {} A.E.P.CDE_LEVIER_TRAIN:set(0) passer(1) A.E.P.CDE_LEVIER_TRAIN:set(1) passer(1)
 verifier("le bouton bouge chez l'équipier", #C.E.gestes == 2 and A.E.P.CDE_LEVIER_TRAIN.v == 1)
 nb = #A.E.gestes B.E.SetCommand(A.E.device_commands.T_ROULIS, 0.5) C.E.SetCommand(A.E.device_commands.T_ROULIS, 0.7) passer(1)
-verifier("manche : copilote oui, opérateur non", #A.E.gestes == nb + 1 and A.E.gestes[nb + 1][2] == 0.5)
+verifier("touches de manche : le commandant pilote, ni le copilote ni l'opérateur n'agissent", #A.E.gestes == nb and (A.E.P.ENT_ROULIS or {v = 0}).v == 0)
 B.E.SetCommand(A.E.device_commands.T_PLACE, 1) passer(1)
-verifier("un équipier ne déplace pas le pilote", #A.E.gestes == nb + 1)
-B.E.SetCommand(A.E.device_commands.T_DEMANDE_COMMANDES, 1) passer(1)
-verifier("demande des commandes : elle reste sur le PC de celui qui la fait", #A.E.gestes == nb + 1)
+verifier("un équipier ne déplace pas le pilote", #A.E.gestes == nb)
+do
+	local dem, rou, natif = A.E.device_commands.T_DEMANDE_COMMANDES, A.E.device_commands.T_ROULIS, {A = 0, B = 0}
+	A.E.dispatch_action = function(_, c) if c == 1672 then natif.A = natif.A + 1 end end
+	B.E.dispatch_action = function(_, c) if c == 1672 then natif.B = natif.B + 1 end end
+	local function qui(v) return A.E.P.QUI_PILOTE.v == v and B.E.P.QUI_PILOTE.v == v and C.E.P.QUI_PILOTE.v == v end
+	B.E.SetCommand(2002, 0.4) passer(1)
+	verifier("manche du copilote : rien n'est envoyé tant qu'il n'a pas la main", A.E.P.MB_COPI_R.v == 0 and A.E.P.MB_COPI_OK.v == 0)
+	C.E.SetCommand(dem, 1) passer(1) verifier("un opérateur ne peut pas demander", A.E.P.QUI_DEMANDE.v == 0)
+	B.E.SetCommand(dem, 1) A.E.SetCommand(dem, 1) passer(0.3) A.E.SetCommand(dem, 1) passer(1)
+	verifier("le copilote demande : le commandant est prévenu, rien ne change encore, l'écho du clic n'accepte pas", qui(0) and A.E.P.QUI_DEMANDE.v == 1 and recu(A, "Le copilote demande") == 1 and recu(B, "Demande envoyée") == 1)
+	A.E.SetCommand(dem, 1) passer(1.5)
+	verifier("le commandant accepte : le copilote pilote, chacun le lit", qui(1) and A.E.P.QUI_DEMANDE.v == 0 and recu(B, "À TOI LES COMMANDES") == 1 and recu(A, "À LUI LES COMMANDES") == 1)
+	verifier("son manche arrive chez le commandant, sans la demande du jeu", A.E.P.MB_COPI_OK.v == 1 and math.abs(A.E.P.MB_COPI_R.v - 0.4) < 1e-3 and A.E.P.MB_COPI_G.v == -1 and natif.B == 0)
+	B.E.SetCommand(2004, 0.02) B.E.SetCommand(2001, -0.25) B.E.SetCommand(rou, 0.5) passer(1)
+	verifier("tangage, gaz et touches du copilote agissent", math.abs(A.E.P.MB_COPI_T.v + 0.25) < 1e-3 and math.abs(A.E.P.MB_COPI_G.v - 0.5) < 1e-3 and A.E.P.ENT_ROULIS.v == 0.5)
+	B.E.SetCommand(rou, 0) passer(0.6) verifier("touche relâchée", A.E.P.ENT_ROULIS.v == 0)
+	do local vus, avant = 0, nil for k = 1, 100 do B.E.SetCommand(2002, k / 200) passer(0.05) local x = A.E.P.MB_COPI_R.v if x ~= avant then vus, avant = vus + 1, x end end
+		verifier("manche qui bouge : "..vus / 5 .." positions par seconde", vus >= 50) end
+	regles.coupure = true passer(1.6) verifier("liaison coupée : le manche revient au commandant en moins de deux secondes", A.E.P.MB_COPI_OK.v == 0) regles.coupure = nil passer(1)
+	verifier("liaison revenue : le copilote reprend", A.E.P.MB_COPI_OK.v == 1 and qui(1))
+	A.E.SetCommand(dem, 1) passer(1.5) B.E.SetCommand(dem, 1) passer(1.5)
+	verifier("le commandant redemande, le copilote rend", qui(0) and A.E.P.MB_COPI_OK.v == 0)
+	B.E.SetCommand(dem, 1) passer(14) verifier("demande sans réponse : elle tombe", qui(0) and A.E.P.QUI_DEMANDE.v == 0 and recu(B, "sans réponse") == 1)
+	B.E.SetCommand(dem, 1) passer(1.2) A.E.SetCommand(dem, 1) passer(1) A.E.SetCommand(dem, 1) passer(14)
+	verifier("copilote qui ne répond pas : le commandant reprend au bout de 12 s", qui(0))
+	-- casque : bascule vue par les deux, avec le jeu qui renvoie lui-même les clics d'un PC à l'autre
+	for _, n in ipairs({"CASQUE_G", "CASQUE_D"}) do
+		local id for i, c in pairs(A.E.COMMANDES) do if c.nom == n then id = i end end
+		if not id then verifier("commande "..n.." trouvée", false) else
+			local bon, clics = true, 0
+			for k = 1, 12 do
+				local v = 1 - A.E.P["CDE_"..n].v
+				local de, vers = k % 2 == 0 and A or B, k % 2 == 0 and B or A
+				if de == A then A.E.P["CDE_"..n]:set(v) else B.E.P["CDE_"..n]:set(v) end
+				if de == B then B.E.P["CDE_"..n]:set(1 - v) B.E.SetCommand(id, v) end
+				passer(0.1) if vers == B then B.E.SetCommand(id, v) else A.E.P["CDE_"..n]:set(v) end
+				passer(1.2) bon = bon and A.E.P["CDE_"..n].v == v and B.E.P["CDE_"..n].v == v and C.E.P["CDE_"..n].v == v
+			end
+			verifier(n.." : 12 clics, les trois postes d'accord à chaque fois", bon)
+		end
+	end
+end
 
 verifier("pilotes voisins : chacun voit les autres, jamais soi", A.E.P.MB_PILOTE_G.v == 0 and A.E.P.MB_PILOTE_D.v == 1 and B.E.P.MB_PILOTE_G.v == 1 and B.E.P.MB_PILOTE_D.v == 0 and C.E.P.MB_PILOTE_G.v == 1 and C.E.P.MB_PILOTE_D.v == 1)
+A.E.P.QUI_PILOTE:set(1) passer(1) B.E.SetCommand(A.E.device_commands.T_ROULIS, 0.5) passer(1) local tenait = A.E.P.ENT_ROULIS.v == 0.5
 partir(2) passer(10)
 verifier("copilote parti : son personnage disparaît", A.E.P.MB_PILOTE_G.v == 0 and A.E.P.MB_PILOTE_D.v == 0)
-verifier("copilote parti : le manche qu'il tenait est relâché, le pilote est prévenu", A.E.gestes[#A.E.gestes][2] == 0 and recu(A, "n'est plus relié") == 1)
+verifier("copilote parti : le manche qu'il tenait est relâché, le pilote est prévenu", tenait and A.E.P.ENT_ROULIS.v == 0 and A.E.P.QUI_PILOTE.v == 0 and recu(A, "n'est plus relié") == 1)
 
 print("-- interrupteurs allumés par un équipier")
 vider() A = joueur(1, "4") remplir(A) B = joueur(2, "4_2") passer(8)

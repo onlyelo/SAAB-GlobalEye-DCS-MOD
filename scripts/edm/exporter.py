@@ -16,6 +16,10 @@ PREFIXE = 'gefr_'
 OEIL = (11.10, 0.53, 0.61)      # oeil du pilote gauche (repere Blender) = origine du modele du poste ; meme point dans mod/Views.lua et mainpanel_init.lua
 CLARTE_POSTE = 2.5   # ecrans et inscriptions du poste : lisibles en plein jour (juge en jeu)
 ECRANS_ACTIFS = ('ECRAN_1', 'ECRAN_2', 'ECRAN_3', 'ECRAN_4', 'ECRAN_SECOURS', 'ECRAN_LAT_G', 'ECRAN_LAT_D', 'AFF_PA_1', 'AFF_PA_2', 'AFF_PA_3', 'AFF_PA_4', 'AFF_RADIO_G', 'AFF_RADIO_D', 'ECRAN_OP_1', 'ECRAN_OP_2', 'ECRAN_OP_3', 'ECRAN_OP_4', 'ECRAN_OP_5') + tuple('AFF_OP_%s_%d' % (g, i) for g in ('HAUT', 'CHRONO', 'RADIO', 'INTER') for i in range(1, 6))   # ecrans dessines par le jeu : dalle noire au lieu de l'image fixe
+# Le jeu n'arrete pas ces lumieres aux parois : une lampe ronde eclairait l'aile, la cabine et le poste a travers la coque. Chaque feu devient un projecteur tourne vers le vide : direction, ouverture en degres.
+VERS_DEHORS = {'LUM_BALISE_BAS': ((0, 0, -1), 160), 'LUM_BALISE_HAUT': ((0, 0, 1), 160), 'LUM_NAV_G': ((.55, .83, 0), 150), 'LUM_NAV_D': ((.55, -.83, 0), 150), 'LUM_NAV_AR_G': ((-1, .25, 0), 140), 'LUM_NAV_AR_D': ((-1, -.25, 0), 140),
+    'LUM_NAV_QUEUE': ((-1, 0, -.35), 100), 'LUM_ECLAT_G': ((0, 1, 0), 160), 'LUM_ECLAT_D': ((0, -1, 0), 160)}
+CABINE_VUE_DU_DEHORS = 1.7   # portee des lampes de cabine sur le modele exterieur : sous la distance aux ailes
 BAISSE = {'LUM_ATT': 15, 'LUM_TRAIN': 10, 'LUM_ROULAGE': 5, 'LUM_AILE': 3}  # phares trop forts en jeu : puissance divisee
 # Rétroéclairage : une valeur par zone (jauges RETRO_* de mainpanel_init.lua, calculées par Systems/eclairage.lua)
 RETRO = {'PLANCHE_G': 8001, 'PLANCHE_D': 8002, 'BANDEAU': 8003, 'PLAFOND': 8004, 'PYLONE': 8005}   # consoles : 8011 à 8015
@@ -37,6 +41,7 @@ def eclater(o):
     noms = [s.material.name if s.material else '' for s in o.material_slots]
     pl = [i for i, n in enumerate(noms) if retro(n)]
     if o.children or o.get('lampe') or len({zone(o, noms[i]) for i in pl}) + (len(noms) > len(pl)) < 2: return [o]
+    if o.data.users > 1: o.data = o.data.copy()   # maillage commun (les cinq claviers, les consoles) : sans copie, la premiere piece prenait les gravures de toutes les autres
     r = [o]
     for i in pl:
         n = o.copy(); n.data = o.data.copy(); n.name = o.name + '_' + noms[i]
@@ -223,6 +228,11 @@ if QUOI == 'exterieur':
         if 'GE_PHARE' in noms and arg < 0: print('PHARE SANS ARGUMENT', o.name)
     for o in objets('LUMIERES_EXT') + objets('LUMIERES_INT'):
         o.EDMProps.LIGHT_POWER_ARG = int(o['arg_lum'])
+        if o.data.users > 1: o.data = o.data.copy()
+        if o.name in VERS_DEHORS:
+            d, angle = VERS_DEHORS[o.name]; m = o.matrix_world.copy(); o.data.type = 'SPOT'; o.data.spot_size, o.data.spot_blend = math.radians(angle), .35
+            o.matrix_world = Matrix.LocRotScale(m.translation, Vector(d).normalized().to_track_quat('-Z', 'Y'), None)
+        elif o['arg_lum'] == 1710: o.data.cutoff_distance = min(o.data.cutoff_distance, CABINE_VUE_DU_DEHORS)
     for o in objets('LUMIERES_EXT'):
         k = next((v for n, v in BAISSE.items() if o.name.startswith(n)), 1)
         o.data.energy /= k
@@ -283,6 +293,18 @@ elif QUOI == 'cockpit':
         for nom, l in (('CENTER', q), ('DOWN', sorted(q, key=lambda a: a[1].y)[:2]), ('RIGHT', sorted(q, key=lambda a: -a[1].x)[:2])):
             e = bpy.data.objects.new(o.name + '_' + nom, None); C['Export'].objects.link(e); e['edm_type'] = 'Connector'
             e.location = sum((a[0] for a in l), Vector()) / len(l); garde.append(e)
+    # l'image du jeu etait posee exactement sur la dalle noire : les deux se battaient selon l'angle de vue (ecran qui clignote ou montre un grillage). On l'avance d'un millimetre.
+    devant = 0; bpy.context.view_layer.update()
+    for o in garde:
+        if o.type != 'MESH' or not re.match(r'(ECRAN|AFF)_', o.name) or o.name.startswith('ECRAN_TABLETTE_'): continue
+        rep = [bpy.data.objects.get(o.name + s) for s in ('_CENTER', '_DOWN', '_RIGHT')]
+        if None in rep: continue
+        q = max(o.data.polygons, key=lambda p: p.area); c = o.matrix_world @ q.center; k = (o.matrix_world.to_3x3() @ q.normal).normalized()
+        oeil = Vector((c.x, 0, c.z)) if '_OP_' in o.name else Vector((OEIL[0] - .1, OEIL[1] if c.y > 0 else -OEIL[1], OEIL[2]))
+        if k.dot(oeil - c) < 0: k = -k
+        for e in rep: m = e.matrix_world.copy(); m.translation += k * .001; e.matrix_world = m
+        devant += 1
+    print('IMAGES AVANCEES', devant); bpy.context.view_layer.update()
     for o in garde:
         if o.parent is None: o.parent = ancre; o.matrix_parent_inverse = Matrix.Identity(4)
         if o.get('edm_type') == 'Connector':

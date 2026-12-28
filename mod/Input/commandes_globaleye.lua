@@ -82,7 +82,7 @@ return function(folder, _, clavier, env, res, arriere)
 	ordre("T_INTER_CHOIX", "Interphone : changer à qui je parle", 'Communications')
 	ordre("T_PARLER_RADIO", arriere and "Radio : parler sur la radio choisie (garder appuyé)" or "Poste arrière : parler sur la radio choisie (garder appuyé)", arriere and 'Communications' or 'Postes arrière', arriere and "\\" or nil, {"RCtrl"}, 1, 0)
 	if not arriere then
-	ordre("T_DEMANDE_COMMANDES", "Demander les commandes (ou cliquer au centre du volant)", 'Multicrew')
+	ordre("T_DEMANDE_COMMANDES", "Demander ou donner les commandes (ou cliquer au centre du volant)", 'Multicrew')
 	ordre("T_DEMARRAGE_AUTO", "Démarrage automatique complet", 'Systems', "Home", {"LWin"})
 	ordre("T_ARRET_AUTO", "Arrêt automatique complet", 'Systems', "End", {"LWin"})
 	ordre("T_CAMERA", "VTH : caméra avant, marche / arrêt", 'View Cockpit', "M", {"LAlt"})

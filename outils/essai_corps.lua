@@ -100,7 +100,7 @@ do
 end
 voir("casque porté : fil", v("FIL_G"), 1) voir("son propre casque : pas devant ses yeux", v("PORTE_G"), 0) voir("voisin absent : pas de fil", v("FIL_D"), 0)
 arg7915 = 1 update() voir("corps caché : fil caché", v("FIL_G"), 0) arg7915 = 0 update()
-P.MB_PILOTE_D.v = 1 update() voir("voisin sans casque : tête nue", v("PORTE_D"), 0) P.CDE_CASQUE_D.v = 1 update() voir("voisin casqué", v("PORTE_D"), 1) voir("voisin : son fil", v("FIL_D"), 1) P.MB_PILOTE_D.v, P.CDE_CASQUE_D.v = 0, 0
+P.MB_PILOTE_D.v = 1 update() voir("voisin sans casque : tête nue", v("PORTE_D"), 0) P.CDE_CASQUE_D.v = 1 update() voir("copilote : pas encore casqué", v("PORTE_D"), 0) do local haut = 0 for _ = 1, 500 do update() haut = math.max(haut, math.abs(v("VIE_D_CASQUE_METTRE") - 0.5) < 0.1 and 1 or haut) end voir("copilote : le geste se joue", haut, 1) end voir("voisin casqué", v("PORTE_D"), 1) voir("voisin : son fil", v("FIL_D"), 1) P.MB_PILOTE_D.v, P.CDE_CASQUE_D.v = 0, 0
 for n = 1, 5 do local c = "A"..n P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 1, 1 update() voir("opérateur "..n.." : pas encore casqué", v("PORTE_"..c), 0) pas(6.5) voir("opérateur "..n.." casqué", v("PORTE_"..c), 1) voir("opérateur "..n.." : fil", v("FIL_"..c), 1) P["MB_PILOTE_"..c].v, P["CDE_CASQUE_OP"..n].v = 0, 0 pas(0.1) voir("opérateur "..n.." parti : casque reposé d'un coup", v("VIE_"..c.."_CASQUE_METTRE"), 0) pas(8) end
 -- vie à bord (equipage_vivant.lua) : chaque mouvement de la liste existe, reste dans ses bornes et bouge ; un personnage caché ne fait rien
 do

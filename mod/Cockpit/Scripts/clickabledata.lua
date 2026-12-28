@@ -733,7 +733,7 @@ for c, n in pairs({G = "gauche", D = "droite"}) do
 end
 -- Centre des volants : demander les commandes (Systems/touches.lua, zones posées par scripts/edm/boutons.py)
 for i, c in ipairs({"G", "D"}) do
-	elements["PTR_VOLANT_"..c.."_CENTRE"] = {class = {class_type.BTN}, hint = _("Volant : demander les commandes"), device = devices["TOUCHES"], action = {device_commands["T_DEMANDE_COMMANDES"]}, arg = {5569 + i}, arg_value = {1}, arg_lim = {{0, 1}}, use_OBB = true}
+	elements["PTR_VOLANT_"..c.."_CENTRE"] = {class = {class_type.BTN}, hint = _("Volant : demander ou donner les commandes"), device = devices["TOUCHES"], action = {device_commands["T_DEMANDE_COMMANDES"]}, arg = {5569 + i}, arg_value = {1}, arg_lim = {{0, 1}}, use_OBB = true}
 end
 -- Boutons des manettes de gaz : TO/GA et bouton rouge (Systems/touches.lua)
 for i, c in ipairs({"G", "D"}) do

@@ -5,6 +5,7 @@
 --   B (équipier) : place|session|dernier message reçu|1 si le poste est complet. G : session|numéro du premier geste|commande=valeur;...
 --   T (équipier) : tête du joueur, lacet|tangage|côté|avant (-1 à 1).
 --   E (pilote) : session|numéro|rang=valeur;valeur suivante;... K : session|dernier geste fait. V : « nous n'avons pas la même version ou le même code ».
+--   M (copilote) : numéro|tangage|roulis|lacet|gaz, tant qu'il a les commandes. D (copilote) : numéro, il demande les commandes ou accepte de les rendre.
 -- Tant qu'un équipier n'a pas tout reçu, son poste calcule seul, comme sans partage. Rien de reçu n'est exécuté : numéros connus et valeurs vérifiées seulement.
 dofile(LockOn_Options.script_path.."devices.lua")
 dofile(LockOn_Options.script_path.."command_defs.lua")
@@ -18,6 +19,13 @@ local N = #LISTE_RESEAU
 local V = RESEAU.voie == "direct" and {debit = 60000, total = 240000, taille = 1100, pas = 0.05, lot = 0, route = 200} or {debit = RESEAU.debit, total = 12000, taille = 850, pas = 0.2, lot = RESEAU.debit / 5, route = 40}
 local SILENCE = 8 -- secondes sans rien recevoir : liaison perdue
 local invite = get_param_handle("INVITE")
+-- Qui pilote. QUI_PILOTE : 0 commandant, 1 copilote ; QUI_DEMANDE : 0 rien, 1 le copilote demande, 2 le commandant demande. Décidé à la place 1, partagé.
+-- Un seul manche est écouté : celui du copilote arrive par le message M (MB_COPI_*, lu par efm/src/dcs_entrees.h) et remplace alors celui du commandant.
+local qui, demande = get_param_handle("QUI_PILOTE"), get_param_handle("QUI_DEMANDE")
+local COPI = {} for k, n in ipairs({"T", "R", "L", "G"}) do COPI[k] = get_param_handle("MB_COPI_"..n) end
+local copi_ok, copi_t, copi_n = get_param_handle("MB_COPI_OK"), -99, 0
+local AXE_JEU, axe_lua, axe_n = {[2001] = 1, [2002] = 2, [2003] = 3, [2004] = 4, [2005] = 4, [2006] = 4}, {0, 0, 0, -1}, 0 -- axes du joueur entendus par ce script ; le modèle de vol les entend aussi (MB_LOC_*)
+local LOC = {} for k, n in ipairs({"T", "R", "L", "G", "N"}) do LOC[k] = get_param_handle("MB_LOC_"..n) end
 local equipage = get_param_handle("MB_EQUIPAGE") -- 1 : au moins un autre joueur relié (Systems/radio.lua)
 local voisin = {[0] = get_param_handle("MB_PILOTE_G"), [1] = get_param_handle("MB_PILOTE_D"), [2] = get_param_handle("MB_PILOTE_A1"), [3] = get_param_handle("MB_PILOTE_A2"), [4] = get_param_handle("MB_PILOTE_A3"), [5] = get_param_handle("MB_PILOTE_A4"), [6] = get_param_handle("MB_PILOTE_A5")} -- 1 : un autre joueur est assis à cette place (avant, ou postes arrière 1, 2 et 5), son personnage se montre
 -- tête de chacun (Systems/corps.lua) : MB_REGARD_* celle du joueur de ce PC, TETE_<place>_* celle de tous, partagée ; PARLE : 1 quand il parle à la radio (Systems/radio.lua), sa bouche bouge
@@ -32,6 +40,9 @@ local poignee, est_commande, gestes, numero_t, par_nom = {}, {}, {}, {}, {}
 for id, c in pairs(COMMANDES) do gestes[id] = c if not par_nom[c.nom] then par_nom[c.nom] = id end end
 for nom, id in pairs(device_commands) do if nom:find("^T_") and nom ~= "T_PLACE" and nom ~= "T_DEMANDE_COMMANDES" then numero_t[id] = nom end end
 for i, nom in ipairs(LISTE_RESEAU) do poignee[i] = get_param_handle(nom) local c = nom:match("^CDE_(.+)") est_commande[i] = c and par_nom[c] or nil end
+-- ordres de pilotage : seul celui qui a les commandes les donne. Ceux du copilote vont droit au modèle de vol (T_x -> ENT_x) ; ceux du commandant sont filtrés dans Systems/touches.lua.
+local PILOTAGE = {T_ROULIS = true, T_TANGAGE = true, T_LACET = true, T_GAZ = true, T_GAZ_G = true, T_GAZ_D = true, T_TRIM_ROULIS = true, T_TRIM_TANGAGE = true, T_TRIM_LACET = true}
+local CRANS = {T_GAZ_CRAN = {"G", "D"}, T_GAZ_CRAN_G = {"G"}, T_GAZ_CRAN_D = {"D"}}
 local AXES = {T_ROULIS = true, T_TANGAGE = true, T_LACET = true, T_GAZ = true, T_GAZ_G = true, T_GAZ_D = true} -- seule la dernière position compte
 
 -- ce qui bouge sous les yeux des équipiers part à chaque envoi, avant les aiguilles : visée de la caméra, têtes, manche
@@ -119,12 +130,21 @@ end
 local clients, session, graine = {}, "0", 0
 local vue, vif, sale, envoye = {}, {}, {}, {} -- dernière valeur vue, changements récents, à envoyer, dernier texte envoyé
 local balai, balai_i, balai_t, du, tour, credit, numero, releve, seconde, envoi_t = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 -- balai : valeurs de l'état complet à envoyer tout de suite ; du : celles du renvoi régulier
-local function appliquer(id, v)
+local function stable(id) return gestes[id] and tostring(gestes[id].typ):find("^BASCULE") end -- interrupteur : refaire la même position ne sert à rien
+local function appliquer(id, v, du_copilote)
+	local nom = numero_t[id]
+	if du_copilote and nom and (PILOTAGE[nom] or CRANS[nom]) then
+		if v ~= 0 and qui:get() < 0.5 then return end
+		if PILOTAGE[nom] then get_param_handle("ENT_"..nom:sub(3)):set(v)
+		else for _, c in ipairs(CRANS[nom]) do local h = get_param_handle("MB_CRANS_"..c) h:set(h:get() + v) end end
+		return
+	end
+	if stable(id) and math.abs((tonumber(get_param_handle("CDE_"..gestes[id].nom):get()) or 0) - v) < 0.001 then return end
 	if gestes[id] then GetDevice(devices[gestes[id].systeme]):performClickableAction(id, v, true)
 	elseif numero_t[id] then GetDevice(devices["TOUCHES"]):SetCommand(id, v) end
 end
 local function oublier(a) -- parti : ce qu'il tenait encore est relâché
-	for id in pairs(clients[a].tenus) do appliquer(id, 0) end
+	for id in pairs(clients[a].tenus) do appliquer(id, 0, clients[a].place == 1) end
 	poser_tete(clients[a].place)
 	clients[a] = nil
 	annoncer("un équipier n'est plus relié") dit = nil
@@ -132,6 +152,25 @@ end
 local function rappel(id) -- commande qui revient seule à zéro quand on la lâche ; un POUSSOIR reste enfoncé (batteries, générateurs, radar…) : il ne se relâche pas au départ de l'équipier
 	if gestes[id] then return gestes[id].typ == "BOUTON" end
 	return not numero_t[id]:find("^T_GAZ")
+end
+-- passage des commandes : celui qui ne les a pas demande, l'autre accepte (clic au centre du volant). Sans réponse, la demande tombe ; celle du commandant, elle, aboutit.
+local ATTENTE, demande_t = 12, 0
+local function copilote() for _, c in pairs(clients) do if c.place == 1 then return true end end return false end
+local function demander(p) -- p : 0 commandant, 1 copilote
+	local q = qui:get() > 0.5 and 1 or 0
+	if not copilote() then qui:set(0) demande:set(0) if p == 0 then print_message_to_user("Pas de copilote à bord : tu as les commandes", 6) end return end
+	if p == q then
+		if demande:get() == p + 1 then if temps - demande_t > 0.8 then qui:set(1 - p) demande:set(0) end -- plus tôt, ce n'est pas une réponse : c'est le clic du demandeur, renvoyé par le jeu
+		elseif p == 0 then print_message_to_user("Tu as déjà les commandes", 6) end
+	elseif demande:get() ~= 2 - p then demande:set(2 - p) demande_t = temps end
+end
+local function surveiller_commandes()
+	if not copilote() then if qui:get() ~= 0 or demande:get() ~= 0 then qui:set(0) demande:set(0) end
+	elseif demande:get() > 0 and temps - demande_t > ATTENTE then
+		if demande:get() == 2 then qui:set(0) end
+		demande:set(0)
+	end
+	copi_ok:set(qui:get() > 0.5 and temps - copi_t < 1 and 1 or 0)
 end
 local function ecouter_equipier(a, genre, reste)
 	if genre == "B" then
@@ -154,6 +193,16 @@ local function ecouter_equipier(a, genre, reste)
 	elseif genre == "T" and clients[a] and (clients[a].place or 0) > 0 then
 		local l, t, x, y, q = reste:match("^(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)|([01])$")
 		if q then poser_tete(clients[a].place, l, t, x, y, q) end
+	elseif genre == "M" and clients[a] and clients[a].place == 1 then -- manche du copilote
+		local n, x, y, z, g = reste:match("^(%d+)|(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)|(%-?[%d%.]+)$")
+		n = tonumber(n)
+		if n and (n > copi_n or temps - copi_t > 3) then
+			copi_n, copi_t = n, temps
+			for k, v in ipairs({x, y, z, g}) do COPI[k]:set(math.max(-1, math.min(1, tonumber(v) or 0))) end
+		end
+	elseif genre == "D" and clients[a] and clients[a].place == 1 then
+		local n = tonumber(reste:match("^(%d+)$"))
+		if n and n ~= clients[a].demande then clients[a].demande = n demander(1) end
 	elseif genre == "G" and clients[a] then
 		local c = clients[a]
 		local s, n, l = reste:match("^(%w+)|(%d+)|(.*)$")
@@ -166,7 +215,7 @@ local function ecouter_equipier(a, genre, reste)
 				if type(v) == "number" and (gestes[id] or numero_t[id] and (c.place == 1 or RESEAU.role ~= "auto")) then
 					v = math.max(-1, math.min(1, v))
 					c.tenus[id] = v ~= 0 and rappel(id) or nil
-					appliquer(id, v)
+					appliquer(id, v, c.place == 1 and RESEAU.role == "auto")
 				end
 			end
 			n = n + 1
@@ -219,6 +268,7 @@ local function pilote()
 	for a, c in pairs(clients) do if temps - c.vu > SILENCE then oublier(a) end end
 	local nb = 0
 	for _ in pairs(clients) do nb = nb + 1 end
+	surveiller_commandes()
 	if nb == 0 then credit = 0 return end
 	credit = math.min(V.taille * 2, credit + math.min(V.debit, V.total / nb) * dt)
 	releve = releve + dt
@@ -241,6 +291,17 @@ end
 local maitre, sa_session, recus, rangs, nb_recus, entier, vu, dernier_recu = nil, "0", {}, {}, 0, false, -99, 0
 local attendu, file, premier, parti_n, file_t = {}, {}, 1, 0, 0 -- gestes pas encore confirmés ; numéro du premier ; dernier numéro envoyé
 local bonjour, essais, raison, depuis = 0, 0, nil, 0
+local voulu = {} -- dernière position demandée ici pour un interrupteur, et quand
+local demande_n, demande_reste, demande_att = math.random(1, 9999), 0, 0 -- demande des commandes : envoyée trois fois, comptée une fois
+local manche_m, manche_t, manche_n = nil, 0, 0
+local function envoyer_manche() -- vingt fois par seconde au plus, tant que le copilote a les commandes
+	manche_t = manche_t + dt
+	if qui:get() < 0.5 or get_player_crew_index() ~= 1 then manche_m = nil return end
+	local v = axe_lua
+	if axe_n == 0 then if (tonumber(LOC[5]:get()) or 0) == 0 then return end v = {LOC[1]:get(), LOC[2]:get(), LOC[3]:get(), LOC[4]:get()} end -- rien entendu : on ne prétend pas tenir le manche
+	local m = string.format("%.3f|%.3f|%.3f|%.3f", v[1], v[2], v[3], v[4])
+	if m ~= manche_m or manche_t > 0.35 then manche_m, manche_t, manche_n = m, 0, manche_n + 1 envoyer(maitre, TETE.."M|"..manche_n.."|"..m) end
+end
 local function poser(i, v, avant)
 	local id = est_commande[i]
 	if id and avant ~= v and type(v) == "number" and gestes[id].typ ~= "MOLETTE_P" and math.abs((tonumber(poignee[i]:get()) or 0) - v) > 0.001 then
@@ -292,6 +353,11 @@ local function equipier()
 		parti_n, file_t = premier + #file - 1, temps
 		envoyer(maitre, TETE.."G|"..sa_session.."|"..premier.."|"..table.concat(l, ";"))
 	end
+	if relie and entier then
+		envoyer_manche()
+		demande_att = demande_att - dt
+		if demande_reste > 0 and demande_att <= 0 then demande_reste, demande_att = demande_reste - 1, 0.3 envoyer(maitre, TETE.."D|"..demande_n) end
+	end
 	-- tête du joueur : cinq fois par seconde quand elle bouge, sinon toutes les deux secondes ; perdu en route, le suivant suffit
 	tete_vue.t = (tete_vue.t or 0) + dt
 	if relie and entier and TETES[get_player_crew_index()] and tete_vue.t >= V.pas - 0.001 then
@@ -316,10 +382,30 @@ for id, c in pairs(COMMANDES) do if c.nom:find("^OP%d_RAD_CANAL_APPUI$") then MA
 local function axe_de(id, v) return MANETTE[id] and v < -0.05 and math.floor(-v / 0.1 + 1e-6) or nil end
 -- gestes faits à cette place (Systems/commun.lua les envoie ici)
 function SetCommand(id, v)
+	if AXE_JEU[id] then -- axes du joueur de ce PC
+		local k = AXE_JEU[id]
+		axe_lua[k], axe_n = k == 4 and math.max(0, math.min(1, 0.5 * (1 - v) / 0.98)) or v, axe_n + 1
+		return
+	end
+	if id == device_commands["T_DEMANDE_COMMANDES"] then
+		if role == "pilote" then demander(0)
+		elseif role == "invite" and entier and temps - vu < SILENCE then
+			if qui:get() > 0.5 and demande:get() == 0 then print_message_to_user("Tu as déjà les commandes", 6)
+			else demande_n, demande_reste, demande_att = demande_n + 1, 3, 0 end
+		elseif role == "invite" then dispatch_action(nil, 1672) print_message_to_user("Poste pas encore relié : demande envoyée par le jeu", 6) -- comme avant
+		else print_message_to_user("Seul à bord : tu as les commandes", 6) end
+		return
+	end
 	if role ~= "invite" or not entier then return end
 	local a = attendu[id]
 	attendu[id] = nil
 	if a and temps - a[2] < 1 and math.abs(a[1] - v) < 0.001 then return end
+	if stable(id) then -- interrupteur déjà dans cette position (écho d'un geste fait ailleurs) : ne pas le renvoyer, il annulerait un geste plus récent
+		local w = voulu[id]
+		local actuel = w and temps - w[2] < 2 and w[1] or tonumber(get_param_handle("CDE_"..gestes[id].nom):get())
+		if actuel and math.abs(actuel - v) < 0.001 then return end
+		voulu[id] = {v, temps}
+	end
 	-- les commandes de vol ne partent que de la place du copilote
 	if numero_t[id] and RESEAU.role == "auto" and get_player_crew_index() ~= 1 then return end
 	if temps - vu >= SILENCE then return end
@@ -337,6 +423,31 @@ function SetCommand(id, v)
 end
 
 local ancien, seconde_p = nil, 0
+-- messages et journal du passage des commandes, sur chaque PC des deux pilotes
+local qui_vu, demande_vue, bilan_t = nil, 0, 0
+local function annoncer_commandes()
+	local ici, q, d = get_player_crew_index(), qui:get() > 0.5 and 1 or 0, demande:get()
+	local a_deux = role == "pilote" and copilote() or role == "invite" and entier
+	if not a_deux then if q ~= qui_vu then qui_vu = q end demande_vue = d return end
+	if ici > 1 then return end
+	if qui_vu == nil then qui_vu = q end
+	if d ~= demande_vue then
+		demande_vue = d
+		if d > 0 then print_message_to_user(d - 1 == 1 - ici and "Demande envoyée : attends la réponse" or (d == 1 and "Le copilote" or "Le commandant").." demande les commandes : clique au centre du volant pour accepter", d - 1 == 1 - ici and 5 or 12)
+		elseif q == qui_vu then print_message_to_user("Demande des commandes sans réponse", 5) end
+	end
+	if q ~= qui_vu then
+		qui_vu = q
+		print_message_to_user(q == ici and "À TOI LES COMMANDES" or "À LUI LES COMMANDES", 6)
+		dire("commandes : "..(q == 1 and "copilote" or "commandant"))
+		-- la demande du jeu : pour le copilote, seulement si son manche n'est entendu par rien ici (elle mélange les deux manches chez le commandant)
+		if q == ici and (ici == 0 or axe_n == 0 and (tonumber(LOC[5]:get()) or 0) == 0) then dispatch_action(nil, 1672) end
+	end
+	if q == 1 and temps - bilan_t > 20 then -- pour comprendre un essai entre deux PC : ce que chacun entend
+		bilan_t = temps
+		dire(string.format("manche du copilote : relayé %d, entendu ici par le script %d fois, par le modèle de vol %d fois", copi_ok:get(), axe_n, tonumber(LOC[5]:get()) or 0))
+	end
+end
 local function changer_role() -- au départ, ou si le jeu change le joueur de place
 	for a in pairs(clients) do oublier(a) end
 	ancien, clients, maitre, vu, depuis, entier, essais, bonjour, file = role, {}, nil, -99, temps, false, 0, 0, {}
@@ -371,6 +482,7 @@ local function tour_de_role()
 		if siege_depart > 0 and temps > 15 and (not voie_vue or voie == "absente") then annoncer(voie_vue and "cette version de DCS ne transmet pas les messages" or "fichier GlobalEyePasserelle.lua absent ou ancien dans Saved Games\\DCS\\Scripts\\Hooks") end
 	end
 	if role == "pilote" then pilote() elseif role == "invite" then equipier() end
+	annoncer_commandes()
 	local assis = {}
 	for _, p in pairs(bord) do assis[math.max(0, p - 1)] = true end -- places du serveur : 0 pilote, 2 copilote, 3 à 7 opérateurs
 	for _, c in pairs(clients) do assis[c.place or -1] = true end
@@ -378,7 +490,8 @@ local function tour_de_role()
 	equipage:set((role == "pilote" and next(clients) or role == "invite" and entier) and 1 or 0)
 end
 function post_initialize()
-	invite:set(0)
+	invite:set(0) qui:set(0) demande:set(0)
+	if GetSelf then pcall(function() for id in pairs(AXE_JEU) do GetSelf():listen_command(id) end end) end
 	if not RESEAU.actif then return end
 	siege_depart = get_player_crew_index()
 	if RESEAU.voie == "direct" then role = RESEAU.role ~= "auto" and RESEAU.role or siege_depart == 0 and "pilote" or "invite" end

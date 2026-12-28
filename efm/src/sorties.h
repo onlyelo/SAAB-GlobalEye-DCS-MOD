@@ -26,7 +26,10 @@ inline void sorties() {
 	ECRIRE("S_QNH", P.qnh); ECRIRE("S_STD", P.std); ECRIRE("S_MINIMA", P.minima_baro ? P.mda : P.minima); ECRIRE("S_MINIMA_BARO", P.minima_baro); ECRIRE("S_MINIMA_VU", !A.sol && (P.minima_baro ? P.alt_baro < P.mda : ra < P.minima) && A.t_vol > 40);
 	bool fd = (P.fd1 || P.fd2) && P.ver && P.lat && bord.att(); ECRIRE("S_FD", fd);
 	// directeur de vol de chaque côté ; réversion : ce côté montre celui de l'autre
-	{ bool g = fd && (OUI("FD_REVERSION_G") ? P.fd2 : P.fd1), d = fd && (OUI("FD_REVERSION_D") ? P.fd1 : P.fd2), cote = OUI("REV_ECRAN_G"); ECRIRE("S_FD_G", g); ECRIRE("S_FD_D", d); ECRIRE("S_FD_B", cote ? g : d);
+	{ bool g = fd && (OUI("FD_REVERSION_G") ? P.fd2 : P.fd1), d = fd && (OUI("FD_REVERSION_D") ? P.fd1 : P.fd2), cote = OUI("REV_ECRAN_G");
+		// ILS reçu mais aucun mode choisi : la croix ne suivrait que l'inclinaison et la pente du moment, pas la piste ; on ne garde que les losanges
+		if (LIRE("ILS_VU") > 0.5 && !P.ap && P.lat == LAT_ROLL && P.ver == VER_PIT && !P.arme_loc && !P.arme_gs) g = d = false;
+		ECRIRE("S_FD_G", g); ECRIRE("S_FD_D", d); ECRIRE("S_FD_B", cote ? g : d);
 		double c1 = P.crs1 < 0.5 ? 360 : P.crs1, c2 = P.crs2 < 0.5 ? 360 : P.crs2; ECRIRE("S_CRS_G", c1); ECRIRE("S_CRS_D", c2); ECRIRE("S_CRS_B", cote ? c1 : c2); } ECRIRE("S_FD_T", P.fd_t * RAD); ECRIRE("S_FD_R", P.fd_r * RAD);
 	ECRIRE("S_AP", P.ap); ECRIRE("S_AT", P.at); ECRIRE("S_YD", A.yd > 0.5); ECRIRE("S_AP_ALERTE", e.t - P.coupure_t < 4 && P.coupure_t > 0 && fmod(e.t, 0.6) < 0.35);
 	auto txt = [](Param& p, const char* t) { p.ecrire(*t ? t : " "); };

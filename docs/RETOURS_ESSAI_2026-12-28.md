@@ -2,16 +2,16 @@
 
 Liste de travail, dans l'ordre proposé. « Vu » : ce que dit le code avant toute correction.
 
-## Lot 1 : ce qui ne marche pas
-- [ ] **Commandes** : les deux pilotes agissent en même temps, même après une demande. Vu : `efm/src/dcs_entrees.h` prend la dernière valeur reçue, sans regarder de qui elle vient.
-- [ ] **Volant** : roulis inversé.
-- [ ] **Casques à deux** : le geste ne se déclenche qu'une fois sur deux, dans les deux sens, y compris chez l'hôte. Voir `Systems/corps.lua` et `Systems/reseau.lua`.
-- [ ] **Barres roses à l'approche** : comportement anormal. Vu : la croix magenta est le directeur de vol (`E_FD_X`, `E_FD_Y`), les losanges sont l'écart ILS (`E_LOC`, `E_GS`).
-- [ ] **Clavier du poste 5** : textures absentes, pas de lettres.
-- [ ] **Écran opérateur** : clignote ou montre un grillage selon la position de la tête.
-- [ ] **Lumières** : elles traversent la coque (feu ventral sur le dessus des ailes, dérive, poste de pilotage). Contrôle complet.
-- [ ] **APU** : trop forte, plus que les moteurs, trop présente dans le poste.
-- [ ] **Tête (TrackIR)** : autoriser plus de déport vers le centre et vers l'avant, pour ceux qui n'utilisent pas le zoom.
+## Lot 1 : ce qui ne marche pas (corrigé le 28/12, à vérifier en jeu)
+- [x] **Commandes** : les deux pilotes agissent en même temps, même après une demande. Vu : `efm/src/dcs_entrees.h` prend la dernière valeur reçue, sans regarder de qui elle vient.
+- [x] **Volant** : roulis inversé.
+- [x] **Casques à deux** : le geste ne se déclenche qu'une fois sur deux, dans les deux sens, y compris chez l'hôte. Voir `Systems/corps.lua` et `Systems/reseau.lua`.
+- [x] **Barres roses à l'approche** : comportement anormal. Vu : la croix magenta est le directeur de vol (`E_FD_X`, `E_FD_Y`), les losanges sont l'écart ILS (`E_LOC`, `E_GS`).
+- [x] **Clavier du poste 5** : textures absentes, pas de lettres.
+- [x] **Écran opérateur** : clignote ou montre un grillage selon la position de la tête.
+- [x] **Lumières** : elles traversent la coque (feu ventral sur le dessus des ailes, dérive, poste de pilotage). Contrôle complet.
+- [x] **APU** : trop forte, plus que les moteurs, trop présente dans le poste.
+- [x] **Tête (TrackIR)** : autoriser plus de déport vers le centre et vers l'avant, pour ceux qui n'utilisent pas le zoom.
 
 ## Lot 2 : pilotage et installeur
 - [ ] **Touches** : « Compensateur (trim) » et « Aérofreins (spoilers) » partout.
@@ -31,7 +31,7 @@ Liste de travail, dans l'ordre proposé. « Vu » : ce que dit le code avant tou
 - [ ] **Zones dessinées dans l'éditeur de mission** : les lire et les montrer sur les cartes.
 
 ## Lot 4 : aspect
-- [ ] **Pare-soleil** : enlever l'actuel, le remplacer par une vitre fumée posée à la main devant la VTH (image de Luke à venir).
+- [ ] **Pare-soleil** : enlever l'actuel, le remplacer par une vitre fumée posée à la main devant la VTH (images reçues le 28/12).
 - [ ] **Tableau de bord** : trop gris, trop uniforme.
 - [ ] **Lettrages et boutons** : plus grands, plus visibles, sans exagérer ; couleur qui ressort plus.
 - [ ] **Usure et grain** des textures : assise des sièges, volant là où sont les mains, etc.

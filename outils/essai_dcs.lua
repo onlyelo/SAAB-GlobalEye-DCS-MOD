@@ -30,7 +30,7 @@ JEU.INTERCOM = {set_communicator = function(s, i) s.choix = i end, make_setup_fo
 JEU.RADAR_JEU, JEU.ECOUTE_JEU = {set_power = function(s, v) s.marche = v end}, {set_power = function(s, v) s.marche = v end}
 JEU.ELEC_RADIO = {DC_Battery_on = function(s, v) s.batterie = v end, AC_Generator_1_on = function() end}
 function get_aircraft_mission_data(k) return k == "Radio" and {{channels = {127.5, 119.0, 500.0}}, {channels = {260.0, 243.0}}} or nil end
-function GetDevice(id) for k, o in pairs(JEU) do if devices and id == devices[k] then return o end end return {performClickableAction = function(_, i, v) n.gestes = (n.gestes or 0) + 1 if type(i) ~= "number" or type(v) ~= "number" then faute("geste faux", tostring(i), tostring(v)) end end} end
+function GetDevice(id) for k, o in pairs(JEU) do if devices and id == devices[k] then return o end end return {SetCommand = function(_, i, v) if type(i) ~= "number" or type(v) ~= "number" then faute("ordre faux", tostring(i), tostring(v)) end end, performClickableAction = function(_, i, v) n.gestes = (n.gestes or 0) + 1 if type(i) ~= "number" or type(v) ~= "number" then faute("geste faux", tostring(i), tostring(v)) end end} end
 function print_message_to_user() end
 function get_terrain_related_data(k) return k == "beacons" and "G:/DCS World/Mods/terrains/Caucasus/Beacons.lua" or nil end
 function dispatch_action(_, c, v) JEU.ordres[#JEU.ordres + 1] = c.."="..tostring(v) if (c >= 483 and c <= 485 or c == 1625 or c == 1672) then v = v or 0 end if type(v) ~= "number" or v ~= v or math.abs(v) > (c == 1602 and 7 or 1) then faute("ordre de vol hors limites", c, v) end n.ordres_vol = (n.ordres_vol or 0) + 1 end

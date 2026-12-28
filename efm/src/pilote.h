@@ -176,8 +176,9 @@ inline void pilote(double dt) {
 	P.pente_cde = g;
 
 	// ---- barres du directeur de vol : écarts à annuler
-	bool fd = P.fd1 || P.fd2 || P.ap; P.fd_r = filtre(P.fd_r, fd ? borner(P.gite_cde - e.gite, -30, 30) : 0, 0.2, dt);
-	P.fd_t = filtre(P.fd_t, fd ? (A.sol && P.to() ? (cas > 110 ? 12 : 0) - e.assiette : borner(g - e.pente, -10, 10)) : 0, 0.3, dt);
+	// La croix tient compte du mouvement en cours (roulis, tangage) : elle revient au centre dès que la correction suffit, on ne la poursuit plus.
+	bool fd = P.fd1 || P.fd2 || P.ap, axe = P.lat == LAT_LOC || P.ver == VER_GS; P.fd_r = filtre(P.fd_r, fd ? borner(P.gite_cde - e.gite - 0.8 * e.w.x * DEG, -30, 30) : 0, axe ? 0.35 : 0.2, dt);
+	P.fd_t = filtre(P.fd_t, fd ? (A.sol && P.to() ? (cas > 110 ? 12 : 0) - e.assiette : borner(g - e.pente - 0.9 * e.w.z * DEG, -10, 10)) : 0, axe ? 0.45 : 0.3, dt);
 
 	// ---- gouvernes
 	double k = adouci(e.q) * borner(2600 / std::max(e.q, 800.0), 0.6, 2.2);

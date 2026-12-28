@@ -56,7 +56,7 @@ local function cycle()
 	end
 	-- APU : loin dans la queue, et presque couverte dès qu'un réacteur tourne
 	local a = borne(doux("apu", lire("S_APU"), 0.4) / 100, 0, 1)
-	boucle("apu", "apu", 0.35 + 0.65 * a, a < 0.02 and 0 or (arriere and 0.20 or 0.10) * math.sqrt(a) * (1 - 0.7 * part(n2, 20, 55)) * BRUITS.apu)
+	boucle("apu", "apu", 0.35 + 0.65 * a, a < 0.02 and 0 or (arriere and 0.07 or 0.03) * math.sqrt(a) * (1 - 0.8 * part(n2, 20, 55)) * BRUITS.apu)
 	-- air : comme la pression dynamique, plus aigu quand on va vite ; en montant, l'air porte moins
 	local q = doux("vent", part(vent, 40, 340), 0.7)
 	boucle("air", "air", 0.75 + 0.4 * q, (arriere and 0.30 or 0.42) * q ^ 1.6 * BRUITS.air)

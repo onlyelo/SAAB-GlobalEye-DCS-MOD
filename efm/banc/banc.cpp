@@ -1,6 +1,7 @@
 // Banc d'essai hors jeu : fait voler l'avion avec le même code que dans DCS et imprime les chiffres à comparer aux valeurs attendues.
 #include "../src/systeme.h"
 #include <map>
+#include <random>
 Avion A; Pilote P; std::vector<Force> forces; Vec moment; int partie = 0; bool poste_pret = false, equilibre_a_faire = false, susp_connue = false; Tableau* tableau = nullptr;
 struct Faux : Tableau {
 	struct Val { double v = 0; std::string s; }; std::map<std::string, Val> t;
@@ -108,6 +109,19 @@ static void essai_ils() {
 		pas(0.006); if (A.e.t > pr) { pr = A.e.t + 15; ligne("ILS"); } }
 	ligne("touche"); double xt = A.e.pos.x; printf("vz %.1f m/s\n", A.e.vz); A.m_rou = 0; A.m_tan = 0; cde("AUTOBRAKE", 0.2); cde("INVERSEUR_G", 1); cde("INVERSEUR_D", 1); A.levier[0] = A.levier[1] = 0; double t = A.e.t; vole(3); ligne("roule"); printf("spoilers %.1f\n", A.sol_spo); while (A.e.sol > 1 && A.e.t < t + 90) { if (A.e.t > t + 2 && A.e.sol > 30) A.levier[0] = A.levier[1] = 0; pas(0.006); } ligne("arret"); printf("distance %.0f m en %.0f s, freins %.0f C, spoilers %.1f\nCAS: %s\n", A.e.pos.x - xt, A.e.t - t, A.frein_t[0], A.sol_spo, cas().c_str());
 }
+// Approche à la main : un pilote qui ramène la croix rose au centre avec 0,35 s de retard, l'avion secoué par la turbulence.
+static void essai_croix() {
+	titre("Croix rose suivie a la main en approche"); depart(2, 760, 85, 5000, 20); double dist = 0; auto balise = [&] { Etat& e = A.e; double dx = 20000 - e.pos.x, dz = -e.pos.z; dist = sqrt(dx * dx + dz * dz); met("ILS_VU", 1); met("ILS_CAP", 0); met("ILS_LOC", atan2(e.pos.z, dx + 3000) * DEG); met("ILS_DIST", dist); met("ILS_GS", atan2(e.pos.y, dist) * DEG - 3); };
+	A.e.pos.z = -1500; balise(); vole(0.1); verifie("ILS visible, aucun mode choisi : pas de croix, seulement les losanges", val("S_FD_G") < 0.5 && val("E_ILS") > 0.5);
+	verifie("deux losanges a leur place", fabs(val("E_LOC")) > 0.05); clic("PA_AP"); vole(0.1); clic("PA_FD1"); vole(0.1); if (!P.fd1) { clic("PA_FD1"); vole(0.1); } clic("PA_ALT_HOLD"); clic("PA_AT"); P.vit = 160; clic("PA_HDG_SEL"); vole(0.1); P.cap = 20; vole(0.1); clic("PA_APPR"); vole(0.1); clic("PA_AP"); vole(0.1); cde("LEVIER_VOLETS", 0.6667);
+	verifie("croix visible sans pilote automatique", !P.ap && val("S_FD_G") > 0.5); std::vector<std::pair<double, double>> file; double sx = 0, sy = 0, dx = 0, dy = 0, ax = 0, ay = 0, xm = 0, ym = 0; int n = 0, inv = 0, sens = 0; bool f1 = false; std::mt19937 g(7); auto hasard = [&] { return g() / 2147483648.0 - 1; }; double ix = 0, iy = 0; double vx = 0, vz = 0;
+	while (A.e.t < 400 && A.e.hsol > 60) { balise(); if (dist < 13000 && !f1) { f1 = true; cde("LEVIER_TRAIN", 0); cde("LEVIER_VOLETS", 1); P.vit = round(val("S_VREF") + 5); }
+		file.push_back({val("E_FD_X"), val("E_FD_Y")}); size_t r = 58; double x = file.size() > r ? file[file.size() - r].first : 0, y = file.size() > r ? file[file.size() - r].second : 0;
+		ix = borner(ix + x * 0.008 * 0.0015, -0.2, 0.2); iy = borner(iy - y * 0.010 * 0.0015, -0.2, 0.2); A.m_rou = borner(x * 0.008 + ix, -0.5, 0.5); A.m_tan = borner(-y * 0.010 + iy, -0.5, 0.5); vx += (hasard() * 0.05 - vx * 0.01); vz += (hasard() * 0.02 - vz * 0.01); wv.x += vx * 0.006 * 0.2; wv.z += vz * 0.006 * 0.2; pas(0.006);
+		if (P.lat == LAT_LOC && P.ver == VER_GS && dist < 11000) { double X = val("E_FD_X"), Y = val("E_FD_Y"); sx += X * X; sy += Y * Y; dx += fabs(X - ax); dy += fabs(Y - ay); n++; xm = std::max(xm, fabs(val("ILS_LOC"))); ym = std::max(ym, fabs(val("ILS_GS"))); int s = X > 6 ? 1 : X < -6 ? -1 : 0; if (s && s != sens) { inv++; sens = s; } } ax = val("E_FD_X"); ay = val("E_FD_Y"); }
+	if (!n) n = 1; printf("croix : ecart moyen %.0f x %.0f points, trajet %.0f x %.0f points par seconde, %d inversions ; ecarts maximum LOC %.2f deg, GS %.2f deg ; a 60 m : axe %.0f m, GS %.2f deg, gite %.1f\n", sqrt(sx / n), sqrt(sy / n), dx / (n * 0.006), dy / (n * 0.006), inv, xm, ym, A.e.pos.z, val("ILS_GS"), A.e.gite);
+	verifie("suivie a la main, elle mene sur l'axe et la pente", n > 1000 && fabs(A.e.pos.z) < 15 && fabs(val("ILS_GS")) < 0.25); A.m_rou = A.m_tan = 0; printf("%d faute(s)\n", rates);
+}
 static void essai_irs() {
 	titre("IRS et APU au demarrage"); auto m = [](int a, int b, int c) { return val("S_IRS_MODE1") == a && val("S_IRS_MODE2") == b && val("S_IRS_MODE3") == c; };
 	depart(0, 0, 0, 8000); cde("BATTERIE_AV", 1); cde("BATTERIE_AR", 1); vole(1); verifie("trois centrales eteintes, pas de suivi", m(0, 0, 0) && val("S_SUIVI") == 0);
@@ -187,6 +201,18 @@ static void essai_flc() {
 	debut(3000, 13000); auto axe = [](double g) { ordre(2004, 1 - 2 * 0.98 * g); }; axe(0.4); vole(0.1); clic("PA_AT"); if (P.at) vole(.1); if (!P.at) { clic("PA_AT"); vole(.1); } double mini = 1; for (double t = A.e.t + 200; A.e.t < t;) { axe(0.4 + 0.004 * sin(A.e.t * 40)); pas(0.006); if (A.e.t > t - 180 && P.ver == VER_FLC) mini = std::min(mini, A.levier[0]); } ligne("axe"); printf("       manette la plus basse %.2f, automanette %d\n", mini, P.at); verifie("manette des gaz du joueur qui tremble : l'automanette garde la poussee", P.at && mini > 0.7);
 	axe(0.4); vole(.1); for (int i = 0; i < 60; i++) { axe(0.4 + i * 0.005); vole(0.02); } verifie("vrai geste lent sur les gaz : l'automanette rend la main", !P.at && fabs(A.levier[0] - 0.695) < 0.02);
 	printf("%d faute(s)\n", rates);
+}
+static void essai_mains() {
+	titre("Un seul pilote : passage des commandes au copilote et retour"); depart(2, 3000, 150, 9000); auto axe = [](double g) { ordre(2004, 1 - 2 * 0.98 * g); };
+	axe(0.6); vole(0.2); ordre(2002, 0.2); verifie("commandant : son manche passe tel quel, tout de suite", A.m_rou == 0.2); double l0 = A.levier[0];
+	met("MB_COPI_R", -0.8); met("MB_COPI_G", 0.1); vole(0.5); verifie("le manche du copilote est ignore tant qu'il n'a pas la main", A.m_rou == 0.2 && A.levier[0] == l0);
+	met("QUI_PILOTE", 1); vole(0.5); verifie("main donnee mais liaison muette : le commandant garde le manche", A.m_rou == 0.2);
+	met("MB_COPI_OK", 1); vole(1); ordre(2002, 1); ordre(2001, 1); axe(0.9); vole(0.3); verifie("copilote aux commandes : le manche et les gaz du commandant ne font plus rien", fabs(A.m_rou + 0.8) < 0.01 && fabs(A.m_tan) < 0.01 && A.levier[0] == l0);
+	met("MB_COPI_G", 0.12); vole(0.2); bool sage = A.levier[0] == l0; met("MB_COPI_G", 0.3); vole(0.2); verifie("sa manette des gaz ne saute pas a la prise, puis repond", sage && fabs(A.levier[0] - 0.3) < 1e-6 && fabs(A.levier[1] - 0.3) < 1e-6);
+	met("MB_COPI_R", 0); vole(0.06); double mi = A.m_rou; vole(0.4); verifie("manche du copilote lisse entre deux messages", mi < -0.05 && fabs(A.m_rou) < 0.01);
+	ordre(2002, 0.5); ordre(2001, 0); met("MB_COPI_OK", 0); vole(0.06); double m1 = A.m_rou; vole(1); verifie("liaison perdue : retour au commandant, sans a-coup", m1 < 0.4 && A.m_rou == 0.5 && A.m_tan == 0); ordre(2002, 0);
+	axe(0.91); vole(0.1); sage = fabs(A.levier[0] - 0.3) < 1e-6; axe(0.8); vole(0.1); verifie("ses gaz ne sautent pas au retour, puis repondent", sage && fabs(A.levier[0] - 0.8) < 0.01);
+	met("QUI_PILOTE", 0); printf("%d faute(s)\n", rates);
 }
 // VNAV : altitudes des points suivies. Même calcul que Systems/navigation.lua : prochain point qui a une altitude, distance le long de la route.
 struct Pt { double nm, alt; };   // alt < 0 : point sans altitude
@@ -297,4 +323,4 @@ static void essai_perfs() {
 	for (double h : {1500., 6000., 9150., 10700., 12500.}) { depart(2, h, h < 5000 ? 140 : 220, 9000); A.levier[0] = A.levier[1] = 1; double t0 = A.e.t; while (A.e.t < t0 + 500) { tenir_pente(borner((h - A.e.pos.y) * 0.02 - 0, -3, 3)); pas(0.012); } printf("palier %5.0f ft, 35 t, plein gaz : %3.0f kt, M%.3f, %4.0f km/h ; limite %.0f kt\n", h * FT, A.e.cas * KT, A.e.mach, A.e.tas * 3.6, val("S_VMO")); cde("TRIM_STAB", 0); }
 }
 int main(int n, char** v) { if (n > 3 && std::string(v[1]) == "etat") { essai_etat(v[2], v[3]); return 0; } std::string q = n > 1 ? v[1] : "tout"; auto t = [&](const char* s) { return q == "tout" || q == s; };
-	if (t("apu")) essai_apu(); if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("vnavdec")) essai_vnavdec(); if (t("vmax")) essai_vmax(); if (t("irs")) essai_irs(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("gouvernes")) essai_gouvernes(); if (t("ailes")) essai_ailes(); if (t("decrochage")) essai_decrochage(); if (t("degats")) essai_degats(); if (t("palonnier")) essai_palonnier(); if (t("croisiere")) essai_vitesses(); if (t("flc")) essai_flc(); if (t("vnav")) essai_vnav(n > 2); if (t("boutons")) essai_boutons(); if (t("perfs")) essai_perfs(); }
+	if (t("apu")) essai_apu(); if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("vnavdec")) essai_vnavdec(); if (t("vmax")) essai_vmax(); if (t("irs")) essai_irs(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("gouvernes")) essai_gouvernes(); if (t("ailes")) essai_ailes(); if (t("decrochage")) essai_decrochage(); if (t("degats")) essai_degats(); if (t("palonnier")) essai_palonnier(); if (t("croisiere")) essai_vitesses(); if (t("flc")) essai_flc(); if (t("vnav")) essai_vnav(n > 2); if (t("boutons")) essai_boutons(); if (t("perfs")) essai_perfs(); if (t("mains")) essai_mains(); if (t("croix")) essai_croix(); }

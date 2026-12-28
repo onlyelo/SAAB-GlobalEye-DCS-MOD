@@ -2,10 +2,10 @@
 SYSTEME = "COMMANDES_VOL"
 PAS_TEMPS = 0.02 -- plus souvent que les autres systèmes : le volant est sous les yeux, son mouvement doit être fluide
 -- L'animation est adoucie (le pilotage, lui, ne passe pas par ici) : zone morte au neutre, courbe douce autour du centre, course réduite et un peu d'inertie.
--- Course du modèle à 1 : 70° pour le volant, 9° pour la colonne.
+-- Course du modèle à 1 : 70° pour le volant, 9° pour la colonne. Volant : 1 le tourne à gauche dans le modèle (mesuré dans Blender), d'où le signe moins.
 local MORTE, DOUCEUR = 0.03, 0.55            -- zone morte ; part de la courbe en cube (0 : tout droit, 1 : presque rien autour du centre)
 local COMMANDES = {
-	{vers = "VOLANT_ROULIS", de = "MANCHE_R", course = 0.70, retard = 0.16},
+	{vers = "VOLANT_ROULIS", de = "MANCHE_R", course = -0.70, retard = 0.16},
 	{vers = "VOLANT_TANGAGE", de = "MANCHE_T", course = 0.80, retard = 0.16},
 	{vers = "PALONNIER", de = "MANCHE_L", course = 1, retard = 0.10},
 }

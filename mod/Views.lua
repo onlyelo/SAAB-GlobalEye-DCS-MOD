@@ -21,17 +21,17 @@ local function place(oeil, azimut, t)
 	}
 end
 local PLACES = {
-	-- pilote : assez de place à droite pour passer au siège du copilote
-	place(OEIL, 0, {-0.45, 0.45, -0.35, 0.20, -0.20, 1.26}),
-	place({OEIL[1], OEIL[2], -OEIL[3]}, 0, {-0.45, 0.45, -0.35, 0.20, -1.26, 0.20}),
+	-- pilote : assez de place à droite pour passer au siège du copilote ; vers l'avant, jusqu'à 25 cm des écrans, pour les lire sans zoom
+	place(OEIL, 0, {-0.45, 0.62, -0.50, 0.20, -0.30, 1.26}),
+	place({OEIL[1], OEIL[2], -OEIL[3]}, 0, {-0.45, 0.62, -0.50, 0.20, -1.26, 0.30}),
 }
 -- postes 1 et 2 : 5 cm plus près de l'écran, devant le col de l'opératrice (Systems/corps.lua, YEUX)
-for i = 1, 2 do PLACES[2 + i] = place({4.22 - 1.05 * (i - 1), 0.42, -0.03}, 90, {-0.35, 0.40, -0.35, 0.25, -0.50, 0.50}) end
+for i = 1, 2 do PLACES[2 + i] = place({4.22 - 1.05 * (i - 1), 0.42, -0.03}, 90, {-0.35, 0.58, -0.45, 0.25, -0.60, 0.60}) end
 -- postes 3 et 4 : devant le col des hommes n° 5 et n° 4
-PLACES[5] = place({2.12, 0.42, -0.10}, 90, {-0.35, 0.33, -0.35, 0.25, -0.50, 0.50})
-PLACES[6] = place({1.07, 0.42, -0.06}, 90, {-0.35, 0.37, -0.35, 0.25, -0.50, 0.50})
+PLACES[5] = place({2.12, 0.42, -0.10}, 90, {-0.35, 0.62, -0.45, 0.25, -0.60, 0.60})
+PLACES[6] = place({1.07, 0.42, -0.06}, 90, {-0.35, 0.60, -0.45, 0.25, -0.60, 0.60})
 -- poste 5 : 10 cm plus près de l'écran, l'homme n° 3 se penche davantage
-PLACES[7] = place({0.02, 0.42, -0.08}, 90, {-0.35, 0.35, -0.35, 0.25, -0.50, 0.50})
+PLACES[7] = place({0.02, 0.42, -0.08}, 90, {-0.35, 0.62, -0.45, 0.25, -0.60, 0.60})
 
 ViewSettings = {
 	Cockpit = PLACES,

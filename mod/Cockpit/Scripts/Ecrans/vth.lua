@@ -113,8 +113,8 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	SI("E_ILS", 0.5, 1.5, function()
 		for _, d in ipairs({-46, -23, 23, 46}) do CERCLE(V, d, 126, 2.4, 1.3) CERCLE(V, 126, d, 2.4, 1.3) end
 		RECT(V, -0.6, 121, 1.2, 10) RECT(V, 121, -0.6, 10, 1.2)
-		REPERE(0, 126, {dx = {"E_LOC", 46}}, function() LIGNES(V, {{0, -5}, {5, 0}, {0, 5}, {-5, 0}}, 1.6, true) end)
-		REPERE(126, 0, {dy = {"E_GS", 46}}, function() LIGNES(V, {{0, -5}, {5, 0}, {0, 5}, {-5, 0}}, 1.6, true) end)
+		REPERE(0, 126, {dx = {"E_LOC", 46}}, function() LIGNES(V, {{0, -7}, {8, 0}, {0, 7}, {-8, 0}}, 2.2, true) end)
+		REPERE(126, 0, {dy = {"E_GS", 46}}, function() LIGNES(V, {{0, -8}, {7, 0}, {0, 8}, {-7, 0}}, 2.2, true) end)
 	end)
 	-- point suivant hors approche
 	SI("E_ILS", -0.5, 0.5, function() SI("NAV_POINT", 0.5, 999, function() VAL(V, -100, 130, 12, "g", "%s", "NAV_NOM") VAL(V, 100, 130, 12, "d", "%.1f NM", "NAV_DIST") end) end)

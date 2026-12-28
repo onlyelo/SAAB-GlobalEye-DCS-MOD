@@ -65,7 +65,7 @@ SORTIE void ed_fm_suspension_feedback(int i, const ed_fm_suspension_info* s) {
 SORTIE double ed_fm_get_param(unsigned n) {
 	const unsigned M = ED_FM_ENGINE_1_RPM - ED_FM_ENGINE_0_RPM, S = ED_FM_SUSPENSION_1_RELATIVE_BRAKE_MOMENT - ED_FM_SUSPENSION_0_RELATIVE_BRAKE_MOMENT;
 	if (n == ED_FM_ENGINE_0_RPM || n == ED_FM_ENGINE_0_CORE_RPM) return A.apu / 100 * 40000;
-	if (n == ED_FM_ENGINE_0_RELATED_RPM || n == ED_FM_ENGINE_0_CORE_RELATED_RPM) return A.apu / 100;
+	if (n == ED_FM_ENGINE_0_RELATED_RPM || n == ED_FM_ENGINE_0_CORE_RELATED_RPM) return A.apu / 100 * 0.35;   // le jeu en tire le bruit de l'APU : a 1, elle couvrait les reacteurs
 	if (n >= ED_FM_ENGINE_1_RPM && n < ED_FM_ENGINE_1_RPM + 2 * M) {
 		Moteur& m = A.m[(n - ED_FM_ENGINE_1_RPM) / M]; switch (ED_FM_ENGINE_1_RPM + (n - ED_FM_ENGINE_1_RPM) % M) {
 			case ED_FM_ENGINE_1_RPM: return m.n1 * 70; case ED_FM_ENGINE_1_RELATED_RPM: return m.n1 / 100; case ED_FM_ENGINE_1_CORE_RPM: return m.n2 * 160; case ED_FM_ENGINE_1_CORE_RELATED_RPM: return m.n2 / 100;

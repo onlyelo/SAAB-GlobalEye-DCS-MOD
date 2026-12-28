@@ -95,9 +95,9 @@ local APPUIS = {
 		end
 	end,
 	T_PLACE = function() dispatch_action(nil, 1602, (get_player_crew_index() + 1) % 7 + 1) end, -- place suivante
-	T_DEMANDE_COMMANDES = function() -- clic au centre du volant : la demande du jeu (iCommandNetCrewRequestControl), faite sur le PC de celui qui clique
+	T_DEMANDE_COMMANDES = function() -- clic au centre du volant : un seul pilote a les commandes, Systems/reseau.lua fait le passage
 		if get_player_crew_index() > 1 then dire("Demander les commandes : réservé aux deux pilotes") return end
-		dispatch_action(nil, 1672) dire("Demande des commandes envoyée")
+		GetDevice(devices["RESEAU"]):SetCommand(device_commands["T_DEMANDE_COMMANDES"], 1) -- demander, ou accepter la demande de l'autre
 	end,
 	T_TRAIN = function() bascule("LEVIER_TRAIN") end,
 	T_TRAIN_RENTRER = function() geste("LEVIER_TRAIN", 1) end,
@@ -134,10 +134,12 @@ local APPUIS = {
 	T_ARRET_AUTO = function() if au_sol() then lancer(arret_auto()) end end,
 }
 local baro, numeros = 0, {}
+local PILOTAGE = {T_ROULIS = true, T_TANGAGE = true, T_LACET = true, T_GAZ = true, T_GAZ_G = true, T_GAZ_D = true, T_TRIM_ROULIS = true, T_TRIM_TANGAGE = true, T_TRIM_LACET = true, T_GAZ_CRAN = true, T_GAZ_CRAN_G = true, T_GAZ_CRAN_D = true}
 ORDRES.T_BARO = function(v) baro = v end
 function sur_ordre(id, v)
 	local nom = numeros[id]
 	if not nom then return end
+	if v ~= 0 and PILOTAGE[nom] and h("QUI_PILOTE"):get() > 0.5 and h("INVITE"):get() < 0.5 and get_player_crew_index() == 0 then return end -- le copilote a les commandes
 	if ORDRES[nom] then ORDRES[nom](v) elseif v > 0.5 then APPUIS[nom]() end
 end
 
@@ -179,6 +181,7 @@ function sur_temps()
 		r.t = r.t - dt
 		if r.t <= 0 then geste(r.nom, 0) table.remove(relache, i) end
 	end
+	for _, c in ipairs({"G", "D"}) do local k = h("MB_CRANS_"..c) local n = k:get() if n ~= 0 then crans[c] = crans[c] + n k:set(0) end end -- crans du copilote (Systems/reseau.lua)
 	for c, n in pairs(crans) do -- un cran de gaz : 5 % de la course
 		if n ~= 0 then
 			local p = h("GAZ_"..c.."_VU"):get() + n * 0.05

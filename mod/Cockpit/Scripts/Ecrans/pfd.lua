@@ -180,12 +180,12 @@ PAGE(function()
 	SI("S_PROT", 1.5, 3.5, function() BOITE("fond", "ambre", 200, 106, 820, 44, 2) TEXTE("ambre", 610, 128, 30, "m", "LOW SPEED - ADD THRUST") end) -- le pilote auto baisse le nez : à toi de pousser
 	-- ------------------------------------------------ ILS, radiosonde, minima
 	SI("E_ILS", 0.5, 1.5, function()
-		RECT("fond", CX - 170, 594, 340, 34)
-		for _, d in ipairs({-140, -70, 70, 140}) do CERCLE("blanc", CX + d, 611, 6, 3) CERCLE("blanc", 1010, C + d, 6, 3) end
-		RECT("blanc", CX - 2, 598, 4, 26)
-		RECT("fond", 996, C - 170, 28, 60) RECT("blanc", 998, C - 2, 24, 4)
-		REPERE(CX, 611, {dx = {"E_LOC", 140}}, function() POLY("mag", {{0, -13}, {14, 0}, {0, 13}, {-14, 0}}) end)
-		REPERE(1010, C, {dy = {"E_GS", 140}}, function() POLY("mag", {{0, -14}, {13, 0}, {0, 14}, {-13, 0}}) end)
+		RECT("fond", CX - 172, 588, 344, 46)
+		for _, d in ipairs({-140, -70, 70, 140}) do CERCLE("blanc", CX + d, 611, 8, 3.5) CERCLE("blanc", 1010, C + d, 8, 3.5) end
+		RECT("blanc", CX - 2.5, 592, 5, 38)
+		RECT("fond", 996, C - 170, 28, 60) RECT("blanc", 992, C - 2.5, 36, 5)
+		REPERE(CX, 611, {dx = {"E_LOC", 140}}, function() POLY("fond", {{0, -23}, {27, 0}, {0, 23}, {-27, 0}}) POLY("mag", {{0, -19}, {22, 0}, {0, 19}, {-22, 0}}) end)
+		REPERE(1010, C, {dy = {"E_GS", 140}}, function() POLY("fond", {{0, -27}, {23, 0}, {0, 27}, {-23, 0}}) POLY("mag", {{0, -22}, {19, 0}, {0, 22}, {-19, 0}}) end)
 	end)
 	SI("S_RA_VU", 0.5, 1.5, function()
 		RECT("fond", CX - 70, 540, 140, 46)

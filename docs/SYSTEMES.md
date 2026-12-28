@@ -320,7 +320,8 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Tablettes** : `Ecrans/tablette.lua` et `tablette_liste.lua`, pages dessinées par nous. `ccKneeboard` ne dessine rien sur nos écrans ; une matière `render_target_N` dans une page fait planter DCS.
 - **Mise en route des écrans** : `Ecrans/demarrage.lua`, vue en jeu devant et aux postes.
 - **Planchettes de vol** (28/12/2026) : une par place, `CDE_PLANCHETTE_G/D/OP1..OP5`, arguments 7984 à 7990. 0 / 0,5 / 1 : pilotes = tableau de bord / volant / côté ; arrière = au-dessus de l'écran / bureau / cuisses. Clic gauche : place suivante ; clic droit : précédente. La zone de clic `PTR_PLANCHETTE_*` est attachée à la planchette et la suit. Pose : `scripts/edm/planchettes.py`, modèle `blender/equipage/PLANCHETTES.blend` (projet PILOTE-3D). La feuille porte l'image `mfd3`, celle du bloc-notes du jeu : vu en jeu le 28/12/2026 aux postes pilote, copilote et opérateur 1, pages tournées avec les touches habituelles. Pas vu : la planchette pendant un mouvement du volant, le multijoueur.
-- **Demander les commandes** (28/12/2026, clic, bulle et message vus en jeu, seul à bord, aux deux places ; passation à deux joueurs jamais essayée) : clic au centre du volant (`PTR_VOLANT_G/D_CENTRE`, posés par `scripts/edm/boutons.py`) ou ordre `T_DEMANDE_COMMANDES`, sans touche par défaut. `Systems/touches.lua` envoie la demande du jeu (`iCommandNetCrewRequestControl`, 1672) sur le PC de celui qui clique : elle ne passe pas par notre partage. Réservé aux deux pilotes. Inconnu : ce que DCS fait ensuite du modèle de vol, puisque chez nous la place 1 calcule tout et que le manche du copilote agit déjà.
+- **Un seul pilote à la fois** (28/12/2026, essayé hors du jeu, pas encore à deux) : `QUI_PILOTE` (0 place gauche, 1 place droite) et `QUI_DEMANDE`, décidés par la place 1 dans `Systems/reseau.lua`. Clic au centre du volant (`PTR_VOLANT_G/D_CENTRE`) ou ordre `T_DEMANDE_COMMANDES` : celui qui n'a pas la main demande, celui qui l'a accepte par le même clic. Sans réponse en 12 s, la demande de la droite tombe, celle de la gauche (qui fait voler l'avion) aboutit. Équipier parti : la main revient à gauche.
+  - Le manche de la droite voyage par nos messages (`M`, 20 fois par seconde au plus) et le modèle de vol (`suivre_mains`, `efm/src/dcs_entrees.h`) n'écoute que celui qui a la main ; passage adouci sur 0,6 s, gaz sans saut. La demande du jeu (1672) ne part plus que si rien n'entend le manche sur le PC de la droite. Le journal DCS le dit toutes les 20 s (« manche du copilote : … »). Essais : `essai_reseau.lua`, `banc.exe mains`.
 - **Vie à bord** (28/12/2026) : visages, mains, casque, frappe, pause, café, cigare. `Systems/equipage_vivant.lua` (avec `vie_equipage.lua` et `volant_pilotes.lua`, fournis par PILOTE-3D, ne pas modifier ici) rend toutes les valeurs ; `corps.lua` l'appelle et écrit `MB_VIE_<place>_<ACTION>`.
   - Liste et numéros (4200 à 4899) : `cockpit/equipage_actions.json`, lue par `outils/generer_cockpit.mjs`. En plus : 4890 cigare au cendrier, 4891 en main, 4892 bouffée.
   - Rien de nouveau sur le réseau, sauf « je parle » (`MB_REGARD_PARLE` -> `TETE_<place>_PARLE`) : tout dépend de l'heure de la mission. Un personnage caché ne fait rien.
@@ -371,7 +372,7 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - Voie « direct » : UDP vers l'adresse du pilote, réseau local ou VPN de jeu, avec un code d'équipage.
 - Décision de Luke (27/12/2026) : pas de serveur à nous.
 - `reseau_liste.lua` est généré : `luae outils/essai_dcs.lua liste` après tout ajout de valeur.
-- Essayé dans DCS des deux côtés avec un joueur simulé sur le même PC. **Jamais essayé entre deux PC.**
+- Essayé dans DCS des deux côtés avec un joueur simulé sur le même PC. Vol à deux PC le 28/12/2026 (1 h 30, chacun son tour en place 1) : le partage marche ; commandes et casques à revoir, corrigés depuis, à revérifier à deux.
 
 ### Essais
 - Hors jeu : `luae outils/essai_dcs.lua`, `essai_avion.lua`, `essai_reseau.lua` ; `efm/build/banc.exe <palier|pa|pique|decollage|ils|froid|pannes|croisiere>`.
@@ -409,11 +410,14 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - Captures d'écran de l'outil : JPEG, avec des carrés de 8 ou 16 points autour des couleurs vives. Ne pas les prendre pour un défaut du jeu.
 - Matière de l'EDM sans image de couleur : elle sort beige en jeu. Toujours donner une image (`INT_NOIR_col` pour du noir).
 - Maj+R ne recharge pas l'EDM : redémarrer le jeu.
+- Image d'un écran : l'export l'avance de 1 mm devant sa dalle noire (`IMAGES AVANCEES`). Au même endroit, les deux se battaient selon l'angle de vue (grillage, clignotement).
+- Maillage commun à plusieurs pièces (les cinq claviers) : `eclater` en fait une copie avant d'enlever les gravures, sinon les pièces suivantes les perdent. Contrôle : `RETRO` donne 11 pour chacun des arguments 8011 à 8015.
+- Le jeu n'arrête pas les lumières aux parois : aucun feu extérieur en lampe ronde. `VERS_DEHORS` (exporter.py) en fait des projecteurs tournés vers le vide ; lampes de cabine à 1,7 m au plus sur le modèle extérieur. Refaire aussi `lod1` à `lod3` après un changement de feu.
 - `outils/essai_dcs.lua` contrôle ces points, sauf la ligne et les couleurs : le lancer avant chaque essai.
 
 ## Suite conseillée
 1. Avis de Luke sur le vol, les écrans et la VTH.
-2. Partage essayé entre deux PC.
+2. À deux PC : passation des commandes et geste du casque.
 3. Tablettes des pilotes, balais d'essuie-glaces.
 4. VTH de nuit (verre tout vert, relief en lignes).
 
