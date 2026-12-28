@@ -10,6 +10,7 @@ local dossier = LockOn_Options.script_path.."Systems/"
 local source, nom_source
 if SOURCE_CAPTEURS then source, nom_source = SOURCE_CAPTEURS, "essai hors jeu" else source, nom_source = dofile(dossier.."capteurs_source.lua") end
 local pistes = dofile(dossier.."capteurs_pistes.lua")
+local fouille = dofile(dossier.."capteurs_sol.lua")
 local passerelle = dofile(dossier.."capteurs_passerelle.lua")
 passerelle.ouvrir()
 local contacts_source = source.contacts
@@ -108,16 +109,22 @@ local principal = balayage(1, function() return RADAR_PRINCIPAL.tour[mode_radar(
 	if d.cat == 3 or (m == 1 and d.cat ~= 1) or (m == 2 and d.cat ~= 2) then return false end
 	return radar_voit(d, RADAR_PRINCIPAL.portee)
 end)
+local l16 = {voulue = true, duree = 0, etat = 0, membres = {}}
 local ventral = balayage(2, function() return RADAR_VENTRAL.tour end, function(d)
 	if d.cat == 3 then -- plus un groupe est nombreux, mieux il se voit
-		local p = ((d.v or 0) > RADAR_SOL.vitesse and RADAR_SOL.mobile or RADAR_SOL.arret) * (d.nombre or 1) ^ 0.25
-		return math.random() < chance(distance(d, moi), p) and radar_voit(d, RADAR_VENTRAL.portee)
+		local roule, l = (d.v or 0) > RADAR_SOL.vitesse, distance(d, moi)
+		local p = (roule and RADAR_SOL.mobile or RADAR_SOL.arret) * (d.nombre or 1) ^ 0.25
+		if math.random() >= chance(l, p) or not radar_voit(d, RADAR_VENTRAL.portee) then return false end
+		-- à l'arrêt : une piste seulement s'il a été vu à la caméra, ou si la Liaison 16 donne nos véhicules ; sinon une zone à fouiller
+		local connue for k = 1, pistes.MAX do local q = pistes.cases[k] if q and q.unite == d.unite and d.unite then connue = q end end
+		if roule or connue and connue.src[16] or d.ami and l16.etat == 2 then fouille.oublier(d.cle) return true end
+		fouille.entendre(d, l, RADAR_VENTRAL.tour, t, connue ~= nil)
+		return false
 	end
 	return d.cat == 2 and radar_voit(d, RADAR_VENTRAL.portee)
 end)
 
 -- ---------------------------------------------------------------- Liaison 16 : les amis équipés à portée donnent leur position et ce qu'ils voient autour d'eux
-local l16 = {voulue = true, duree = 0, etat = 0, membres = {}}
 local function equipe(c)
 	if c.ami ~= true or c.cat == 3 then return false end
 	local n = c.vrai_nom or c.nom
@@ -219,45 +226,73 @@ end
 
 -- ---------------------------------------------------------------- écoute radar : chaque émetteur garde sa ligne ; il donne son nom à la piste dans la même direction
 local MAX_ESM, lignes = 12, {}
--- Triangulation : le radar du jeu ne montre que les avions. Un navire ou un radar au sol qu'on entend est situé en croisant ses directions pendant qu'on avance.
-local releves = {}
-local function croiser(R) -- point le plus proche de toutes les droites (moindres carrés), sinon nil
-	local a, b, c, u, v, mini, maxi = 0, 0, 0, 0, 0, 999, -999
-	for _, r in ipairs(R) do
-		local nx, nz = -math.sin(r.g), math.cos(r.g)
-		local k = nx * r.x + nz * r.z
-		a, b, c, u, v = a + nx * nx, b + nx * nz, c + nz * nz, u + nx * k, v + nz * k
-		local e = ecart(deg(r.g - R[1].g)) mini, maxi = math.min(mini, e), math.max(maxi, e)
-	end
-	local D = a * c - b * b
-	if maxi - mini < TRIANGULATION.ouverture or math.abs(D) < 1e-9 then return end
-	local x, z, faute = (c * u - b * v) / D, (a * v - b * u) / D, 0
-	for _, r in ipairs(R) do faute = faute + ecart(deg(math.atan2(z - r.z, x - r.x) - r.g)) ^ 2 end
-	if sqrt(faute / #R) < TRIANGULATION.erreur and distance({x = x, z = z}, moi) < TRIANGULATION.portee then return x, z end -- sinon il bouge : c'est un avion
-end
+-- Un radar au sol ou un navire ne donne qu'une direction : Systems/capteurs_sites.lua le situe en croisant ses directions pendant qu'on avance.
+dofile(LockOn_Options.script_path.."zones_sam.lua")
+local sites = dofile(dossier.."capteurs_sites.lua")
 local function volant(nom) for k = 1, pistes.MAX do local p = pistes.cases[k] if p and p.cat == 1 and (p.nom_esm == nom or p.nom == nom) then return true end end end
-local AU_SOL = {"Kub", "SA%-", "S%-?300", "Buk", "Osa", "Tor", "Tunguska", "Shilka", "Hawk", "Patriot", "Roland", "Rapier", "Gepard", "Dog Ear", "1L13", "55G6", "P%-19", "SNR", "NASAMS", "Strela", "Avenger", "Vulcan"}
--- près d'une côte la position ne suffit pas : un radar de défense aérienne connu est toujours à terre
-local function terre_ou_mer(nom, x, z) for _, n in ipairs(AU_SOL) do if tostring(nom):find("^"..n) then return 3 end end return sur_mer(x, z) and 2 or 3 end
-local function trianguler(e)
-	local nom, cle = propre(e.nom), tostring(e.cle)..tostring(e.nom)
-	local R = releves[cle] or {}
-	releves[cle] = R
-	local d = R[#R]
-	if d and t - d.t < TRIANGULATION.pas then return end
-	R[#R + 1] = {x = moi.x, z = moi.z, g = math.rad(moi.cap + e.rel), t = t}
-	while #R > 40 or t - R[1].t > 240 do table.remove(R, 1) end
-	if #R < 4 or volant(nom) then return end
-	for k = 1, pistes.MAX do local p = pistes.cases[k] if p and p.noms and p.noms[e.nom] and math.abs(ecart(gisement(p) - e.rel)) < 3 then return end end -- déjà vu par notre radar
-	local x, z = croiser(R)
-	if not x then return end
-	local p = R.num and pistes.par_numero(R.num)
-	if p and not p.src[1] and not p.src[2] and not p.src[8] then p.x, p.z, p.t, p.src[4], p.cat = x, z, t, t, terre_ou_mer(nom, x, z) return end -- la position s'affine, la piste garde son numéro
-	p = pistes.detecter({cle = "G"..cle, x = x, z = z, alt = math.max(0, sol(x, z)), t = t, cat = terre_ou_mer(nom, x, z), cat_sure = true, nom_esm = nom, libre = true}, 4, 0)
-	if not p then return end
-	if not p.src[1] and not p.src[2] and not p.src[8] then p.vx, p.vz, p.va = 0, 0, 0 end -- position seulement : pas de vitesse fiable
-	if not R.num then dire(string.format("%s situé par triangulation, %.0f km au %.0f", nom, distance(p, moi) / 1000, (moi.cap + gisement(p)) % 360)) end
-	R.num = p.num
+local function avion_connu(nom) nom = tostring(nom):lower() for _, g in ipairs(SURFACES) do for k = 2, #g do if nom:sub(1, #g[k]) == g[k]:lower() then return true end end end end
+local function estimee(p) return p.estime end -- position calculée à l'écoute, vue par aucun capteur
+local function famille(p, f) -- f vu à la caméra sur cette piste ? sans f : le premier site reconnu
+	if not p.nom then return end
+	for n in pairs(p.noms or {[p.vrai_nom or p.nom] = true}) do local z = ZONE_SAM(n) if z and (not f and z.portee > 0 or z.famille == f) or n == f then return z or {portee = 0, famille = f} end end
+end
+-- sites et pistes : à partir de 5 milles d'erreur un site devient une piste, à l'endroit estimé ; vu seul par un capteur dans l'ellipse, c'est lui, supposé ; reconnu à la caméra, c'est sûr
+local function pister()
+	for k = 1, sites.MAX do
+		local s = sites.cases[k]
+		if s then
+			local p, seul, nb, sur = s.num and pistes.par_numero(s.num), nil, 0, nil
+			if not p then s.num = nil end
+			if s.etat >= 2 then
+				local cat = s.nature == "mer" and 2 or s.nature and 3 or sur_mer(s.x, s.z) and 2 or 3
+				for i = 1, pistes.MAX do
+					local q = pistes.cases[i]
+					if q and q.cat == cat and not estimee(q) and sites.dedans(s, q, t) then
+						nb, seul = nb + 1, q
+						if famille(q, s.famille) then sur = q end
+					end
+				end
+				local vu = sur or s.etat == 3 and nb == 1 and seul or nil
+				if vu then
+					if p and p ~= vu and estimee(p) then if p.ne < vu.ne then vu.num = p.num end pistes.oublier(p) end -- la piste garde le numéro que l'équipage connaît
+					p, s.num = vu, vu.num
+					p.nom_esm = p.nom_esm or s.nom
+					if sur then sites.confirmer(s, p) end
+				elseif s.etat == 3 and s.emis and (not p or estimee(p)) then
+					if not p then
+						p = pistes.detecter({cle = "G"..s.cle, seule = true, x = s.x, z = s.z, alt = 0, t = t, cat = cat, cat_sure = true, nom_esm = s.nom}, 4, 0)
+						if p then p.estime, s.num = true, p.num dire(string.format("%s situé à l'écoute, erreur %.1f NM, %.0f NM au %.0f", s.nom, sites.erreur(s, t) / NM, distance(s, moi) / NM, (moi.cap + gisement(s)) % 360)) end
+					end
+					if p then p.x, p.z, p.alt, p.t, p.cat = s.x, s.z, math.max(0, sol(s.x, s.z)), t, cat end
+				end
+				if p and s.emis then p.src[4] = t if s.signal >= 2 and p.id == 1 and not p.manuel then p.id = 3 end end
+				s.ami = p and p.id == 2 or false
+			end
+		end
+	end
+	for i = 1, pistes.MAX do -- trouvé à la caméra sans l'avoir entendu
+		local p = pistes.cases[i]
+		local z = p and p.id ~= 2 and famille(p)
+		if p and estimee(p) then local lie for k = 1, sites.MAX do lie = lie or sites.cases[k] and sites.cases[k].num == p.num end if not lie then pistes.oublier(p) end end -- son site n'existe plus
+		if z then
+			local deja for k = 1, sites.MAX do local s = sites.cases[k] if s and s.etat == 4 and (s.num == p.num or distance(s, p) < NM and s.famille == z.famille) then deja = true end end
+			if not deja then sites.vu_camera(p, z, t) end
+		end
+	end
+end
+-- SITk : etat + 10 x émet + 100 x ligne d'écoute ; ellipse en un seul nombre : grand axe et petit axe (dixièmes de mille), direction du grand axe / 2
+local function montrer_sites()
+	for k = 1, sites.MAX do
+		local s, q = sites.cases[k], "SIT"..k
+		if s and s.ami then s = nil end
+		local etat = s and (s.double and 1 or s.etat) or 0
+		publier(q.."_ETAT", s and etat + (s.emis and 10 or 0) + 100 * s.ligne or 0) publier(q.."_NOM", s and s.nom or "UNK") publier(q.."_ZONE", s and arrondi(s.portee * 10) or 0)
+		local place = s and etat >= 2
+		local a, b = 0, 0 if place then a, b = sites.erreur(s, t) end
+		publier(q.."_X", place and arrondi(s.x / 100) * 100 or 0) publier(q.."_Z", place and arrondi(s.z / 100) * 100 or 0)
+		publier(q.."_ELL", place and etat < 4 and math.min(999, arrondi(a / NM * 10)) * 10000 + math.min(99, arrondi(b / NM * 10)) * 100 + math.floor(s.axe % 180 / 2) or 0)
+		publier(q.."_AGE", s and math.floor((t - s.vu) / 10) or 0) publier(q.."_PISTE", place and s.num or 0)
+	end
 end
 local function ecouter(marche)
 	local entendus, nb = {}, 0
@@ -272,33 +307,42 @@ local function ecouter(marche)
 	end
 	for i = 1, MAX_ESM do
 		local e, q = lignes[i], "ESM"..i
-		publier(q.."_ETAT", e and e.etat or 0) publier(q.."_NOM", e and propre(e.nom) or "UNK")
+		local zone = e and ZONE_SAM(e.nom)
+		local nom = e and propre(zone and zone.nom or e.nom) or "UNK" -- « SA-6 » plutôt que le nom du jeu
+		publier(q.."_ETAT", e and e.etat or 0) publier(q.."_NOM", nom)
 		publier(q.."_REL", e and arrondi(ecart(e.rel) * 10) / 10 or 0) publier(q.."_FORCE", e and math.max(0, math.min(1, arrondi(e.force * 100) / 100)) or 0)
 		local loin, ami = 0, 0 -- distance de la piste entendue ; un ami, et lui seul, dans cette direction
 		if e then
 			nb = nb + 1
-			trianguler(e)
 			local choix, mieux = nil, 3 -- degrés
-			for k = 1, pistes.MAX do
+			if not zone then for k = 1, pistes.MAX do -- un avion : son écho radar dans la même direction prend son nom
 				local p = pistes.cases[k]
-				if p and p.id ~= 2 and not (p.noms and not p.noms[e.nom]) then -- un véhicule ou un navire connu ne prend que le nom d'un de ses radars
-					local a = math.abs(ecart(gisement(p) - e.rel)) + ((p.nom_esm or p.nom) and (p.nom_esm or p.nom) ~= propre(e.nom) and 3 or 0)
+				if p and p.cat == 1 and p.id ~= 2 then
+					local a = math.abs(ecart(gisement(p) - e.rel)) + ((p.nom_esm or p.nom) and (p.nom_esm or p.nom) ~= nom and 3 or 0)
 					if a < mieux then choix, mieux = p, a end
 				end
+			end end
+			local site = not choix and (zone or not avion_connu(e.nom) and not volant(nom)) and sites.entendre(e, zone, nom, i, t, moi)
+			if site then
+				site.signal = e.etat
+				if site.etat >= 2 then loin = math.max(0.1, arrondi(distance(site, moi) / NM * 10) / 10) end -- distance estimée, jamais la vraie
+				if site.ami then ami = 1 end
 			end
 			if choix then
 				choix.src[4] = t
-				if not choix.nom_esm and e.nom then choix.nom_esm = propre(e.nom) end
+				if not choix.nom_esm and e.nom then choix.nom_esm = nom end
 				if e.etat >= 2 and choix.id == 1 and not choix.manuel then choix.id = 3 end -- il nous vise
 				loin = math.max(0.1, arrondi(distance(choix, moi) / NM * 10) / 10)
 			elseif e.etat >= 2 then for k = 1, pistes.MAX do
 				local p = pistes.cases[k]
-				if p and p.id == 2 and math.abs(ecart(gisement(p) - e.rel)) < 3 and (not (p.nom_esm or p.nom) or (p.nom_esm or p.nom) == propre(e.nom)) then ami = 1 end
+				if p and p.id == 2 and math.abs(ecart(gisement(p) - e.rel)) < 3 and (not (p.nom_esm or p.nom) or (p.nom_esm or p.nom) == nom) then ami = 1 end
 			end end
 		end
 		publier(q.."_DIST", loin) publier(q.."_AMI", ami)
 	end
 	publier("ESM_NB", nb)
+	if marche then sites.vieillir(t, moi) pister() else sites.vider() end
+	montrer_sites()
 end
 
 -- ---------------------------------------------------------------- détecteur de départ missile : MAW_ETAT 0 arrêt, 1 veille, 2 missile, -1 pas donné par ce jeu ; les trois plus proches (MAW_, MAW2_, MAW3_). TYPE : 1 infrarouge, 2 radar, 0 inconnu
@@ -324,13 +368,17 @@ local function verrouiller()
 	local choix, unite, mieux = nil, nil, tourelle.champ * TOURELLE.verrou
 	local function essayer(c, x, z, alt, est_unite)
 		local a, s, d = tourelle.viser(moi, x, z, alt)
+		if est_unite and deg(math.atan(TOURELLE.tailles[c.cat] / math.max(1, d))) * 936 / tourelle.champ < TOURELLE.pixels_voir then return end -- trop petite à l'image : il faut zoomer
 		local e = sqrt((ecart(a - tourelle.az) * math.cos(rad(s))) ^ 2 + (s - tourelle.site) ^ 2)
 		if e < mieux and d < TOURELLE.portee_identification and (c.src and t - (c.src[16] or -99) < 5 or degage(moi, {x = x, z = z, alt = alt})) then choix, unite, mieux = c, est_unite, e end
 	end
 	local connues = {}
-	for k = 1, pistes.MAX do local p = pistes.cases[k] if p then if p.unite then connues[p.unite] = true end essayer(p, pistes.prevoir(p, t)) end end
+	for k = 1, pistes.MAX do local p = pistes.cases[k] if p and not estimee(p) then if p.unite then connues[p.unite] = true end essayer(p, pistes.prevoir(p, t)) end end
 	for id, u in pairs(passerelle.unites) do if not connues[id] then essayer(u, u.x, u.z, u.alt, true) end end
-	if unite then choix = pistes.detecter({cle = "U"..choix.id, unite = choix.id, x = choix.x, z = choix.z, alt = choix.alt, t = choix.t, cat = choix.cat, cat_sure = true, ami = choix.ami, vrai_nom = choix.nom, noms = {[choix.nom] = true}, nombre = 1, vx = choix.vx, vz = choix.vz}, 16, 0) end
+	if unite then -- un véhicule d'un groupe : la piste est celle du groupe
+		local g for _, c in ipairs(passerelle.contacts()) do if c.unite == choix.id or not g and c.cat == 3 and choix.cat == 3 and c.ami == choix.ami and math.abs(c.x - choix.x) < PASSERELLE.groupe and math.abs(c.z - choix.z) < PASSERELLE.groupe then g = c end end
+		if g then g.cat_sure = true choix = pistes.detecter(g, 16, 0) else choix = nil end
+	end
 	if choix then P.ORD_TUR_PISTE:set(choix.num) end
 end
 -- la vraie identification : il faut la voir assez grande, assez longtemps. Rend 0 rien, 1 à 99 en cours, 100 fait, -1 zoomer, -2 trop loin
@@ -499,6 +547,7 @@ local function montrer()
 	local nb, c, s = 0, math.cos(rad(moi.convergence)), math.sin(rad(moi.convergence))
 	for k = 1, pistes.MAX do
 		local p, q = pistes.cases[k], "PST"..k
+		if p and not p.sure then p = nil end
 		publier(q.."_ID", p and p.id or 0)
 		local nom, sur = "UNK", 0
 		if p then nom, sur = nommer(p) end
@@ -518,6 +567,7 @@ local function montrer()
 			publier(q.."_AGE", math.max(0, math.floor(t - p.t))) publier(q.."_SRC", pistes.sources(p, t))
 		end
 	end
+	for k = 1, ZONES_SOL.max do local z, q = fouille.cases[k], "ZSOL"..k publier(q.."_T", z and z.taille / NM or 0) publier(q.."_X", z and arrondi(z.x / 100) * 100 or 0) publier(q.."_Z", z and arrondi(z.z / 100) * 100 or 0) end
 	publier("PST_MX", moi.x) publier("PST_MZ", moi.z) -- place de l'avion à cet instant : les écrans des postes en déduisent ce qu'il a parcouru depuis
 	publier("PST_NB", nb) publier("PST_CAP", arrondi((moi.cap + moi.convergence) * 100) / 100 % 360) publier("PST_CONV", arrondi(moi.convergence * 100) / 100)
 end
@@ -557,6 +607,10 @@ function sur_temps(dt)
 		pistes.vieillir(t, moi)
 	else pistes.vider() end
 	principal.maj(radar) ventral.maj(radar and mode_radar() ~= 1)
+	if radar and mode_radar() ~= 1 then
+		for k = 1, pistes.MAX do local p = pistes.cases[k] if p and p.cat == 3 and p.unite and p.src[16] then fouille.oublier("U"..p.unite) end end
+		fouille.maj(t, moi)
+	else fouille.vider() end
 	liaison(alim)
 	identifier(radar)
 	ecouter(alim and lire("AUTOPROTECTION") > 0.5) guetter(alim and lire("AUTOPROTECTION") > 0.5)

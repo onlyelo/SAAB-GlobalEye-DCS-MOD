@@ -81,6 +81,11 @@ local function rose()
 	ligne(24, 84, 190, "GS", "%.0f KT", "S_SOL", "vert") ligne(24, 114, 190, "ALT", "%.0f FT", "S_ALT", "vert")
 	VAL("vert", 24, 722, 22, "g", "%s", "NAV_LAT") VAL("vert", 24, 750, 22, "g", "%s", "NAV_LON")
 end
+-- zones à fouiller : des véhicules arrêtés quelque part dedans
+local function zones_sol(x, y) for k = 1, 4 do local P = E.."RZ"..k est(P, 1, function()
+	carre("jaune", P, x, y, 2.5, true)
+	REPERE(x, y, {dx = {P.."X", 1}, dy = {P.."Y", 1}}, function() VAL("jaune", 0, 0, 20, "m", "%s", P.."T") end)
+end) end end
 local function carte()
 	for k = 1, OP.points do REPERE(CX, CY, {dx = {E.."R"..k.."X", 1}, dy = {E.."R"..k.."Y", 1}}, function()
 		for j, c in ipairs({"blanc", "mag"}) do est(E.."R"..k, j, function() LIGNES(c, {{0, -8}, {8, 0}, {0, 8}, {-8, 0}}, 2, true) end) end
@@ -96,6 +101,7 @@ local function carte()
 	est(E.."CUR", 1, function() VAL("mag", 800, 142, 24, "d", "%s", E.."CURT") end)
 	est(PAGE_OP, 2, function()
 		est(E.."W", 1, function() carre("cyan", E.."W", CX, CY, 2, true) end) -- dernière image faite
+		zones_sol(CX, CY)
 		for k, c in ipairs({"mag", "ambre"}) do est(E.."Z", k, function() carre(c, E.."Z", CX, CY, 3) VAL(c, 800, 172, 24, "d", "%s", E.."ZT") VAL(c, 800, 202, 24, "d", "%s", E.."ZC") end) end -- prochaine image : ce que prendra R
 	end)
 	VAL("blanc", 800, 750, 24, "d", "%.0f TRACKS", E.."NB") SI(E.."CACHES", 0.5, 99, function() VAL("ambre", 800, 720, 22, "d", "%.0f NOT DRAWN", E.."CACHES") end)
@@ -123,16 +129,33 @@ local function symboles() -- mêmes pièces pour la carte et pour la vue de la t
 		for _, a in ipairs({-1, 1}) do for _, b in ipairs({-1, 1}) do LIGNES("blanc", {{20 * a, 10 * b}, {20 * a, 20 * b}, {10 * a, 20 * b}}, 3) end end
 	end) end)
 end
+-- sites situés à l'écoute (Systems/carte_sites.lua) : en ambre l'ellipse où il se trouve, tirets tant qu'elle est large ; en rouge jusqu'où il tire, tirets tant que sa place n'est pas sûre
+local function sites()
+	for j = 1, 4 do
+		local U = E.."U"..j
+		REPERE(CX, CY, {}, function()
+			for q = 1, 24 do SEGMENT("rouge", q % 2 == 1 and U.."R" or U.."T", U.."Z"..q, U.."Z"..q % 24 + 1, 3, K) end
+			for q = 1, 12 do SEGMENT("ambre", q % 2 == 1 and U.."P" or U.."Q", U.."E"..q, U.."E"..q % 12 + 1, 2.5, K) end
+		end)
+		SI(U, 1.5, 4.5, function() est(U.."V", 1, function() REPERE(CX, CY, {dx = {U.."X", 1}, dy = {U.."Y", 1}}, function()
+			for n, c in ipairs({"gris", "vert", "ambre", "rouge"}) do est(U.."S", n, function() LIGNES(c, {{0, -11}, {11, 0}, {0, 11}, {-11, 0}}, 4, true) end) end
+			VAL("blanc", 18, -10, 22, "g", "%s", U.."N") SI(U, 1.5, 3.5, function() VAL("ambre", 18, 13, 19, "g", "%s", U.."D") end) est(U, 4, function() VAL("vert", 18, 13, 19, "g", "%s", U.."D") end)
+		end) end) end)
+	end
+	est(E.."Q", 1, function() for n, c in ipairs({"blanc", "cyan", "rouge", "vert"}) do VAL(c, 800, 56 + n * 28, n == 1 and 27 or 23, "d", "%s", E.."Q"..n) end end)
+	est(E.."QD", 1, function() RECT("noir", CX - 170, CY + 130, 340, 36) VAL("rouge", CX, CY + 148, 28, "m", "%s", E.."QDT") end)
+end
 local function ecoute()
-	est("CDE_AUTOPROTECTION", 1, function() CERCLE("vert", CX, CY, R * 0.8, 2) end)
+	VAL("cyan", CX + R / 2 + 6, CY + 16, 22, "g", "%.0f", E.."DEMI") VAL("cyan", CX + R - 6, CY + 16, 22, "d", "%.0f NM", O.."PORTEE")
+	sites()
 	est("CDE_AUTOPROTECTION", 0, function() TEXTE("ambre", CX, CY + 90, 32, "m", "RECEIVER OFF") end)
 	for k = 1, 12 do
 		local p = "EOP_E"..k
-		SI(p, 0.5, 3.5, function()
+		SI(E.."K"..k, 0.5, 3.5, function()
 			REPERE(CX, CY, {rot = {p.."R", 1}}, function() RECT("gris", -1.5, -R, 3, R * 0.2) end)
 			REPERE(CX, CY, {dx = {p.."X", 1}, dy = {p.."Y", 1}}, function()
 				VAL("blanc", 16, 0, 20, "g", "%s", p.."NOM")
-				for j, c in ipairs({"vert", "ambre", "rouge"}) do est(p, j, function() LIGNES(c, {{0, -11}, {11, 0}, {0, 11}, {-11, 0}}, 4, true) end) end
+				for j, c in ipairs({"vert", "ambre", "rouge"}) do est(E.."K"..k, j, function() LIGNES(c, {{0, -11}, {11, 0}, {0, 11}, {-11, 0}}, 4, true) end) end
 			end)
 		end)
 	end
@@ -185,7 +208,7 @@ end end end
 -- colonne étroite : piste choisie (en y1) et liste (en y2)
 local function pistes_etroites(x, l, y1, y2)
 	local g, d, m = x + 14, x + l - 14, x + l * 0.49
-	BLOC(x, y1, l, 128, "SELECTED TRACK")
+	BLOC(x, y1, l, 128, "SELECTED")
 	est(E.."D", 0, function() TEXTE("gris", x + l / 2, y1 + 82, 24, "m", "NONE") end)
 	SI(E.."D", 0.5, 4.5, function()
 		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, g, y1 + 58, 27, "g", "%.0f", E.."DNUM") TEXTE(c, d, y1 + 58, 22, "d", NOMS[k]) end) end
@@ -320,6 +343,7 @@ local function eventail_du_sol()
 	for k, n in ipairs(RADAR_IMAGE.noms_demi) do est("ORD_SOL_W", k, function() TEXTE("cyan", d, bas - 32, 24, "d", n) end) end
 	est(E.."CUR", 1, function() VAL("mag", g, haut, 24, "g", "%s", E.."CURT") end)
 	est(E.."W", 1, function() carre("cyan", E.."W", X0, Y0, 2, true) end)
+	zones_sol(X0, Y0)
 	for k, c in ipairs({"mag", "ambre"}) do est(E.."Z", k, function() carre(c, E.."Z", X0, Y0, 3, true) VAL(c, d, haut, 24, "d", "%s", E.."ZT") end) end -- ce que prendra V
 end
 -- image carrée d'une zone, en haute résolution ; à sa droite, un volet étroit

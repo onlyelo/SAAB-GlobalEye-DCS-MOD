@@ -44,10 +44,10 @@ end
 function F.detecter(d, capteur, tour)
 	local choix, note
 	if d.unite then for k = 1, MAX do local p = cases[k] if p and p.unite == d.unite then if p.tour[capteur] == tour then return p end choix = p end end end -- unité connue : sa piste, sans hésiter
-	local connue = choix
-	for k = 1, connue and 0 or MAX do
+	local connue = choix -- d.seule : toujours une piste neuve ; p.estime : place calculée à l'écoute, aucun écho ne s'y mélange (Systems/mission.lua, pister)
+	for k = 1, (connue or d.seule) and 0 or MAX do
 		local p = cases[k]
-		local neuf = p and (d.libre and (not p.src[capteur] or d.t - p.src[capteur] > 0.5) or not d.libre and p.tour[capteur] ~= tour)
+		local neuf = p and not p.estime and (d.libre and (not p.src[capteur] or d.t - p.src[capteur] > 0.5) or not d.libre and p.tour[capteur] ~= tour)
 		if neuf and not (d.unite and p.unite) and (not d.cat or not p.cat_sure or d.cat == p.cat) then
 			local dt = math.max(0, d.t - p.t)
 			local x, z = F.prevoir(p, d.t)
@@ -84,6 +84,7 @@ function F.detecter(d, capteur, tour)
 			if v > 40 then p.cat = 1 elseif d.cat == 2 or (d.cat and v < 25) then p.cat = d.cat end
 		end
 	end
+	if capteur > 2 then p.sure = true elseif p.tour[capteur] ~= tour then p.vus = (p.vus or 0) + 1 p.sure = p.sure or p.vus >= RADAR_PRINCIPAL.passages end -- un écho seul n'est pas encore une piste
 	p.tour[capteur], p.src[capteur], p.cle = tour, d.t, d.cle
 	if d.unite then p.unite, p.noms, p.groupe = d.unite, d.noms, d.nombre end
 	if d.nom then p.nom = d.nom end -- type certain ; nom_esm : type supposé d'après son radar
@@ -97,9 +98,10 @@ function F.vieillir(t, moi)
 	ici = moi
 	for k = 1, MAX do
 		local p = cases[k]
-		if p and t - p.t > OUBLI[p.cat] then cases[k] = nil end
+		if p and t - p.t > (p.sure and OUBLI[p.cat] or 20) then cases[k] = nil end
 	end
 end
+function F.oublier(p) for k = 1, MAX do if cases[k] == p then cases[k] = nil end end end
 function F.vider() for k = 1, MAX do cases[k] = nil end end
 function F.sources(p, t) local s = 0 for c, vu in pairs(p.src) do if t - vu < 15 then s = s + c end end return s end
 return F

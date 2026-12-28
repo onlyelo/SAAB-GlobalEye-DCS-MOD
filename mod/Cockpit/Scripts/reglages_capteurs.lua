@@ -17,25 +17,32 @@ RADAR_JEU = {
 ECOUTE_JEU = {contacts = 20, sens = -1}	-- écoute du jeu (avSimpleRWR) : ses angles vont à l'envers de ceux du radar (vu en jeu)
 
 -- Nos capteurs, appliqués à toutes les sources
-RADAR_PRINCIPAL = {portee = 550000, mort = 15, tour = {4, 6, 5}}	-- mort : demi-angle mort devant et derrière ; tour : secondes en mode air, mer, mixte
+RADAR_PRINCIPAL = {portee = 550000, passages = 3, mort = 15, tour = {4, 6, 5}}	-- mort : demi-angle mort devant et derrière ; tour : secondes en mode air, mer, mixte ; passages : échos nécessaires avant d'afficher une piste ; portee : maximum, atteint par les très gros avions seulement (choix de Luke)
 RADAR_VENTRAL = {portee = 370000, tour = 3}
-TRIANGULATION = {pas = 3, ouverture = 2, erreur = 0.35, portee = 450000}	-- navires et radars au sol situés à l'écoute : secondes entre deux relevés, degrés à parcourir, erreur admise (degrés), mètres
+-- Navires et radars au sol situés à l'écoute (Systems/capteurs_sites.lua). bruit : erreur d'une direction, en degrés ; c'est le réglage de difficulté (0,5 deux fois plus vite, 2 deux fois plus long).
+TRIANGULATION = {bruit = 1, pas = 5, releves = 60, roulis = 5, portee = 450000,	-- secondes entre deux relevés, relevés gardés, inclinaison (degrés) au-delà de laquelle on n'en prend pas, mètres
+	grossier = 20, precis = 5, camera = 2,	-- erreur en milles : zone dessinée, position utilisable (piste créée), assez fin pour la caméra
+	silence = 6, reste = 180, derive = 0.25, oubli = 1200, navire = 300}	-- secondes : radar dit éteint, temps qu'un site mobile reste sur place, oubli, relevés gardés pour un navire ; derive : milles d'erreur en plus par minute ensuite
 RELIEF_MAX = 250000		-- au-delà (mètres), seul l'horizon radar compte : le calcul du relief coûte cher
 IFF = {portee = 460000, cycle = 8, ecart = 3000,	-- cycle : secondes entre deux interrogations automatiques d'une piste ; ecart : mètres admis entre la piste et l'avion qui répond
 	silences = 3, secteur = 30}	-- un ami qui se tait autant de fois de suite redevient inconnu ; demi-largeur (degrés) d'une interrogation de secteur
 -- Ce que renvoie une cible (surface équivalente radar, m²) : la portée varie comme sa racine quatrième. Ordres de grandeur, par début de nom.
-SURFACES = {reference = 5, portee = 420000,	-- une cible de 5 m² est vue une fois sur deux à cette distance, presque toujours aux trois quarts
+SURFACES = {reference = 5, portee = 300000,	-- une cible de 5 m² est vue une fois sur deux à cette distance, presque toujours aux trois quarts
 	{0.02, "F-22", "F-35", "F-117", "B-2", "Su-57", "J-20"}, {0.3, "MQ-", "RQ-", "WingLoong", "Shahed", "Orlan"}, {1, "Rafale", "Typhoon", "JAS39", "JF-17", "F-16", "F/A-18E", "FA-18E", "B-1", "L-39", "C-101", "MB-339", "Hawk", "F-5"},
 	{12, "F-15", "F-14", "Su-27", "Su-30", "Su-33", "Su-24", "Su-34", "J-11", "MiG-25", "MiG-31", "Tornado", "F-4", "F-111", "A-10", "UH-", "AH-", "CH-", "Mi-", "Ka-", "OH-", "SA342", "NH90"},
 	{60, "KC", "C-", "An-", "IL-", "Tu-", "B-52", "E-3", "E-2", "A-50", "S-3", "P-3", "Yak-40", "Boeing", "Airbus", "A330", "A320", "A380", "B7"}}
 DOPPLER = {hauteur = 2000, vitesse = 28, reste = 0.05}	-- avion bas sur le relief ou l'eau qui nous présente le flanc : son écho se confond avec le sol. Vitesse d'approche (m/s) sous laquelle ça arrive, chance qui lui reste
 LASER = {portee = 20 * 1852}	-- désignateur de la boule : portée en mètres (estimation)
 PASSERELLE = {marche = true, port_laser = 10317, port = 10318, port_iff = 10320, groupe = 400}	-- véhicules, navires et réponses IFF de la mission (outils/passerelle) ; groupe : véhicules à moins de tant de mètres = une seule piste
-RADAR_SOL = {arret = 120000, mobile = 300000, vitesse = 1.5, pistes = 14}	-- radar ventral sur le sol : portée (m) d'un véhicule arrêté, en mouvement, vitesse (m/s) qui les sépare, pistes au plus
+RADAR_SOL = {arret = 120000, mobile = 200000, vitesse = 1.5, pistes = 14}	-- radar ventral sur le sol : portée (m) d'un véhicule arrêté, en mouvement, vitesse (m/s) qui les sépare, pistes au plus
+-- Véhicules à l'arrêt : une zone à fouiller au lieu d'une piste (Systems/capteurs_sol.lua)
+ZONES_SOL = {max = 4, tailles = {10, 5, 2}, temps = {45, 120, 300},	-- zones à la fois ; côté du cadre (milles) après tant de secondes de radar
+	proche = 80000, decalage = 0.35, oubli = 120, tenue = 300, repos = 600}	-- mètres : plus près, la recherche va plus vite ; place du groupe dans le cadre ; secondes : sans écho, avant de laisser la place à un autre groupe, avant de revenir
 OUBLI = {40, 120, 120}	-- secondes sans détection avant d'effacer une piste : avion, navire, sol
 TOURELLE = {haut = 20, bas = -90, champ_max = 60, champ_min = 0.8, champ_depart = 40, cran = 1.25, zoom = 1.2, allure = 0.9, vitesse = 60, portee_sol = 120000, portee_identification = 60000,
 	-- champ en degrés ; cran : zoom d'un cran de molette ; zoom et allure : vitesse, touche tenue à fond (part du champ par seconde)
 	verrou = 0.15,	-- F prend la cible la plus proche de la croix, jusqu'à cette part du champ
+	pixels_voir = 3,	-- une cible inconnue du radar doit couvrir tant de pixels pour être prise par F
 	tailles = {25, 110, 7}, pixels = 14, duree = 3}	-- identification à l'image : taille (m) d'un avion, d'un navire, d'un véhicule ; elle doit couvrir tant de pixels pendant tant de secondes
 NOM_AU_RADAR = false	-- vrai : le type s'affiche dès la détection, comme le donne le radar du jeu
 LIAISON = {entree = 15, cycle = 8, portee = 555000, portee_capteur = 120000,

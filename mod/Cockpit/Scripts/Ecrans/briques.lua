@@ -197,6 +197,15 @@ function TRAIT_MOBILE(coul, p, e, gain)
 	l.tex_params = {{0, 0}, {1, 0}, {1, 1}}
 	return poser(l, {p = {p, p.."X1", p.."Y1", p.."X2", p.."Y2"}, c = {{"parameter_in_range", 0, 0.5, 1.5}, {"line_object_set_point_using_parameters", 0, 1, 2, gain, gain}, {"line_object_set_point_using_parameters", 1, 3, 4, gain, gain}}})
 end
+-- segment entre deux points partagés (a et b : noms, suivis de X et Y) ; vis : paramètre à 1 quand il se voit
+function SEGMENT(coul, vis, a, b, e, gain)
+	local l = CreateElement "ceSimpleLineObject"
+	l.material = MakeMaterial(nil, COUL[coul])
+	l.width = e * K
+	l.vertices = {{0, 0}, {0, 1}}
+	l.tex_params = {{0, 0}, {1, 0}, {1, 1}}
+	return poser(l, {p = {vis, a.."X", a.."Y", b.."X", b.."Y"}, c = {{"parameter_in_range", 0, 0.5, 1.5}, {"line_object_set_point_using_parameters", 0, 1, 2, gain, gain}, {"line_object_set_point_using_parameters", 1, 3, 4, gain, gain}}})
+end
 -- repère mobile : tout ce qui est dessiné dans la fonction bouge avec lui.
 -- m = {rot = {"P", échelle}, dx = {"P", px par unité}, dy = {"P", px par unité vers le bas}, si = …}
 function REPERE(x, y, m, dessin)

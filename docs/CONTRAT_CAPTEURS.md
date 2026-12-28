@@ -18,7 +18,13 @@ Valeurs publiées par `Systems/mission.lua` avec `get_param_handle`, 5 fois par 
 | `PST<k>_IDENT` | 0 classe seulement, 1 type supposé d'après son radar (l'écran ajoute « ? »), 2 type certain (caméra ou Liaison 16) |
 
 ## Écoute radar, k = 1 à 12
-`ESM_NB`, `ESM<k>_ETAT` (0 vide, 1 recherche, 2 poursuite, 3 tir), `ESM<k>_REL` (gisement, degrés, + à droite), `ESM<k>_NOM` (texte), `ESM<k>_FORCE` (0 à 1).
+`ESM_NB`, `ESM<k>_ETAT` (0 vide, 1 recherche, 2 poursuite, 3 tir), `ESM<k>_REL` (gisement, degrés, + à droite), `ESM<k>_NOM` (nom court : « SA-6 »), `ESM<k>_FORCE` (0 à 1), `ESM<k>_DIST` (NM estimées, 0 tant que le site n'est pas situé).
+
+## Sites sol-air situés à l'écoute, k = 1 à 8
+`SIT<k>_ETAT` (0 vide, 1 direction seule, 2 zone large, 3 position utilisable, 4 reconnu à la caméra), `SIT<k>_NOM`, `SIT<k>_ZONE` (portée du missile en NM, 0 si inconnue), `SIT<k>_X`, `SIT<k>_Z` (position estimée, m), `SIT<k>_ELL` (ellipse d'erreur à 95 %), `SIT<k>_AGE` (secondes depuis la dernière écoute), `SIT<k>_PISTE` (n° de piste ou 0).
+
+## Zones à fouiller, k = 1 à 4
+`ZSOL<k>_T` (côté du cadre en NM : 10, 5 ou 2 ; 0 rien), `ZSOL<k>_X`, `ZSOL<k>_Z` (centre du cadre, grille du jeu, m). Des véhicules arrêtés sont quelque part dedans ; le centre est décalé au hasard.
 
 ## Départ missile (contre-mesures)
 `MAW_ETAT` (-1 pas donné par ce jeu, 0 arrêt, 1 veille, 2 missile), `MAW_REL` (gisement, degrés, + à droite), `MAW_DIST` (NM), `MAW_TYPE` (1 infrarouge, 2 radar). Source : message `GEM1|n|type,dist,x,z;…` de la passerelle, seulement en solo ou chez l'hôte.

@@ -46,7 +46,7 @@ Le relèvement et la distance du curseur s'affichent en haut à droite (CUR). Il
 **Le fond de carte** : les vraies cartes aéronautiques fournies avec chaque région de DCS. L'échelle suit la portée et s'écrit en bas (CHART 1:1M). Certaines régions n'ont pas de carte pour les plus grandes portées : le fond reste noir. Cartes anciennes : fréquences et espaces aériens ne sont pas à jour.
 
 ## Ce que voit le radar
-- **Plus la cible est grosse, plus on la voit loin** : gros porteur au-delà de 480 km, chasseur vers 300 à 400, avion furtif à moins de 100. Navire jusqu'à l'horizon. Véhicule arrêté à 120 km, en mouvement à 300, un peu plus en groupe.
+- **Plus la cible est grosse, plus on la voit loin** : très gros avion jusqu'à 550 km, chasseur vers 200 à 370, avion furtif vers 75. Navire jusqu'à l'horizon. Véhicule en mouvement à 200 km, un peu plus en groupe.
 - **On peut perdre une piste** : relief, horizon, zones aveugles devant et derrière, cible trop loin, ou avion bas qui vole de flanc (son écho se noie dans celui du sol). Elle continue alors sur sa lancée, son âge (AGE) monte, puis elle s'efface après 40 secondes, 2 minutes pour un navire ou un véhicule.
 
 ## Page SURF : navires, véhicules ou les deux
@@ -116,8 +116,28 @@ Le bloc COUNTERMEASURES en haut à droite montre le mode, le programme, le stock
 - Il faut l'interrupteur SELF PROT du plafond, et être en vol. Les pilotes ont les mêmes commandes.
 - **Menace** : la page ESM s'affiche seule au poste 3 dès qu'un radar nous verrouille (flèche ambre, LOCKED) ou qu'on nous tire dessus (flèche rouge, LAUNCH ou MISSILE). La page d'avant revient ensuite. Si l'opérateur change de page, elle ne s'impose plus jusqu'à la menace suivante.
 - **Conseil** : USE FLARES ou USE CHAFF en vert ; en ambre (SET), le programme choisi n'en contient pas ; en rouge, il n'en reste plus.
-- **Sites sol-air** : l'écoute donne leur direction dès que leur radar émet. Radar éteint, ou missile d'épaule sans radar : rien avant le départ du missile.
+- Radar ennemi éteint, ou missile d'épaule sans radar : rien avant le départ du missile.
 - **MSL WARNER N/A** : ce serveur ne donne pas les missiles ; seuls les tirs guidés au radar sont annoncés.
+
+## Trouver des véhicules arrêtés (poste 2, page SURF)
+Le radar ne donne pas leur place, seulement un carré jaune à fouiller : **AREA 10 NM** après 45 secondes, **5 NM** après 2 minutes, **2 NM** après 5 minutes. Il ne fera pas mieux. Quatre zones au plus à la fois.
+1. Poser le curseur dans le carré et prendre une image fine du radar (R, puis V) : les véhicules y font des points brillants.
+2. Curseur sur un point, F : la caméra y va.
+3. Zoomer jusqu'à voir les véhicules, puis F : la piste est posée à leur vraie place, et le carré disparaît. Au-delà de 18 NM ou sans zoom, F ne prend que le sol (**GROUND POINT HELD**).
+   En infrarouge chaud en blanc, les véhicules sont de petits points blancs. En forêt, on ne les voit pas.
+4. Garder la caméra dessus 3 secondes : le type s'affiche.
+- Un véhicule qui **roule** donne une piste tout de suite, sans type.
+- Une zone de 2 NM que personne ne fouille laisse sa place au bout de 5 minutes si un autre groupe attend.
+
+## Situer un site sol-air (poste 3, page ESM)
+L'écoute donne une direction, pas une distance. Il faut entendre le radar depuis plusieurs endroits.
+1. DATA : choisir l'émetteur. **BEARING ONLY** : direction seule.
+2. Demander aux pilotes de voler droit, avec le site **sur le côté** (**FLY STRAIGHT**). Vers le site, rien ne se précise ; en virage, rien n'est compté.
+3. Une ellipse ambre paraît, puis rétrécit. **ERROR 5 NM** : le site est à moins de 5 NM du centre.
+4. **CAMERA READY** : appuyer sur DATA, puis F, et zoomer. Un site reconnu à la caméra devient **IDENTIFIED**.
+- **Zone rouge** : portée du missile. En tirets, la place du site n'est pas sûre ; en trait plein, elle l'est. **INSIDE SA-6 ZONE** : nous sommes dedans.
+- Radar éteint : l'ellipse reste et grandit, puis s'efface.
+- La molette NAV règle l'échelle de la page.
 
 ## Identifier
 Le radar ne donne pas le type. Un contact s'affiche **UNK**, **SHIP**, **VEHICLE** ou **6 VEHICLES** tant que personne ne l'a identifié.

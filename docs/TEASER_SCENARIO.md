@@ -1,84 +1,114 @@
-# Teaser GlobalEye : scénario (1 min 30)
+# Teaser GlobalEye : scénario (1 minute)
 
-Version 1, 28/12/2026, à valider par Luke. Rien n'est encore tourné.
+Version 3, 28/12/2026. Tout se fait dans Blender, rendu final en 4K, 24 images par seconde. Les plans 2 à 10 sont ceux de Luke, dans son ordre, durées ajustées à la musique.
 
-**L'idée.** Un avion s'éveille dans le noir, ouvre les yeux, voit tout. Puis quelqu'un le voit, lui. On passe du calme à la tension, puis au silence.
+**L'idée.** Le titre pose la règle : *voir avant d'être vu*. L'avion s'éveille au crépuscule, décolle, voit tout. Puis quelqu'un le voit, lui. Il s'en sort, et revient avec le jour.
 
-**Le rythme.** Plans de 4 à 5 secondes au début, 2 à 3 secondes pendant l'attaque, et une dernière image longue.
+**La lumière raconte l'heure.** Crépuscule au sol, soleil rasant en altitude, nuit bleue pour le combat (les leurres éclairent l'avion), lever de soleil pour le retour.
 
-**Les textes à l'écran.** Quatre phrases seulement : `UN AVION.` · `SEPT À BORD.` · `IL VOIT LOIN.` · `ET ON LE VOIT AUSSI.`
+**Les textes.** `VOIR AVANT D'ÊTRE VU.` · `IL VOIT LOIN.` · `ON L'A VU.` · le titre `GLOBALEYE`.
 
-## Acte 1 : l'éveil (0:00 à 0:18)
+## La musique commande les coupes
 
-| N° | Temps | Image | Source | Son |
-|---|---|---|---|---|
-| 1 | 0:00 – 0:04 | Noir. Un voyant s'allume au plafond, puis dix, en vague. | Blender | Un déclic, la ventilation qui démarre |
-| 2 | 0:04 – 0:09 | Les écrans s'allument un par un. Leur lumière monte sur le visage du pilote. | Blender, nos vrais écrans | Une note grave, un bip par écran |
-| 3 | 0:09 – 0:13 | Dehors, avant l'aube. La caméra glisse le long de l'antenne dorsale, feux allumés. | Blender | Moteurs au loin |
-| 4 | 0:13 – 0:18 | Décollage au soleil levant, l'avion passe au-dessus de nous. **UN AVION.** | DCS | Moteurs plein volume, la musique entre |
+« Faint », de Linkin Park. Luke fournit le fichier ; en attendant, le son est provisoire.
 
-## Acte 2 : il ouvre les yeux (0:18 à 0:52)
+- **Hypothèses à mesurer sur le fichier** : 135 battements par minute, kick à 15,0 s, refrain 16 mesures plus tard (43,4 s).
+- Un temps = 0,444 s, une mesure = 1,778 s. Il y a **8 mesures** entre 0,78 s et le kick : la montée tombe juste.
+- Chaque coupe tombe sur un temps. Deux noirs d'un temps : juste avant le kick et juste avant le refrain.
+- Tout suit deux réglages en haut de `export/teaser/montage.py` : `KICK` et `BPM`.
 
-| N° | Temps | Image | Source | Son |
-|---|---|---|---|---|
-| 5 | 0:18 – 0:22 | Il sort de la couche de nuages. | DCS | Musique ample |
-| 6 | 0:22 – 0:26 | Vue du pilote : la VTH, et le relief en infrarouge à travers. | DCS, de nuit | Souffle de la cabine |
-| 7 | 0:26 – 0:30 | Pilote auto : la route magenta tourne sur la carte, l'horizon bascule tout seul. | DCS | Clic du rotatif |
-| 8 | 0:30 – 0:35 | La caméra recule du poste avant jusqu'aux cinq opérateurs. **SEPT À BORD.** | Blender | Voix radio mêlées |
-| 9 | 0:35 – 0:40 | Une onde part de l'antenne et s'étend. Elle devient le balayage de l'écran radar, les pistes apparaissent. **IL VOIT LOIN.** | Blender, puis nos écrans | Impulsion grave, un bip par piste |
-| 10 | 0:40 – 0:44 | Radar du sol : l'image d'une côte se dessine, des véhicules ressortent. | DCS, écran du poste 2 | Balayage électronique |
-| 11 | 0:44 – 0:49 | La boule pivote vers nous. On entre dans l'objectif : image TV, chaud en blanc, chaud en noir, un par temps de musique. | Blender 2 s, DCS 3 s | Moteur de la boule, trois coups |
-| 12 | 0:49 – 0:52 | Zoom sur un contact : `UNK`, `IDENTIFYING`, puis `T-72B`. | DCS | Bip long, la musique se coupe |
+## Acte 1 : la montée (0 à 15 s), calme et tendu
 
-## Acte 3 : on le voit aussi (0:52 à 1:11)
+| N° | Temps | Image | Caméra | Lumière | Ce qui bouge | Objets |
+|---|---|---|---|---|---|---|
+| 1 | 0,0 – 2,6 | Noir. **VOIR AVANT D'ÊTRE VU.** | Fixe | Un trait de lumière balaie les lettres, comme un radar | Le trait | Prêt |
+| 2 | 2,6 – 4,3 | Un tracteur et ses chariots passent devant le GlobalEye éteint, équipe autour | 75 mm, travelling latéral lent, à 1,2 m du sol | Crépuscule, soleil juste couché, lampadaires au loin | Chariots flous au premier plan, équipe qui travaille | Avion et équipe prêts. **Manque : tracteur, chariots, bâtiments** |
+| 3 | 4,3 – 6,1 | Du train avant, la caméra monte et découvre le cockpit, puis l'arrière à travers les vitres | 35 mm, grue en quart de cercle vers le côté droit | Crépuscule, lueur faible dans la cabine | La caméra, un équipier dans l'escalier | Avion prêt. Même décor que le plan 2 |
+| 4 | 6,1 – 7,9 | On entre dans le poste. Les deux pilotes tournent la tête, l'un après l'autre | 32 mm, travelling avant entre les sièges | Bleu du dehors, plafonnier faible | Les deux têtes, une main | Prêt |
+| 5 | 7,9 – 9,7 | Panneau électrique : FWD BATT, puis AFT BATT, sur le même plan | 120 mm, très serré, glissement de 3 cm | Noir. Chaque bouton s'allume en vert et éclaire le panneau | Deux boutons enfoncés, sur les temps 2 et 4 | Prêt, sans doigt à l'image (voir plus bas) |
+| 6 | 9,7 – 11,4 | Les écrans s'éveillent : mire, puis autotest | 80 mm, travelling latéral, point sur les écrans | Les écrans éclairent seuls le poste | La vraie mise en route du jeu, décalée d'un écran à l'autre | Prêt |
+| 7 | 11,4 – 12,8 | Écran moteurs : N2 monte, puis N1 | 80 mm, avance lente | Lueur de l'écran | Aiguilles et chiffres | Prêt |
+| 8 | 12,8 – 14,6 | Le moteur démarre | 100 mm, travelling latéral verrouillé sur la soufflante | Dernière lueur orange dans l'entrée d'air | La soufflante accélère, air chaud derrière | Prêt |
+| - | 14,6 – 15,0 | Noir, un temps | | | | |
 
-| N° | Temps | Image | Source | Son |
-|---|---|---|---|---|
-| 13 | 0:52 – 0:54 | Flèche ambre sur l'écran : `LOCKED`. **ET ON LE VOIT AUSSI.** | DCS ou écran seul | Silence, puis « Radar lock. » |
-| 14 | 0:54 – 0:57 | Le Su-27 tire. | DCS | Départ du missile |
-| 15 | 0:57 – 1:00 | L'écran bascule seul : flèche rouge, `MISSILE`, `USE FLARES`. | DCS ou écran seul | « Missile. Flares! », alarme |
-| 16 | 1:00 – 1:05 | Virage serré, les leurres partent en gerbe des deux flancs. | DCS, ralenti | Rafale sourde, la musique explose |
-| 17 | 1:05 – 1:08 | Vue du missile : il suit un leurre et passe derrière l'avion. | DCS, plusieurs prises | Sifflement qui s'éloigne |
-| 18 | 1:08 – 1:11 | Le visage du pilote : la lumière rouge s'éteint, le vert revient. | Blender | Une respiration |
+## Acte 2 : il voit (15 à 30 s), le kick
 
-## Acte 4 : le nom (1:11 à 1:30)
+| N° | Temps | Image | Caméra | Lumière | Ce qui bouge | Objets |
+|---|---|---|---|---|---|---|
+| 9 | **15,0** – 16,8 | **Le kick.** Bout de piste dans le pare-brise, la main pousse les manettes | 35 mm au ras du pupitre, avance sèche, tremblement | Feux de piste en ligne, poste sombre | Manettes, main, piste qui défile | Prêt. La main est à animer |
+| 10 | 16,8 – 19,0 | Du bout d'aile vers le cockpit, pendant la rotation, à la « Top Gun Maverick » | 18 mm, fixée à l'aile | Soleil rasant, long reflet sur le fuselage | L'aile fléchit, le nez se lève, le sol s'enfuit | Avion prêt. **Manque : relief** |
+| 11 | 19,0 – 20,3 | Détail : le train rentre, les trappes se ferment | 50 mm, sous l'avion | Contre-jour doré | Jambes, roues qui tournent encore, trappes | Prêt |
+| 12 | 20,3 – 22,1 | Il passe au ras des crêtes et avale la caméra | 28 mm, posée sur une crête, panoramique très rapide | Soleil rasant, ombre qui court au sol | Avion, poussière | **Manque : relief, sol, rochers** |
+| 13 | 22,1 – 23,0 | Détail : le nez et les sondes | 100 mm, collée à l'avion | Soleil de côté | Filets de brume, léger tremblement | Prêt |
+| 14 | 23,0 – 23,9 | Détail : l'antenne, un reflet la parcourt | 85 mm, glisse le long de l'antenne | Soleil rasant | Le reflet | Prêt |
+| 15 | 23,9 – 25,7 | Une onde part de l'antenne et file jusqu'à l'horizon. **IL VOIT LOIN.** | 24 mm, recul rapide en hauteur | Dernier soleil sur la côte syrienne | L'onde, un anneau par temps | Avion et onde prêts. **Manque : relief de la côte** |
+| 16 | 25,7 – 27,4 | Les cinq opérateurs, les pistes apparaissent sur les écrans | 24 mm, travelling latéral dans l'allée | Cabine sombre, écrans verts et bleus | Mains, têtes, balayage radar | Prêt |
+| 17 | 27,4 – 28,3 | Détail : la boule optronique se tourne vers nous | 85 mm, avance vers l'objectif | Reflet du ciel dans les verres | La boule | Prêt |
+| 18 | 28,3 – 30,1 | Ce qu'elle voit : un convoi en infrarouge. `UNK`, `IDENTIFYING`, `SA-11` | Image de la boule, zoom en trois crans | Infrarouge, chaud en blanc | Convoi, poussière, cadre de poursuite | Habillage prêt. **Manque : véhicules, relief** |
 
-| N° | Temps | Image | Source | Son |
-|---|---|---|---|---|
-| 19 | 1:11 – 1:17 | Huit images éclair : pluie et essuie-glaces, train qui sort, casque, Liaison 16, manette des gaz, page moteurs, soute, feux de formation. | DCS et Blender | Une percussion par image |
-| 20 | 1:17 – 1:23 | Retour au soleil couchant, les roues touchent. | DCS | Pneus, la musique retombe |
-| 21 | 1:23 – 1:30 | L'avion de face, dans le noir. Ses phares s'allument et éblouissent. Le titre reste : **GLOBALEYE**, *mod français pour DCS World*, *bientôt*. | Blender | Le déclic du plan 1, puis plus rien |
+## Acte 3 : on le voit (30 à 43,4 s), la nuit tombe
 
-## Ce que je sais faire, et ce que je ne sais pas
+| N° | Temps | Image | Caméra | Lumière | Ce qui bouge | Objets |
+|---|---|---|---|---|---|---|
+| 19 | 30,1 – 31,4 | L'opératrice se fige, un point rouge dans les yeux | 85 mm, avance très lente | Écran sur le visage | Les yeux, le reflet | Prêt |
+| 20 | 31,4 – 32,8 | Le chasseur bascule vers nous, à contre-jour | 200 mm, à l'épaule | Bande orange à l'horizon, avion en silhouette | Chasseur, traînées de condensation | **Manque : chasseur** |
+| 21 | 32,8 – 34,1 | Flèche ambre, `LOCKED`. **ON L'A VU.** | 80 mm, avance sèche | Écran seul | La flèche clignote | Prêt |
+| 22 | 34,1 – 35,0 | Le poste passe au rouge, les deux pilotes tournent la tête ensemble | 50 mm, de face | Rouge pulsé, un éclat par temps | Têtes, lumière | Prêt |
+| 23 | 35,0 – 36,3 | Virage serré | 35 mm, caméra d'accompagnement | Nuit bleue, lune, feux de l'avion | Avion, vapeur sur l'aile | Avion prêt. **Manque : relief** |
+| 24 | 36,3 – 37,2 | Détail : le lance-leurres | 100 mm, collée au fuselage | Lune, feu rouge qui tourne | Tremblement, un clapet | Prêt |
+| 25 | 37,2 – 39,0 | Le chasseur tire | 24 mm, fixée sous son aile | La flamme éclaire tout | Missile, flamme, fumée | **Manque : chasseur, missile** |
+| 26 | 39,0 – 39,9 | `MISSILE`, `USE FLARES` | 80 mm, tremblement | Écran rouge | L'écran bascule | Prêt |
+| 27 | 39,9 – 41,7 | Derrière le missile, le GlobalEye grossit | 35 mm, collée au missile | Flamme blanche, nuit bleue | Missile, traînée, avion | **Manque : missile, relief** |
+| 28 | 41,7 – 43,0 | Le regard du pilote | 100 mm, avance lente | Le rouge s'éteint | Les yeux, le souffle | Prêt |
+| - | 43,0 – 43,4 | Noir, un temps | | | | |
 
-**En jeu**
-- Déjà vus à l'écran pendant les essais : les leurres en vue extérieure, l'écran qui bascule sur la menace, les trois images de la caméra, la VTH infrarouge.
-- Chaque plan aura sa petite mission préparée : heure, météo, ennemis déjà placés.
-- **Pas encore testé** : l'enregistrement vidéo de l'écran pendant que DCS tourne.
+## Acte 4 : le refrain et le nom (43,4 à 60 s)
 
-**Dans Blender**
-- L'avion, la cabine et les sept personnages existent déjà.
-- Nos écrans se redessinent hors du jeu avec leur vrai code. On peut donc simuler radar, menaces et pilote auto en image parfaite, et les poser sur les écrans de la cabine.
-- Environ 33 secondes à calculer, soit à peu près 800 images à 24 par seconde.
+| N° | Temps | Image | Caméra | Lumière | Ce qui bouge | Objets |
+|---|---|---|---|---|---|---|
+| 29 | **43,4** – 45,7 | **Le refrain.** Les leurres partent en gerbe des deux flancs, au ralenti | 50 mm, trois quarts arrière | Les leurres éclairent le ventre et la fumée | 40 leurres, fumée | Prêt, fumée à refaire. Relief souhaité |
+| 30 | 45,7 – 47,0 | Le missile suit un leurre et explose derrière | 85 mm, panoramique rapide | Éclair orange | Missile, boule de feu | **Manque : missile** |
+| 31 | 47,0 – 48,8 | L'avion sort de la fumée, droit sur nous | 135 mm, de face | Rayons de lumière à travers la fumée | Fumée aspirée par les ailes | Avion prêt, fumée à faire |
+| 32 à 35 | 48,8 – 50,6 | Quatre éclairs d'un temps : sonde, soufflante, optronique, casque | 100 mm | Une couleur par image | Un seul geste par image | Prêt |
+| 36 | 50,6 – 52,3 | Lever de soleil : l'avion passe devant le disque | 300 mm, fixe | Contre-jour, air chaud | Avion | Prêt |
+| 37 | 52,3 – 53,7 | Les roues touchent | 50 mm au ras de la piste | Soleil levant | Roues, fumée des pneus, amortisseurs | Prêt, fumée à faire |
+| 38 | 53,7 – 55,4 | Nuit suivante. De face, les phares s'allument et éblouissent | 90 mm, fixe, sol mouillé | Noir, puis blanc | Les phares | Prêt |
+| 39 | 55,4 – 60,0 | **GLOBALEYE**, *mod français pour DCS World*, *bientôt* | Fixe | Blanc qui tombe au noir | Rien | Prêt |
 
-**Ce que je ne sais pas bien faire**
-- **Bouger la tête en jeu avec souplesse** : je pilote la souris par à-coups. Je prends des vues fixes ou les caméras du jeu. Pour un regard vivant dans la cabine, il faudrait que tu filmes avec ton TrackIR.
-- **Un doigt qui presse un bouton, un équipier qui parle ou qui marche** : les personnages ne sont pas animés pour ça. Le scénario l'évite.
-- **Le missile qui frôle l'avion** (plan 17) : le jeu décide. Il faudra plusieurs prises, sans garantie. Secours : couper du plan 16 au plan 18.
-- **Des nuages et un paysage réalistes dans Blender** : DCS fait mieux, donc tous les plans de vol sont en jeu.
-- **La musique** : je ne la compose pas. Il en faut une libre de droits.
+En petit sous le titre : *projet de fans, sans lien avec le constructeur*.
+
+## Les effets demandés
+
+| Effet | Comment |
+|---|---|
+| Occlusion ambiante, ombres douces | Naturelles avec Cycles : la lumière est calculée, rien à truquer |
+| Ciel HDRI | Ciel physique de Blender dès maintenant ; vrais HDRI quand Luke les fournit |
+| Reflets au sol | Naturels avec Cycles : sol humide des plans 2 et 38 |
+| Peau translucide | Sur les visages en haute définition : plans 4, 19, 22, 28 |
+| Particules | Leurres, poussière, fumée des pneus, vapeur d'aile |
+| Lumière volumétrique | Brume du plan 2, fumée des plans 29 à 31 |
+| Flou de mouvement | Tous les plans, obturateur à 180° |
+| Étalonnage | Bleu et orange au crépuscule, bleu et rouge au combat, or au retour |
+
+## Ce qui reste difficile
+
+- **Un doigt qui presse les batteries** (plan 5) : à 120 mm, une main moyenne casse tout. Je propose le bouton seul, qui s'enfonce avec un déclic.
+- **La main sur les manettes** (plan 9) : faisable, la main existe avec ses doigts. C'est l'animation la plus délicate du film.
+- **L'équipe au sol** : elle marche, parle, désigne, s'agenouille, avec des animations Mixamo déjà sur le disque. En combinaison de vol, tant que Luke n'a pas trouvé de tenue de piste.
+- **Le ras du relief** (plan 12) : une image satellite à 10 m par point est floue de près. Il faut des sols et des rochers scannés.
 
 ## Avant de le rendre public
 
-- Musique : garder la preuve de la licence.
+- **Musique** : « Faint » est protégée. Même sans publicité, YouTube peut bloquer la vidéo, la rendre muette ou verser les revenus à l'éditeur. À tester en vidéo non répertoriée avant la sortie.
 - Visages de l'équipage : licence MetaHuman à vérifier.
 - Voix d'alarme : ce sont des voix Windows, à vérifier ou à remplacer.
-- Nom « SAAB » : absent du titre. Ajouter « projet de fans, sans lien avec le constructeur ».
+- Nom « SAAB » : absent du titre.
 - À ne pas montrer : les affiches derrière les pilotes et l'image de Noël.
 
-## Ordre de travail proposé
+## Ordre de travail
 
-1. Une maquette animée : les 21 plans en images fixes, à la bonne durée, avec les textes. Elle sert à juger le rythme avant de calculer quoi que ce soit.
-2. Les plans en jeu.
-3. Les plans Blender.
-4. Montage, son, titre.
+1. Luke apporte les objets de `export/teaser/LISTE_OBJETS.md` et le fichier de la musique.
+2. Mesure du kick et du tempo, les coupes se recalent seules.
+3. Chaque plan en petit format animé, validé par Luke avant le calcul en 4K.
+4. Calcul en 4K, plan par plan, la nuit.
+5. Montage, bruitages, étalonnage, titre.

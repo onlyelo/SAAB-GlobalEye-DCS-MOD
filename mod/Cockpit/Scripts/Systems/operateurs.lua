@@ -14,6 +14,7 @@ SYSTEME = "OPERATEURS"
 dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
 dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
 dofile(LockOn_Options.script_path.."camera_boule.lua")
+CARTE_SITES = dofile(LockOn_Options.script_path.."Systems/carte_sites.lua")
 local dessiner_sol = dofile(LockOn_Options.script_path.."Systems/radar_sol.lua")
 local moi = GetSelf()
 local chrono, marche, appel, essai = {0, 0, 0, 0, 0}, {}, {}, {}
@@ -83,8 +84,9 @@ local function recevoir()
 	table.sort(pistes, function(a, b) if a.dist ~= b.dist then return a.dist < b.dist end return a.NUM < b.NUM end)
 	for k = 1, 12 do
 		local e = lire_param("ESM"..k.."_ETAT")
-		if e >= 1 then emetteurs[#emetteurs + 1] = {k = k, etat = borner(math.floor(e), 1, 3), rel = lire_param("ESM"..k.."_REL"), nom = court(H["ESM"..k.."_NOM"]:get()), force = borner(lire_param("ESM"..k.."_FORCE"), 0, 1)} end
+		if e >= 1 then emetteurs[#emetteurs + 1] = {k = k, etat = borner(math.floor(e), 1, 3), rel = lire_param("ESM"..k.."_REL"), nom = court(H["ESM"..k.."_NOM"]:get()), force = borner(lire_param("ESM"..k.."_FORCE"), 0, 1), dist = lire_param("ESM"..k.."_DIST"), ami = lire_param("ESM"..k.."_AMI") > 0.5} end
 	end
+	CARTE_SITES.recevoir(lire_param, function(n) return court(H[n]:get()) end, vers_vrai, ici())
 end
 -- pistes montrées par une page : 1 air, 2 mer et sol, 4 toutes, 5 celles reçues par la Liaison 16
 local function montree(p, pg)
@@ -111,6 +113,8 @@ local neuve, curseur_t, verrou_t = {}, {}, {} -- piste choisie depuis le dernier
 local function dire(i, t) h("OPS"..i.."_MSG"):set(t) msg_t[i] = 6 end
 local function monter(nom, n) h(nom):set(lire_param(nom) + (n or 1)) end
 local function piste_choisie(i)
+	local s = page[i] == 3 and CARTE_SITES.de(lire_param("OPS"..i.."_EMET")) -- page ESM : le site de l'émetteur choisi, une fois situé
+	if s and s.piste > 0 then h("OPS"..i.."_SEL"):set(s.piste) elseif s then dire(i, "NO FIX YET - BEARING ONLY") return end
 	local p = trouver(lire_param("OPS"..i.."_SEL"))
 	if not p then dire(i, "SELECT A TRACK FIRST") end
 	return p
@@ -743,13 +747,15 @@ local function molette(i, n)
 	local m, pg = menu(i), page[i]
 	if m == 1 then h("OPS"..i.."_RADIO"):set(tourner(lire_param("OPS"..i.."_RADIO"), n, #OP.radios))
 	elseif m == 2 and pg == 4 then zoom(n)(i)
-	elseif m == 2 and pg ~= 3 then portee(i, n)
+	elseif m == 2 then portee(i, n)
 	elseif m == 4 then h("OPS"..i.."_ACTION"):set(tourner(lire_param("OPS"..i.."_ACTION"), n, #ACTIONS))
 	else piste_suivante(i, n) end
 end
 local function piste_sur_emetteur(i) -- la piste la plus proche du gisement de l'émetteur choisi
 	recevoir()
 	local mieux, choix = 10, nil
+	local s = CARTE_SITES.de(lire_param("OPS"..i.."_EMET"))
+	if s then local p = s.piste > 0 and trouver(s.piste) if p then h("OPS"..i.."_SEL"):set(p.NUM) dire(i, "TRK "..p.NUM.." SELECTED") else dire(i, "NO FIX YET - BEARING ONLY") end return end
 	for _, e in ipairs(emetteurs) do if e.k == lire_param("OPS"..i.."_EMET") then
 		for _, p in ipairs(pistes) do local d = math.abs((p.rel - e.rel + 180) % 360 - 180) if d < mieux then mieux, choix = d, p end end
 	end end
@@ -759,7 +765,7 @@ local function appuyer(i)
 	local m, pg = menu(i), page[i]
 	if m == 1 then local r = lire_param("OPS"..i.."_RADIO") h("OPS"..i.."_EMIS"):set(r) dire(i, "TRANSMIT ON "..OP.radios[r][2])
 	elseif m == 2 and pg == 4 then asservir_ou_lacher(i)
-	elseif m == 2 and pg ~= 3 then h("OPS"..i.."_PORTEE"):set(OP.portee_depart)
+	elseif m == 2 then h("OPS"..i.."_PORTEE"):set(OP.portee_depart)
 	elseif m == 4 then ACTIONS[lire_param("OPS"..i.."_ACTION")](i)
 	elseif pg == 3 then piste_sur_emetteur(i)
 	else interroger(i) end
@@ -950,7 +956,7 @@ end
 local function altitude(p) if p.CAT == 2 then return "SEA" elseif p.CAT == 3 then return "GND" end return p.ALT >= 10000 and string.format("FL%03d", math.floor(p.ALT / 100 + 0.5)) or string.format("%d FT", math.floor(p.ALT / 100 + 0.5) * 100) end
 local AIDES = {"RADIO    PUSH: TRANSMIT ON IT", "RANGE    PUSH: 160 NM", "TRACK    PUSH: INTERROGATE IFF", "ACTION    PUSH: EXECUTE"}
 local function aide(m, pg)
-	if pg == 3 and (m == 2 or m == 3) then return "EMITTER    PUSH: TRACK ON BEARING" end
+	if pg == 3 and m == 3 then return "EMITTER    PUSH: SELECT ITS TRACK" end
 	if pg == 4 and m == 2 then return "ZOOM    PUSH: SLAVE / RELEASE" end
 	return AIDES[m] or AIDES[3]
 end
@@ -1038,6 +1044,15 @@ local function zones(i, pg, por)
 		carre(E.."Z", etat == 1 and 1 or 2, e, n, l * 1852, axe, proj, borne)
 		mettre(E.."ZT", REFUS[etat] or string.format(l < 1 and "MAP %.2f NM" or "MAP %.1f NM", l)) mettre(E.."ZC", cote(axe - cap_vrai))
 	else carre(E.."Z", 0) end
+	-- zones à fouiller : véhicules à l'arrêt que le radar du sol n'a pas fini de situer (Systems/capteurs_sol.lua)
+	local x0, z0 = ici()
+	for k = 1, 4 do
+		local t, P = pg == 2 and not patch and lire_param(O.."SURF") ~= 2 and lire_param("ZSOL"..k.."_T") or 0, E.."RZ"..k
+		local ze, zn, x, y
+		if t > 0 then ze, zn = vers_vrai(lire_param("ZSOL"..k.."_X") - x0, lire_param("ZSOL"..k.."_Z") - z0) if fan then x, y = point_eventail(ze, zn) elseif math.sqrt(ze * ze + zn * zn) <= loin then x, y = proj(ze, zn) end end
+		carre(P, x and 1 or 0, ze, zn, t * 1852, lire_param("PST_CONV"), proj, borne)
+		if x then mettre(P.."X", x) mettre(P.."Y", y + (fan and 0 or t * rp / por * 0.5 + 14)) mettre(P.."T", string.format("AREA %.0f NM", t)) end
+	end
 	e, n = sol_e(), sol_n()
 	local vu = pg == 2 and not patch and lire_param("SOL_N") > 0
 	if vu then local r = math.sqrt(e * e + n * n) if fan then vu = point_eventail(e, n) else vu = r <= loin end end
@@ -1097,7 +1112,7 @@ local function ecran(i)
 	if avant then
 		local p1
 		for _, p in ipairs(de_page(pg)) do if not p1 or p.id == 3 and p1.id ~= 3 then p1 = p end end
-		mettre(O.."SEL", p1 and p1.NUM or 0) mettre(O.."EMET", emetteurs[1] and emetteurs[1].k or 0) mettre(O.."PORTEE", lire_param("NAV_PORTEE"))
+		mettre(O.."SEL", p1 and p1.NUM or 0) local e1 for _, e in ipairs(emetteurs) do if not e1 or e.etat > e1.etat then e1 = e end end mettre(O.."EMET", e1 and e1.k or 0) mettre(O.."PORTEE", lire_param("NAV_PORTEE"))
 	end
 	local m, por, sel = menu(i), math.max(1, lire_param(O.."PORTEE")), lire_param(O.."SEL")
 	mettre(E.."AIDE", not avant and a_la_main(i) and "CAMERA BY HAND  F: LOCK  SPACE: CURSOR" or "CHANNEL KNOB: "..aide(m, pg)) mettre(E.."DEMI", por / 2)
@@ -1164,7 +1179,15 @@ local function ecran(i)
 	end
 	if decluttee(i, pg) > 0 or pg == 2 and lire_param(O.."SURF") > 1 then caches = caches + #de_page(pg) - #montrees end -- l'autre côté, ou l'autre sorte (SURF) : compté, pas dessiné
 	for id = 1, 4 do for k = pris[id] + 1, OP.places[id] do mettre(E.."S"..(base[id] + k), 0) mettre(E.."S"..(base[id] + k).."V", 0) end end
-	if pg == 3 then for _, e in ipairs(emetteurs) do if e.k == lire_param(O.."EMET") then sx, sy = lire_param("EOP_E"..e.k.."X"), lire_param("EOP_E"..e.k.."Y") end end end
+	if pg == 3 then
+		local places = CARTE_SITES.montrer(E, por, lire_param(O.."EMET"), emetteurs, cap_vrai, OP.r, mettre)
+		for k = 1, 12 do mettre(E.."K"..k, 0) end
+		for _, e in ipairs(emetteurs) do
+			local s = places[e.k] -- situé et dans la carte : à sa place ; sinon au bord, dans sa direction
+			if not s then mettre(E.."K"..e.k, e.etat) end
+			if e.k == lire_param(O.."EMET") then sx, sy = s and s[1] or lire_param("EOP_E"..e.k.."X"), s and s[2] or lire_param("EOP_E"..e.k.."Y") end
+		end
+	end
 	mettre(E.."SELV", sx and 1 or 0)
 	if sx then mettre(E.."SELX", sx + ox) mettre(E.."SELY", sy + oy) end
 	local cur = not avant and pg ~= 4 and pg ~= 3 and lire_param(O.."CUR") > 0.5
@@ -1203,7 +1226,7 @@ local function ecran(i)
 		mettre(L, not x and 0 or pg == 3 and ({4, 1, 3})[x.etat] or x.id)
 		if x then
 			mettre(L.."N", x[cle]) mettre(L.."NOM", pg == 3 and (x.nom:sub(1, 8):gsub("%s+$", "")) or x.nom)   -- emetteurs : le relevement est plus large
-			mettre(L.."POS", pg == 3 and string.format("%03d DEG", cap360(x.rel + cap_vrai + ecart)) or string.format("%03d/%3.0f", cap360(x.rel + cap_vrai + ecart), x.dist))
+			mettre(L.."POS", pg == 3 and x.dist <= 0 and string.format("%03d DEG", cap360(x.rel + cap_vrai + ecart)) or string.format("%03d/%3.0f", cap360(x.rel + cap_vrai + ecart), x.dist))
 			mettre(L.."FIN", pg == 3 and ({"SEARCH", "TRACK", "LAUNCH"})[x.etat] or x.CAT == 1 and altitude(x) or string.format("%.0f KT", x.VIT))
 		end
 	end
@@ -1244,7 +1267,7 @@ local function communs()
 	for _, e in ipairs(emetteurs) do
 		local E = "EOP_E"..e.k
 		mettre(E, e.etat) mettre(E.."R", -math.rad(e.rel)) mettre(E.."NOM", e.nom)
-		local r, a = OP.r * (0.9 - 0.55 * e.force), math.rad(e.rel) -- plus il est fort, plus il est dessiné près
+		local r, a = OP.r * (0.92 - 0.2 * e.force), math.rad(e.rel) -- au bord : on n'a que sa direction
 		mettre(E.."X", r * math.sin(a)) mettre(E.."Y", -r * math.cos(a))
 	end
 	-- menaces (Systems/contre_mesures.lua) : un missile se rapproche du centre avec sa distance ; les autres restent au bord
@@ -1276,7 +1299,8 @@ for i = 1, 6 do
 	mettre("EOP"..i.."_CHRONO", "00:00:00") mettre("EOP"..i.."_CAMT", "CAM: FREE")
 	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
 end
-for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") if k <= 6 then mettre("EOP_M"..k, 0) mettre("EOP_M"..k.."T", "---") end end
+for i = 1, 6 do for k = 1, 4 do mettre("EOP"..i.."_RZ"..k.."T", "---") end end
+for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") if k == 1 then CARTE_SITES.depart(mettre) end if k <= 6 then mettre("EOP_M"..k, 0) mettre("EOP_M"..k.."T", "---") end end
 mettre("EOP_SOLC", "---") mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
 h("ALERTE_OP"):set(0) h("PAGE_OP6"):set(0)
 h("ORD_RADAR_MODE"):set(3) h("ORD_SOL_L"):set(RADAR_IMAGE.largeur_depart)

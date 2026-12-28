@@ -29,7 +29,7 @@ page('Le pupitre et le grand écran',
 );
 
 page('Les cinq pages',
-	g(2, [E('op_air', '**AIR.** Les avions autour de nous.'), E('op_surface', '**SURF.** Navires et véhicules, et le radar du sol. Encore un appui : SEA, GROUND ou MIX.'), E('op_esm', '**ESM.** Les radars qui nous éclairent : direction sûre, distance inconnue.'), i('jeu/camera_1.jpg', '**EO/IR.** La vraie image de la caméra sous l’avion.')]),
+	g(2, [E('op_air', '**AIR.** Les avions autour de nous.'), E('op_surface', '**SURF.** Navires et véhicules, et le radar du sol. Encore un appui : SEA, GROUND ou MIX.'), E('op_esm', '**ESM.** Les radars qui nous éclairent : une direction d’abord, une zone ensuite.'), i('jeu/camera_1.jpg', '**EO/IR.** La vraie image de la caméra sous l’avion.')]),
 	g('86mm 1fr', [E('op_l16', '**LINK.** Ce que les amis nous envoient.'),
 		t(['Page', 'À ouvrir quand…'], [['AIR', 'On cherche des avions, on les classe'], ['SURF', 'On cherche au sol ou en mer, on veut une image radar'], ['ESM', 'Un radar ennemi s’allume : vert il cherche, orange il nous suit, **rouge il tire**'], ['EO/IR', 'On veut voir, identifier, viser au laser'], ['LINK', 'On veut savoir où sont les amis']], [18, 82]) +
 		p('Chaque poste peut ouvrir n’importe quelle page. Au départ, le poste 1 montre AIR, le 2 SURF, le 3 ESM, le 4 EO/IR, le 5 LINK.')], 5),
@@ -47,7 +47,7 @@ page('La molette et ses quatre sous-modes',
 		], [22, 27, 27, 24]), E('op_radio', 'Le boîtier COM.')], 5),
 	h('Ce qui change selon la page'),
 	t(['Page', 'DATA', 'NAV'], [
-		['ESM', 'Tourner choisit un émetteur. Appuyer choisit la piste placée dans sa direction', 'Portée'],
+		['ESM', 'Tourner choisit un émetteur. Appuyer choisit sa piste, une fois le site situé', 'Échelle de la page'],
 		['EO/IR', 'Comme les autres pages', 'Tourner zoome. Appuyer suit la piste, ou la lâche'],
 	], [14, 50, 36]),
 	g(2, [E('op_menu', '**MENU** : la première des deux pages d’actions, SET HOSTILE est choisie.'), E('op_radios', '**COM** : les radios, UHF 1 écoutée et choisie pour émettre.')]),
@@ -86,9 +86,21 @@ page('Le curseur des cartes',
 	h('Les marques, pour travailler ensemble'),
 	l(['Neuf épingles orange au plus, numérotées, avec leurs coordonnées dans la ligne de message.', 'Elles paraissent sur les cartes des cinq postes, sur le radar du sol **et sur la carte des pilotes**.', 'Le pilote tape `MARK1` au FMS puis EXEC : l’avion y va.', '[[Alt droite]] [[H]] envoie la caméra dessus, l’une après l’autre.', 'Elles ne paraissent pas sur la carte F10 du jeu.']),
 	h('Ce que voit le radar'),
-	t(['Cible', 'Distance'], [['Gros avion', 'Plus de 480 km'], ['Chasseur', '300 à 400 km'], ['Avion furtif', 'Moins de 100 km'], ['Navire', 'Jusqu’à l’horizon'], ['Véhicule à l’arrêt, en mouvement', '120 km, 300 km ; un peu plus en groupe']], [44, 56]),
+	t(['Cible', 'Distance'], [['Très gros avion', 'Jusqu’à 550 km'], ['Chasseur', '200 à 370 km'], ['Avion furtif', 'Vers 75 km'], ['Navire', 'Jusqu’à l’horizon'], ['Véhicule qui roule', '200 km'], ['Véhicule à l’arrêt', '120 km, une zone à fouiller seulement']], [44, 56]),
 	p('On perd une piste à cause du relief, de l’horizon, des zones aveugles, ou d’un avion bas qui vole de flanc. Elle continue alors sur sa lancée, puis s’efface après 40 secondes, 2 minutes pour un navire ou un véhicule.'),
 	n('Véhicules et navires viennent de la passerelle. Sans elle, le poste ne situe que ceux qui émettent.'),
+);
+
+page('Chercher au sol, situer un site sol-air',
+	p('L’avion ne sait pas tout, tout de suite. Il dit où chercher ; c’est l’équipage qui trouve.'),
+	h('Véhicules à l’arrêt : poste 2, page SURF'),
+	t(['Carré jaune', 'Après'], [['`AREA 10 NM`', '45 secondes de radar'], ['`AREA 5 NM`', '2 minutes'], ['`AREA 2 NM`', '5 minutes : il ne fera pas mieux']], [40, 60]),
+	s(['Curseur dans le carré, puis une image fine du radar ([[R]], [[V]]) : les véhicules y sont des points brillants.', 'Curseur sur un point, [[F]] : la caméra y va.', 'Zoomer avec [[E]] jusqu’à voir les véhicules, puis [[F]] : la piste est posée à leur vraie place, le carré disparaît.', 'Garder la caméra dessus 3 secondes : le type s’affiche.']),
+	n('Quatre carrés au plus à la fois. Un véhicule qui roule donne une piste tout de suite, sans son type. Sans zoom, ou au-delà de 18 NM, [[F]] ne prend que le sol. En infrarouge, un véhicule est un petit point blanc ; en forêt, on ne le voit pas.'),
+	h('Site sol-air : poste 3, page ESM'),
+	g('1fr 1fr', [s(['En DATA, choisir l’émetteur. `BEARING ONLY` : une direction, rien de plus.', 'Demander aux pilotes de voler droit, le site **sur le côté**.', 'L’ellipse orange paraît, puis rétrécit : `ERROR` dit de combien on peut se tromper.', '`CAMERA READY` : appuyer, puis [[F]], et zoomer pour confirmer.']),
+		E('op_esm', 'Orange : où il se trouve. Rouge : jusqu’où il tire.')], 5),
+	t(['Écran', 'Sens'], [['Cercle rouge en tirets', 'Portée du missile, place encore douteuse'], ['Cercle rouge plein', 'Portée du missile, place sûre'], ['`INSIDE SA-6 ZONE`', 'Nous sommes à portée : en sortir'], ['`SILENT`', 'Radar éteint : l’ellipse reste, grandit, puis s’efface']], [36, 64]),
 );
 
 page('Identifier et classer',

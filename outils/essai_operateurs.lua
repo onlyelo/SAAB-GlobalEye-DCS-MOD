@@ -61,6 +61,11 @@ poser("PST_NB", 6)
 for c, x in pairs({ETAT = 1, REL = 35, NOM = "SA-10", FORCE = 0.4}) do poser("ESM1_"..c, x) end
 for c, x in pairs({ETAT = 3, REL = -100, NOM = "SA-6", FORCE = 0.9}) do poser("ESM2_"..c, x) end
 poser("ESM_NB", 2)
+-- sites : direction seule (SA-10), utilisable (SA-6 qui tire), large et éteint (SA-11), reconnu à la caméra (SA-15). etat, nom, azimut vrai, milles, ellipse, zone, âge / 10, piste
+local function site(k, etat, nom, az, d, ell, zone, age, num) for c, x in pairs({ETAT = etat, NOM = nom, X = math.cos(math.rad(az)) * d * 1852, Z = math.sin(math.rad(az)) * d * 1852, ELL = ell, ZONE = zone * 10, AGE = age, PISTE = num}) do poser("SIT"..k.."_"..c, x) end end
+site(1, 213, "SA-6", 350, 40, 380685, 13.5, 0, 105) site(2, 111, "SA-10", 125, 0, 0, 64.8, 0, 0) site(3, 2, "SA-11", 60, 90, 1201530, 27, 24, 0) site(4, 4, "SA-15", 160, 60, 0, 6.5, 6, 0)
+-- zones à fouiller au radar du sol : azimut vrai, milles, côté
+for k, q in ipairs({{130, 50, 10}, {200, 70, 5}, {318, 95, 2}}) do poser("ZSOL"..k.."_T", q[3]) poser("ZSOL"..k.."_X", math.cos(math.rad(q[1])) * q[2] * 1852) poser("ZSOL"..k.."_Z", math.sin(math.rad(q[1])) * q[2] * 1852) end
 OPE.post_initialize() TOU.post_initialize() passer(1)
 
 voir("menu au départ : pistes", v("OPS1_MENU"), 3) voir("page air", v("PAGE_OP1"), 1) voir("pistes aériennes", v("EOP1_NB"), 4)
@@ -69,9 +74,10 @@ voir("sa vitesse vient vers nous", v("EOP1_S1VY2") < 0, true)
 voir("ami à droite : place 9", v("EOP1_S9N"), 102) voir("ami à droite : x", v("EOP1_S9X"), 165) voir("ami à droite : y", v("EOP1_S9Y"), 0)
 voir("hors portée effacée", v("EOP1_S10"), 0) voir("nom en chiffres reste un texte", type(v("EOP1_L4NOM")), "string")
 voir("page mer du poste 2", v("EOP2_NB"), 2) voir("sol en premier", v("EOP2_L1N"), 105)
+voir("zones à fouiller : trois", v("EOP2_RZ1") + v("EOP2_RZ2") + v("EOP2_RZ3") + v("EOP2_RZ4"), 3) voir("zone : taille dite", v("EOP2_RZ1T"), "AREA 10 NM") voir("zone : côté de 10 milles", math.floor(math.sqrt((v("EOP2_RZ11X1") - v("EOP2_RZ11X2")) ^ 2 + (v("EOP2_RZ11Y1") - v("EOP2_RZ11Y2")) ^ 2) * 10 + 0.5) / 10, 20.6) voir("zone : pas sur la page AIR", v("EOP1_RZ1"), 0)
 -- page SURF : un nouvel appui sur la touche, ou J, choisit MIX, SEA ou GROUND, pour ce poste seulement
 voir("surf : tout au départ", v("OPS2_SURF"), 1)
-clic("OP2_PAGE_MER", 0) voir("surf : navires seuls", v("EOP2_NB"), 1) voir("surf : le navire", v("EOP2_L1N"), 104) voir("surf : message", v("OPS2_MSG"), "SURFACE TRACKS SEA") voir("surf : l'autre est compté", v("EOP2_CACHES"), 1) voir("surf : la touche reste enfoncée", v("CDE_OP2_PAGE_MER"), 1)
+clic("OP2_PAGE_MER", 0) voir("surf : navires seuls", v("EOP2_NB"), 1) voir("surf : le navire", v("EOP2_L1N"), 104) voir("surf : navires, pas de zone à fouiller", v("EOP2_RZ1"), 0) voir("surf : message", v("OPS2_MSG"), "SURFACE TRACKS SEA") voir("surf : l'autre est compté", v("EOP2_CACHES"), 1) voir("surf : la touche reste enfoncée", v("CDE_OP2_PAGE_MER"), 1)
 place = 3 TOU.SetCommand(cmd.T_EO_SURF, 1) TOU.SetCommand(cmd.T_EO_SURF, 0) passer(0.5) voir("surf : véhicules seuls", v("EOP2_NB"), 1) voir("surf : le véhicule", v("EOP2_L1N"), 105)
 clic("OP2_PAGE_AIR", 1) clic("OP2_PAGE_MER", 1) voir("surf : revenir à la page garde le choix", v("OPS2_SURF"), 3) voir("surf : les autres postes ne changent pas", v("OPS1_SURF"), 1)
 clic("OP2_PAGE_MER", 0) voir("surf : de nouveau tout", v("EOP2_NB"), 2) voir("surf : rien de caché", v("EOP2_CACHES"), 0)
@@ -88,7 +94,19 @@ cran(1, 5) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 1) OPE.update() voir("tourell
 cran(1, 3) clic("OP1_RAD_CANAL_APPUI") voir("mode radar", v("ORD_RADAR_MODE"), 1)
 
 voir("écoute : émetteurs", v("EOP3_NB"), 2) voir("à droite : x", v("EOP_E1X") > 0 and v("EOP_E1Y") < 0, true) voir("tir : à gauche", v("EOP_E2X") < 0, true) voir("tir en rouge", v("EOP3_L2"), 3)
-cran(3, 1) voir("émetteur choisi", v("OPS3_EMET"), 1) clic("OP3_RAD_CANAL_APPUI") voir("piste sur le gisement", v("OPS3_SEL"), 104)
+do -- sites : place, zones, textes ; tout reste dans la carte
+	local r = 330 / 160
+	voir("site : le tireur d'abord", v("EOP3_U1N"), "SA-6") voir("site : à sa place, x", v("EOP3_U1X"), 40 * r * math.sin(math.rad(-100))) voir("site : à sa place, y", v("EOP3_U1Y"), -40 * r * math.cos(math.rad(-100))) voir("site : erreur dite", v("EOP3_U1D"), "ERR 3.8 NM") voir("site : ellipse pleine", v("EOP3_U1P") + v("EOP3_U1Q"), 2)
+	voir("site : sa ligne n'est plus au bord", v("EOP3_K2"), 0) voir("direction seule : au bord", v("EOP3_K1"), 1) voir("trois sites dessinés", (v("EOP3_U1") > 0 and 1 or 0) + (v("EOP3_U2") > 0 and 1 or 0) + (v("EOP3_U3") > 0 and 1 or 0) + v("EOP3_U4"), 3)
+	local d, mini, maxi = {}, 1e9, 0 for j = 1, 3 do d[v("EOP3_U"..j.."N")] = j for q = 1, 24 do maxi = math.max(maxi, math.sqrt((v("EOP3_U"..j.."Z"..q.."X") or 0) ^ 2 + (v("EOP3_U"..j.."Z"..q.."Y") or 0) ^ 2)) end end voir("zones coupées au bord", maxi <= 330.2, true)
+	local U = "EOP3_U"..d["SA-15"] voir("reconnu : zone sûre, sans ellipse", v(U.."T") * 10 + v(U.."P"), 10) voir("reconnu : dit", v(U.."D"), "IDENTIFIED")
+	for q = 1, 24 do local l = math.sqrt((v(U.."Z"..q.."X") - v(U.."X")) ^ 2 + (v(U.."Z"..q.."Y") + v(U.."Y")) ^ 2) mini = math.min(mini, l) maxi = q == 1 and l or math.max(maxi, l) end voir("reconnu : un cercle de 6,5 milles", math.abs(mini - 6.5 * r) < 0.2 and math.abs(maxi - 6.5 * r) < 0.2, true)
+	U = "EOP3_U"..d["SA-11"] voir("éteint : gris, et depuis quand", v(U.."D")..v(U.."S"), "SILENT 4 MIN1") voir("éteint : ellipse en tirets", v(U.."P") * 10 + v(U.."Q"), 10)
+	voir("hors de toute zone", v("EOP3_QD"), 0) poser("SIT1_ZONE", 400) passer(0.5) voir("dans la zone : dit", v("EOP3_QDT"), "INSIDE SA-6 ZONE") poser("SIT1_ZONE", 135) passer(0.5)
+	voir("pilotes : l'émetteur le plus dangereux", v("OPS6_EMET") == 2 or v("PAGE_OP6") ~= 3, true)
+end
+cran(3, 1) voir("émetteur choisi", v("OPS3_EMET"), 1) clic("OP3_RAD_CANAL_APPUI") voir("direction seule : pas de piste", v("OPS3_MSG"), "NO FIX YET - BEARING ONLY") cran(3, 1) clic("OP3_RAD_CANAL_APPUI") voir("site situé : sa piste", v("OPS3_SEL"), 105) cran(3, -1)
+tenir("OP3_RAD_NAV") cran(3, -1) voir("page ESM : l'échelle se règle", v("OPS3_PORTEE"), 80) cran(3, 1) tenir("OP3_RAD_DATA")
 voir("tourelle : dans le champ", v("EOP4_S1N"), 101) voir("tourelle : au centre", v("EOP4_S1X"), 492 - 410) voir("tourelle : plus bas que nous", v("EOP4_S1Y") > 413 - 432, true) voir("tourelle : le seul ami dans le champ", v("EOP4_S9N"), 106) voir("tourelle : hors champ", v("EOP4_S10"), 0)
 poser("ORD_CAM", 0) tenir("OP4_RAD_NAV") cran(4, 1) voir("zoom", v("ORD_TUR_ZOOM"), 1)
 voir("liaison 16 : pistes reçues", v("EOP5_NB"), 2)
