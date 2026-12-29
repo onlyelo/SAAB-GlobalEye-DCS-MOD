@@ -886,7 +886,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | 9201 | PA couplage pilote / copilote (sans effet) (`PTR_PA_CPL`) | poussoir à impulsion | 0 à 1 | 9251 | 0 |
 | 9202 | PA descente de secours (sans effet) (`PTR_PA_EDM`) | poussoir à impulsion | 0 à 1 |  | 0 |
 | 9203 | Cache EDM (`PTR_PA_EDM_CACHE`) | cache de sécurité | 0 à 1 |  | 0 |
-| 9204 | PA altitude en pieds ou en metres (sans effet) (`PTR_PA_ALT_UNITE`) | sélecteur à crans | FT = 0, M = 0.1 |  | 0 |
+| 9204 | PA altitude en pieds ou en mètres (`PTR_PA_ALT_UNITE`) | sélecteur à crans | FT = 0, M = 0.1 |  | 0 |
 | 9205 | PA molette de vitesse verticale (`PTR_PA_VS_MOLETTE`) | molette sans fin + appui | rotation ; appui (arg undefined) :  |  | 0 |
 | 9402 | Pilote automatique, calculateur 1 ou 2 (sans effet) (`PTR_AFCS_CANAL`) | poussoir à impulsion | 0 à 1 |  | 0 |
 

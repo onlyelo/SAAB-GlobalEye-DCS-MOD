@@ -12,7 +12,10 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 - Caméra : boutons `MARK` (marque le point visé) et `TO MK` (la caméra va à la marque suivante). Un point désigné juste après un déplacement à la main n'est plus perdu. *À vérifier en jeu.*
 - Caméra : la petite image marche aussi en couleurs. Elle montre le centre de l'image, grossi trois fois. *À vérifier en jeu.*
 - Postes arrière : `SET BULLSEYE` dans le menu ACTIONS pose le bullseye pour tout l'équipage ; `MISSION BULLSEYE` remet celui de la mission. *À vérifier en jeu.*
-- Contre-mesures : six programmes au lieu de quatre. `PREVENT` : un leurre toutes les deux secondes, dix fois. `CORRIDOR` : deux paillettes par seconde, douze secondes. Le bouton rotatif du pylône a six crans, mais ses deux nouveaux repères ne sont pas encore gravés. *À vérifier en jeu.*
+- Contre-mesures : six programmes au lieu de quatre. `PREVENT` : un leurre toutes les deux secondes, dix fois. `CORRIDOR` : deux paillettes par seconde, douze secondes. Le bouton rotatif `PROGRAM` du pylône a maintenant six crans gravés. *À vérifier en jeu.*
+- Pilote automatique : recliquer sur `V/S` le coupe, l'avion garde alors son assiette (`PITCH`), comme `FLC` et `VNAV`. *À vérifier en jeu.*
+- Pilote automatique, `FLC` et `VNAV` : l'avion monte tout de suite, même s'il est plus lent que la vitesse demandée ; avant, il restait plus d'une minute en palier pour accélérer. Sans automanette et sans gaz, l'écran de vol écrit `ADD THRUST TO CLIMB`. *À vérifier en jeu.*
+- Bandeau : la couronne `FT / M` de l'altitude fonctionne. Sur M, la fenêtre et la molette passent en mètres (100 m par cran) et l'écran de vol ajoute les mètres. *À vérifier en jeu.*
 - Carte de navigation : boutons `ZOOM -` et `ZOOM +`, sur l'écran du bas et dans les fenêtres MAP en hauteur. *À vérifier en jeu.*
 
 ## 0.3.5 (29/12/2026, version d'essai)

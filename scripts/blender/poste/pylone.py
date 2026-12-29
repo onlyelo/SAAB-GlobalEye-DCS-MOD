@@ -458,7 +458,7 @@ def coussin(m, cx, cy, w, h, r):
 def cote_bouton(p, x, y, L, deg, R, h=3.1):
     n = len(L)
     for i, t in enumerate(L):
-        a = radians(90 - deg * (i / (n - 1) - .5)); u, v = cos(a), sin(a); p.l([(x + (R - 1.8) * u, y - (R - 1.8) * v), (x + R * u, y - R * v)], .5); p.t(x + (R + 1.6) * u, y - (R + 2.4) * v, t, h, 'm' if abs(u) < .35 else 'g' if u > 0 else 'd')
+        a = radians(90 - deg * (i / (n - 1) - .5)); u, v = cos(a), sin(a); p.l([(x + (R - 1.8) * u, y - (R - 1.8) * v), (x + R * u, y - R * v)], .5); p.t(x + (R + 1.6) * u + (1.5 if .2 < u < .35 else -1.5 if -.35 < u < -.2 else 0), y - (R + 2.4) * v, t, h, 'm' if abs(u) < .35 else 'g' if u > 0 else 'd')
 def mission(fixe):
     oy, H = -264, 175
     # pages, FMS, liaisons
@@ -473,7 +473,8 @@ def mission(fixe):
     p = Pan(LP, H, F[0]); p.titre(12, 137, 7, 'MISSION SYSTEMS', 4.1); K = lambda x, y, w=27, h=17: p.trou(rr(w + 1, h + 1, 1.3, 2, x, -y))
     for i, (n, t) in enumerate((('SERVITUDE_MISSION', 'MSN PWR'), ('REFROIDISSEMENT_MISSION', 'COOLING'), ('RADAR_MISSION', 'RADAR'), ('OPTRONIQUE_MISSION', 'EO / IR'), ('LIAISON_16', 'LINK 16'), ('AUTOPROTECTION', 'SELF PROT'))): x, y = 32 + 42.5 * (i % 3), 23 + 21 * (i // 3); K(x, y); korry(n, XM + x, oy - y, t, 'ON', 27, 17)
     p.titre(12, 137, 61, 'COUNTERMEASURES', 4.1)
-    for x, n, t, L in ((33, 'CM_SEL_MODE', 'MODE', ('OFF', 'MAN', 'SEMI', 'AUTO')), (80, 'CM_SEL_PROG', 'PROGRAM', ('FLR', 'CHF', 'MIX', 'HVY'))): cote_bouton(p, x, 82, L, 135, 11.4); p.t(x, 95.5, t, 3.3); p.ombre(x, 82, 8); commande(n, index(7.2, 12, 2.4), C, XM + x, oy - 82, saillie=10)
+    six = dict(noms='FLARE|CHAFF|MIXED|HEAVY|PREVENT|CORRIDOR', vmax=.5, deg=-200., cles=[0., -.5] + [q for i in range(1, 5) for d in (-.01, .01) for q in (round(i * .1 + d, 3), round(i * .2 - .5, 3))] + [.5, .5])       # programme : six crans de 40 degres, un par mot (reglages_contre_mesures.lua, meme ordre). Petit palier a chaque cran : sans lui l'exporteur fond tout en un seul arc de 177 degres
+    for x, n, t, L, deg, P in ((33, 'CM_SEL_MODE', 'MODE', ('OFF', 'MAN', 'SEMI', 'AUTO'), 135, {}), (80, 'CM_SEL_PROG', 'PROGRAM', ('FLR', 'CHF', 'MIX', 'HVY', 'PRE', 'COR'), 200, six)): cote_bouton(p, x, 82, L, deg, 11.4); p.t(x, 95.5, t, 3.3); p.ombre(x, 82, 8); commande(n, index(7.2, 12, 2.4), C, XM + x, oy - 82, saillie=10, **P)
     K(120, 82, 24, 17); korry('CM_BROUILLAGE', XM + 120, oy - 82, 'JAMMER', 'ON', 24, 17)
     for x, n, t in ((32, 'CM_TIR_PROG', 'PGM'), (74.5, 'CM_TIR_LEURRE', 'FLARE'), (117, 'CM_TIR_PAILLETTE', 'CHAFF')):
         K(x, 111, 27, 16); p.r.trait([(x + a * 15.4, -111 + b * 9.9) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1.1, col='#b3261f', emi='#ff4a3a', ferme=True); korry(n, XM + x, oy - 111, t, 'GO', 27, 16, AMBRE)

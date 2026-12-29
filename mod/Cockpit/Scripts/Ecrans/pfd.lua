@@ -100,6 +100,9 @@ local function page()
 	SI("E_ALT_CENT", -99, 99.5, function() for i = 0, 2 do TRAIT("vert", 1060 + i * 9, C + 15, 1070 + i * 9, C - 15, 3) end end) -- hachures : moins de 10 000 pieds
 	TAMBOUR("vert", 1157, C - 40, 45, 80, 34, 33, "E_ALT_DIZ", {"00", "20", "40", "60", "80"})
 	VAL("mag", 1107, Y0 - 28, 36, "m", "%.0f", "S_SEL_ALT")
+	SI("S_EN_METRES", 0.5, 1.5, function() -- couronne FT / M du bandeau : altitude choisie et altitude de l'avion en mètres, en plus des pieds
+		RECT("noir", 1036, Y0, 142, 36) VAL("mag", 1107, Y0 + 18, 28, "m", "%.0f M", "S_SEL_ALT_M") RECT("noir", 1052, C - 80, 154, 36) VAL("vert", 1129, C - 62, 28, "m", "%.0f M", "S_ALT_M")
+	end)
 	SI("S_STD", 0.5, 1.5, function() TEXTE("cyan", 1107, Y0 + H + 26, 33, "m", "STD") end)
 	SI("S_STD", -0.5, 0.5, function() VAL("cyan", 1107, Y0 + H + 26, 31, "m", "%.0f hPa", "S_QNH") end)
 
@@ -132,6 +135,7 @@ local function page()
 	RECT("noir", 962, 108, 60, 32) TEXTE("blanc", 992, 125, 28, "m", "SVS")
 	SI("E_VS_MODE", 0.5, 1.5, function() VAL("mag", 870, 74, 25, "m", "%.0f", "S_SEL_VS") end)
 
+	SI("S_PROT", 0.5, 1.5, function() BOITE("fond", "ambre", 200, 106, 820, 44, 2) TEXTE("ambre", 610, 128, 30, "m", "ADD THRUST TO CLIMB") end) -- FLC ou VNAV sans automanette : la poussée manque
 	SI("S_PROT", 1.5, 3.5, function() BOITE("fond", "ambre", 200, 106, 820, 44, 2) TEXTE("ambre", 610, 128, 30, "m", "LOW SPEED - ADD THRUST") end) -- le pilote auto baisse le nez : à toi de pousser
 	end)
 	-- ------------------------------------------------ ILS, radiosonde, minima

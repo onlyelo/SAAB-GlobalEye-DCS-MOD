@@ -22,7 +22,7 @@ inline void sorties() {
 	ECRIRE("S_V1", round(v1)); ECRIRE("S_VR", round(vr)); ECRIRE("S_V2", round(v2)); ECRIRE("S_VREF", round(vref)); ECRIRE("S_VVUES", A.sol || A.t_vol < 60 ? 1 : A.volets > 2 ? 2 : 0);
 	ECRIRE("S_SOL_VOL", A.sol);
 	// ---- consignes et modes
-	ECRIRE("S_SEL_VIT", consigne_cas()); ECRIRE("S_SEL_IAS", P.vit); ECRIRE("S_SEL_MACH", P.mach); ECRIRE("S_EN_MACH", P.en_mach); ECRIRE("S_VIT_FMS", !P.vit_man); ECRIRE("S_SEL_ALT", P.alt); ECRIRE("S_SEL_CAP", P.cap < 0.5 ? 360 : P.cap); ECRIRE("S_SEL_CAP_RAD", P.cap * RAD); ECRIRE("S_SEL_VS", P.vs); ECRIRE("S_CRS1", P.crs1 < 0.5 ? 360 : P.crs1); ECRIRE("S_CRS2", P.crs2 < 0.5 ? 360 : P.crs2);
+	ECRIRE("S_SEL_VIT", consigne_cas()); ECRIRE("S_SEL_IAS", P.vit); ECRIRE("S_SEL_MACH", P.mach); ECRIRE("S_EN_MACH", P.en_mach); ECRIRE("S_VIT_FMS", !P.vit_man); ECRIRE("S_SEL_ALT", P.alt); ECRIRE("S_EN_METRES", CDE("PA_ALT_UNITE") > 0.05); ECRIRE("S_SEL_ALT_M", round(P.alt / FT)); ECRIRE("S_ALT_M", round(P.alt_baro / FT / 5) * 5); ECRIRE("S_SEL_CAP", P.cap < 0.5 ? 360 : P.cap); ECRIRE("S_SEL_CAP_RAD", P.cap * RAD); ECRIRE("S_SEL_VS", P.vs); ECRIRE("S_CRS1", P.crs1 < 0.5 ? 360 : P.crs1); ECRIRE("S_CRS2", P.crs2 < 0.5 ? 360 : P.crs2);
 	ECRIRE("S_QNH", P.qnh); ECRIRE("S_STD", P.std); ECRIRE("S_MINIMA", P.minima_baro ? P.mda : P.minima); ECRIRE("S_MINIMA_BARO", P.minima_baro); ECRIRE("S_MINIMA_VU", !A.sol && (P.minima_baro ? P.alt_baro < P.mda : ra < P.minima) && A.t_vol > 40);
 	bool fd = (P.fd1 || P.fd2) && P.ver && P.lat && bord.att(); ECRIRE("S_FD", fd);
 	// directeur de vol de chaque côté ; réversion : ce côté montre celui de l'autre

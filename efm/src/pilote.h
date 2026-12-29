@@ -50,8 +50,9 @@ inline void boutons_pilote() {
 	if (APPUI("PA_SPD_APPUI")) { P.vit_man = true; P.en_mach = !P.en_mach; if (P.en_mach) P.mach = borner(round(e.mach * 200) / 200, 0.4, 0.83); else P.vit = borner(round(cas), 100, 340); }
 	if ((c = CRANS("PA_HDG"))) P.cap = angle360(P.cap + c);
 	if (APPUI("PA_HDG_APPUI")) P.cap = round(P.cap_mag);
-	if ((c = CRANS("PA_ALT"))) P.alt = borner(P.alt + c * 100, 0, 51000);
-	if (APPUI("PA_ALT_APPUI")) P.alt = round(P.alt / 1000) * 1000;
+	bool metres = CDE("PA_ALT_UNITE") > 0.05;                // couronne FT / M : la molette compte par 100 mètres
+	if ((c = CRANS("PA_ALT"))) P.alt = borner(metres ? (round(P.alt / FT / 100) + c) * 100 * FT : P.alt + c * 100, 0, 51000);
+	if (APPUI("PA_ALT_APPUI")) P.alt = metres ? round(P.alt / FT / 500) * 500 * FT : round(P.alt / 1000) * 1000;
 	if ((c = CRANS("PA_CRS1"))) P.crs1 = angle360(P.crs1 + c);
 	if ((c = CRANS("PA_CRS2"))) P.crs2 = angle360(P.crs2 + c);
 	if ((c = CRANS("BARO_G") + CRANS("BARO_D"))) { P.std = false; P.qnh = borner(P.qnh + c, 940, 1060); }
@@ -77,7 +78,7 @@ inline void boutons_pilote() {
 	if (APPUI("PA_NAV")) { allume(); if (LIRE("NAV_POINT") > 0.5) P.lat = LAT_NAV; }
 	if (APPUI("PA_APPR")) { allume(); if (P.arme_loc || P.lat == LAT_LOC) { P.arme_loc = P.arme_gs = false; if (P.lat == LAT_LOC) P.lat = LAT_HDG; if (P.ver == VER_GS) { P.ver = VER_VS; P.vs = round(e.vz * FT * 60 / 100) * 100; } } else P.arme_loc = P.arme_gs = true; }
 	if (APPUI("PA_ALT_HOLD")) { allume(); P.ver = VER_ALT; P.alt_tenue = P.alt_baro + P.vs_f * 60 * 0.06; }
-	if (APPUI("PA_VS")) { allume(); P.ver = VER_VS; P.vs = round(P.vs_f * 60 / 100) * 100; }
+	if (APPUI("PA_VS")) { allume(); if (P.ver == VER_VS) { P.ver = VER_PIT; P.pente_cde = e.pente; } else { P.ver = VER_VS; P.vs = round(P.vs_f * 60 / 100) * 100; } }   // second appui : retour à la tenue d'assiette
 	if ((c = CRANS("PA_VS_MOLETTE")) && P.ver == VER_VS) P.vs = borner(P.vs + c * 100, -8000, 6000);   // molette du bandeau : 100 pieds par minute par cran, montée ou descente
 	if (APPUI("PA_FLC")) { allume(); P.ver = P.ver == VER_FLC ? VER_PIT : VER_FLC; if (!P.en_mach) P.vit = round(cas); else P.mach = round(e.mach * 200) / 200; if (P.ver == VER_PIT) P.pente_cde = e.pente; }
 	if (APPUI("PA_VNAV")) { allume(); P.ver = P.ver == VER_VNAV ? VER_PIT : VER_VNAV; }
@@ -133,7 +134,7 @@ inline void pilote(double dt) {
 	double pot = borner(e.pente + P.vdot / G0 * DEG, -20, 25); P.pot = filtre(P.pot, pot, 1.2, dt);
 	if (P.arme_gs && P.lat == LAT_LOC && ils && gs < 0.15 && gs > -0.7) { P.ver = VER_GS; P.arme_gs = false; }
 	auto flc = [&](double vc) { double a = borner((vc - cas) / KT * 0.09, -0.9, 0.9); return borner(P.pot - a / G0 * DEG, -9, 18); };
-	P.v_basse = A.sol ? 0 : filtre(P.v_basse > 0 ? P.v_basse : LIRE("S_VLS"), LIRE("S_VLS"), 1.5, dt); double vc = consigne_sure(), bas = cas < vc - 5 ? 0 : 0.3;   // trop lent : palier pour accélérer, plutôt que monter quand même
+	P.v_basse = A.sol ? 0 : filtre(P.v_basse > 0 ? P.v_basse : LIRE("S_VLS"), LIRE("S_VLS"), 1.5, dt); double vc = consigne_sure(), bas = cas >= vc - 5 ? 0.3 : cas > P.v_basse + 15 ? borner(P.pot * 0.4, 0, 3) : 0;   // plus lent que voulu : 40 % de la poussée en trop pour monter, le reste pour accélérer ; vraiment lent : palier
 	double vs_pente = DEG / (V * FT);                // pieds/s vers degrés
 	bool capture = (P.ver == VER_FLC || P.ver == VER_VS || P.ver == VER_PIT || P.to());
 	if (capture && !A.sol && e.hsol > 120 && vsf * err_alt > 0 && fabs(err_alt) < std::max(80.0, fabs(vsf) * 11)) { P.ver_avant = P.ver; P.pente_avant = P.pente_cde; P.pris = false; P.ver = VER_ALTS; P.alt_tenue = P.alt; }
@@ -171,7 +172,7 @@ inline void pilote(double dt) {
 		if (g > sur + 0.05) { g = sur; if (cas < P.v_basse + 8) prot = gaz > 0.9 ? 3 : 2; }
 		if (!prot && cas < P.v_basse + 1) prot = gaz > 0.9 ? 3 : 2;
 	}
-	bool monte = (P.ver == VER_FLC && err_alt > 300) || (P.ver == VER_VNAV && P.vn == VN_MONTE); if (!prot && monte && g < 0.8 && cas < vc - 8 && gaz < 0.85 && !P.at) prot = 1;   // pas assez de poussée pour monter
+	bool monte = (P.ver == VER_FLC && err_alt > 300) || (P.ver == VER_VNAV && P.vn == VN_MONTE); if (!prot && monte && g < 0.8 && cas < vc + 3 && gaz < 0.85 && !P.at) prot = 1;   // pas assez de poussée pour monter
 	P.prot_t = prot ? P.prot_t + dt : 0; if (prot && P.prot_t > 1) P.prot = prot; else if (!prot) P.prot = 0;
 	ECRIRE("S_PROT", (P.ap || P.fd1 || P.fd2) ? P.prot : 0);
 	P.pente_cde = g;

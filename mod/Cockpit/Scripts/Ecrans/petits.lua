@@ -24,7 +24,8 @@ PAGE(function()
 	elseif ECRAN == "AFF_PA_2" then nom("HDG") valeur("%03.0f", "S_SEL_CAP")
 	elseif ECRAN == "AFF_PA_3" then nom("V/S")
 		SI("E_VS_MODE", 0.5, 1.5, function() valeur("%+05.0f", "S_SEL_VS") end) SI("E_VS_MODE", -0.5, 0.5, function() valeur("----") end)
-	elseif ECRAN == "AFF_PA_4" then nom("ALT") valeur("%.0f", "S_SEL_ALT")
+	elseif ECRAN == "AFF_PA_4" then -- couronne FT / M du bandeau
+		SI("S_EN_METRES", -0.5, 0.5, function() nom("ALT") valeur("%.0f", "S_SEL_ALT") end) SI("S_EN_METRES", 0.5, 1.5, function() nom("M") valeur("%.0f", "S_SEL_ALT_M") end)
 	elseif genre == "radio" then
 		-- six pages choisies par les touches du poste (Systems/radio.lua) ; "TX" : ce côté émet sur cette radio, ambre quand l'alternat est tenu
 		local c = ECRAN == "AFF_RADIO_G" and "G" or "D"
