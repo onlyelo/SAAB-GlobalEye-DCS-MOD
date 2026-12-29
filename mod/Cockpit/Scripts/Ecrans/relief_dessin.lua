@@ -26,6 +26,7 @@ function RELIEF_PLAT(poser, x, y, k, petite)
 end
 -- Fond de l'horizon artificiel, à poser dans un repère déjà tourné et monté comme l'horizon (y = 0) : ciel, relief, et un léger voile pour garder les chiffres lisibles.
 function RELIEF_HORIZON(pxr)
+	if not C.vue_3d then return end
 	SI("RCV_M", 0.5, 2.5, function()
 		RECT("relief_ciel", -1400, -1900, 2800, 1900)
 		for i = 1, 5 do RECT("relief_ciel"..i, -1400, (i - 6) * 46, 2800, 46) end

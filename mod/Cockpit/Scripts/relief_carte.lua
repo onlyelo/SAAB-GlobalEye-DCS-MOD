@@ -1,7 +1,8 @@
 -- Carte du relief en couleurs, à plat et en perspective : réglages communs au calcul (Systems/relief_carte.lua) et au dessin (Ecrans/relief_dessin.lua).
 -- Une image est écrite comme un texte : chaque lettre est un point de couleur (outils/relief/police.mjs fabrique les deux polices : hauteur par rapport à l'avion, et altitude).
 RELIEF_CARTE = {
-	actif = false,                                   -- false : ni calcul ni dessin du relief. Coupé le 29/12/2026, plantages à deux juste à l'arrivée de la première image. true pour le remettre.
+	actif = true,                                    -- carte vue de dessus ; false : ni calcul ni dessin du relief
+	vue_3d = false,                                  -- fond 3D de l'horizon et page TERRAIN. Coupé le 29/12/2026 (plantages à deux, cause cherchée) ; true pour le remettre
 	pas = 0.307 / 1360 * 5,                          -- côté d'un point sur la dalle (mètres) : 5 pixels
 	colonnes = 282, rangees = 204,                   -- carte à plat, cap en haut
 	gauche = -0.0418 + 0.1592, haut = 0.1079 + 0.0620, -- de l'avion au bord gauche et au bord haut de l'image (mètres sur la dalle) ; l'avion est à CARTE.x, CARTE.y

@@ -210,16 +210,18 @@ end
 local rien = string.rep(lettre[0], C.colonnes) -- un texte vide au départ ferait planter le jeu
 for j = 1, C.rangees do H["RCP_"..j]:set(rien) end
 for j = 1, C.rose do H["RCR_"..j]:set(rien) end
-for j = 1, C.vue_r do H["RCV_"..j]:set(rien) end
+if C.vue_3d then for j = 1, C.vue_r do H["RCV_"..j]:set(rien) end end
 for _, n in ipairs({"RCP_M", "RCV_M", "RCV_DX", "RCP_DX", "RCP_DY", "RCP_R"}) do H[n]:set(0) end
 local avion, erreur = get_base_data and get_base_data(), nil
 return function(dt, a_plat, vue)
 	if not Terrain or not avion then return end
+	vue = vue and C.vue_3d
 	if not a_plat and (faite or A) then faite, A = nil, nil H.RCP_M:set(0) end
 	if not vue and (faite_vue or V) then V, faite_vue = nil, nil H.RCV_M:set(0) end
 	if not a_plat and not vue then return end
 	local x, alt, z = avion.getSelfCoordinates()
-	local cap = -avion.getHeading() % (2 * math.pi)
+	local cap = -(avion.getHeading() or 0) % (2 * math.pi)
+	if not x or not alt or not z or x ~= x or alt ~= alt or z ~= z or cap ~= cap or abs(x) + abs(z) > 1e7 then return end -- position pas encore connue : ne rien demander à la carte du jeu
 	fin = heure() + ((a_plat and not faite or vue and lu("RCV_M") == 0) and C.budget_vif or C.budget)
 	local bon, e = pcall(function() if a_plat then plat(x, alt, z, cap) end if vue then perspective(dt, x, alt, z, cap) end end)
 	if not bon and erreur ~= e then erreur = e noter("carte du relief : "..tostring(e)) A, V = nil, nil end

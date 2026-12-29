@@ -2,6 +2,9 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
+## 0.3.4 (29/12/2026, version d'essai)
+- Relief 3D coupé pour le moment (fond de l'horizon artificiel et page TERRAIN) : des plantages sont signalés à deux depuis son arrivée, cause à confirmer. Le bouton `3D` disparaît ; la carte du relief vue de dessus reste. *À vérifier en jeu.*
+
 ## 0.3.3 (29/12/2026, version d'essai)
 - Écrans avant : ils répondent enfin aux clics. Les zones étaient posées hors de portée. *À vérifier en jeu.*
 - Centrales à inertie (IRS 1, 2, 3) : elles s'alignent seules dès que la batterie est sur ON. Compter deux minutes.

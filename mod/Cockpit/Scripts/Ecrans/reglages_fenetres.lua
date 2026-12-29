@@ -31,6 +31,6 @@ F.MENU = {x = 170, y = 240, l = 340, h = 60, rangees = 9} -- choix des pages de 
 F.FOND = {y1 = 122, y2 = 190} -- bouton du fond dans une fenêtre haute : hauteurs sous le titre, à droite
 F.PORTEE = {x = 760, l = 220, h = 90} -- titre RANGE de la carte : portée suivante
 dofile(LockOn_Options.script_path.."relief_carte.lua")
-if not RELIEF_CARTE.actif then for i = #F.BOUTONS, 1, -1 do if F.BOUTONS[i].geste == "3D" then table.remove(F.BOUTONS, i) end end end -- relief coupé : pas de bouton 3D
+if not RELIEF_CARTE.vue_3d then for i = #F.BOUTONS, 1, -1 do if F.BOUTONS[i].geste == "3D" then table.remove(F.BOUTONS, i) end end end -- vue 3D coupée : pas de bouton 3D
 F.PISTES, F.POINTS = 8, 8 -- lignes de AIR PICTURE et de FLIGHT PLAN
 return F
