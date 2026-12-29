@@ -3317,14 +3317,16 @@
    "systeme": "MISSION",
    "arg": 1431,
    "vmin": 0,
-   "vmax": 0.3,
+   "vmax": 0.5,
    "pas": 0.1,
    "defaut": 0.2,
    "positions": [
     "FLARE",
     "CHAFF",
     "MIXED",
-    "HEAVY"
+    "HEAVY",
+    "PREVENT",
+    "CORRIDOR"
    ],
    "titre": "Contre-mesures, programme",
    "sombre": false,

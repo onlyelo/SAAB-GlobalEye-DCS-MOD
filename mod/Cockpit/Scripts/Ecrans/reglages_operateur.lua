@@ -4,7 +4,7 @@ OP = {
 	secteur_iff = 30,                  -- interrogation d'un secteur : demi-largeur en degrés
 	touche = 26,                       -- curseur : une piste à moins de tant de pixels est choisie
 	vue = 280,                         -- page tourelle des pilotes (dessin) : demi-côté du champ
-	petite = {x = 776, y = 628, l = 160}, -- petite image
+	petite = {x = 776, y = 628, l = 160, zoom = 3}, -- petite image ; zoom : grossissement en couleurs
 	soleil = {60, 100, 170, 300, 700}, -- rayons possibles du disque posé sur le soleil dans l'image (pixels)
 	image = {x = 492, y = 413, l = 468, h = 351}, -- page tourelle des postes : centre, demi-largeur et demi-hauteur de l'image 4:3
 	places = {8, 8, 8, 4},             -- symboles par couleur : inconnu, ami, hostile, neutre
@@ -31,5 +31,5 @@ OP = {
 	volumes = {{"RAD_VOL", "RADIO"}, {"RAD_SQL", "RADIO SQL"}, {"AUD_VOL", "HEADSET"}, {"AUD_SQL", "HEADSET SQL"}, {"INT_VOL", "INTERCOM"}, {"INT_MICRO", "MIC"}, {"INT_SONNERIE", "RINGER"}, {"HAUT_VOL", "JACKS"}},
 	actions = {"INTERROGATE IFF", "SET FRIEND", "SET HOSTILE", "SET NEUTRAL", "SET UNKNOWN", "SLAVE TURRET", "RELEASE TURRET", "ZOOM IN", "ZOOM OUT", "TURRET LEFT", "TURRET RIGHT", "TURRET UP", "TURRET DOWN", "RADAR MODE", "NEXT SENSOR", "CONTRAST UP", "CONTRAST DOWN", "BRIGHTNESS UP", "BRIGHTNESS DOWN", "PICTURE IN PICTURE", "SWAP PICTURES", "RADAR SCREEN", "RADAR MAP MODE", "RADAR IMAGE", "DECLUTTER SIDE", "RADAR SCAN WIDTH", "NOSE UP / SIDE UP", "RADAR FREEZE", "MARK / UNMARK", "CLEAR ALL MARKS", "MAP BACKGROUND", "CAMERA ON RADAR", "CAMERA WIDTH", "CAMERA BY HAND", "TAKE / GIVE CAMERA",
 		"LASER ARM / SAFE", "LASER FIRE / STOP", "LASER CODE UP", "LASER CODE DOWN", "CAMERA TO WAYPOINT", "CAMERA TO MARK", "IFF SECTOR", "IFF AUTO ON / OFF", "IMAGE SIZE SMALLER", "IMAGE SIZE LARGER", "SURF MIX / SEA / GND",
-		"CM: RELEASE / CONF", "CM: NEXT MODE", "CM: NEXT PROGRAM", "CM: JAMMER ON / OFF", "NAME TRACK"},
+		"CM: RELEASE / CONF", "CM: NEXT MODE", "CM: NEXT PROGRAM", "CM: JAMMER ON / OFF", "NAME TRACK", "SET BULLSEYE", "MISSION BULLSEYE"},
 }

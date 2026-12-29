@@ -101,7 +101,7 @@ poser("TUR_CAP", 0) poser("TUR_SITE_FIN", 0) roulis = 20 passer(4) voir("inclin�
 R() passer(0.5) voir("IR blanc chaud", v("TUR_VOIE") * 10 + v("MB_CAM_IMAGE"), 22) voir("IR blanc chaud : ordre", FAUX.voie_vu[1], "IR_CHAUD_BLANC") local ordres = FAUX.appels.voie
 R() passer(0.5) voir("IR noir chaud", v("TUR_VOIE") * 10 + v("MB_CAM_IMAGE"), 33) voir("IR noir chaud : même image du jeu, aucun ordre", FAUX.appels.voie, ordres)
 touche("ECHANGER") passer(0.5) voir("échanger : noir chaud contre blanc chaud", v("MB_CAM_IMAGE"), 2) touche("INCRUSTER") passer(0.1) voir("petite image : l'autre infrarouge", v("MB_PETIT"), 3) touche("ECHANGER") passer(0.1) voir("échanger avec la petite image", v("MB_CAM_IMAGE") * 10 + v("MB_PETIT"), 32)
-R() passer(0.5) voir("retour en couleurs", v("MB_CAM_IMAGE"), 1) voir("retour : ordre", FAUX.voie_vu[1], "TV") voir("petite image en couleurs : aucune", v("MB_PETIT"), -1) touche("ECHANGER") passer(0.1) voir("échanger en couleurs : rien", v("TUR_VOIE"), 1) touche("INCRUSTER") passer(0.1) voir("petite image fermée", v("MB_PETIT"), 0) juste("active")
+R() passer(0.5) voir("retour en couleurs", v("MB_CAM_IMAGE"), 1) voir("retour : ordre", FAUX.voie_vu[1], "TV") voir("petite image en couleurs : la même, grossie", v("MB_PETIT"), 1) touche("ECHANGER") passer(0.1) voir("échanger en couleurs : rien", v("TUR_VOIE"), 1) touche("INCRUSTER") passer(0.1) voir("petite image fermée", v("MB_PETIT"), 0) juste("active")
 poser("MB_NUIT", 1) passer(0.1) voir("nuit : voile de la voie", v("MB_CAM_VOILE"), CAMERA_BOULE.images[v("MB_CAM_IMAGE")].voile) poser("MB_NUIT", 0) passer(0.1) voir("jour : aucun voile", v("MB_CAM_VOILE"), 0)
 -- prise en main : un poste qui n'a pas la caméra ne change pas la voie
 poser("ORD_CAM", 2) local avant = v("TUR_VOIE") R() voir("caméra tenue par le poste 2 : voie inchangée", v("TUR_VOIE"), avant) poser("ORD_CAM", 4)
@@ -199,8 +199,8 @@ do
 	end
 	-- pas d'image : la raison est écrite
 	poser("MB_CAM_IMAGE", 0) for etat, mot in pairs({"CAMERA NOT INSTALLED", "CAMERA OFF", "CAMERA UNAVAILABLE", "CAMERA STARTING"}) do poser("MB_CAM_ETAT", etat) voir("page : "..mot, ecrit(mot) and #photos(), 0) end poser("MB_CAM_ETAT", 5)
-	-- petite image : l'autre infrarouge ; en couleurs, un message
-	for _, q in ipairs({{2, 3, 2}, {3, 2, 2}, {1, -1, 1}, {1, 0, 1}, {0, 0, 0}}) do poser("MB_CAM_IMAGE", q[1]) poser("MB_PETIT", q[2]) voir("petite image "..q[1].." / "..q[2], #photos(), q[3]) voir("petite image "..q[1].." / "..q[2].." : message", ecrit("SECOND PICTURE: IR ONLY"), q[2] == -1) end
+	-- petite image : l'autre infrarouge ; en couleurs, le milieu grossi
+	for _, q in ipairs({{2, 3, 2}, {3, 2, 2}, {1, 1, 2}, {1, 0, 1}, {0, 0, 0}}) do poser("MB_CAM_IMAGE", q[1]) poser("MB_PETIT", q[2]) voir("petite image "..q[1].." / "..q[2], #photos(), q[3]) voir("petite image "..q[1].." / "..q[2].." : message", ecrit("DAY TV  x3"), q[2] == 1) end
 	poser("MB_PETIT", 0)
 	-- chaque demi-cran des molettes montre une image et son fond, une seule teinte ; plus de lumière éclaircit en blanc chaud, assombrit en noir chaud
 	local function teinte(e, x) local r, n = nil, 0 for _, q in ipairs(e.controllers) do if q[1] == "change_color_when_parameter_equal_to_number" and q[3] == x then r, n = q[4], n + 1 end end return r, n end

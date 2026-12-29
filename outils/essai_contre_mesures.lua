@@ -45,7 +45,7 @@ do
 	A.poser("ESM4_ETAT", 3) A.poser("ESM4_NOM", "SA-10") A.poser("ESM4_REL", -90) A.passer(3) voir("MAN : une alerte ne largue pas", A.partis(), 0) voir("alerte radar", A.v("CM_ALERTE"), 1) voir("alerte : texte", A.v("CM_ALERTE_T"), "LAUNCH SA-10  9 H") voir("alerte : voix", A.v("CM_SON_N"), 18) voir("alerte : une seule voix", A.v("CM_SON"), 1)
 	A.poser("ESM4_ETAT", 2) A.passer(1) A.poser("ESM4_ETAT", 3) A.passer(1) voir("alerte qui clignote : une seule", A.v("CM_SON"), 1) A.poser("ESM4_ETAT", 0) A.passer(3) voir("alerte finie", A.v("CM_ALERTE"), 0) voir("texte vidé", A.v("CM_ALERTE_T"), "---")
 	A.ordre(6) voir("brouilleur : jeu", A.J.ecm, true) voir("brouilleur : affiché", A.v("CM_BROUILLEUR"), 1) A.poser("ALIM_BARRE_SEC", 0) A.passer(0.2) voir("brouilleur : coupé avec le courant", A.J.ecm, false) A.poser("ALIM_BARRE_SEC", 1) A.passer(1) voir("brouilleur : ne repart pas seul", A.J.ecm, false)
-	A.ordre(5) voir("programme suivant", A.v("CM_PROG_NOM"), "HEAVY") A.ordre(5) voir("programme : retour au premier", A.v("CM_PROG_NOM"), "FLARES") A.ordre(1, 4) voir("FLARES : que des leurres", A.J.paillettes, 120) voir("FLARES : 8", A.J.leurres, 112)
+	A.ordre(5) voir("programme suivant", A.v("CM_PROG_NOM"), "HEAVY") A.ordre(5) voir("cinquième programme", A.v("CM_PROG_NOM"), "PREVENT") A.ordre(5) voir("sixième programme", A.v("CM_PROG_NOM"), "CORRIDOR") A.ordre(5) voir("programme : retour au premier", A.v("CM_PROG_NOM"), "FLARES") A.ordre(1, 4) voir("FLARES : que des leurres", A.J.paillettes, 120) voir("FLARES : 8", A.J.leurres, 112)
 end
 do -- SEMI
 	local A = avion() A.ordre(4) voir("mode SEMI", A.v("CM_MODE"), 2)
@@ -71,7 +71,7 @@ do -- panneau du pylône
 	presser("CM_BROUILLAGE") voir("JAMMER : marche", A.J.ecm, true) voir("JAMMER : allumé", A.v("VOY_CM_BROUILLAGE"), 1) presser("CM_BROUILLAGE") voir("JAMMER : arrêt", A.J.ecm, false)
 	A.ordre(4) A.passer(0.1) voir("touche : le rotatif MODE suit", cran("MODE"), 2) voir("touche : SEMI", A.v("CM_MODE"), 2) A.ordre(5) A.passer(0.1) voir("touche : le rotatif PROGRAM suit", cran("PROG"), 1) voir("touche : CHAFF", A.v("CM_PROG_NOM"), "CHAFF")
 	A.poser("CDE_CM_SEL_MODE", 0) A.passer(0.1) voir("rotatif : OFF", A.v("CM_MODE"), 0) local n = A.partis() presser("CM_TIR_PROG") presser("CM_TIR_LEURRE") A.passer(3) voir("OFF : les boutons ne font rien", A.partis(), n)
-	for k = 1, 3 do A.poser("CDE_CM_SEL_MODE", k * 0.1) A.passer(0.1) voir("rotatif MODE cran "..k, A.v("CM_MODE"), k) end for k = 0, 3 do A.poser("CDE_CM_SEL_PROG", k * 0.1) A.passer(0.1) voir("rotatif PROGRAM cran "..k, A.v("CM_PROG"), k + 1) end
+	for k = 1, 3 do A.poser("CDE_CM_SEL_MODE", k * 0.1) A.passer(0.1) voir("rotatif MODE cran "..k, A.v("CM_MODE"), k) end for k = 0, 5 do A.poser("CDE_CM_SEL_PROG", k * 0.1) A.passer(0.1) voir("rotatif PROGRAM cran "..k, A.v("CM_PROG"), k + 1) end
 	A.poser("S_SOL_VOL", 1) A.passer(0.1) n = A.partis() presser("CM_TIR_LEURRE") presser("CM_TIR_PROG") A.passer(3) voir("au sol : les boutons ne font rien", A.partis(), n)
 end
 do -- menaces, conseil, page montrée d'office
@@ -100,8 +100,8 @@ do -- AUTO : menaces qui se suivent
 	local A = avion() A.ordre(4) A.ordre(4) A.poser("ESM1_ETAT", 3) A.poser("ESM1_NOM", "SA-10") A.passer(60) voir("AUTO : tir lointain, encore en réserve à la minute", A.partis(), 5 * PROGRAMME) A.passer(30)
 	A.poser("MAW_ETAT", 2) A.poser("MAW_NB", 1) A.poser("MAW_TYPE", 2) A.poser("MAW_DIST", 6) A.passer(0.1) voir("AUTO : missile enfin vu, ça repart", A.partis() > 5 * PROGRAMME, true) A.passer(4)
 	A.passer(60) local n = A.partis() A.poser("MAW_NB", 2) A.poser("MAW2_DIST", 7) A.passer(0.1) voir("AUTO : deuxième missile, ça repart", A.partis() > n, true)
-	for p, q in ipairs({{"FLARES", 8, 0}, {"CHAFF", 0, 8}, {"MIXED", 8, 8}, {"HEAVY", 24, 24}}) do -- le programme choisi part bien, seul, une fois par menace courte
-		local B = avion() B.poser("CDE_CM_SEL_MODE", 0.3) B.poser("CDE_CM_SEL_PROG", (p - 1) * 0.1) B.passer(0.1) B.poser("MAW_ETAT", 2) B.poser("MAW_TYPE", 1) B.passer(1) B.poser("MAW_ETAT", 1) B.passer(5)
+	for p, q in ipairs({{"FLARES", 8, 0}, {"CHAFF", 0, 8}, {"MIXED", 8, 8}, {"HEAVY", 24, 24}, {"PREVENT", 10, 0}, {"CORRIDOR", 0, 24}}) do -- le programme choisi part bien, seul, une fois par menace courte
+		local B = avion() B.poser("CDE_CM_SEL_MODE", 0.3) B.poser("CDE_CM_SEL_PROG", (p - 1) * 0.1) B.passer(0.1) B.poser("MAW_ETAT", 2) B.poser("MAW_TYPE", 1) B.passer(1) B.poser("MAW_ETAT", 1) B.passer(p > 4 and 24 or 5)
 		voir("AUTO "..q[1].." : nom", B.v("CM_PROG_NOM"), q[1]) voir("AUTO "..q[1].." : leurres", 120 - B.J.leurres, q[2]) voir("AUTO "..q[1].." : paillettes", 120 - B.J.paillettes, q[3])
 	end
 end

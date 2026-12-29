@@ -36,7 +36,7 @@ local function a_plat(moi)
 	return {x = moi.x + p * cos(c), z = moi.z + p * sin(c), alt = sol.alt}, r
 end
 T.viser = viser
-function T.fixer(x, z, alt) T.piste, sol, calcul = 0, {x = x, z = z, alt = alt}, 0.4 T.point = sol end -- garder ce point du sol
+function T.fixer(x, z, alt) T.piste, sol, calcul, menee = 0, {x = x, z = z, alt = alt}, 0.4, false T.point = sol end -- garder ce point du sol
 function T.regler(champ) T.champ = borner(champ, TOURELLE.champ_min, TOURELLE.champ_max) end
 function T.zoom(n) T.regler(T.champ / TOURELLE.cran ^ n) end -- crans de molette
 function T.arreter() T.mode, T.az, T.site, T.dist, T.piste, T.point, T.vise, sol, menee, libre = 1, 0, 0, 0, 0, nil, nil, nil, false, false end

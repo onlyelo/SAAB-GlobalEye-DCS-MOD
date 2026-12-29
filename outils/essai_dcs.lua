@@ -298,7 +298,7 @@ for id, c in pairs(creators) do
 			local function juste(e, d, g, w, vue)
 				local fen = v("FEN_"..e)
 				if g == "FULL" then return fen == 0 elseif g == "SPLIT" then return fen == (d + 1) % (#F.ECRANS[e] + 1) elseif g == "1/2" then return fen == 2
-				elseif g == "BRT-" then return v("ECL_"..e) == 0.4 elseif g == "BRT+" then return v("ECL_"..e) == 0.6 elseif g == "MENU" then return v("MENU_BAS") == 1 elseif g == "FOND" then return v("NAV_FOND") == 2
+				elseif g == "BRT-" then return v("ECL_"..e) == 0.4 elseif g == "BRT+" then return v("ECL_"..e) == 0.6 elseif g == "MENU" then return v("MENU_BAS") == 1 elseif g == "FOND" then return v("NAV_FOND") == 2 elseif g == "ZOOM +" or g == "RANGE" and w == "+" then return v("NAV_PORTEE") == 20 elseif g == "ZOOM -" or g == "RANGE" then return v("NAV_PORTEE") == 80
 				elseif g == "BACK" then return fen == d and v("FEN_"..e.."_"..w) > 0 elseif g == "<" then return v("FEN_"..e.."_"..w) == vue - 1 elseif g == ">" then return v("FEN_"..e.."_"..w) == vue + 1 end
 			end
 			local function essai(e, d, vue, g, x, y, l, h, w)
@@ -314,6 +314,10 @@ for id, c in pairs(creators) do
 				for _, b in ipairs(F.BOUTONS) do if b.e == e and (b.d == nil or b.d == d) and b.p ~= 1 and b.geste ~= "3D" then essai(e, d, 2, b.geste, b.x, b.y, b.l, b.h) end end
 				for _, q in ipairs(ec[d] or {}) do
 					local w, x, y, l, h, ht = unpack(q)
+					if q.carte then -- boutons posés sur la carte d'une fenêtre haute (Ecrans/navigation.lua) : portée, fond, zoom
+						local m = 1360 / 0.307
+						for _, b in ipairs({{"RANGE", 0.0420, 0.0020, 0.0400, 0.0230}, {"FOND", 0.0420, 0.0275, 0.0400, 0.0125}, {"ZOOM -", 0.0585, 0.0425, 0.0270, 0.0130}, {"ZOOM +", 0.0290, 0.0425, 0.0270, 0.0130}}) do essai(e, d, F.CARTE, b[1], x + l - b[2] * m, y + ht + b[3] * m, b[4] * m, b[5] * m, w) end
+					end
 					for i = 1, q.titre or 0 do local b = F.TITRE[i] essai(e, d, 2, b[1], x + b[2], y + 8, b[3] - b[2], ht - 12, w) end
 					essai(e, d, 2, "<", x + 20, y + 8, 40, ht - 12, w) essai(e, d, 2, ">", x + l - 60, y + 8, 40, ht - 12, w)
 					for _, b in ipairs(F.choix(l)) do essai(e, d, 0, b[1], x + b[2] + 6, y + 8, b[3] - b[2] - 12, ht - 10, w) end

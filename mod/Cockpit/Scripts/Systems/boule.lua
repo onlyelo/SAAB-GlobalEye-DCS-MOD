@@ -18,7 +18,7 @@ local cap, site, champ, ecap, esite, point = nil, 0, 40, 0, 0, nil -- montré ; 
 local function vers(p, x, y, z) local a, b = p.x - x, p.z - z return deg(math.atan2(b, a)), deg(math.atan2(p.y - y, math.max(1, math.sqrt(a * a + b * b)))) end
 
 -- Image montrée (MB_CAM_IMAGE, numéro dans CAMERA_BOULE.images) : 0 rien (la caméra démarre ou manque, MB_CAM_ETAT dit pourquoi).
--- MB_PETIT : petite image, l'autre infrarouge ; -1 : demandée, mais il n'y en a qu'avec l'infrarouge. MB_AVANT_IMAGE : 1 quand la VTH a la sienne.
+-- MB_PETIT : petite image, l'autre infrarouge (2, 3) ; 1 : en couleurs, le milieu de la même image, grossi. MB_AVANT_IMAGE : 1 quand la VTH a la sienne.
 local assis, attente, vie, vie_t = nil, 0, nil, 0
 local function choisir()
 	local place, n = get_player_crew_index(), lire("MB_CAM_NATIVE")
@@ -30,7 +30,7 @@ local function choisir()
 	n = vivante and page and n or 0
 	P.MB_CAM_IMAGE:set(n)
 	P.MB_CAM_VOILE:set(n > 0 and 1 - (1 - CAMERA_BOULE.images[n].voile) ^ lire("MB_NUIT") or 0)
-	P.MB_PETIT:set((n < 1 or lire("TUR_PIP") < 0.5) and 0 or n > 1 and 5 - n or -1)
+	P.MB_PETIT:set((n < 1 or lire("TUR_PIP") < 0.5) and 0 or n > 1 and 5 - n or 1)
 	P.MB_IMAGE:set(page and attente <= 0 and 1 or 0)
 	P.MB_AVANT_IMAGE:set(vivante and (place == 0 or place == 1) and lire(place == 1 and "S_CAMERA_D" or "S_CAMERA") > 0.5 and lire("MB_AVANT_PRETE") > 0.5 and 1 or 0)
 	P.MB_VTH_AILLEURS:set(place > 0 and 1 or 0) P.MB_VTH_AILLEURS_D:set(place ~= 1 and 1 or 0) -- 1 : ce viseur n'est pas celui du joueur, on ne le dessine pas (Ecrans/briques.lua)

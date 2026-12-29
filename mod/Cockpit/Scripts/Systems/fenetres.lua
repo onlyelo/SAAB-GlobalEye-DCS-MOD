@@ -16,6 +16,7 @@ return function(O)
 		elseif g == "1/2" then d:set(2)
 		elseif g == "FULL" then d:set(0)
 		elseif g == "FOND" then O.fond()
+		elseif g == "ZOOM +" then O.portee(-1) elseif g == "ZOOM -" then O.portee(1)
 		elseif g == "3D" then local p = h("PFD_FOND_"..e) p:set(1 - p:get())
 		elseif g == "MENU" then O.menu() elseif g == "MAP" then O.aller(16) end
 	end
@@ -42,7 +43,9 @@ return function(O)
 		v = p:get()
 		x, y = x - fx, y - fy
 		if v > 0.5 then
-			local portee = v >= F.CARTE and x > l - 200
+			local carte = v >= F.CARTE
+			local portee, zoom = carte and x > l - 200, carte and x > l - 2 * F.FOND.milieu and y >= ht + F.FOND.y2 and y < ht + F.FOND.y3
+			if zoom then return O.portee(x > l - F.FOND.milieu and -1 or 1) end
 			if y >= ht and (portee or y - F.PAS_Y / 2 > ht - 8) then -- en haut à droite de la carte RANGE, et le fond dessous
 				if portee then if y < ht + F.FOND.y1 then O.portee(0) elseif y < ht + F.FOND.y2 then O.fond() end end
 				return

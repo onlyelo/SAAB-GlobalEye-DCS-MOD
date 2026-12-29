@@ -248,6 +248,7 @@ local function pistes_etroites(x, l, y1, y2)
 	local g, d, m = x + 14, x + l - 14, x + l * 0.49
 	BLOC(x, y1, l, 128, "TRACK")
 	SI(E.."D", 0.5, 4.5, function() touche(24, 1.8, y1 + 3, 30, "NAME", 21) end)
+	touche(26, 1.8, y1 + 3, 30, "MARK", 21) touche(28, 1.5, y1 + 3, 30, "TO MK", 19) -- marquer ce point ; la caméra vers la marque suivante
 	est(E.."D", 0, function() TEXTE("gris", x + l / 2, y1 + 82, 24, "m", "NONE") end)
 	SI(E.."D", 0.5, 4.5, function()
 		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, g, y1 + 58, 27, "g", "%.0f", E.."DNUM") TEXTE(c, d, y1 + 58, 22, "d", NOMS[k]) end) end
@@ -272,7 +273,8 @@ local function voile(x, y, l)
 end
 -- une image de la boule, demi-largeur l : p donne son numéro dans CAMERA_BOULE.images ; sauf : numéros à passer
 -- L'image est mélangée à moitié avec un fond uni, qui peut être négatif : cela décale le niveau, et une couleur négative inverse l'image (noir chaud).
-local function vue(x, y, l, p, sauf)
+local function vue(x, y, l, p, sauf, zoom)
+	local z = zoom or 1 -- grossit le milieu de l'image
 	local haut, B = l * 0.75, CAMERA_BOULE
 	local coins, faces = {{-l * K, haut * K}, {l * K, haut * K}, {l * K, -haut * K}, {-l * K, -haut * K}}, {0, 1, 2, 0, 2, 3}
 	for v, m in ipairs(B.images) do if not (sauf and sauf[v]) then est(p, v, function()
@@ -283,14 +285,14 @@ local function vue(x, y, l, p, sauf)
 			poser(f, {x = x, y = y, p = {p}, c = {{"change_color_when_parameter_equal_to_number", 0, v, fond, fond, fond}}})
 			local e = CreateElement "ceTexPoly"
 			e.material = MakeMaterial("mfd"..B.toile, {255, 255, 255, 127.5})
-			e.vertices, e.indices, e.tex_coords = coins, faces, {{0, 0}, {1, 0}, {1, 1}, {0, 1}}
+			e.vertices, e.indices, e.tex_coords = coins, faces, {{0.5 - 0.5 / z, 0.5 - 0.5 / z}, {0.5 + 0.5 / z, 0.5 - 0.5 / z}, {0.5 + 0.5 / z, 0.5 + 0.5 / z}, {0.5 - 0.5 / z, 0.5 + 0.5 / z}}
 			local c = {}
 			for lum = -3, 3, 0.5 do local g = 2 * pente * entre(m.lumieres, lum + 4) c[#c + 1] = {"change_color_when_parameter_equal_to_number", 0, lum, g, g, g} end
 			poser(e, {x = x, y = y, p = {"TUR_LUM"}, c = c})
 		end) end
 		-- le soleil, trop fort pour l'écran : disque opaque par-dessus (Systems/boule.lua)
 		if m.soleil then FENETRE(BORDS(x - l, y - haut, 2 * l, 2 * haut), function()
-			local q, fin = l / OP.image.l, m.soleil
+			local q, fin = l / OP.image.l * z, m.soleil
 			for n, r in ipairs(OP.soleil) do est("MB_SOLEIL", n, function()
 				REPERE(x, y, {dx = {"MB_SOLEIL_X", q}, dy = {"MB_SOLEIL_Y", q}}, function()
 					for k = 3, 1, -1 do rond("halo"..fin, r * q * (1 + 0.1 * k)) end
@@ -312,11 +314,11 @@ local function tourelle()
 	SI("MB_IMAGE", 0.5, 1.5, function()
 		vue(I.x, I.y, I.l, "MB_CAM_IMAGE") voile(I.x, I.y, I.l)
 		est("MB_CAM_IMAGE", 0, function() ETAT(I.x, I.y - 60, 30, "m", "MB_CAM_ETAT", {{"CAMERA NOT INSTALLED", "ambre", 0.5, 1.5}, {"CAMERA OFF", "ambre", 1.5, 2.5}, {"CAMERA UNAVAILABLE", "ambre", 2.5, 3.5}, {"CAMERA STARTING", "gris", 3.5, 5.5}}) end)
-		est("MB_PETIT", -1, function() TEXTE("gris", OP.petite.x, OP.petite.y + OP.petite.l * 0.75 - 12, 18, "m", "SECOND PICTURE: IR ONLY") end)
-		SI("MB_PETIT", 1.5, 3.5, function() -- petite image, en bas à droite : l'autre infrarouge
+		SI("MB_PETIT", 0.5, 3.5, function() -- petite image, en bas à droite : l'autre infrarouge, ou de jour le milieu de l'image grossi
 			local l = OP.petite.l
-			RECT("noir", OP.petite.x - l - 3, OP.petite.y - l * 0.75 - 3, 2 * l + 6, l * 1.5 + 6) vue(OP.petite.x, OP.petite.y, l, "MB_PETIT", {true}) voile(OP.petite.x, OP.petite.y, l)
+			RECT("noir", OP.petite.x - l - 3, OP.petite.y - l * 0.75 - 3, 2 * l + 6, l * 1.5 + 6) vue(OP.petite.x, OP.petite.y, l, "MB_PETIT", {true}) vue(OP.petite.x, OP.petite.y, l, "MB_PETIT", {[2] = true, [3] = true}, OP.petite.zoom) voile(OP.petite.x, OP.petite.y, l)
 			croix(OP.petite.x, OP.petite.y, 50, 2) CADRE("blanc", OP.petite.x - l, OP.petite.y - l * 0.75, 2 * l, l * 1.5, 2)
+			est("MB_PETIT", 1, function() TEXTE("ambre", OP.petite.x - l + 10, OP.petite.y - l * 0.75 + 16, 21, "g", "DAY TV  x"..OP.petite.zoom) end)
 			for v = 2, 3 do est("MB_PETIT", v, function() TEXTE("ambre", OP.petite.x - l + 10, OP.petite.y - l * 0.75 + 16, 21, "g", CAMERA_BOULE.voies[v]) end) end
 		end)
 		croix(I.x, I.y, 100, 3)
@@ -554,7 +556,7 @@ local function bloc_braa() -- à la place du bas de la liste
 	TEXTE("cyan", a, y + 19, 24, "g", "BRAA") VAL("blanc", a + 76, y + 19, 23, "g", "%s", E.."BRT") TEXTE("gris", b, y + 19, 19, "d", "TOUCH: CLEAR")
 	VAL("blanc", a, y + 57, 38, "g", "%s", E.."BRV") VAL("blanc", b, y + 57, 30, "d", "%s", E.."BRA")
 	est(E.."BRB", 1, function() VAL("cyan", a, y + 92, 22, "g", "FROM  %s", E.."BRB1") VAL("cyan", b, y + 92, 22, "d", "TO  %s", E.."BRB2") end)
-	est(E.."BRB", 0, function() TEXTE("gris", a, y + 92, 22, "g", "NO BULLSEYE RECEIVED") end)
+	est(E.."BRB", 0, function() TEXTE("gris", a, y + 92, 22, "g", "NO BULLSEYE - ACT MENU TO SET ONE") end)
 	est(E.."ITE", 1, function()
 		VAL("vert", a, y + 121, 27, "g", "INTERCEPT  HDG %03.0f", E.."ITC") VAL("vert", b, y + 121, 27, "d", "%s", E.."ITM")
 		VAL("gris", a, y + 148, 22, "g", "AT %.0f KT", E.."ITV") VAL("vert", b, y + 148, 22, "d", "%.0f NM TO GO", E.."ITD")

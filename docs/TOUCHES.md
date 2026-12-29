@@ -35,7 +35,7 @@ Dans les réglages DCS, ce sont deux avions : « GlobalEye France » et « Globa
 | Un leurre / une paillette | Suppr / Inser |
 | Brouilleur | E |
 | Mode OFF, MAN, SEMI, AUTO | Alt gauche + A (`LAlt + Q`) |
-| Programme FLARES, CHAFF, MIXED, HEAVY | Ctrl gauche + A (`LCtrl + Q`) |
+| Programme FLARES, CHAFF, MIXED, HEAVY, PREVENT, CORRIDOR | Ctrl gauche + A (`LCtrl + Q`) |
 
 ## Pilote automatique
 | Action | Touche |

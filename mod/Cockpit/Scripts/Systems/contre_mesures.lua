@@ -1,7 +1,7 @@
 -- Contre-mesures : leurres, paillettes, brouilleur. Appareil du jeu (classe avSimpleWeaponSystem) : lui seul peut larguer. Calculé à la place 1 ; les autres places reçoivent les valeurs.
 -- Alimenté par l'interrupteur AUTOPROTECTION du plafond et la barre de secours ; largage interdit au sol.
 -- Reçoit : NB_CM_DEMANDE (numéro d'ordre, remis à 0) : 1 larguer le programme (en SEMI : confirmer), 2 un leurre, 3 une paillette, 4 mode suivant, 5 programme suivant, 6 brouilleur.
--- Panneau COUNTERMEASURES du pylône : rotatifs CDE_CM_SEL_MODE et CDE_CM_SEL_PROG (0, 0.1, 0.2, 0.3), appuis comptés NB_CM_TIR_PROG, NB_CM_TIR_LEURRE, NB_CM_TIR_PAILLETTE, NB_CM_BROUILLAGE. Une touche ou le poste 3 fait aussi tourner les rotatifs.
+-- Panneau COUNTERMEASURES du pylône : rotatifs CDE_CM_SEL_MODE (0 à 0.3) et CDE_CM_SEL_PROG (0 à 0.5, un dixième par programme), appuis comptés NB_CM_TIR_PROG, NB_CM_TIR_LEURRE, NB_CM_TIR_PAILLETTE, NB_CM_BROUILLAGE. Une touche ou le poste 3 fait aussi tourner les rotatifs.
 --   Alerte : MAW_ETAT, MAW_NB, MAW_REL, MAW_DIST, MAW_TYPE (puis MAW2_, MAW3_ : missiles suivants) et ESMk_ETAT = 3 (tir) ou 2 (verrouillage), ESMk_DIST, ESMk_AMI, publiés par Systems/mission.lua.
 -- Publie : CM_MODE (0 OFF, 1 MAN, 2 SEMI, 3 AUTO), CM_PROG, CM_PROG_NOM, CM_LEURRES, CM_PAILLETTES, CM_BROUILLEUR (0 arrêt, 1 marche),
 --   CM_ETAT (0 sans courant, 1 au sol, 2 prêt, 3 largage, 4 à confirmer, 5 vide, 6 mode OFF), CM_ALERTE (0 rien, 1 tir radar, 2 missile vu), CM_ALERTE_T (texte), CM_HEURE (direction 1 à 12),

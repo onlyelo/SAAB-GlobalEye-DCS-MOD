@@ -40,7 +40,7 @@ page('Cliquer dans l’écran et sur le clavier',
 	h('D’un avion à l’autre'),
 	s(['Cliquer un premier avion, puis un second. Le cadre `BRAA` donne la direction et la distance du premier au second.', 'En dessous : leur place par rapport au **bullseye**, puis `INTERCEPT`, le cap et le temps pour rejoindre.', 'Clic **droit** sur une piste : elle reste la référence pour les suivantes. Un clic sur le cadre `BRAA` efface.']),
 	h('Bullseye et zones de la mission'),
-	p('Le bullseye et les zones dessinées dans l’éditeur de mission apparaissent sur les cartes. Seulement celles de ton camp et celles du calque commun.'),
+	p('Le bullseye et les zones dessinées dans l’éditeur de mission apparaissent sur les cartes. Seulement celles de ton camp et celles du calque commun. `SET BULLSEYE` (menu ACTIONS) en pose un autre, pour tout l’équipage : au curseur, sur la piste choisie, ou au point visé par la caméra. `MISSION BULLSEYE` remet celui de la mission.'),
 	h('Le clavier'),
 	g('1fr 84mm', [p('Chaque touche se clique, lettre par lettre. On tape un nom pour la piste choisie, un code, ou une fréquence comme 251.000, puis ENTER.') + w('Écran et clavier cliquables : contrôlés hors du jeu, pas encore dans une vraie partie.'), E('clic_com', 'La liste `COM` : les radios.')], 5),
 );
@@ -59,7 +59,7 @@ page('La molette et ses quatre sous-modes',
 		t(['Sous-mode', 'Tourner', 'Appuyer', 'Volet de droite'], [
 			['**DATA** (au départ)', 'Piste suivante, précédente', 'Interroger : ami ou pas ?', 'Liste des pistes'],
 			['**NAV**', 'Portée, de 10 à 320 NM', 'Revenir à 160 NM', 'Liste des pistes'],
-			['**MENU**', 'Choisir une action', 'La faire', 'Les 51 actions'],
+			['**MENU**', 'Choisir une action', 'La faire', 'Les 53 actions'],
 			['**COM**', 'Choisir une radio', 'Émettre dessus', 'Radios et volumes'],
 		], [22, 27, 27, 24]), E('op_radio', 'Le boîtier COM.')], 5),
 	h('Ce qui change selon la page'),
@@ -72,10 +72,10 @@ page('La molette et ses quatre sous-modes',
 	s(['Touche **DATA**. Tourner jusqu’à la piste jaune : un cadre blanc l’entoure.', '**Appuyer** : l’IFF part. Elle devient bleue, c’est un ami. Elle reste jaune, elle n’a pas répondu.', 'Regarder son type, sa vitesse, sa route. Un doute : lui envoyer la caméra avec [[F]].', 'Touche **MENU**, tourner jusqu’à `SET HOSTILE` ou `SET NEUTRAL`, appuyer.', 'Revenir sur **DATA**.']),
 );
 
-page('Les 51 actions du sous-mode MENU',
+page('Les 53 actions du sous-mode MENU',
 	p('Chaque action a presque toujours une touche du clavier, plus rapide. Le menu sert à la souris, ou quand on a oublié la touche.'),
 	g(2, [
-		t(['Pistes', 'Touche'], [['INTERROGATE IFF', '[[I]]'], ['SET FRIEND', '[[Alt droite]] [[1]]'], ['SET HOSTILE', '[[Alt droite]] [[2]]'], ['SET NEUTRAL', '[[Alt droite]] [[3]]'], ['SET UNKNOWN', '[[Alt droite]] [[4]]'], ['IFF SECTOR : tout un côté', ''], ['IFF AUTO ON / OFF', ''], ['NAME TRACK : nommer la piste', '']], [62, 38]) +
+		t(['Pistes', 'Touche'], [['INTERROGATE IFF', '[[I]]'], ['SET FRIEND', '[[Alt droite]] [[1]]'], ['SET HOSTILE', '[[Alt droite]] [[2]]'], ['SET NEUTRAL', '[[Alt droite]] [[3]]'], ['SET UNKNOWN', '[[Alt droite]] [[4]]'], ['IFF SECTOR : tout un côté', ''], ['IFF AUTO ON / OFF', ''], ['NAME TRACK : nommer la piste', ''], ['SET BULLSEYE : poser le bullseye', ''], ['MISSION BULLSEYE : remettre celui de la mission', '']], [62, 38]) +
 		t(['Radar et cartes', 'Touche'], [['RADAR MODE : air, mer, les deux', '[[Alt droite]] [[R]]'], ['DECLUTTER SIDE : un seul côté', '[[X]]'], ['NOSE UP / SIDE UP', '[[W]]'], ['MARK / UNMARK', '[[B]]'], ['CLEAR ALL MARKS', ''], ['MAP BACKGROUND', '[[N]]'], ['RADAR SCREEN : radar du sol', '[[R]]'], ['RADAR MAP MODE : RBM, GMT, HRM', '[[C]]'], ['RADAR IMAGE : image fine', '[[V]]'], ['RADAR SCAN WIDTH : balayage', ''], ['RADAR FREEZE', '[[G]]'], ['CAMERA ON RADAR : caméra à côté', '[[P]]'], ['CAMERA WIDTH : largeur de sol', '[[O]]'], ['CAMERA BY HAND', '[[Espace]]'], ['IMAGE SIZE SMALLER, LARGER', '[[Y]] / [[U]]'], ['SURF MIX / SEA / GND', '[[J]]']], [62, 38]),
 		t(['Caméra', 'Touche'], [['TAKE / GIVE CAMERA', '[[H]]'], ['SLAVE TURRET : aller sur la piste', '[[F]]'], ['RELEASE TURRET : lâcher', '[[F]]'], ['TURRET LEFT, RIGHT, UP, DOWN', '[[Q]] [[D]] [[Z]] [[S]]'], ['ZOOM IN, ZOOM OUT', '[[E]] / [[A]]'], ['NEXT SENSOR : jour, chaud blanc, chaud noir', '[[R]]'], ['PICTURE IN PICTURE', '[[C]]'], ['SWAP PICTURES', '[[V]]'], ['CONTRAST UP, DOWN', '[[Alt droite]] [[C]] / [[X]]'], ['BRIGHTNESS UP, DOWN', '[[Alt droite]] [[V]] / [[K]]'], ['CAMERA TO WAYPOINT', '[[Alt droite]] [[W]]'], ['CAMERA TO MARK', '[[Alt droite]] [[H]]']], [60, 40]) +
 		t(['Laser', 'Touche'], [['LASER ARM / SAFE', '[[Alt droite]] [[L]]'], ['LASER FIRE / STOP', '[[L]]'], ['LASER CODE UP, DOWN', 'ou saisie directe']], [60, 40]) +
@@ -183,7 +183,7 @@ page('La caméra (page EO/IR)',
 		['Contraste, luminosité', '[[Alt droite]] [[C]] / [[X]], [[Alt droite]] [[V]] / [[K]]'],
 	], [48, 52]),
 	t(['Écran', 'Sens'], [['`TRACKING`, quatre coins verts', 'Elle suit la cible toute seule'], ['`GROUND POINT`, losange vert', 'Elle garde ce point du sol, même quand l’avion tourne'], ['`FOV`, `AZ`, `EL`', 'Champ de 60 à 0,8 degré ; direction de la caméra']], [40, 60]),
-	n('**La nuit** : infrarouge chaud en blanc, choisi d’office entre 21 h et 5 h. **Lumière et contraste** : molettes `CAM BRT` et `CAM CONT` ; chaque voie garde son réglage. Pas de petite image à côté des couleurs.'),
+	n('**La nuit** : infrarouge chaud en blanc, choisi d’office entre 21 h et 5 h. **Lumière et contraste** : molettes `CAM BRT` et `CAM CONT` ; chaque voie garde son réglage. En couleurs, la petite image montre le centre de la grande, grossi trois fois.'),
 	h('Qui tient la caméra ? Bouton CAM, ou [[H]]'),
 	t(['Situation', 'Geste', 'Voyant'], [['Personne ne l’utilise', 'Un appui : elle est à toi', 'Vert'], ['Un autre poste la tient', 'Un appui : tu la demandes, il est prévenu', 'Orange'], ['Tu as fini', 'Un appui : le poste en attente la reçoit', 'Éteint'], ['Tu attends et c’est urgent', 'Deux appuis de plus en moins de 3 secondes : tu la prends', 'Vert']], [32, 52, 16]),
 	p('Il n’y a qu’une caméra pour tout l’avion. Les autres voient l’image sans pouvoir la bouger. Le bas de chaque écran dit qui la tient : `CAM: STN 4`. Changer de place la rend.'),

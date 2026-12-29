@@ -201,6 +201,10 @@ if DEMI then -- moitié d'écran : cap, point suivant, portée et vitesses posé
 	rect("haut", d - 0.0390, h - 0.0250, d + 0.0010, h - 0.0020) cadre("cyan", d - 0.0390, h - 0.0250, d + 0.0010, h - 0.0020)
 	texte("blanc", 0.0044, "Center", "RANGE", {x = d - 0.0190, y = h - 0.0075}) texte("cyan", 0.0056, "Center", nil, {x = d - 0.0190, y = h - 0.0180, f = "%.0f NM", p = {"NAV_PORTEE"}})
 	rect("haut", d - 0.0390, h - 0.0400, d + 0.0010, h - 0.0275) cadre("cyan", d - 0.0390, h - 0.0400, d + 0.0010, h - 0.0275) bouton_fond(d - 0.0190, h - 0.0338)
+	for _, q in ipairs({{-0.0555, "ZOOM -"}, {-0.0260, "ZOOM +"}}) do -- portée plus grande, plus petite
+		rect("haut", d + q[1], h - 0.0555, d + q[1] + 0.0270, h - 0.0425) cadre("cyan", d + q[1], h - 0.0555, d + q[1] + 0.0270, h - 0.0425)
+		texte("blanc", 0.0044, "Center", q[2], {x = d + q[1] + 0.0135, y = h - 0.0490})
+	end
 	forme("blanc", {{av.x, CARTE.y + CARTE.rayon + 0.0004}, {av.x + 0.0026, CARTE.y + CARTE.rayon + 0.0054}, {av.x - 0.0026, CARTE.y + CARTE.rayon + 0.0054}})
 	rect("plaque", X1, b, X2, b + 0.0120)
 	texte("blanc", 0.0050, "Left", nil, {x = g, y = b + 0.0060, f = "GS %.0f", p = {"NAV_SOL"}}) texte("vert", 0.0060, "Center", nil, {x = (X1 + X2) / 2, y = b + 0.0060, f = "HDG %03.0f", p = {"NAV_CAP_TXT"}}) texte("blanc", 0.0050, "Right", nil, {x = d, y = b + 0.0060, f = "TAS %.0f", p = {"NAV_VRAIE"}})

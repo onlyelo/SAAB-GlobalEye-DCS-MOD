@@ -202,7 +202,7 @@ do
 		-- mêmes touches au clavier du poste, quand le volet est ouvert : des chiffres restent un nom, pas un code laser
 		toucher(1, 1088, 82) taper_mot(1, "1688") frapper(1, "ENTER") passer(0.3) voir("nom : chiffres au clavier", v("EOP1_DNOM"), "T-1688") toucher(1, 1088, 82) frapper(1, "ESC") voir("nom : ESC ferme", v("OPS1_MENU"), 3) voir("nom : inchangé", v("EOP1_DNOM"), "T-1688")
 		toucher(1, 1088, 82) toucher(1, 1200, bas) passer(0.5) voir("nom : NO NAME l'enlève", v("EOP1_DNOM"), "SU-27") voir("nom : plus rien sous le symbole", v("EOP1_J1"), 0)
-		poser("OPS1_MENU", 4) poser("OPS1_ACTION", #OP.actions) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 1) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 0) voir("nom : ligne du menu", OP.actions[#OP.actions] == "NAME TRACK" and v("OPS1_MENU"), 5) toucher(1, 1040, 344)
+		poser("OPS1_MENU", 4) poser("OPS1_ACTION", #OP.actions - 2) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 1) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 0) voir("nom : ligne du menu", OP.actions[#OP.actions - 2] == "NAME TRACK" and v("OPS1_MENU"), 5) toucher(1, 1040, 344)
 		-- laser : ARM puis FIRE, sur toute la surface des boutons, à chaque poste
 		local optro, cama = v("CDE_OPTRONIQUE_MISSION"), v("ORD_CAM") poser("CDE_OPTRONIQUE_MISSION", 1)
 		for i = 1, 5 do
@@ -497,7 +497,27 @@ do
 			poser("RTC1", 0) voler(1) voir("route : effacée, plus rien", v("EOP2_R1"), 0) poser("RTC2", 0) poser("NAV_ALT", alt)
 			OPE.SetCommand(cmd["OP2_"..({"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"})[pg]], 1) voler(1)
 		end
-		voir("route : elle y regarde", math.abs(v("TUR_GX") - avion.x - 9000) < 60, true) t2("T_EO_PRENDRE")
+		voir("route : elle y regarde", math.abs(v("TUR_GX") - avion.x - 9000) < 60, true)
+		do -- boutons MARK et TO MK de la caméra, à chaque bout du bouton ; bullseye posé par un poste
+			for k = 1, 9 do poser("MRQ"..k, 0) end
+			local pg, menu = v("PAGE_OP2"), v("OPS2_MENU") OPE.SetCommand(cmd.OP2_PAGE_OPTRO, 1) poser("OPS2_MENU", 0) poser("OPS2_CUR", 0) poser("OPS2_SEL", 0) voler(1)
+			sur_ecran(2, 29 * 45.3333, 350) voir("TO MK : aucune marque, dit quoi faire", v("OPS2_MSG"), "NO MARK - PUT ONE WITH MARK")
+			local gx, gz = v("TUR_GX"), v("TUR_GZ") sur_ecran(2, 27 * 45.3333, 350) voir("MARK : la marque est sous la croix", v("MRQ1") == 1 and math.abs(v("MRQ1_X") - gx) < 150 and math.abs(v("MRQ1_Z") - gz) < 150, true)
+			for _, q in ipairs({{28.1, 340}, {28.1, 362}, {29.7, 340}, {29.7, 362}}) do poser("OPS2_MSG", "---") sur_ecran(2, q[1] * 45.3333, q[2]) voir("TO MK : clic en "..q[1]..", "..q[2], v("OPS2_MSG"), "CAMERA TO MARK 1") end
+			for k = 1, 9 do poser("MRQ"..k, 0) end poser("MRQ3", 1) poser("MRQ3_X", avion.x + 15000) poser("MRQ3_Z", avion.z + 4000) sur_ecran(2, 29 * 45.3333, 350) voler(4) voir("TO MK : la caméra regarde la marque", math.abs(v("TUR_GX") - avion.x - 15000) < 80 and math.abs(v("TUR_GZ") - avion.z - 4000) < 80, true)
+			local n, m = #OPE.OP.actions, 0 for k, t in ipairs(OPE.OP.actions) do if t == "CAMERA TO MARK" then m = k end end
+			local function menu_(k) poser("OPS2_MENU", 4) poser("OPS2_ACTION", k) OPE.SetCommand(cmd.OP2_RAD_CANAL_APPUI, 1) OPE.SetCommand(cmd.OP2_RAD_CANAL_APPUI, 0) voler(0.3) end
+			TOU.SetCommand(cmd.T_EO_DROITE, 1) voler(0.5) TOU.SetCommand(cmd.T_EO_DROITE, 0) menu_(m) voir("CAMERA TO MARK du menu, juste après un déplacement à la main", v("OPS2_MSG"), "CAMERA TO MARK 3") voler(4) voir("CAMERA TO MARK du menu : elle y va", math.abs(v("TUR_GX") - avion.x - 15000) < 80, true)
+			local b0, x0, z0 = v("EOP_BULL_ON"), v("EOP_BULL_X"), v("EOP_BULL_Z")
+			poser("EOP_BULL_ON", 1) poser("EOP_BULL_X", avion.x + 50000) poser("EOP_BULL_Z", avion.z) voler(1) local avant = v("EOP1_BUMT")
+			voir("bullseye : ligne du menu", OPE.OP.actions[n - 1], "SET BULLSEYE") menu_(n - 1) voir("bullseye : posé sous la croix", v("BULL_ON") == 1 and math.abs(v("BULL_X") - avion.x - 15000) < 150 and math.abs(v("BULL_Z") - avion.z - 4000) < 150, true) voir("bullseye : dit", tostring(v("OPS2_MSG")):sub(1, 8), "BULLSEYE")
+			voler(1) local pose = v("EOP1_BUMT") voir("bullseye : les autres postes le voient", pose ~= avant and tostring(pose):sub(1, 5) == "BULL ", true) voir("bullseye : même lecture partout", v("EOP5_BUMT"), pose)
+			menu_(n) voler(1) voir("bullseye : retour à celui de la mission", v("BULL_ON") == 0 and v("EOP1_BUMT") == avant, true) voir("bullseye : retour dit", v("OPS2_MSG"), "MISSION BULLSEYE")
+			poser("EOP_BULL_ON", 0) menu_(n) voir("bullseye : mission sans bullseye", v("OPS2_MSG"), "NO MISSION BULLSEYE") menu_(n - 1) voler(1) voir("bullseye : posé même sans celui de la mission", v("BULL_ON") == 1 and v("EOP1_BUMT") ~= avant, true)
+			poser("BULL_ON", 0) poser("EOP_BULL_ON", b0) poser("EOP_BULL_X", x0) poser("EOP_BULL_Z", z0) for k = 1, 9 do poser("MRQ"..k, 0) end
+			OPE.SetCommand(cmd["OP2_"..({"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"})[pg]], 1) poser("OPS2_MENU", menu) voler(1)
+		end
+		t2("T_EO_PRENDRE")
 	end
 end
 -- passerelle absente : l'arrière garde le profil de touches de l'avant
@@ -517,6 +537,6 @@ do
 	voir("contre-mesures : le poste 2 est renvoyé au 3", v("OPS2_MSG"), "COUNTERMEASURES: STATION 3")
 	t("T_OP_CM_MODE", 4) voir("contre-mesures : mode dit", v("OPS3_MSG"), "COUNTERMEASURES SEMI-AUTO")
 	poser("CM_ETAT", 1) voir("contre-mesures, au sol : refusé", t("T_OP_CM_LARGUER", 4), 0) voir("contre-mesures, au sol : dit", v("OPS3_MSG"), "NO RELEASE ON GROUND")
-	poser("CM_ETAT", 2) poser("OPS3_MENU", 4) for i, k in ipairs({1, 4, 5, 6}) do poser("OPS3_ACTION", #OPE.OP.actions - 5 + i) poser("NB_CM_DEMANDE", 0) OPE.SetCommand(cmd.OP3_RAD_CANAL_APPUI, 1) voir("contre-mesures, menu : "..OPE.OP.actions[#OPE.OP.actions - 5 + i], v("NB_CM_DEMANDE"), k) end
+	poser("CM_ETAT", 2) poser("OPS3_MENU", 4) for i, k in ipairs({1, 4, 5, 6}) do poser("OPS3_ACTION", #OPE.OP.actions - 7 + i) poser("NB_CM_DEMANDE", 0) OPE.SetCommand(cmd.OP3_RAD_CANAL_APPUI, 1) voir("contre-mesures, menu : "..OPE.OP.actions[#OPE.OP.actions - 7 + i], v("NB_CM_DEMANDE"), k) end
 end
 print(essais.." essais, "..fautes.." faute(s)")

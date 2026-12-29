@@ -173,7 +173,10 @@ return function(O)
 		end
 		local c = floor(px / L)
 		if page[i] == 4 and py < 105 then if c >= 27 then d[40](i) elseif c >= 24 then d[39](i) end return end -- laser : FIRE, ARM
-		if (c == 24 or c == 25) and abs(py - (page[i] == 4 and 350 or 380)) < 24 then return M.ouvrir_nom(i) end -- NAME
+		if c >= 24 and abs(py - (page[i] == 4 and 350 or 380)) < 24 then -- NAME, MARK, TO MK
+			if c < 26 then return M.ouvrir_nom(i) end
+			return d[c < 28 and 31 or 54](i)
+		end
 		local r = floor((py - y - 26) / 25.5 + 0.5)
 		if r >= 1 and r <= O.OP.lignes then ligne(i, r) end
 	end
@@ -301,9 +304,10 @@ return function(O)
 
 	-- ------------------------------------------------------------ calculs, à chaque place
 	local function bullseye() -- mètres vers l'est et le nord vrais, depuis l'avion
-		if lire("EOP_BULL_ON") < 0.5 then return end
+		local q = lire("BULL_ON") > 0.5 and "BULL_" or "EOP_BULL_" -- posé par un poste, sinon celui de la mission
+		if lire(q.."ON") < 0.5 then return end
 		local x, z = O.ici()
-		return O.vers_vrai(lire("EOP_BULL_X") - x, lire("EOP_BULL_Z") - z)
+		return O.vers_vrai(lire(q.."X") - x, lire(q.."Z") - z)
 	end
 	local function releve(e, n) return string.format("%03d/%.0f", O.cap360(deg(atan2(e, n)) + O.ecart()), sqrt(e * e + n * n) / NM) end
 	local function vers_bull(e, n) local be, bn = bullseye() return be and releve(e - be, n - bn) end

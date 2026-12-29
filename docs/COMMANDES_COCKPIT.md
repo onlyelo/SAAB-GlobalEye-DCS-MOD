@@ -512,7 +512,7 @@ Fichier généré par `outils/generer_cockpit.mjs`.
 | Arg | Commande | Type | Valeurs | Voyant | Repos |
 |---|---|---|---|---|---|
 | 1430 | Contre-mesures, mode (`PTR_CM_SEL_MODE`) | sélecteur à crans | OFF = 0, MAN = 0.1, SEMI = 0.2, AUTO = 0.3 |  | 0.1 |
-| 1431 | Contre-mesures, programme (`PTR_CM_SEL_PROG`) | sélecteur à crans | FLARE = 0, CHAFF = 0.1, MIXED = 0.2, HEAVY = 0.3 |  | 0.2 |
+| 1431 | Contre-mesures, programme (`PTR_CM_SEL_PROG`) | sélecteur à crans | FLARE = 0, CHAFF = 0.1, MIXED = 0.2, HEAVY = 0.3, PREVENT = 0.4, CORRIDOR = 0.5 |  | 0.2 |
 | 1432 | Contre-mesures, brouilleur marche / arrêt (`PTR_CM_BROUILLAGE`) | poussoir à impulsion | 0 à 1 | 3432 | 0 |
 | 1433 | Contre-mesures, larguer le programme choisi (`PTR_CM_TIR_PROG`) | poussoir à impulsion | 0 à 1 | 3433 | 0 |
 | 1434 | Contre-mesures, larguer un leurre (`PTR_CM_TIR_LEURRE`) | poussoir à impulsion | 0 à 1 | 3434 | 0 |

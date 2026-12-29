@@ -10,6 +10,8 @@ CONTRE_MESURES = {
 		{nom = "CHAFF", leurres = 0, paillettes = 2, salves = 4, pas = 0.5},
 		{nom = "MIXED", leurres = 2, paillettes = 2, salves = 4, pas = 0.5},
 		{nom = "HEAVY", leurres = 4, paillettes = 4, salves = 6, pas = 0.35},
+		{nom = "PREVENT", leurres = 1, paillettes = 0, salves = 10, pas = 2},	-- zone à risque : un leurre toutes les deux secondes
+		{nom = "CORRIDOR", leurres = 0, paillettes = 2, salves = 12, pas = 1},	-- couloir de paillettes derrière nous
 	},
 	auto = {repos = 5, repos_radar = 10, series = 5},	-- AUTO : secondes entre deux programmes (missile vu ; tir radar seul, encore loin), programmes au plus pour une même alerte
 	proche = 5,				-- milles : menace de nature inconnue, plus près leurres, plus loin paillettes

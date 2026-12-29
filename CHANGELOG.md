@@ -9,6 +9,11 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 - Page EO : boutons `LASER ARM` et `FIRE` / `STOP` en haut du panneau TURRET. *À vérifier en jeu.*
 - Page EO : les points de la route et les points marqués s'affichent dans l'image de la caméra, avec leur nom et leur distance. Bouton `WPT` : la caméra va au point suivant. *À vérifier en jeu.*
 - Caméra et image du radar : bouton `LIST` ajouté à côté de `COM` et `ACT`. *À vérifier en jeu.*
+- Caméra : boutons `MARK` (marque le point visé) et `TO MK` (la caméra va à la marque suivante). Un point désigné juste après un déplacement à la main n'est plus perdu. *À vérifier en jeu.*
+- Caméra : la petite image marche aussi en couleurs. Elle montre le centre de l'image, grossi trois fois. *À vérifier en jeu.*
+- Postes arrière : `SET BULLSEYE` dans le menu ACTIONS pose le bullseye pour tout l'équipage ; `MISSION BULLSEYE` remet celui de la mission. *À vérifier en jeu.*
+- Contre-mesures : six programmes au lieu de quatre. `PREVENT` : un leurre toutes les deux secondes, dix fois. `CORRIDOR` : deux paillettes par seconde, douze secondes. Le bouton rotatif du pylône a six crans, mais ses deux nouveaux repères ne sont pas encore gravés. *À vérifier en jeu.*
+- Carte de navigation : boutons `ZOOM -` et `ZOOM +`, sur l'écran du bas et dans les fenêtres MAP en hauteur. *À vérifier en jeu.*
 
 ## 0.3.5 (29/12/2026, version d'essai)
 - Écrans avant : bouton `FULL` toujours visible dès qu'un écran est découpé, pour revenir à l'écran entier. Il manquait sur les deux écrans de vol, l'écran moteurs et l'écran du bas. *À vérifier en jeu.*

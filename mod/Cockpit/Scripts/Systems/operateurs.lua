@@ -306,25 +306,39 @@ local function point_curseur(i) -- le point marqué touché, sinon le point exac
 end
 local function degres(v, pos, neg, n) local m = math.floor(math.abs(v) * 6000 + 0.5) return string.format("%s%0"..n.."d %05.2f", v < 0 and neg or pos, math.floor(m / 6000), m % 6000 / 100) end
 -- B : marque le point du curseur, sinon la piste choisie ; page tourelle : le point du sol sous la croix. Curseur sur une marque : elle s'efface.
-local function marquer(i)
+local function point_voulu(i) -- grille du jeu, et la marque touchée ; rien : la raison est dite
 	recevoir()
-	local gx, gz
+	local gx, gz, k
 	if page[i] == 4 then
 		if lire_param("TUR_VU") < 0.5 then return dire(i, "NO GROUND POINT") end
 		gx, gz = lire_param("TUR_GX"), lire_param("TUR_GZ")
 	else
-		local e, n, k
+		local e, n
 		if curseur(i) then e, n, k = point_curseur(i)
 		else local p = trouver(lire_param("OPS"..i.."_SEL")) if p then e, n = p.X, p.Y end end
-		if k then h("MRQ"..k):set(0) return dire(i, "MARK "..k.." DELETED") end
 		if not e then return dire(i, "PUT CURSOR ON POINT") end
 		local x, z, c, s = grille()
 		gx, gz = x + n * c + e * s, z + e * c - n * s
 	end
+	return gx, gz, k
+end
+local function lat_lon(gx, gz) local g = lo_to_geo_coords and lo_to_geo_coords(gx, gz) return g and "  "..degres(g.lat, "N", "S", 2).."  "..degres(g.lon, "E", "W", 3) or " SET" end
+-- bullseye posé par un poste, pour tout l'équipage (BULL_ON, BULL_X, BULL_Z, partagés) : il remplace celui de la mission jusqu'à MISSION BULLSEYE
+BULLSEYE = {
+	poser = function(i)
+		local gx, gz = point_voulu(i)
+		if not gx then return end
+		h("BULL_X"):set(math.floor(gx + 0.5)) h("BULL_Z"):set(math.floor(gz + 0.5)) h("BULL_ON"):set(1) dire(i, "BULLSEYE"..lat_lon(gx, gz))
+	end,
+	mission = function(i) h("BULL_ON"):set(0) dire(i, lire_param("EOP_BULL_ON") > 0.5 and "MISSION BULLSEYE" or "NO MISSION BULLSEYE") end,
+}
+local function marquer(i)
+	local gx, gz, touchee = point_voulu(i)
+	if not gx then return end
+	if touchee then h("MRQ"..touchee):set(0) return dire(i, "MARK "..touchee.." DELETED") end
 	for k = 1, OP.marques do if lire_param("MRQ"..k) < 0.5 then
 		h("MRQ"..k.."_X"):set(math.floor(gx + 0.5)) h("MRQ"..k.."_Z"):set(math.floor(gz + 0.5)) h("MRQ"..k):set(1)
-		local g = lo_to_geo_coords and lo_to_geo_coords(gx, gz)
-		return dire(i, "MARK "..k..(g and "  "..degres(g.lat, "N", "S", 2).."  "..degres(g.lon, "E", "W", 3) or " SET"))
+		return dire(i, "MARK "..k..lat_lon(gx, gz))
 	end end
 	dire(i, OP.marques.." MARKS MAX - DELETE ONE")
 end
@@ -661,7 +675,7 @@ local function viser_marque(i)
 		k = tourner(math.max(k, 1), vise_marque[i] and 1 or 0, OP.marques) vise_marque[i] = k
 		if lire_param("MRQ"..k) > 0.5 then return viser_point(i, lire_param("MRQ"..k.."_X"), lire_param("MRQ"..k.."_Z"), "CAMERA TO MARK "..k) end
 	end
-	dire(i, "NO MARK")
+	dire(i, "NO MARK - PUT ONE WITH MARK")
 end
 -- Saisie au poste : 4 chiffres = code laser ; 13 chiffres = coordonnées, degrés minutes centièmes (ddmmcc dddmmcc). L'hémisphère est celui qui tombe le plus près de l'avion.
 local saisie = {}
@@ -729,7 +743,7 @@ end end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
 local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander,
 	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique, taille_directe(1), taille_directe(-1), choisir_surface,
-	contre_mesure(1), contre_mesure(4), contre_mesure(5), contre_mesure(6), function(i) CLIC.ouvrir_nom(i) end}
+	contre_mesure(1), contre_mesure(4), contre_mesure(5), contre_mesure(6), function(i) CLIC.ouvrir_nom(i) end, function(i) BULLSEYE.poser(i) end, function(i) BULLSEYE.mission(i) end}
 -- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
 local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
@@ -1346,6 +1360,7 @@ h("ORD_RADAR_MODE"):set(3) h("ORD_SOL_L"):set(RADAR_IMAGE.largeur_depart)
 h("ORD_LAS_CODE"):set(1688) h("ORD_LAS_ARME"):set(0) h("ORD_LAS_TIR"):set(0)
 h("ORD_SOL_MODE"):set(1) h("ORD_SOL_P"):set(RADAR_IMAGE.portee_depart) h("ORD_SOL_AXE"):set(1) h("ORD_SOL_W"):set(1) h("ORD_SOL_AZ"):set(0) h("SOL_PATCH"):set(0) h("ORD_SOL_ORI"):set(1) h("ORD_SOL_FRZ"):set(0)
 for k = 1, OP.marques do for _, c in ipairs({"", "_X", "_Z"}) do h("MRQ"..k..c):set(0) end end
+for _, c in ipairs({"ON", "X", "Z"}) do h("BULL_"..c):set(0) end
 local heure = (get_absolute_model_time() / 3600) % 24
 local nuit = heure >= 21 or heure < 5 -- départ de nuit : infrarouge d'office
 h("TUR_VOIE"):set(nuit and 2 or 1) h("TUR_PIP"):set(0)
