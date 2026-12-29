@@ -2,7 +2,7 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
-## Prochaine version
+## 0.3.5 (29/12/2026, version d'essai)
 - Écrans avant : bouton `FULL` toujours visible dès qu'un écran est découpé, pour revenir à l'écran entier. Il manquait sur les deux écrans de vol, l'écran moteurs et l'écran du bas. *À vérifier en jeu.*
 - Écrans avant : le cadre ne mange plus les boutons du bas ni les bords de l'image. *À vérifier en jeu.*
 
