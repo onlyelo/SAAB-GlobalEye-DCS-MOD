@@ -12,6 +12,7 @@ local pret = false
 -- De même, le jeu range "035" comme le nombre 35 : une valeur faite de chiffres s'affiche avec un format de nombre, jamais %s.
 for _, k in ipairs({"LAT", "LON", "HEURE", "NOM", "ARRIVEE", "TEMPS"}) do P[k]:set("---") end
 for i = 1, CARTE.points do P["PT_NOM"..i]:set("---") end
+for k = 1, 8 do get_param_handle("RTC"..k.."_NOM"):set("---") end
 local GRILLE_N, GRILLE_E, GRILLE_R = get_param_handle("CARTE_N"), get_param_handle("CARTE_E"), get_param_handle("CARTE_R")
 local MRQ = {} for k = 1, CARTE.marques do MRQ[k] = {get_param_handle("MRQ"..k), get_param_handle("MRQ"..k.."_X"), get_param_handle("MRQ"..k.."_Z")} end
 
@@ -341,6 +342,12 @@ function sur_temps(dt)
 
 	get_param_handle("EOP_RTE_N"):set(math.min(n, 40)) -- pour la caméra des postes (place 1 seulement)
 	for k = 1, math.min(n, 40) do local e = "EOP_RTE"..k get_param_handle(e.."_X"):set(route[k].x) get_param_handle(e.."_Z"):set(route[k].z) get_param_handle(e.."_NOM"):set(route[k].nom) end
+	for k = 1, 8 do -- partagés : la route dans l'image de la caméra, à chaque place (Systems/points_camera.lua)
+		local j, r = math.max(1, math.min(actif, n - 7)) + k - 1, "RTC"..k
+		local q = route[j]
+		get_param_handle(r):set(not q and 0 or j == actif and 2 or 1)
+		get_param_handle(r.."_X"):set(q and math.floor(q.x + 0.5) or 0) get_param_handle(r.."_Z"):set(q and math.floor(q.z + 0.5) or 0) get_param_handle(r.."_NOM"):set(q and q.nom or "---")
+	end
 	-- carte : les points de la route autour du point visé, tournés dans le sens de l'avion
 	local ech, c, s = CARTE.rayon / (portee * NM), math.cos(math.rad(cap)), math.sin(math.rad(cap))
 	for k, m in ipairs(MRQ) do

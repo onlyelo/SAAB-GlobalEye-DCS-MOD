@@ -381,7 +381,7 @@ local function prendre_camera(i)
 	if not image_sol(i) or lire_param("OPS"..i.."_VUE") < 0.5 then camera_radar(i) mener_camera(i) end
 	h("ORD_TUR_SUIVI"):set(i)
 	h("ORD_TUR_LARGE"):set(0) h("ORD_TUR_MAIN"):set(1)
-	local m = lire_param("OPS"..i.."_MENU") if m == 1 or m == 4 then moi:performClickableAction(device_commands["OP"..i.."_RAD_DATA"], 1, true) end -- le menu cacherait l'image
+	local m = lire_param("OPS"..i.."_MENU") if m == 1 or m >= 4 then moi:performClickableAction(device_commands["OP"..i.."_RAD_DATA"], 1, true) end -- le menu cacherait l'image
 	dire(i, "CAMERA BY HAND")
 end
 local function curseur_camera(i) -- le curseur du radar là où regarde la caméra ; la piste qu'elle suit devient la piste choisie
@@ -666,6 +666,7 @@ end
 -- Saisie au poste : 4 chiffres = code laser ; 13 chiffres = coordonnées, degrés minutes centièmes (ddmmcc dddmmcc). L'hémisphère est celui qui tombe le plus près de l'avion.
 local saisie = {}
 local function montrer_saisie(i)
+	if lire_param("OPS"..i.."_MENU") == 5 then return CLIC.ecrire_nom(i) end -- volet NAME ouvert : les chiffres du clavier écrivent le nom
 	local s = saisie[i] or ""
 	if s == "" then return dire(i, "ENTRY CLEARED") end
 	if #s <= 4 then return dire(i, "ENTRY "..s..("_"):rep(4 - #s)) end
@@ -675,6 +676,7 @@ end
 local function chiffre(c) return function(i) saisie[i] = ((saisie[i] or "")..c):sub(1, 13) montrer_saisie(i) end end
 local function effacer_saisie(i) saisie[i] = (saisie[i] or ""):sub(1, -2) montrer_saisie(i) end
 local function valider_saisie(i)
+	if lire_param("OPS"..i.."_MENU") == 5 then return CLIC.garder_nom(i) end
 	local s = saisie[i] or ""
 	if #s == 4 then
 		if not code_valide(s) then return dire(i, "BAD CODE - 1111 TO 1788, NO 0 OR 9") end
@@ -727,7 +729,7 @@ end end
 -- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
 local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander,
 	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique, taille_directe(1), taille_directe(-1), choisir_surface,
-	contre_mesure(1), contre_mesure(4), contre_mesure(5), contre_mesure(6)}
+	contre_mesure(1), contre_mesure(4), contre_mesure(5), contre_mesure(6), function(i) CLIC.ouvrir_nom(i) end}
 -- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
 local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
@@ -788,6 +790,7 @@ CLIC = dofile(LockOn_Options.script_path.."Systems/ecran_clic.lua")({OP = OP, h 
 CLIC.depart()
 DESSINS = dofile(LockOn_Options.script_path.."Systems/dessins.lua")({h = h, mettre = mettre, lire_param = lire_param, texte = texte})
 DESSINS.depart()
+POINTS_CAMERA = dofile(LockOn_Options.script_path.."Systems/points_camera.lua")({OP = OP, h = h, mettre = mettre, lire_param = lire_param, texte = texte, vers_vrai = vers_vrai, ici = ici, en_piste = en_piste, placer = function(...) return placer(...) end})
 
 function sur_commande(nom, v)
 	local i, suf = tonumber(nom:sub(3, 3)), nom:sub(5)
@@ -1146,7 +1149,9 @@ local function ecran(i)
 	mettre(E.."FOND", (OP.fonds[lire_param(O.."FOND")] or 0) * (1 - 0.93 * lire_param("MB_NUIT")))
 	local limite = cadre or OP.r
 	-- points marqués
-	for k = 1, OP.marques do
+	local camera = pg == 4 and not avant
+	if camera then POINTS_CAMERA.montrer(i) end -- route et marques dans l'image
+	for k = 1, camera and 0 or OP.marques do
 		local e, n, x, y
 		if pg ~= 4 and pg ~= 3 then e, n = marque(k) end
 		if e then x, y = placer(en_piste(e, n), pg, por, avant, not avant and i) end
@@ -1172,6 +1177,7 @@ local function ecran(i)
 	mettre(E.."T", tx and 1 or 0)
 	if tx then mettre(E.."TX", tx + ox) mettre(E.."TY", ty + oy) end
 	local pris, base, caches, sx, sy = {}, {0}, 0, nil, nil
+	local nommees = 0 -- pistes nommées par un opérateur : le nom sous le symbole
 	for id = 1, 4 do pris[id] = 0 base[id + 1] = base[id] + OP.places[id] end
 	for _, p in ipairs(montrees) do
 		local x, y = placer(p, pg, por, avant, not avant and i)
@@ -1183,12 +1189,14 @@ local function ecran(i)
 				pris[p.id] = pris[p.id] + 1
 				local S = E.."S"..(base[p.id] + pris[p.id])
 				mettre(S, borner(p.CAT, 1, 3)) mettre(S.."X", x + ox) mettre(S.."Y", y + oy) mettre(S.."N", p.NUM)
+				if p.nommee and nommees < OP.noms then nommees = nommees + 1 local J = E.."J"..nommees mettre(J, 1) mettre(J.."X", x + ox) mettre(J.."Y", y + oy) mettre(J.."T", p.nom) end
 				local l = pg ~= 4 and not image and p.VIT >= 3 and borner(p.VIT / 30 / por * rp, 12, 70) or 0 -- chemin fait en deux minutes
 				mettre(S.."V", l > 0 and 1 or 0)
 				if l > 0 then local a = math.rad(p.RTE - cap_vrai + nez) mettre(S.."VX2", l * math.sin(a)) mettre(S.."VY2", l * math.cos(a)) end
 			else caches = caches + 1 end
 		end
 	end
+	for k = nommees + 1, OP.noms do mettre(E.."J"..k, 0) end
 	if decluttee(i, pg) > 0 or pg == 2 and lire_param(O.."SURF") > 1 then caches = caches + #de_page(pg) - #montrees end -- l'autre côté, ou l'autre sorte (SURF) : compté, pas dessiné
 	for id = 1, 4 do for k = pris[id] + 1, OP.places[id] do mettre(E.."S"..(base[id] + k), 0) mettre(E.."S"..(base[id] + k).."V", 0) end end
 	if pg == 3 then
@@ -1257,7 +1265,7 @@ local function ecran(i)
 	end
 	-- route de l'avion : reprise de la carte des pilotes, ramenée à la portée du poste
 	local ech, cn, sn = lire_param("NAV_PORTEE") / CARTE.rayon / por * rp, math.cos(math.rad(nez)), math.sin(math.rad(nez))
-	for k = 1, OP.points do
+	for k = 1, camera and 0 or OP.points do
 		local vu = lire_param("NAV_PT"..k)
 		local x, y = (lire_param("NAV_PT_X"..k) - CARTE.x) * ech, -(lire_param("NAV_PT_Y"..k) - CARTE.y) * ech
 		x, y = ax + x * cn - y * sn, ay + x * sn + y * cn
@@ -1330,7 +1338,7 @@ for i = 1, 6 do
 	mettre("EOP"..i.."_CHRONO", "00:00:00") mettre("EOP"..i.."_CAMT", "CAM: FREE")
 	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
 end
-for i = 1, 6 do for k = 1, 4 do mettre("EOP"..i.."_RZ"..k.."T", "---") end end
+for i = 1, 6 do for k = 1, 4 do mettre("EOP"..i.."_RZ"..k.."T", "---") end for k = 1, OP.noms do mettre("EOP"..i.."_J"..k.."T", "---") end for k = 1, OP.points do mettre("EOP"..i.."_RT"..k, "---") end end
 for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") if k == 1 then CARTE_SITES.depart(mettre) end if k <= 6 then mettre("EOP_M"..k, 0) mettre("EOP_M"..k.."T", "---") end end
 mettre("EOP_SOLC", "---") mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
 h("ALERTE_OP"):set(0) h("PAGE_OP6"):set(0)

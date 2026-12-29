@@ -171,6 +171,52 @@ do
 		for i = 1, 5 do poser("OPS"..i.."_ACTION", 1) poser("OPS"..i.."_MENU", 3) end
 		passer(0.5) for i = 1, 5 do voir("menu : page remise, poste "..i, PG[v("PAGE_OP"..i)], pages[i]) end
 	end
+	-- clavier NAME : chaque touche en 9 points, aux cinq postes, page normale et caméra ; puis un nom gardé, montré, retiré
+	do
+		local OP = OPE.OP
+		local function toucher(i, x, y) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], -(0.5 + (math.floor(y / 26.25) * 30 + math.floor(x / 45.3333) + 1) * 0.0002)) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], 0) end
+		local PG = {"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"}
+		local pages = {} for i = 1, 5 do pages[i] = PG[v("PAGE_OP"..i)] end
+		local las, cam = {}, {}
+		for i = 1, 5 do for _, pg in ipairs({1, 2, 4, 5}) do
+			OPE.SetCommand(cmd["OP"..i.."_"..PG[pg]], 1) passer(0.3) poser("OPS"..i.."_MENU", 3) poser("OPS"..i.."_SEL", 0)
+			local bx, by = pg == 4 and 1134 or 1088, pg == 4 and 350 or 82
+			toucher(i, bx, by) voir("nom : sans piste, refusé", v("OPS"..i.."_MENU") * 10 + (v("OPS"..i.."_MSG") == "SELECT A TRACK FIRST" and 1 or 0), 31)
+			poser("OPS"..i.."_SEL", 103)
+			for _, dx in ipairs({-40, 0, 40}) do for _, dy in ipairs({-13, 0, 11}) do poser("OPS"..i.."_MENU", 3) toucher(i, bx + dx, by + dy) voir("nom : bouton NAME, poste "..i..", page "..pg, v("OPS"..i.."_MENU"), 5) end end
+			for r, t in ipairs(OP.lettres) do for k = 1, #t do for _, dx in ipairs({12, 45, 79}) do for _, dy in ipairs({3, 26, 49}) do
+				if not (k == 6 and dx > 60) then
+					toucher(i, 900, (OP.haut_menu + 13) * OP.zone + 26 - 0) -- SPACE, puis tout effacer
+					for _ = 1, 10 do toucher(i, 1020, (OP.haut_menu + 13) * OP.zone + 26) end
+					toucher(i, (16 + 2 * k) * 45.3333 + dx, (OP.haut_menu + 2 * r - 1) * OP.zone + dy)
+					local lu = v("OPS"..i.."_MSG") if lu ~= "NAME: "..t:sub(k, k).."_" then voir("nom : touche "..t:sub(k, k)..", poste "..i..", page "..pg, lu, "NAME: "..t:sub(k, k).."_") end
+				end
+			end end end end
+			toucher(i, 1040, 344) voir("nom : LIST ferme le clavier", v("OPS"..i.."_MENU"), 3)
+		end OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1) end
+		OPE.SetCommand(cmd.OP1_PAGE_AIR, 1) passer(0.5) poser("OPS1_SEL", 103) toucher(1, 1088, 82)
+		local function lettre(c) for r, t in ipairs(OP.lettres) do local k = t:find(c, 1, true) if k then toucher(1, (17 + 2 * k) * 45.3333 - 10, (OP.haut_menu + 2 * r) * OP.zone) end end end
+		local bas = (OP.haut_menu + 14) * OP.zone
+		lettre("B") lettre("A") lettre("D") toucher(1, 850, bas) lettre("7") voir("nom : tapé", v("OPS1_MSG"), "NAME: BAD.7_") toucher(1, 1300, bas) passer(0.5)
+		voir("nom : gardé", v("EOP1_DNOM"), "BAD 7") voir("nom : clavier refermé", v("OPS1_MENU"), 3) voir("nom : dit", v("OPS1_MSG"), "TRK 103 NAMED BAD 7") voir("nom : sous le symbole", v("EOP1_J1") == 1 and v("EOP1_J1T") == "BAD 7", true)
+		-- mêmes touches au clavier du poste, quand le volet est ouvert : des chiffres restent un nom, pas un code laser
+		toucher(1, 1088, 82) taper_mot(1, "1688") frapper(1, "ENTER") passer(0.3) voir("nom : chiffres au clavier", v("EOP1_DNOM"), "T-1688") toucher(1, 1088, 82) frapper(1, "ESC") voir("nom : ESC ferme", v("OPS1_MENU"), 3) voir("nom : inchangé", v("EOP1_DNOM"), "T-1688")
+		toucher(1, 1088, 82) toucher(1, 1200, bas) passer(0.5) voir("nom : NO NAME l'enlève", v("EOP1_DNOM"), "SU-27") voir("nom : plus rien sous le symbole", v("EOP1_J1"), 0)
+		poser("OPS1_MENU", 4) poser("OPS1_ACTION", #OP.actions) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 1) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 0) voir("nom : ligne du menu", OP.actions[#OP.actions] == "NAME TRACK" and v("OPS1_MENU"), 5) toucher(1, 1040, 344)
+		-- laser : ARM puis FIRE, sur toute la surface des boutons, à chaque poste
+		local optro, cama = v("CDE_OPTRONIQUE_MISSION"), v("ORD_CAM") poser("CDE_OPTRONIQUE_MISSION", 1)
+		for i = 1, 5 do
+			OPE.SetCommand(cmd["OP"..i.."_PAGE_OPTRO"], 1) passer(0.3) poser("ORD_CAM", 0)
+			for _, x in ipairs({1092, 1156, 1220}) do for _, y in ipairs({68, 82, 95}) do poser("ORD_LAS_ARME", 0) poser("ORD_LAS_TIR", 0) toucher(i, x + 0, y) voir("laser : ARM, poste "..i, v("ORD_LAS_ARME"), 1) end end
+			for _, x in ipairs({1228, 1280, 1330}) do for _, y in ipairs({68, 82, 95}) do poser("ORD_LAS_ARME", 1) poser("ORD_LAS_TIR", 0) toucher(i, x, y) voir("laser : FIRE, poste "..i, v("ORD_LAS_TIR"), 1) toucher(i, x, y) voir("laser : STOP, poste "..i, v("ORD_LAS_TIR"), 0) end end
+			poser("ORD_LAS_ARME", 0) toucher(i, 1280, 82) voir("laser : pas de tir en sécurité", v("ORD_LAS_TIR"), 0)
+			poser("EOP_RTE_N", 0) toucher(i, 1300, 486) voir("route : bouton WPT", v("OPS"..i.."_MSG"), "NO ROUTE")
+			OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1)
+		end
+		poser("CDE_OPTRONIQUE_MISSION", optro) poser("ORD_CAM", cama) poser("ORD_LAS_ARME", 0) poser("ORD_LAS_TIR", 0)
+		for i = 1, 5 do poser("OPS"..i.."_MENU", 3) poser("OPS"..i.."_ACTION", 1) poser("OPS"..i.."_SEL", 0) end
+		OPE.SetCommand(cmd.OP1_PAGE_AIR, 1) passer(9)
+	end
 	-- nom donné à une piste, partagé entre les postes
 	sur_ecran(1, 410, 350) taper_mot(1, "VIPER 1") voir("clavier : saisie montrée", v("OPS1_MSG"), "ENTRY VIPER.1_") frapper(1, "BKSP", "2", "ENTER") voir("clavier : piste nommée", v("EOP1_DNOM"), "VIPER 2")
 	OPE.SetCommand(cmd.OP2_PAGE_AIR, 1) passer(0.5) sur_ecran(2, 410, 350) voir("nom vu au poste 2", v("EOP2_DNOM"), "VIPER 2") frapper(1, "DEL") voir("DEL : nom retiré", v("EOP1_DNOM"), "UNK")
@@ -435,7 +481,23 @@ do
 			taper("0100000010000") t3("SAISIE_VALIDER") voir("coordonnées : trop loin", v("OPS2_MSG"), "POINT TOO FAR - CHECK ENTRY")
 		end
 		poser("EOP_RTE_N", 2) poser("NAV_ACTIF", 2) for k = 1, 2 do poser("EOP_RTE"..k.."_X", avion.x + 9000 * k) poser("EOP_RTE"..k.."_Z", avion.z) poser("EOP_RTE"..k.."_NOM", "WP0"..k) end
-		t3("CAMERA_ROUTE") voir("route : le point visé par l'avion", v("OPS2_MSG"), "CAMERA TO WP02") t3("CAMERA_ROUTE") voir("route : le suivant", v("OPS2_MSG"), "CAMERA TO WP01") voler(3) voir("route : elle y regarde", math.abs(v("TUR_GX") - avion.x - 9000) < 60, true) t2("T_EO_PRENDRE")
+		t3("CAMERA_ROUTE") voir("route : le point visé par l'avion", v("OPS2_MSG"), "CAMERA TO WP02") t3("CAMERA_ROUTE") voir("route : le suivant", v("OPS2_MSG"), "CAMERA TO WP01") voler(3)
+		do -- le point visé est au centre de l'image, et le relief compte
+			local alt = v("NAV_ALT") poser("NAV_ALT", 9000 * 3.28084)
+			local avant, lus = package.loaded.terrain, 0 package.loaded.terrain = {GetHeight = function() lus = lus + 1 return 500 end}
+			local vus, R = {}, {RTC1 = 2, RTC1_X = 1000, RTC1_Z = 0, RTC2 = 1, RTC2_X = 90000, RTC2_Z = 0}
+			local C = dofile("mod/Cockpit/Scripts/Systems/points_camera.lua")({OP = OPE.OP, h = function() return {get = function() return "A" end} end, mettre = function() end, lire_param = function(n) return R[n] or 0 end, texte = tostring, vers_vrai = function(a, b) return b, a end, ici = function() return 0, 0 end, en_piste = function(e, n) return {dist = math.sqrt(e * e + n * n) / 1852} end, placer = function(p) vus[#vus + 1] = p.ALT end})
+			C.montrer(1) C.montrer(1) package.loaded.terrain = avant
+			voir("route : hauteur du sol, lue une seule fois et jamais au loin", ("%d %.0f %.0f"):format(lus, vus[1], vus[2]), "1 1640 0")
+			for k = 1, 2 do poser("RTC"..k, k) poser("RTC"..k.."_X", v("EOP_RTE"..k.."_X")) poser("RTC"..k.."_Z", v("EOP_RTE"..k.."_Z")) poser("RTC"..k.."_NOM", "WP0"..k) end
+			local pg = v("PAGE_OP2") OPE.SetCommand(cmd.OP2_PAGE_OPTRO, 1) voler(2)
+			local dx, dy = v("EOP2_R1X") + OPE.OP.cx - OPE.OP.image.x, v("EOP2_R1Y") + OPE.OP.cy - OPE.OP.image.y
+			voir("route : visible dans la caméra", v("EOP2_R1"), 1) voir(("route : au centre de l'image (%.0f, %.0f)"):format(dx, dy), math.abs(dx) < 40 and math.abs(dy) < 40, true) voir("route : son nom", tostring(v("EOP2_RT1")):sub(1, 6), "WP01  ")
+			poser("MRQ9", 1) poser("MRQ9_X", v("RTC1_X")) poser("MRQ9_Z", v("RTC1_Z")) voler(1) voir("marque : visible dans la caméra", v("EOP2_M9") == 1 and math.abs(v("EOP2_M9X") - v("EOP2_R1X")) < 1, true) poser("MRQ9", 0)
+			poser("RTC1", 0) voler(1) voir("route : effacée, plus rien", v("EOP2_R1"), 0) poser("RTC2", 0) poser("NAV_ALT", alt)
+			OPE.SetCommand(cmd["OP2_"..({"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"})[pg]], 1) voler(1)
+		end
+		voir("route : elle y regarde", math.abs(v("TUR_GX") - avion.x - 9000) < 60, true) t2("T_EO_PRENDRE")
 	end
 end
 -- passerelle absente : l'arrière garde le profil de touches de l'avant
@@ -455,6 +517,6 @@ do
 	voir("contre-mesures : le poste 2 est renvoyé au 3", v("OPS2_MSG"), "COUNTERMEASURES: STATION 3")
 	t("T_OP_CM_MODE", 4) voir("contre-mesures : mode dit", v("OPS3_MSG"), "COUNTERMEASURES SEMI-AUTO")
 	poser("CM_ETAT", 1) voir("contre-mesures, au sol : refusé", t("T_OP_CM_LARGUER", 4), 0) voir("contre-mesures, au sol : dit", v("OPS3_MSG"), "NO RELEASE ON GROUND")
-	poser("CM_ETAT", 2) poser("OPS3_MENU", 4) for i, k in ipairs({1, 4, 5, 6}) do poser("OPS3_ACTION", #OPE.OP.actions - 4 + i) poser("NB_CM_DEMANDE", 0) OPE.SetCommand(cmd.OP3_RAD_CANAL_APPUI, 1) voir("contre-mesures, menu : "..OPE.OP.actions[#OPE.OP.actions - 4 + i], v("NB_CM_DEMANDE"), k) end
+	poser("CM_ETAT", 2) poser("OPS3_MENU", 4) for i, k in ipairs({1, 4, 5, 6}) do poser("OPS3_ACTION", #OPE.OP.actions - 5 + i) poser("NB_CM_DEMANDE", 0) OPE.SetCommand(cmd.OP3_RAD_CANAL_APPUI, 1) voir("contre-mesures, menu : "..OPE.OP.actions[#OPE.OP.actions - 5 + i], v("NB_CM_DEMANDE"), k) end
 end
 print(essais.." essais, "..fautes.." faute(s)")

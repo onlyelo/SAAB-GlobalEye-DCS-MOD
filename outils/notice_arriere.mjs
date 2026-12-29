@@ -59,7 +59,7 @@ page('La molette et ses quatre sous-modes',
 		t(['Sous-mode', 'Tourner', 'Appuyer', 'Volet de droite'], [
 			['**DATA** (au départ)', 'Piste suivante, précédente', 'Interroger : ami ou pas ?', 'Liste des pistes'],
 			['**NAV**', 'Portée, de 10 à 320 NM', 'Revenir à 160 NM', 'Liste des pistes'],
-			['**MENU**', 'Choisir une action', 'La faire', 'Les 50 actions'],
+			['**MENU**', 'Choisir une action', 'La faire', 'Les 51 actions'],
 			['**COM**', 'Choisir une radio', 'Émettre dessus', 'Radios et volumes'],
 		], [22, 27, 27, 24]), E('op_radio', 'Le boîtier COM.')], 5),
 	h('Ce qui change selon la page'),
@@ -72,10 +72,10 @@ page('La molette et ses quatre sous-modes',
 	s(['Touche **DATA**. Tourner jusqu’à la piste jaune : un cadre blanc l’entoure.', '**Appuyer** : l’IFF part. Elle devient bleue, c’est un ami. Elle reste jaune, elle n’a pas répondu.', 'Regarder son type, sa vitesse, sa route. Un doute : lui envoyer la caméra avec [[F]].', 'Touche **MENU**, tourner jusqu’à `SET HOSTILE` ou `SET NEUTRAL`, appuyer.', 'Revenir sur **DATA**.']),
 );
 
-page('Les 50 actions du sous-mode MENU',
+page('Les 51 actions du sous-mode MENU',
 	p('Chaque action a presque toujours une touche du clavier, plus rapide. Le menu sert à la souris, ou quand on a oublié la touche.'),
 	g(2, [
-		t(['Pistes', 'Touche'], [['INTERROGATE IFF', '[[I]]'], ['SET FRIEND', '[[Alt droite]] [[1]]'], ['SET HOSTILE', '[[Alt droite]] [[2]]'], ['SET NEUTRAL', '[[Alt droite]] [[3]]'], ['SET UNKNOWN', '[[Alt droite]] [[4]]'], ['IFF SECTOR : tout un côté', ''], ['IFF AUTO ON / OFF', '']], [62, 38]) +
+		t(['Pistes', 'Touche'], [['INTERROGATE IFF', '[[I]]'], ['SET FRIEND', '[[Alt droite]] [[1]]'], ['SET HOSTILE', '[[Alt droite]] [[2]]'], ['SET NEUTRAL', '[[Alt droite]] [[3]]'], ['SET UNKNOWN', '[[Alt droite]] [[4]]'], ['IFF SECTOR : tout un côté', ''], ['IFF AUTO ON / OFF', ''], ['NAME TRACK : nommer la piste', '']], [62, 38]) +
 		t(['Radar et cartes', 'Touche'], [['RADAR MODE : air, mer, les deux', '[[Alt droite]] [[R]]'], ['DECLUTTER SIDE : un seul côté', '[[X]]'], ['NOSE UP / SIDE UP', '[[W]]'], ['MARK / UNMARK', '[[B]]'], ['CLEAR ALL MARKS', ''], ['MAP BACKGROUND', '[[N]]'], ['RADAR SCREEN : radar du sol', '[[R]]'], ['RADAR MAP MODE : RBM, GMT, HRM', '[[C]]'], ['RADAR IMAGE : image fine', '[[V]]'], ['RADAR SCAN WIDTH : balayage', ''], ['RADAR FREEZE', '[[G]]'], ['CAMERA ON RADAR : caméra à côté', '[[P]]'], ['CAMERA WIDTH : largeur de sol', '[[O]]'], ['CAMERA BY HAND', '[[Espace]]'], ['IMAGE SIZE SMALLER, LARGER', '[[Y]] / [[U]]'], ['SURF MIX / SEA / GND', '[[J]]']], [62, 38]),
 		t(['Caméra', 'Touche'], [['TAKE / GIVE CAMERA', '[[H]]'], ['SLAVE TURRET : aller sur la piste', '[[F]]'], ['RELEASE TURRET : lâcher', '[[F]]'], ['TURRET LEFT, RIGHT, UP, DOWN', '[[Q]] [[D]] [[Z]] [[S]]'], ['ZOOM IN, ZOOM OUT', '[[E]] / [[A]]'], ['NEXT SENSOR : jour, chaud blanc, chaud noir', '[[R]]'], ['PICTURE IN PICTURE', '[[C]]'], ['SWAP PICTURES', '[[V]]'], ['CONTRAST UP, DOWN', '[[Alt droite]] [[C]] / [[X]]'], ['BRIGHTNESS UP, DOWN', '[[Alt droite]] [[V]] / [[K]]'], ['CAMERA TO WAYPOINT', '[[Alt droite]] [[W]]'], ['CAMERA TO MARK', '[[Alt droite]] [[H]]']], [60, 40]) +
 		t(['Laser', 'Touche'], [['LASER ARM / SAFE', '[[Alt droite]] [[L]]'], ['LASER FIRE / STOP', '[[L]]'], ['LASER CODE UP, DOWN', 'ou saisie directe']], [60, 40]) +

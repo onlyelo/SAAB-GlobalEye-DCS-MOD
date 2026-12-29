@@ -156,6 +156,15 @@ local function symboles() -- mêmes pièces pour la carte et pour la vue de la t
 		for _, a in ipairs({-1, 1}) do for _, b in ipairs({-1, 1}) do LIGNES("blanc", {{20 * a, 10 * b}, {20 * a, 20 * b}, {10 * a, 20 * b}}, 3) end end
 	end) end)
 end
+-- nom donné par un opérateur, sous le symbole
+local function noms_pistes() for k = 1, OP.noms do local J = E.."J"..k est(J, 1, function() REPERE(CX, CY, {dx = {J.."X", 1}, dy = {J.."Y", 1}}, function() VAL("blanc", 15, 7, 19, "g", "%s", J.."T") end) end) end end
+-- points de la route dans l'image de la caméra : bord noir pour rester lisibles (Systems/points_camera.lua)
+local function route_camera() for k = 1, OP.points do local P = E.."R"..k REPERE(CX, CY, {dx = {P.."X", 1}, dy = {P.."Y", 1}}, function()
+	for j, c in ipairs({"blanc", "mag"}) do est(P, j, function()
+		for _, q in ipairs({{"noir", 7}, {c, 3}}) do LIGNES(q[1], {{0, -13}, {13, 0}, {0, 13}, {-13, 0}}, q[2], true) end
+		RECT("noir", -88, -42, 176, 25) VAL(c, 0, -29, 21, "m", "%s", E.."RT"..k)
+	end) end
+end) end end
 -- sites situés à l'écoute (Systems/carte_sites.lua) : en ambre l'ellipse où il se trouve, tirets tant qu'elle est large ; en rouge jusqu'où il tire, tirets tant que sa place n'est pas sûre
 local function sites()
 	for j = 1, 4 do
@@ -233,18 +242,19 @@ local function croix(x, y, l, e) for _, c in ipairs({{"noir", e + 3, 2}, {"blanc
 	RECT(c[1], x + (a < 0 and -l or 28) - c[3], y - c[2] / 2, l - 28 + 2 * c[3], c[2]) RECT(c[1], x - c[2] / 2, y + (a < 0 and -l or 28) - c[3], c[2], l - 28 + 2 * c[3])
 end end end
 -- colonne étroite : piste choisie (en y1) et liste (en y2)
-local touche
+local touche, onglets
+local CASE = LARGEUR / 30 -- largeur d'une zone de clic (scripts/edm/ecran_clic.py)
 local function pistes_etroites(x, l, y1, y2)
 	local g, d, m = x + 14, x + l - 14, x + l * 0.49
-	BLOC(x, y1, l, 128, "SELECTED")
+	BLOC(x, y1, l, 128, "TRACK")
+	SI(E.."D", 0.5, 4.5, function() touche(24, 1.8, y1 + 3, 30, "NAME", 21) end)
 	est(E.."D", 0, function() TEXTE("gris", x + l / 2, y1 + 82, 24, "m", "NONE") end)
 	SI(E.."D", 0.5, 4.5, function()
 		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, g, y1 + 58, 27, "g", "%.0f", E.."DNUM") TEXTE(c, d, y1 + 58, 22, "d", NOMS[k]) end) end
 		ETAT(d, y1 + 21, 21, "d", E.."DM4", MODE4)
 		VAL("blanc", g + 62, y1 + 58, 23, "g", "%s", E.."DNOM") VAL("blanc", g, y1 + 100, 24, "g", "%03.0f", E.."DBRG") VAL("blanc", m + 10, y1 + 100, 24, "d", "%.1f NM", E.."DDIST") VAL("blanc", d, y1 + 100, 24, "d", "%s", E.."DALT")
 	end)
-	BLOC(x, y2, l, 296, "TRACKS")
-	touche(24, 2, y2 + 3, 30, "COM", 22) touche(26, 2, y2 + 3, 30, "ACT", 22)
+	BLOC(x, y2, l, 296, "") onglets(y2 + 3, 30) touche(28, 1.5, y2 + 3, 30, "WPT", 21)
 	for r = 1, OP.lignes do
 		local q, p = y2 + 26 + r * 25.5, E.."L"..r
 		est(E.."RANG", r, function() RECT("choix", x + 4, q - 12, l - 8, 25) end)
@@ -324,6 +334,9 @@ local function tourelle()
 		SI("TUR_SITE", -90.5, 20.5, function() REPERE(936, 280, {dy = {"TUR_SITE", -4}}, function() POLY("cyan", {{-4, 0}, {-20, -9}, {-20, 9}}) end) end)
 	end)
 	BLOC(x, 62, l, 262, "TURRET")
+	-- laser : armer, puis tirer
+	touche(24, 3, 65, 32, "LASER ARM", 20) SI("LAS_ETAT", 0.5, 4.5, function() RECT("ambre", 24 * CASE + 4, 67, 3 * CASE - 8, 28) TEXTE("noir", 25.5 * CASE, 82, 20, "m", "ARMED") end)
+	touche(27, 2.4, 65, 32, "FIRE", 22) SI("LAS_ETAT", 1.5, 4.5, function() RECT("rouge", 27 * CASE + 4, 67, 2.4 * CASE - 8, 28) TEXTE("blanc", 28.2 * CASE, 82, 22, "m", "STOP") end)
 	local g, d, m, y, pas = x + 14, x + l - 14, x + 178, 118, 29
 	ETAT(g, y, 25, "g", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}, {"GROUND POINT", "vert", 3.5, 4.5}})
 	SI("TUR_PISTE", 0.5, 1e6, function() VAL("vert", d, y, 25, "d", "TRK %.0f", "TUR_PISTE") end)
@@ -507,6 +520,7 @@ local function contre_mesures()
 end
 local function piste()
 	BLOC(X, 64, L, 254, "SELECTED TRACK")
+	if not AVANT then SI(E.."D", 0.5, 4.5, function() touche(23, 2, 67, 31, "NAME", 22) end) end
 	if not AVANT then est(E.."BUS", 1, function() VAL("cyan", X + L - 14, 85, 25, "d", "%s", E.."BUST") end) end
 	est(E.."D", 0, function() TEXTE("gris", X + L / 2, 200, 30, "m", "NO TRACK SELECTED") end)
 	SI(E.."D", 0.5, 4.5, function()
@@ -525,7 +539,6 @@ local function piste()
 end
 local Y, H = 326, 440
 -- boutons à toucher : fond plus clair, cadre, et bleu vif pour celui qui est choisi
-local CASE = LARGEUR / 30 -- largeur d'une zone de clic (scripts/edm/ecran_clic.py)
 function touche(c, n, y, h, t, taille, p, k) -- colonne c, n colonnes de large
 	local x, l = c * CASE + 2, n * CASE - 4
 	BOITE("pan", "trait", x, y, l, h, 2)
@@ -534,7 +547,7 @@ function touche(c, n, y, h, t, taille, p, k) -- colonne c, n colonnes de large
 		est(p, k, function() BOITE("choix", "cyan", x, y, l, h, 3) TEXTE("blanc", x + l / 2, y + h / 2 + 1, taille, "m", t) end)
 	else TEXTE("blanc", x + l / 2, y + h / 2 + 1, taille, "m", t) end
 end
-local function onglets() for k, q in ipairs({{"LIST", 3}, {"COM", 1}, {"ACT", 4}}) do touche(20 + 2 * k, 2, Y + 4, 32, q[1], 22, MENU, q[2]) end est(MENU, 2, function() local x = 22 * CASE + 2 BOITE("choix", "cyan", x, Y + 4, 2 * CASE - 4, 32, 3) TEXTE("blanc", x + CASE - 2, Y + 21, 22, "m", "LIST") end) end
+function onglets(y, haut) y, haut = y or Y + 4, haut or 32 for k, q in ipairs({{"LIST", 3}, {"COM", 1}, {"ACT", 4}}) do touche(20 + 2 * k, 2, y, haut, q[1], 22, MENU, q[2]) end est(MENU, 2, function() local x = 22 * CASE + 2 BOITE("choix", "cyan", x, y, 2 * CASE - 4, haut, 3) TEXTE("blanc", x + CASE - 2, y + haut / 2 + 1, 22, "m", "LIST") end) end
 local function bloc_braa() -- à la place du bas de la liste
 	local y, a, b, m = Y + 274, X + 14, X + L - 14, X + 272
 	BLOC(X, y, L, H - 274) RECT("pan2", X + 2, y + 2, L - 4, 32)
@@ -592,6 +605,15 @@ local function actions()
 		end)
 	end
 end
+local function nommer_piste() -- clavier NAME (Systems/ecran_clic.lua)
+	BLOC(X, Y, L, H, "") VAL("blanc", X + 14, Y + 21, 24, "g", "TRK %.0f", E.."DNUM") onglets()
+	local z, fin = OP.zone, X + L - 4
+	local y0 = OP.haut_menu * z
+	VAL("cyan", X + 14, y0 + z / 2 + 1, 24, "g", "%s", O.."MSG")
+	local function clef(c, n, y, t, taille, fond) local a, b = math.max(X + 4, c * CASE + 2), math.min(fin, (c + n) * CASE - 2) BOITE(fond or "pan2", "trait", a, y + 2, b - a, 2 * z - 4, 2) TEXTE("blanc", (a + b) / 2, y + z + 1, taille, "m", t) end
+	for r, t in ipairs(OP.lettres) do for k = 1, #t do clef(16 + 2 * k, 2, y0 + (2 * r - 1) * z, t:sub(k, k), 30) end end
+	for k, t in ipairs(OP.touches_nom) do clef(15 + 3 * k, 3, y0 + 13 * z, t, 22, t == "SAVE" and "choix") end
+end
 local function bandeau()
 	BOITE("pan", "trait", 24, 774, 1314, 112, 2)
 	VAL("cyan", 38, 796, 26, "g", "%s", E.."AIDE") est(E.."DIT", 1, function() VAL("ambre", 1324, 796, 25, "d", "%s", O.."MSG") end)
@@ -637,10 +659,10 @@ PAGE(function()
 	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle) est(PAGE_OP, 5, liaison) est(E.."IMAGE", 1, image_du_sol)
 	SI(PAGE_OP, 0.5, 5.5, function()
 		est(E.."CARTE", 1, fond_carte) est(E.."ROSE", 1, rose) est(E.."CARTE", 1, carte)
-		est(E.."CARTE", 1, function() dessins() braa() end) marques() symboles() est(E.."IMAGE", 0, bandeau)
+		est(E.."CARTE", 1, function() dessins() braa() end) est(PAGE_OP, 4, route_camera) marques() symboles() noms_pistes() est(E.."IMAGE", 0, bandeau)
 		est(E.."CAM", 2, function() cadre_camera(OP.colonne.x + OP.colonne.l - OP.en_main, 62, OP.en_main, true) end) -- par-dessus le radar
 		est(E.."LARGE", 0, function() SI(PAGE_OP, 0.5, 2.5, piste) est(PAGE_OP, 3, contre_mesures) SI(PAGE_OP, 3.5, 5.5, piste) SI(MENU, 1.5, 3.5, liste) end)
-	 est(MENU, 1, comms) est(MENU, 4, actions)
+	 est(MENU, 1, comms) est(MENU, 4, actions) est(MENU, 5, nommer_piste)
 	end)
 	SI("ALERTE_OP", 0.5, 5.5, function() RECT("rouge", 0, 0, LARGEUR, 57) VAL("blanc", 680, 30, 36, "m", "GENERAL ALERT  -  STATION %.0f", "ALERTE_OP") end)
 end)

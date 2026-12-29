@@ -4,7 +4,7 @@
 -- Partagés : OPSi_REF (piste de référence, 0 : aucune), OPNk_NUM et OPNk_T (noms donnés aux pistes), EOP_BULL_ON, EOP_BULL_X, EOP_BULL_Z (grille du jeu), ORD_FREQ1 et 2 (kHz, lus par Systems/radio.lua).
 -- Dessinés par Ecrans/operateur.lua : EOPi_BR*, EOPi_BU*, EOPi_BT, EOPi_IT*.
 return function(O)
-	local M = {COLONNES = 30, RANGEES = 34, NOMS = 8, sites = {}}
+	local M = {COLONNES = 30, RANGEES = 34, NOMS = O.OP.noms, sites = {}}
 	local L, H = 1360 / M.COLONNES, 1360 * 0.42 / 0.64 / M.RANGEES -- taille d'une zone, en pixels
 	local PRES, NM = 48, 1852 -- une piste à moins de tant de pixels du clic est touchée
 	local h, lire, dire, mettre, page, saisie, d = O.h, O.lire_param, O.dire, O.mettre, O.page, O.saisie, O.directs
@@ -82,7 +82,32 @@ return function(O)
 
 	-- ------------------------------------------------------------ onglets, listes et menus
 	local PAGES, MENUS = {"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"}, {"RAD_DATA", "RAD_COM", "RAD_MENU"}
-	local function bouton(i, n) O.geste("OP"..i.."_"..n, 1) end
+	local VOLET = {RAD_DATA = 3, RAD_COM = 1, RAD_MENU = 4}
+	local function bouton(i, n) O.geste("OP"..i.."_"..n, 1) if VOLET[n] then h(p(i, "MENU")):set(VOLET[n]) end end -- écrit aussi le choix : la touche du pupitre peut être déjà enfoncée
+	-- clavier NAME, à la place de la liste (OPSi_MENU = 5) : nommer la piste choisie
+	local NOM, ouvert = 5, {}
+	-- volet refermé autrement que par SAVE (onglet, touche du pupitre, autre page) : la saisie est oubliée
+	local function oublier_nom(i) if ouvert[i] and lire(p(i, "MENU")) ~= NOM then ouvert[i], saisie[i] = nil, nil O.msg_t[i] = math.min(O.msg_t[i] or 0, 0.1) end end
+	local function ecrire_nom(i) saisie[i] = (saisie[i] or ""):sub(1, 9) dire(i, "NAME: "..(saisie[i] or ""):gsub(" ", ".").."_") O.msg_t[i] = 600 end
+	M.ecrire_nom = ecrire_nom
+	function M.ouvrir_nom(i)
+		if not O.trouver(lire(p(i, "SEL"))) then return dire(i, "SELECT A TRACK FIRST") end
+		saisie[i], ouvert[i] = nil, true h(p(i, "MENU")):set(NOM) ecrire_nom(i)
+	end
+	local function fermer_nom(i) saisie[i], ouvert[i] = nil, nil bouton(i, "RAD_DATA") end
+	local function clavier_nom(i, rang, c) -- rang : rangée du volet, 1 la ligne du texte ; c : colonne de la grille
+		if rang < 2 or rang > 15 or c < 18 then return end
+		if rang >= 14 then
+			local t = O.OP.touches_nom[floor((c - 18) / 3) + 1]
+			if t == "SPACE" then saisie[i] = ((saisie[i] or "").." "):sub(1, 9) return ecrire_nom(i)
+			elseif t == "BACK" then saisie[i] = (saisie[i] or ""):sub(1, -2) return ecrire_nom(i)
+			elseif t == "NO NAME" then M.nommer_piste(i) return fermer_nom(i) end
+			return M.garder_nom(i)
+		end
+		local k = floor((c - 18) / 2) + 1
+		local l = O.OP.lettres[floor((rang - 2) / 2) + 1]:sub(k, k)
+		saisie[i] = ((saisie[i] or "")..l):sub(1, 9) ecrire_nom(i)
+	end
 	local function regler(i, n, pas) local nom = "OP"..i.."_"..n O.geste(nom, floor(O.borner(O.lire(nom) + pas, 0, 1) * 100 + 0.5) / 100) end
 	local function ligne(i, r) -- ligne r de la liste : piste ou émetteur
 		local P = "EOP"..i.."_L"..r
@@ -98,7 +123,12 @@ return function(O)
 	end
 	local function colonne(i, px, py, droit) -- colonne de droite : piste choisie, puis liste, radios ou actions
 		local X, Y = 822, 326
-		if py < 318 then if page[i] ~= 3 and py > 255 then d[5](i) end return end
+		if py < 318 then
+			local c = floor(px / L)
+			if page[i] ~= 3 and py < 105 and (c == 23 or c == 24) then return M.ouvrir_nom(i) end -- NAME
+			if page[i] ~= 3 and py > 255 then d[5](i) end
+			return
+		end
 		if py > 766 then return end
 		if py < Y + 38 then
 			local k = floor(px / L) - 22
@@ -122,6 +152,7 @@ return function(O)
 				local q = O.OP.volumes[v * 2 + cote + 1]
 				if q then regler(i, q[1], (px - X - 257 * cote > 128) and 0.1 or -0.1) end
 			end
+		elseif m == NOM then clavier_nom(i, rang, floor(px / L))
 		elseif m == 4 then
 			local q = O.OP.rangs_menu
 			if rang < 1 or rang > q then return end
@@ -137,9 +168,12 @@ return function(O)
 		local y = page[i] == 4 and 468 or 496
 		if py > y and py < y + 34 then
 			local k = floor((floor(px / L) - 22) / 2) + 1
-			if k == 2 or k == 3 then bouton(i, MENUS[k]) end
+			if k >= 1 and k <= 3 then bouton(i, MENUS[k]) elseif k == 4 then d[53](i) end -- WPT : la caméra vers le point de route suivant
 			return
 		end
+		local c = floor(px / L)
+		if page[i] == 4 and py < 105 then if c >= 27 then d[40](i) elseif c >= 24 then d[39](i) end return end -- laser : FIRE, ARM
+		if (c == 24 or c == 25) and abs(py - (page[i] == 4 and 350 or 380)) < 24 then return M.ouvrir_nom(i) end -- NAME
 		local r = floor((py - y - 26) / 25.5 + 0.5)
 		if r >= 1 and r <= O.OP.lignes then ligne(i, r) end
 	end
@@ -151,7 +185,7 @@ return function(O)
 		if py < 54 then if not droit then haut(i, px) end return end
 		local large = page[i] == 4 or O.image_sol(i)
 		local m = lire(p(i, "MENU"))
-		if large and (m == 1 or m == 4) and px > 822 and py > 326 and py < 766 then if not droit then colonne(i, px, py) end return end -- menu ouvert par-dessus la caméra ou le radar
+		if large and (m == 1 or m >= 4) and px > 822 and py > 326 and py < 766 then if not droit then colonne(i, px, py) end return end -- menu ouvert par-dessus la caméra ou le radar
 		if px > (large and (page[i] == 4 and 972 or 998) or 822) then
 			if droit then return end
 			if large then etroite(i, px, py) else colonne(i, px, py) end
@@ -171,9 +205,10 @@ return function(O)
 		"CAPS", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'", "#", "ENTER", "HAUT", "CTRL",
 		"SHIFT", "\\", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "SHIFT", "GAUCHE", "BAS", "DROITE", " "}
 	M.TOUCHES = TOUCHES
-	local function entree(i) return saisie[i] or "" end
+	local function entree(i) oublier_nom(i) return saisie[i] or "" end
 	local function montrer(i)
 		local s = entree(i)
+		if lire(p(i, "MENU")) == NOM then return ecrire_nom(i) end
 		if s == "" or s:match("^%d+$") then return O.montrer_saisie(i) end
 		dire(i, "ENTRY "..s:gsub(" ", ".").."_") O.msg_t[i] = 30
 	end
@@ -199,9 +234,17 @@ return function(O)
 		if not k then return dire(i, M.NOMS.." NAMES MAX - DELETE ONE") end
 		saisie[i] = nil s = O.texte(s, 9)
 		h("OPN"..k.."_T"):set(s) h("OPN"..k.."_NUM"):set(q.NUM) dire(i, "TRK "..q.NUM.." NAMED "..s)
+		return true
+	end
+	M.nommer_piste = nommer
+	function M.garder_nom(i)
+		local s = entree(i):gsub("^ +", ""):gsub(" +$", "")
+		if s == "" then dire(i, "TYPE A NAME FIRST") return end
+		if nommer(i, s) then fermer_nom(i) end
 	end
 	local function valider(i)
 		local s = entree(i):gsub("^ +", ""):gsub(" +$", "")
+		if lire(p(i, "MENU")) == NOM then return M.garder_nom(i) end
 		if s == "" then return dire(i, "TYPE A NAME, A CODE OR A FREQUENCY") end
 		if s:match("^%d%d%d%.%d+$") or s:match("^%d%d%d%d%d%d$") then return frequence(i, tonumber(s) > 1000 and tonumber(s) / 1000 or tonumber(s)) end
 		if s:match("^%d+$") then return O.valider_saisie(i) end
@@ -218,7 +261,8 @@ return function(O)
 		BKSP = function(i) O.effacer_saisie(i) if entree(i) ~= "" then montrer(i) end end, ENTER = valider,
 		DEL = function(i) if entree(i) ~= "" then saisie[i] = nil dire(i, "ENTRY CLEARED") else nommer(i) end end,
 		ESC = function(i)
-			if entree(i) ~= "" then saisie[i] = nil dire(i, "ENTRY CLEARED")
+			if lire(p(i, "MENU")) == NOM then fermer_nom(i) dire(i, "NAME CANCELLED")
+			elseif entree(i) ~= "" then saisie[i] = nil dire(i, "ENTRY CLEARED")
 			elseif lire(p(i, "CUR")) > 0.5 then h(p(i, "CUR")):set(0) O.curseur_t[i] = nil
 			else effacer_braa(i) end
 		end,
@@ -237,9 +281,10 @@ return function(O)
 		if code > 2200 then M.touche(i, code - 2200) elseif code > 1100 then M.zone(i, code - 1100, true) else M.zone(i, code) end
 	end
 	function M.nommer(pistes)
+		for i = 1, 5 do oublier_nom(i) end
 		local noms
 		for k = 1, M.NOMS do local n = lire("OPN"..k.."_NUM") if n > 0 then noms = noms or {} noms[n] = O.texte(h("OPN"..k.."_T"):get(), 9) end end
-		if noms then for _, q in ipairs(pistes) do q.nom = noms[q.NUM] or q.nom end end
+		if noms then for _, q in ipairs(pistes) do if noms[q.NUM] then q.nom, q.nommee = noms[q.NUM], true end end end
 	end
 
 	-- ------------------------------------------------------------ manette : curseur du radar et portée

@@ -5,6 +5,10 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 ## Prochaine version
 - Postes arrière : le menu ACTIONS se clique ligne par ligne, y compris par-dessus la caméra et l'image du radar, où les clics partaient dans l'image. Boutons `COM` et `ACT` ajoutés sur ces deux pages. *À vérifier en jeu.*
 - Postes arrière : les lignes des menus ACTIONS et RADIOS suivent la grille des clics ; on ne déclenche plus la ligne voisine.
+- Postes arrière : nommer une piste. Bouton `NAME` à côté de la piste choisie, ou `NAME TRACK` dans le menu ACTIONS : un clavier s'ouvre dans l'écran. Le nom s'affiche dans la liste et sous le symbole, pour tous les postes. *À vérifier en jeu.*
+- Page EO : boutons `LASER ARM` et `FIRE` / `STOP` en haut du panneau TURRET. *À vérifier en jeu.*
+- Page EO : les points de la route et les points marqués s'affichent dans l'image de la caméra, avec leur nom et leur distance. Bouton `WPT` : la caméra va au point suivant. *À vérifier en jeu.*
+- Caméra et image du radar : bouton `LIST` ajouté à côté de `COM` et `ACT`. *À vérifier en jeu.*
 
 ## 0.3.5 (29/12/2026, version d'essai)
 - Écrans avant : bouton `FULL` toujours visible dès qu'un écran est découpé, pour revenir à l'écran entier. Il manquait sur les deux écrans de vol, l'écran moteurs et l'écran du bas. *À vérifier en jeu.*
