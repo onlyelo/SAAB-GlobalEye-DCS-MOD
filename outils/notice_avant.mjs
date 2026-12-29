@@ -205,7 +205,7 @@ page('Le pilote automatique',
 		['Suivre la route du plan de vol', '[[Alt gauche]] [[2]]', 'NAV'],
 		['Faire l’approche ILS', '[[Alt gauche]] [[3]]', 'APPR'],
 		['Rester à cette altitude', '[[Alt gauche]] [[4]]', 'ALT'],
-		['Monter ou descendre à un vario choisi (roulette) ; recliquer pour couper', '[[Alt gauche]] [[5]]', 'VS'],
+		['Tenir un vario (roulette) ; recliquer pour couper', '[[Alt gauche]] [[5]]', 'VS'],
 		['Monter ou descendre en gardant la vitesse. Sans automanette, ajouter les gaz soi-même', '[[Alt gauche]] [[6]]', 'FLC'],
 		['Suivre les altitudes du plan de vol', '[[Alt gauche]] [[7]]', 'VNAV'],
 		['Voir les barres roses à suivre à la main', '[[Alt gauche]] [[8]]', 'FD'],
@@ -264,20 +264,19 @@ page('Se déplacer dans l’écran du bas',
 	g('104mm 1fr', [E('bas_menu', 'La liste des 27 pages.'), n('Ta saisie au clavier du FMS s’écrit toujours en bas de cet écran, quelle que soit la page.') + p('**Exemple.** Pour voir le carburant : bouton `FUEL` du bloc SYSTEM PAGES. Pour revenir à la carte : `FUEL` encore.')], 5),
 );
 
-page('Couper un écran en deux, voir le relief',
+page('Couper un écran en deux, carte du relief',
 	p('Les quatre grands écrans avant se commandent aussi **en cliquant dedans**. Les boutons sont dessinés dans l’image.'),
 	t(['Bouton', 'Effet'], [
 		['`SPLIT`', 'Change le découpage. Encore un appui : le suivant, puis retour à l’écran entier'],
 		['`1/2`', 'Écran de vol : moitié vol, moitié autre vue, par exemple la carte'],
 		['`FULL`', 'Revient à l’écran entier. Visible dès que l’écran est découpé'],
-		['`3D`', 'Écran de vol : relief derrière l’horizon, ou fond bleu et vert'],
 		['`BRT-` `BRT+`', 'Luminosité de cet écran'],
 		['`MENU`', 'Écran du bas : la liste des pages'],
 	], [26, 74]),
 	g(2, [E('fen_moitie', 'Écran de vol en `1/2` : le vol à gauche, la carte à droite.'), E('fen_bas_quatre', 'Écran du bas en quatre fenêtres.')]),
 	p('**Changer le contenu d’une fenêtre** : les flèches de son titre passent à la vue suivante. Un clic sur le titre ouvre la liste : moteurs, carburant, électricité, hydraulique, cabine, commandes, air, plan de vol, avions autour, autoprotection.'),
 	h('Le relief'),
-	g('88mm 1fr', [E('relief_pfd'), l(['Bouton `3D` : le terrain devant l’avion, jusqu’à 75 km. Plus loin, une brume unie.', 'Chaque pilote choisit pour son écran.', 'Page `TERRAIN` : le même horizon, en grand.', 'Écran du bas : le relief vu de dessus, sous la route.']) + n('C’est une aide pour se situer, pas pour éviter le relief à vue.')], 5),
+	g('1fr', [l(['Carte de navigation, écran du bas : le relief vu de dessus, sous la route. `ZOOM -` et `ZOOM +` changent la portée.', 'Le relief derrière l’horizon de l’écran de vol est coupé pour le moment.']) + n('C’est une aide pour se situer, pas pour éviter le relief à vue.')], 5),
 );
 
 page('La carte, et quelle page ouvrir',
@@ -379,9 +378,8 @@ page('Se poser à l’ILS : préparer',
 	s(['**DEP / ARR** : la liste des terrains, du plus proche au plus loin. Choisir avec PREV et NEXT, puis **EXEC**.', 'La liste des pistes. `SUGGESTED` est la meilleure selon le vent. **EXEC** : tout est réglé.', 'Suivre la ligne **WHAT TO DO NOW** : elle change toute seule au fil du vol.']),
 	g(2, [E('fms_terrains', '1. Terrains, avec leur nombre d’ILS.'), E('fms_pistes', '2. Pistes. HEADWIND : vent de face. CROSSWIND : vent de travers.'),
 		E('fms_ils_loin', '3. Encore trop loin : presser NAV, [[Alt gauche]] [[2]].'), E('fms_ils_recu', '4. Signal reçu : presser APPR, [[Alt gauche]] [[3]].')]),
-	t(['Ce que le FMS a réglé', 'Détail'], [['NAV 1 et la course', 'Fréquence et axe de l’ILS'], ['Point `IF`', 'Dans l’axe, à 25 NM et 6000 pieds au-dessus de la piste si tu viens de plus loin ; sinon à 15 NM et 3500 pieds'], ['Point `FA`', 'À 9 NM de la piste, 2500 pieds au-dessus d’elle. Absent si tu es déjà en finale'], ['Point `RW`', 'Le seuil de piste']], [32, 68]),
-	n('**Raccourci** : taper `KUTAISI` puis DEP / ARR. Le FMS prend la meilleure piste avec ILS.'),
-	n('**Destination du plan de vol** : l’approche se place au bout de la route, et l’avion continue sa route (`AFTER ROUTE`). Pour couper court : page FPL, choisir `IF`, EXEC, puis `5 DIRECT TO`.'),
+	t(['Ce que le FMS a réglé', 'Détail'], [['NAV 1 et la course', 'Fréquence et axe de l’ILS'], ['Point `IF`', 'Dans l’axe, à 25 NM et 6000 pieds, ou 15 NM et 3500 pieds'], ['`FA` puis `RW`', 'À 9 NM et 2500 pieds (absent si tu es déjà en finale), puis le seuil de piste']], [32, 68]),
+	n('**Raccourci** : taper `KUTAISI` puis DEP / ARR. Le FMS prend la meilleure piste avec ILS.<br>**Destination du plan de vol** : l’approche se place au bout de la route (`AFTER ROUTE`). Y aller tout de suite : page FPL, `IF`, EXEC, `5 DIRECT TO`.'),
 );
 
 page('Se poser à l’ILS : voler',
@@ -424,7 +422,7 @@ page('Les modes des feux',
 		['`STROBE`', 'Deux éclats', 'Un éclat', 'Trois éclats', 'Quatre éclats'],
 	], [24, 16, 20, 18, 22]) +
 	i('blocs/feux_ext.jpg', 'Les interrupteurs, n° 13.', 90),
-	n('Même catégorie, même façon de faire : « Feux de formation » (un cran de plus à chaque appui, puis éteints), « Essuie-glaces » (arrêt, lents, rapides) et « Largage carburant ».'),
+	n('Même catégorie, même façon de faire : « Feux de formation » (un cran de plus à chaque appui, puis éteints), « Essuie-glaces » (Alt gauche + W : arrêt, lents, rapides) et « Largage carburant ».'),
 );
 
 page('La VTH et la caméra avant',

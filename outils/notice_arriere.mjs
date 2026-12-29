@@ -23,26 +23,28 @@ page('S’asseoir et allumer le poste',
 page('Le pupitre et le grand écran',
 	g('106mm 1fr', [i('poste/e2_poste.jpg'),
 		h('Le pupitre') + t(['N°', 'Rôle'], [['1', 'Allumer ou éteindre le poste'], ['2', 'Choisir la page'], ['3', 'Prendre, demander ou rendre la caméra'], ['4', 'Armer le laser'], ['5', 'Éclat du grand écran'], ['6', 'Lumière et contraste de la caméra']], [16, 84]) +
-		h('L’écran') + t(['', 'Zone'], [['A', 'La carte, l’avion au centre, l’avant en haut'], ['B', 'La fiche de la piste choisie'], ['C', 'La liste des pistes, ou les actions, ou les radios'], ['D', 'Le rôle de la molette (en bleu), le dernier message, les radios, l’oxygène, qui tient la caméra']], [16, 84]) +
+		h('L’écran') + t(['', 'Zone'], [['A', 'La carte, l’avion au centre, l’avant en haut'], ['B', 'La fiche de la piste choisie'], ['C', 'Quatre onglets : pistes, actions, radios, ton poste'], ['D', 'Le rôle de la molette (en bleu), le dernier message, les radios, l’oxygène, qui tient la caméra']], [16, 84]) +
 		h('Lire une piste') + l(['Triangle : avion. Bateau : navire. Carré : véhicule.', 'Bleu : ami. Rouge : hostile. Vert : neutre. **Jaune : inconnu.**', 'Le trait : où elle sera dans deux minutes.', '`AGE` : secondes depuis la dernière détection. Elle monte, la piste se perd.'])], 5),
 	n('Les deux traits sombres devant et derrière l’avion sont les zones où le grand radar ne voit rien. Pour surveiller un endroit, l’avion doit passer **à côté**, pas foncer dessus.'),
 );
 
 page('Cliquer dans l’écran et sur le clavier',
-	p('Tout le grand écran répond à la souris. La molette du pupitre marche toujours : prends ce qui te va.'),
+	p('Tout ce qui est dans un cadre se clique, et un bouton allumé montre l’état du moment. La molette du pupitre marche toujours.'),
 	g('112mm 1fr', [E('clic_air', 'Page AIR, deux pistes choisies.'), t(['Clic sur', 'Effet'], [
 		['`AIR` à `L16`, en haut', 'Change de page'],
 		['`-` `+` autour de `BRT`', 'Luminosité'],
 		['Une piste, carte ou liste', 'La choisit'],
-		['`LIST` `COM` `ACT`', 'Pistes, radios ou actions'],
-		['`ZONES`', 'Cache ou montre les zones'],
+		['`RANGE` `CHART` `SIDE`', 'Portée, fond de carte, camp affiché'],
+		['`IFF` à `CAM`', 'Interroge, classe, y envoie la caméra'],
+		['`LIST` `ACTIONS` `RADIO` `STATION`', 'Pistes, actions, radios, ton poste'],
+		['Les deux lignes du bas', 'Casque, interphone, oxygène'],
 	], [48, 52])], 5),
 	h('D’un avion à l’autre'),
 	s(['Cliquer un premier avion, puis un second. Le cadre `BRAA` donne la direction et la distance du premier au second.', 'En dessous : leur place par rapport au **bullseye**, puis `INTERCEPT`, le cap et le temps pour rejoindre.', 'Clic **droit** sur une piste : elle reste la référence pour les suivantes. Un clic sur le cadre `BRAA` efface.']),
 	h('Bullseye et zones de la mission'),
 	p('Le bullseye et les zones dessinées dans l’éditeur de mission apparaissent sur les cartes. Seulement celles de ton camp et celles du calque commun. `SET BULLSEYE` (menu ACTIONS) en pose un autre, pour tout l’équipage : au curseur, sur la piste choisie, ou au point visé par la caméra. `MISSION BULLSEYE` remet celui de la mission.'),
 	h('Le clavier'),
-	g('1fr 84mm', [p('Chaque touche se clique, lettre par lettre. On tape un nom pour la piste choisie, un code, ou une fréquence comme 251.000, puis ENTER.') + w('Écran et clavier cliquables : contrôlés hors du jeu, pas encore dans une vraie partie.'), E('clic_com', 'La liste `COM` : les radios.')], 5),
+	g('1fr 72mm', [p('Chaque touche se clique, lettre par lettre. On tape un nom pour la piste choisie, un code, ou une fréquence comme 251.000, puis ENTER.') + w('Écran et clavier cliquables : contrôlés hors du jeu, pas encore dans une vraie partie.'), E('clic_station', 'Onglet `STATION` : casque, lumières et sons de ton poste.')], 5),
 );
 
 page('Les cinq pages',
@@ -67,7 +69,7 @@ page('La molette et ses quatre sous-modes',
 		['ESM', 'Tourner choisit un émetteur. Appuyer choisit sa piste, une fois le site situé', 'Échelle de la page'],
 		['EO/IR', 'Comme les autres pages', 'Tourner zoome. Appuyer suit la piste, ou la lâche'],
 	], [14, 50, 36]),
-	g(2, [E('op_menu', '**MENU** : la première des deux pages d’actions, SET HOSTILE est choisie.'), E('op_radios', '**COM** : les radios, UHF 1 écoutée et choisie pour émettre.')]),
+	g(2, [E('clic_act', '**ACTIONS** : toutes les actions, rangées par famille.'), E('clic_com', '**RADIO** : VHF 1 et UHF 1 écoutées, UHF 1 choisie pour émettre.')]),
 	h('Exemple complet : trier un avion inconnu'),
 	s(['Touche **DATA**. Tourner jusqu’à la piste jaune : un cadre blanc l’entoure.', '**Appuyer** : l’IFF part. Elle devient bleue, c’est un ami. Elle reste jaune, elle n’a pas répondu.', 'Regarder son type, sa vitesse, sa route. Un doute : lui envoyer la caméra avec [[F]].', 'Touche **MENU**, tourner jusqu’à `SET HOSTILE` ou `SET NEUTRAL`, appuyer.', 'Revenir sur **DATA**.']),
 );
@@ -82,7 +84,7 @@ page('Les 53 actions du sous-mode MENU',
 		t(['Contre-mesures, poste 3', 'Touche'], [['CM: RELEASE / CONF : larguer', '[[Maj droite]] [[Espace]]'], ['CM: NEXT MODE', '[[Alt droite]] [[,]]'], ['CM: NEXT PROGRAM', '[[Alt droite]] [[P]]'], ['CM: JAMMER ON / OFF', '[[Alt droite]] [[J]]']], [54, 46]),
 	], 5),
 	n('**Une même touche a deux sens selon la page.** [[R]], [[C]] et [[V]] commandent le radar du sol sur la page SURF, et la caméra sur la page EO/IR.'),
-	p('**RADAR MODE** : `AIR` avions seulement (`SURF RADAR OFF` s’affiche), `SURF` navires et véhicules, `MIXED` les deux.'),
+
 );
 
 page('Le curseur des cartes',
