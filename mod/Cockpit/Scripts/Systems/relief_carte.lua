@@ -21,16 +21,21 @@ local fin = 0
 -- ---------------------------------------------------------------- sol, gardé en mémoire : une valeur par case, hauteur et pente ensemble
 local LIGNE = 1048576
 local function sol(pas, force)
-	local t, nb, S = {}, 0, {pas = pas}
+	local t, hs, nb, S = {}, {}, 0, {pas = pas}
 	local GetHeight, Surface = Terrain.GetHeight, Terrain.GetSurfaceType
 	local raide = 127 * (force or 1.9) * (pas / 100) ^ 0.35 -- vues de loin, les pentes sont plus douces : on les force d'autant
+	local function hauteur(i, j) -- les pentes se servent des cases voisines : une lecture par case au lieu de trois
+		local cle = i * LIGNE + j
+		local h = hs[cle]
+		if not h then h = GetHeight(i * pas, j * pas) or 0 hs[cle] = h end
+		return h
+	end
 	function S.lire(i, j) -- i vers le nord, j vers l'est ; -1 : eau
 		local cle = i * LIGNE + j
 		local v = t[cle]
 		if v then return v end
-		local x, z = i * pas, j * pas
-		local h, n, e = GetHeight(x, z) or 0, GetHeight(x + pas, z) or 0, GetHeight(x, z + pas) or 0
-		if abs(n - h) < 0.3 and abs(e - h) < 0.3 and Surface and MER[Surface(x, z)] then v = -1
+		local h, n, e = hauteur(i, j), hauteur(i + 1, j), hauteur(i, j + 1)
+		if abs(n - h) < 0.3 and abs(e - h) < 0.3 and Surface and MER[Surface(i * pas, j * pas)] then v = -1
 		else
 			local a, b = floor((n - h) / pas * raide + 128.5), floor((e - h) / pas * raide + 128.5)
 			v = floor(max(0, min(9000, h))) * 65536 + max(0, min(255, a)) * 256 + max(0, min(255, b))
@@ -61,27 +66,43 @@ end
 
 -- ---------------------------------------------------------------- à plat
 local A, faite = nil, nil -- image en cours, image montrée
-local memoire = {}
-local function commencer_plat(x, alt, z, cap, portee, mode)
+local memoire = {plat = {}, ordre = {}}
+-- sol d'une portée : gardé pour les dernières portées vues, un zoom déjà fait ne relit rien. grossier : cases quatre fois plus larges, pour une première image tout de suite
+local function sol_plat(portee, pas)
+	local M, o = memoire.plat[portee], memoire.ordre
+	if not M or M.fin.taille() > 260000 then M = {fin = sol(pas), gros = sol(pas * 4)} memoire.plat[portee] = M end
+	for i, p in ipairs(o) do if p == portee then table.remove(o, i) break end end
+	o[#o + 1] = portee
+	if #o > C.portees_gardees then memoire.plat[table.remove(o, 1)] = nil end
+	return M
+end
+local function image(x, alt, z, cap, portee, mode, grossier)
 	local g = CARTE.rayon / (portee * 1852)         -- mètres de dalle par mètre de sol
-	local pas = C.pas / g * 0.75
-	if not memoire.plat or memoire.plat.pas ~= pas or memoire.plat.taille() > 260000 then memoire.plat = sol(pas) end
+	local M = sol_plat(portee, C.pas / g * (portee >= C.loin and 1 or 0.75))
+	grossier = grossier or not M.complet
+	local large = memoire.plat[portee * 2] -- zoom avant : le sol déjà lu à la portée au-dessus sert de première image, sans rien relire
+	local gros = large and large.complet and large.fin or M.gros
 	local c, s = cos(cap), sin(cap)
 	local f, nb = famille(mode, alt)
-	A = {x = x, alt = alt, z = z, cap = cap, c = c, s = s, portee = portee, mode = mode, g = g, j = 0, sol = memoire.plat, f = f, nb = nb, cout = 0, rangees = {}, petites = {},
+	return {x = x, alt = alt, z = z, cap = cap, c = c, s = s, portee = portee, mode = mode, g = g, j = 0, k = 0, M = M, grossier = grossier, sol = grossier and gros or M.fin, f = f, nb = nb, cout = 0, rangees = {}, petites = {},
 		ln = (c + s) * 0.7071 / 128, le = (s - c) * 0.7071 / 128} -- lumière du haut à gauche de l'écran
 end
+local function commencer_plat(...) A = image(...) end
 local function rangee_plate(I)
-	I.j = I.j + 1
-	local j, p, S = I.j, I.sol.pas, I.sol
+	local j, p, S = I.j + 1, I.sol.pas, I.sol
 	local t, lire, f, nb, ln, le = S.t, S.lire, I.f, I.nb, I.ln, I.le
 	local X, Y = 0.5 * C.pas - C.gauche, C.haut - (j - 0.5) * C.pas
 	local n, e = (I.x + (Y * I.c - X * I.s) / I.g) / p, (I.z + (Y * I.s + X * I.c) / I.g) / p
 	local dn, de = -C.pas * I.s / I.g / p, C.pas * I.c / I.g / p
-	local r, tr, milieu = {}, TRAME[j % 4 + 1], nb * 0.5
-	for k = 1, C.colonnes do
+	local r, tr, milieu = I.r or {}, TRAME[j % 4 + 1], nb * 0.5
+	n, e = n + dn * I.k, e + de * I.k
+	for k = I.k + 1, C.colonnes do
 		local a, b = floor(n), floor(e)
-		local v = t[a * LIGNE + b] or lire(a, b)
+		local v = t[a * LIGNE + b]
+		if not v then -- sol jamais lu : le jeu peut devoir le charger, on s'arrête au milieu de la rangée si le temps est écoulé
+			if heure() >= fin and I.pose then I.r, I.k, I.pose = r, k - 1, false return false end
+			v, I.pose = lire(a, b), true
+		end
 		if v < 0 then r[k] = lettre[2]
 		else
 			local reste = v % 65536
@@ -93,15 +114,31 @@ local function rangee_plate(I)
 		end
 		n, e = n + dn, e + de
 	end
+	I.j, I.k, I.r = j, 0, nil
 	I.rangees[j] = concat(r)
 	if j % 2 == 1 and #I.petites < C.rose then
 		local q = {}
 		for k = 1, C.colonnes, 2 do q[#q + 1] = r[k] end
 		I.petites[#I.petites + 1] = concat(q)
 	end
+	return true
 end
 local ecrit = {}
 local function ecrire(nom, l) for j, s in ipairs(l) do local n = nom..j if ecrit[n] ~= s then ecrit[n] = s H[n]:set(s) end end end
+-- temps calme : la première image des portées au-dessus se prépare d'avance ; le zoom arrière est alors immédiat
+local B = nil
+local function avancer_suite(x, alt, z, cap, portee, mode)
+	if B and (B.portee <= portee or B.portee > portee * 4) then B = nil end
+	if not B then
+		local p = portee * 2
+		while p <= C.portee_max and memoire.plat[p] and memoire.plat[p].pret and abs(memoire.plat[p].pret.x - x) + abs(memoire.plat[p].pret.z - z) < p * 300 do p = p * 2 end -- à refaire quand l'avion s'est éloigné
+		if p > C.portee_max or p > portee * 4 then return end
+		B = image(x, alt, z, cap, p, mode, true) B.sol = B.M.gros
+	end
+	fin = min(fin, heure() + C.budget)
+	repeat until not rangee_plate(B) or B.j >= C.rangees or heure() >= fin
+	if B.j >= C.rangees then B.M.pret, B = {x = B.x, z = B.z}, nil end
+end
 local function plat(x, alt, z, cap)
 	local portee, mode = lu("NAV_PORTEE"), lu("NAV_FOND") - 2
 	if portee <= 0 then return end
@@ -112,15 +149,19 @@ local function plat(x, alt, z, cap)
 		local c, s = cos(cap), sin(cap)
 		local dx, dy, r = (e * c - n * s) * faite.g, (n * c + e * s) * faite.g, (cap - faite.cap + math.pi) % (2 * math.pi) - math.pi
 		H.RCP_DX:set(dx) H.RCP_DY:set(dy) H.RCP_R:set(r)
-		if not A and (abs(r) > 0.012 or abs(dx) + abs(dy) > 0.003 or mode == 1 and abs(alt - faite.alt) > 20) then commencer_plat(x, alt, z, cap, portee, mode) end
-	elseif not A then commencer_plat(x, alt, z, cap, portee, mode) end
-	if not A then return end
+		if not A and (faite.grossier or abs(r) > 0.012 or abs(dx) + abs(dy) > 0.003 or mode == 1 and abs(alt - faite.alt) > 20) then
+			commencer_plat(x, alt, z, cap, portee, mode, false)
+			if faite.grossier then A.grossier, A.sol = false, A.M.fin end -- l'image fine se prépare derrière la première
+		elseif A and not A.grossier and (abs(r) > (faite.grossier and 0.12 or 0.25) or abs(dx) + abs(dy) > 0.02) then commencer_plat(x, alt, z, cap, portee, mode, true) end -- virage pendant ce temps : l'image grossière est refaite d'abord, rien n'est perdu
+	elseif not A then commencer_plat(x, alt, z, cap, portee, mode, true) end
+	if not A then return avancer_suite(x, alt, z, cap, portee, mode) end
 	local debut, nb = heure(), 0
-	repeat rangee_plate(A) nb = nb + 1 until A.j >= C.rangees or heure() >= fin or nb >= 40
+	repeat nb = nb + 1 until not rangee_plate(A) or A.j >= C.rangees or heure() >= fin or nb >= 40
 	A.cout = A.cout + heure() - debut
 	if A.j < C.rangees then return end
 	ecrire("RCP_", A.rangees) ecrire("RCR_", A.petites)
-	if not faite then noter(string.format("carte du relief, %d NM : %.0f ms de calcul, %d cases de sol", portee, A.cout * 1000, A.sol.taille())) end
+	if not A.grossier then A.M.complet = true end
+	if not faite or faite.grossier ~= A.grossier then noter(string.format("carte du relief, %d NM, image %s : %.0f ms de calcul, %d cases de sol", portee, A.grossier and "rapide" or "fine", A.cout * 1000, A.sol.taille())) end
 	faite, A = A, nil
 	local n, e = faite.x - x, faite.z - z
 	local c, s = cos(cap), sin(cap)
@@ -222,7 +263,7 @@ return function(dt, a_plat, vue)
 	local x, alt, z = avion.getSelfCoordinates()
 	local cap = -(avion.getHeading() or 0) % (2 * math.pi)
 	if not x or not alt or not z or x ~= x or alt ~= alt or z ~= z or cap ~= cap or abs(x) + abs(z) > 1e7 then return end -- position pas encore connue : ne rien demander à la carte du jeu
-	fin = heure() + ((a_plat and not faite or vue and lu("RCV_M") == 0) and C.budget_vif or C.budget)
+	fin = heure() + ((a_plat and (not faite or faite.grossier) or vue and lu("RCV_M") == 0) and C.budget_vif or C.budget)
 	local bon, e = pcall(function() if a_plat then plat(x, alt, z, cap) end if vue then perspective(dt, x, alt, z, cap) end end)
 	if not bon and erreur ~= e then erreur = e noter("carte du relief : "..tostring(e)) A, V = nil, nil end
 end

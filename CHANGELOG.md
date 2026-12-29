@@ -2,6 +2,12 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
+## 0.3.7 (29/12/2026, version d'essai)
+- À plusieurs : le jeu du copilote ou d'un opérateur plantait dès qu'il rejoignait un avion en vol. L'échelle de vitesse des écrans de vol lui arrivait dans un format que DCS ne supporte pas. Cause trouvée dans un journal de plantage, reproduite et corrigée hors du jeu. *À vérifier en jeu à deux.*
+- Carte du relief : changer de portée ne relit plus tout le sol. Une image rapide s'affiche d'abord, puis elle s'affine ; les portées déjà vues restent en mémoire et la portée au-dessus se prépare d'avance. Fini les longues saccades à 160 et 320 NM. *À vérifier en jeu.*
+- Tangage : au départ du sol, le stabilisateur est réglé selon la masse (environ 2 à 3,5° au lieu de 4°). L'avion ne cabre plus fort en accélérant vers 200 kt, et le compensateur agit plus vite entre 200 et 280 kt. *À vérifier en jeu.*
+- Message `SPOILERS EXTENDED` aussi en altitude, quand les aérofreins sont sortis avec des gaz : ils ajoutent environ 3° d'incidence. *À vérifier en jeu.*
+
 ## 0.3.6 (29/12/2026, version d'essai)
 - Postes arrière : le menu ACTIONS se clique ligne par ligne, y compris par-dessus la caméra et l'image du radar, où les clics partaient dans l'image. Boutons `COM` et `ACT` ajoutés sur ces deux pages. *À vérifier en jeu.*
 - Postes arrière : les lignes des menus ACTIONS et RADIOS suivent la grille des clics ; on ne déclenche plus la ligne voisine.

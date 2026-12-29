@@ -47,9 +47,9 @@ inline void affichage() {
 	piste_synthetique(); relief_synthetique(tang, cg, sg, PXR);
 	// rubans de la VTH : vitesse de 10 en 10, altitude de 500 en 500 ; incidence de 0 à 1 ; limite du prochain cran de volets
 	{ double bv = floor(cas / 10) * 10, ba = floor(alt / 500) * 500, inc = A.sol || A.alpha_max < 1 ? 0 : borner(e.alpha * DEG / A.alpha_max, 0, 1); ECRIRE("H_VIT_RESTE", cas - bv); ECRIRE("H_ALT_RESTE", alt - ba);
-		static Param *pv[11], *pl[4]; char t[8]; for (int i = 0; i < 11; i++) { if (!pv[i]) pv[i] = &param("H_VIT_" + std::to_string(i + 1)); double v = bv + (i - 5) * 10; snprintf(t, sizeof t, v < 30 ? " " : "%.0f", v); pv[i]->ecrire((const char*)t); }
+		static Param *pv[11], *pl[4]; /* des nombres, jamais des chiffres en texte : « 160 » plantait le jeu du copilote */ for (int i = 0; i < 11; i++) { if (!pv[i]) pv[i] = &param("H_VIT_" + std::to_string(i + 1)); double v = bv + (i - 5) * 10; pv[i]->ecrire(v < 30 ? 0 : v); }
 		for (int i = 0; i < 4; i++) { if (!pl[i]) pl[i] = &param("H_ALT_" + std::to_string(i + 1)); pl[i]->ecrire(ba + (i - 1) * 500); }
-		ECRIRE("H_INC", !A.sol && e.sol > 15); ECRIRE("H_INC_ROT", -inc * 90 * RAD); snprintf(t, sizeof t, inc >= 1 ? "1.00" : ".%02d", (int)(inc * 100)); PARAM("H_INC_T").ecrire((const char*)t);
+		ECRIRE("H_INC", !A.sol && e.sol > 15); ECRIRE("H_INC_ROT", -inc * 90 * RAD); ECRIRE("H_INC_T", floor(inc * 100));
 		const double VFE[4] = {225, 210, 185, 0}; double vfe = A.cran < 3 ? VFE[A.cran] : 0; ECRIRE("H_VFE", vfe); ECRIRE("H_VFE_VU", vfe > 0 && !A.sol && cas < 260); }
 	ECRIRE("H_PENTE3", ils && !A.sol && (P.arme_loc || P.lat == LAT_LOC || P.ver == VER_GS || A.volets > 10));
 }

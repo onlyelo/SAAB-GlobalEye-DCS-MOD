@@ -36,7 +36,7 @@ local function page()
 	RECT("vitre", 46, Y0 - 52, 138, H + 52) RECT("bleu", 46, Y0 - 3, 138, 2)
 	FENETRE(BORDS(40, Y0, 160, H), function()
 		REPERE(62, C, {dy = {"H_VIT_RESTE", PV}}, function() for i = -5, 5 do
-			RECT("blanc", 90, -i * 10 * PV - 1.5, 19, 3) VAL("blanc", 82, -i * 10 * PV, 32, "d", "%s", "H_VIT_"..(i + 6))
+			RECT("blanc", 90, -i * 10 * PV - 1.5, 19, 3) VAL("blanc", 82, -i * 10 * PV, 32, "d", "%.0f", "H_VIT_"..(i + 6), {si = {{"H_VIT_"..(i + 6), 29, 2000}}})
 		end end)
 		RECT("blanc", 168, Y0, 4, H)
 		-- limites : elles glissent d'après leur écart à la vitesse actuelle

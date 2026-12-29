@@ -50,8 +50,8 @@ local AXES = {T_ROULIS = true, T_TANGAGE = true, T_LACET = true, T_GAZ = true, T
 local PRESSES = {}
 for i, nom in ipairs(LISTE_RESEAU) do if nom:find("^TETE_") or nom:find("^TUR_B") or nom:find("^MANCHE_") or nom == "TUR_CAP" or nom == "TUR_SITE_FIN" or nom == "TUR_CHAMP" then PRESSES[#PRESSES + 1] = i end end
 
--- version : empreinte des deux listes, elle change dès qu'une valeur ou un bouton change
-local version = 9
+-- version : empreinte des deux listes, elle change dès qu'une valeur ou un bouton change ; premier nombre : à augmenter quand le sens d'une valeur change
+local version = 10
 do
 	local l = {}
 	for id, c in pairs(COMMANDES) do l[#l + 1] = id..c.nom end
@@ -74,7 +74,10 @@ local function ecrire_court(v) -- aiguilles : cinq chiffres suffisent, le renvoi
 	return string.format(math.abs(v) >= 1e4 and "%.0f" or "%.5g", v)
 end
 local function lire_valeur(t)
-	if t:sub(1, 1) == "~" then return t:sub(2, 41) end
+	if t:sub(1, 1) == "~" then -- texte vide ou tout en chiffres : le jeu en ferait un nombre, et l'écran qui l'attend en texte planterait (copilote, 29/12/2026)
+		local s = t:sub(2, 41)
+		return s == "" and " " or tonumber(s) and s.."'" or s
+	end
 	local n = tonumber(t)
 	if n and n == n and math.abs(n) < 1e9 then return n end
 end

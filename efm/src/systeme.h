@@ -6,6 +6,8 @@
 struct Coeur { double w = -1, x = 0, y = 0, z = 0; };
 extern bool equilibre_a_faire; extern bool susp_connue;
 
+// Réglage de décollage : avion équilibré vers 150 kt, volets 16, poussée de décollage (banc : trim). À 4° il cabrait fort dès 180 kt (Luke, 29/12/2026).
+inline double stab_decollage() { return borner(2.0 + (MASSE_VIDE + total_carb() - 32000) / 9000, 1.5, 3.5); }
 inline void remise_a_zero(int depart) {
 	bool sl = A.sans_limite, im = A.immortel; double c[4]; std::copy(A.carb, A.carb + 4, c); Etat e = A.e; double axe[2] = {A.gaz_axe[0], A.gaz_axe[1]};
 	A = Avion(); P = Pilote(); bord = Poste(); std::copy(c, c + 4, A.carb); A.sans_limite = sl; A.immortel = im; A.e = e; A.e.t = 0; A.gaz_axe[0] = axe[0]; A.gaz_axe[1] = axe[1];
@@ -14,7 +16,7 @@ inline void remise_a_zero(int depart) {
 	if (depart) for (int i : {0, 1}) { Moteur& m = A.m[i]; m.tourne = true; m.n1 = N1_RAL; m.n2 = N2_RAL; m.itt = 450; m.huile_p = 54; m.huile_t = 90; A.gen[2 * i] = A.gen[2 * i + 1] = true; A.bp[i] = 1; A.air[i] = 36; }
 	for (double& h : A.hyd) h = depart ? 207 : 0;
 	if (depart == 2) { for (double& j : A.jambe) j = 0; A.sol = A.sol_g = A.sol_d = A.sol_av = false; A.yd = 1; A.t_vol = 100; equilibre_a_faire = true; }
-	else { A.volets = 0; A.stab = 4; if (depart) { A.cran = 0; A.yd = 1; } }
+	else { A.volets = 0; A.stab = stab_decollage(); if (depart) { A.cran = 0; A.yd = 1; } }
 	ECRIRE("DEPART", depart); ECRIRE("BOUTEILLES", 2);
 }
 inline void repos_consignes() {                   // consignes du pilote auto prises sur l'état présent

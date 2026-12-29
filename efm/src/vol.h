@@ -31,7 +31,7 @@ inline void commandes(double dt) {
 	// compensateurs : direct sur le stabilisateur ; les deux coupures gardées l'immobilisent
 	double tr = CDE("VOLANT_G_TRIM") + CDE("VOLANT_D_TRIM") - CDE("TRIM_STAB") - CDE("TRIM_STAB_SECOURS") + LIRE("ENT_TRIM_TANGAGE");
 	if (LIRE("PA_ENGAGE") > 0.5) tr = LIRE("PA_TRIM");
-	if (stab_libre() || A.fige) A.stab = borner(A.stab + borner(tr, -1, 1) * (A.volets > 3 || e.cas * KT < 200 ? 0.45 : 0.18) * dt, -2.5, 12);
+	if (stab_libre() || A.fige) A.stab = borner(A.stab + borner(tr, -1, 1) * (A.volets > 3 ? 0.45 : mix(0.45, 0.18, borner((e.cas * KT - 200) / 80, 0, 1))) * dt, -2.5, 12);
 	A.trim_g = borner(A.trim_g + borner(CDE("TRIM_AILERON") + LIRE("ENT_TRIM_ROULIS"), -1, 1) * 0.8 * dt, -6, 6);
 	A.trim_d = borner(A.trim_d + borner(CDE("TRIM_DIRECTION") + LIRE("ENT_TRIM_LACET"), -1, 1) * 1.0 * dt, -8, 8);
 	A.pousseur = A.alpha_max > 0 && e.alpha * DEG > A.alpha_max + 0.2 && !A.sol && e.hsol > 60 && (A.dc_sec || A.fige);

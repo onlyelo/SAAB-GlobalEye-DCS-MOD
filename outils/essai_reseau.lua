@@ -39,7 +39,7 @@ local function poste(j, siege, reglages)
 		if f:find("reseau_liste") and j.vieux then E.LISTE_RESEAU[#E.LISTE_RESEAU] = nil end
 		return r
 	end
-	E.get_param_handle = function(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = v end, get = function(s) return s.v end} return P[n] end
+	E.get_param_handle = function(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[n] end
 	E.make_default_activity = function() end
 	if ATTITUDE then local a = ATTITUDE E.get_base_data = function() return {getPitch = function() return a.q end, getRoll = function() return a.r end, getHeading = function() return -a.c end} end end
 	E.get_player_crew_index = function() return siege end
@@ -117,8 +117,8 @@ local function bandes(P) -- rouleaux et bandes du pilote : mêmes formules que e
 	P.H_CAP_RESTE:set(-math.rad(cap % 5) * 1000) P.H_CAP_RESTE10:set(-math.rad(cap - d) * 1000)
 	for i = 1, 11 do local v = (d + (i - 6) * 10) % 360 P["H_CAP_"..i]:set(v < 1 and 36 or v / 10) end
 	local bv, ba, inc = math.floor(cas / 10) * 10, math.floor(alt / 500) * 500, -math.deg(P.H_INC_ROT.v) / 90
-	P.H_VIT_RESTE:set(cas - bv) P.H_ALT_RESTE:set(alt - ba) P.H_INC_T:set(inc >= 1 and "1.00" or string.format(".%02d", math.floor(math.max(0, inc) * 100 + 0.001)))
-	for i = 1, 11 do local v = bv + (i - 6) * 10 P["H_VIT_"..i]:set(v < 30 and " " or string.format("%.0f", v)) end
+	P.H_VIT_RESTE:set(cas - bv) P.H_ALT_RESTE:set(alt - ba) P.H_INC_T:set(math.floor(math.max(0, math.min(1, inc)) * 100 + 0.001))
+	for i = 1, 11 do local v = bv + (i - 6) * 10 P["H_VIT_"..i]:set(v < 30 and 0 or v) end
 	for i = 1, 4 do P["H_ALT_"..i]:set(ba + (i - 2) * 500) end
 end
 local function remplir(p) -- un poste de pilote vraisemblable
@@ -154,6 +154,11 @@ vider() A = joueur(1, "4") remplir(A) local B, C = joueur(2, "4_2"), joueur(3, "
 passer(8)
 verifier("l'équipage se reconnaît seul, le poste complet arrive", relie(B) and relie(C) and not relie(A) and egaux(A, B) and egaux(A, C))
 verifier("textes reçus", B.E.P.CAS_T1.v == "L ENGINE  FIRE X=1" and B.E.P.NAV_LAT.v == "N42 10.80")
+-- textes tout en chiffres ou vides écrits par le modèle de vol (.v : sans la conversion des scripts) : chez l'équipier ils doivent rester des textes, sinon l'écran plante (29/12/2026)
+A.E.P.CAS_T2.v, A.E.P.CAS_T3.v, A.E.P.CAS_T4.v, A.E.P.CAS_T5.v = "160", ".45", "", "1E3" passer(3)
+do local mal = {} for _, j in ipairs({B, C}) do for k = 1, 5 do local v = j.E.P["CAS_T"..k].v if type(v) ~= "string" or v == "" then mal[#mal + 1] = "CAS_T"..k.."="..tostring(v) end end end verifier("texte en chiffres ou vide : reste un texte chez l'équipier "..table.concat(mal, " "), #mal == 0) end
+do local mal = 0 for _, j in ipairs({A, B, C}) do for i = 1, 11 do if type(j.E.P["H_VIT_"..i].v) ~= "number" then mal = mal + 1 end end if type(j.E.P.H_INC_T.v) ~= "number" then mal = mal + 1 end end verifier("échelle de vitesse et incidence : des nombres partout", mal == 0) end
+for k = 2, 5 do A.E.P["CAS_T"..k]:set("-") end passer(2)
 verifier("un message bref de chaque côté", recu(B, "relié au pilote") == 1 and recu(A, "équipier relié") == 2)
 train = A.E.device_commands.LEVIER_TRAIN
 B.E.SetCommand(train, 1) passer(1)

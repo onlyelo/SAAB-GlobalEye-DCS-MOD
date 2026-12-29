@@ -112,10 +112,10 @@ return function(LISTE, taille)
 		end
 		if cas then
 			local b = floor(cas / 10) * 10
-			C.H_VIT_RESTE:set(cas - b) for i = 1, 11 do local v = b + (i - 6) * 10 C["H_VIT_"..i]:set(v < 30 and " " or string.format("%.0f", v)) end
+			C.H_VIT_RESTE:set(cas - b) for i = 1, 11 do local v = b + (i - 6) * 10 C["H_VIT_"..i]:set(v < 30 and 0 or v) end
 		end
 		local inc = valeur_de("H_INC_ROT")
-		if inc then inc = -deg(inc) / 90 C.H_INC_T:set(inc >= 1 and "1.00" or string.format(".%02d", floor(math.max(0, inc) * 100 + 0.001))) end
+		if inc then inc = -deg(inc) / 90 C.H_INC_T:set(floor(math.max(0, math.min(1, inc)) * 100 + 0.001)) end
 		if cas and cas > 40 then C.E_CAS_DIZ:set(floor(cas / 10)) C.E_CAS_UNI:set(cas % 10) end
 		if cap then
 			local d = deg(cap) % 360

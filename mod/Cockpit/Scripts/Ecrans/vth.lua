@@ -95,7 +95,7 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	-- ruban de vitesse : ouvert à gauche, chiffres devant le trait, repères derrière
 	local HAUT, BAS = RY - RH, RY + RH
 	for _, z in ipairs({{HAUT, RH - 14}, {RY + 14, RH - 14}}) do FENETRE(BORDS(-RX - 58, z[1], 64, z[2]), function() REPERE(-RX, RY, {dy = {"H_VIT_RESTE", PV}}, function()
-		for i = -4, 4 do RECT(V, -5, -i * 10 * PV - 0.7, 9, 1.4) VAL(V, -7, -i * 10 * PV, 13, "d", "%s", "H_VIT_"..(i + 6)) end
+		for i = -4, 4 do RECT(V, -5, -i * 10 * PV - 0.7, 9, 1.4) VAL(V, -7, -i * 10 * PV, 13, "d", "%.0f", "H_VIT_"..(i + 6), {si = {{"H_VIT_"..(i + 6), 29, 2000}}}) end
 	end) end) end
 	RECT(V, -RX - 0.8, HAUT, 1.6, 2 * RH) RECT(V, -RX - 52, HAUT - 0.7, 52, 1.4) RECT(V, -RX - 52, BAS - 0.7, 52, 1.4)
 	LIGNES(V, {{-RX - 52, RY - 13}, {-RX - 9, RY - 13}, {-RX - 9, RY - 7}, {-RX - 2, RY}, {-RX - 9, RY + 7}, {-RX - 9, RY + 13}, {-RX - 52, RY + 13}}, 1.6, true)
@@ -139,7 +139,7 @@ PAGE(function() REPERE(CALAGE_X, CALAGE_Y, {}, function()
 	SI("E_SOURCE_ILS", -0.5, 0.5, function() SI("NAV_POINT", 0.5, 999, function() TEXTE(V, -RX - 10, BAS + 30, 14, "g", "FMS1") VAL(V, -RX - 10, BAS + 43, 12, "g", "%s", "NAV_NOM") VAL(V, -RX + 2, BAS + 56, 13, "g", "%.1f NM", "NAV_DIST") end) end)
 	SI("H_INC", 0.5, 1.5, function()
 		local x, y = -108, BAS + 58
-		ARC(V, x, y, 17, -90, 0, 1.4) TEXTE(V, x - 23, y, 11, "m", "0") TEXTE(V, x + 1, y - 24, 11, "m", "1") VAL(V, x + 8, y, 13, "g", "%s", "H_INC_T")
+		ARC(V, x, y, 17, -90, 0, 1.4) TEXTE(V, x - 23, y, 11, "m", "0") TEXTE(V, x + 1, y - 24, 11, "m", "1") VAL(V, x + 8, y, 13, "g", ".%02.0f", "H_INC_T", {si = {{"H_INC_T", -0.5, 99.5}}}) TEXTE(V, x + 8, y, 13, "g", "1.00", {si = {{"H_INC_T", 99.5, 200}}})
 		REPERE(x, y, {rot = {"H_INC_ROT", 1}}, function() LIGNES(V, {{-16, 0}, {-8, -4}, {-8, 4}}, 1.3, true) end)
 	end)
 	-- radiosonde, minima, vent

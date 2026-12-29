@@ -356,10 +356,11 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Nuit** (mission `GLOBALEYE_ESSAI_PISTE_NUIT`) : gravures, écrans, VTH, phares et salle arrière vérifiés.
 
 ### Relief sur les écrans avant (28/12/2026)
-- **Vue 3D coupée le 29/12/2026** (`vue_3d = false` dans `Cockpit/Scripts/relief_carte.lua`) : plantages signalés à deux, cause à confirmer avec le journal de l'équipier. La carte vue de dessus reste (choix de Luke), alors que la liaison perdue tombe au moment de son premier calcul : `actif = false` la coupe aussi.
+- **Vue 3D coupée le 29/12/2026** (`vue_3d = false` dans `Cockpit/Scripts/relief_carte.lua`) : plantages signalés à deux. La cause trouvée depuis est ailleurs (échelle de vitesse envoyée en texte, corrigée en 0.3.7) ; la remettre demande l'accord de Luke et un essai à deux. `actif = false` coupe aussi la carte vue de dessus.
 - **Vue de dessus** : fond de la carte de navigation, couleurs selon l'altitude, ombres. `Ecrans/relief_dessin.lua`, calcul dans `Systems/relief_carte.lua`.
 - **Vue 3D** : fond de l'horizon artificiel (`Ecrans/adi.lua`), au choix, bouton `3D` de l'écran de vol. Page TERRAIN : le même horizon, en grand. Calculée depuis l'avion, seulement si un écran la montre.
 - **Portée 75 km au plus** : lire le sol plus loin force DCS à charger le terrain (3 s d'arrêt). Au-delà, une bande de brume unie rejoint l'horizon.
+- Zoom (0.3.7) : une image rapide (cases quatre fois plus larges, ou sol déjà lu à la portée au-dessus), puis l'image fine. Le sol de chaque portée reste en mémoire, la portée suivante se prépare au calme, et la lecture s'arrête même au milieu d'une rangée quand le temps du pas est écoulé (avant : 30 s à 7 images par seconde en passant à 320 NM). Essai : `outils/essai_relief.lua`.
 - Réglages : `Cockpit/Scripts/relief_carte.lua`. Vu en jeu en montagne : 67 à 72 images par seconde.
 
 ### Limites connues
@@ -410,7 +411,7 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - Un élément lit une valeur au moment où on la lui donne : remplir une liste à part, puis l'affecter. Ne jamais affecter `nil` à un élément (plantage).
 - `ceSimpleLineObject` : `tex_params` obligatoire et matière sans image, sinon ligne invisible.
 - Le jeu éclaircit les couleurs : les donner à la puissance 2,2.
-- `%s` sur un paramètre numérique ou vide fait planter le jeu ; un texte tout en chiffres devient un nombre.
+- `%s` sur un paramètre numérique ou vide fait planter le jeu ; un texte tout en chiffres devient un nombre dès qu'un script Lua le pose (`h:set("160")`), même si le modèle de vol l'avait bien écrit en texte. Le jeu du copilote plantait ainsi à la première liaison en vol (0.3.6, échelle de vitesse). Donner un nombre et un format `%.0f` ; `lire_valeur` (`reseau.lua`) protège le reste.
 - `device_commands` n'existe qu'après le chargement de `Systems/commun.lua`. Un fichier de touches appelé par `dofile` ne voit ni `folder`, ni `_`, ni les `iCommand…`.
 - Les vues enregistrées comptent à partir de 0 : `iCommandViewSnapView0` montre `SnapViews[1][1]`.
 - Zone de clic d'un bouton = échelle de son connecteur `PTR_` dans l'EDM (sans échelle : cube d'un mètre, tous les boutons se recouvrent). `outils/zones_clic.mjs` calcule les tailles, `exporter.py` les pose. Une boîte par pièce (3 dimensions, marge 3 mm, 1 cm au moins), réduite si elle mord sur la voisine : clics sur la voisine 7,6 % → 0,1 % (calcul).
