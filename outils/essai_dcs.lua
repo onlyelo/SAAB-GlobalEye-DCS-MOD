@@ -288,6 +288,41 @@ for id, c in pairs(creators) do
 		touche(4, 470, 40) voir("fenetres : carte et deux", v("FEN_4"), 1) touche(4, 1330, 150) voir("fenetres : etroite", v("FEN_4_5"), 10) touche(4, 1170, 570) voir("fenetres : etroite, liste", v("FEN_4_6"), 0) touche(4, 1300, 650) voir("fenetres : etroite, choix", v("FEN_4_6"), 6)
 		touche(4, 470, 40) voir("fenetres : quatre", v("FEN_4"), 2) touche(4, 1330, 500) voir("fenetres : la quatrieme", v("FEN_4_4"), 3) touche(4, 300, 990) voir("fenetres : moitie-moitie en bas", v("FEN_4"), 3) voir("fenetres : carte a gauche", v("FEN_4_7"), 11) touche(4, 650, 30) voir("fenetres : retour au debut", v("FEN_4_7"), 1) touche(4, 30, 30) touche(4, 1330, 30) voir("fenetres : l'autre moitie n'a pas la carte", v("FEN_4_8"), 9) touche(4, 1330, 30) touche(4, 1330, 30) voir("fenetres : l'autre moitie, en boucle", v("FEN_4_8"), 1) voir("fenetres : carte revenue", v("FEN_4_7"), 11)
 		touche(4, 300, 990) voir("fenetres : carte entiere", v("FEN_4"), 0)
+		-- chaque bouton dessine, clique sur toute sa surface (25 points), dans chaque decoupage : il fait bien ce qui est ecrit dessus
+		do
+			local F = dofile(LockOn_Options.script_path.."Ecrans/reglages_fenetres.lua")
+			local function remettre(e, d, vue)
+				get_param_handle("MENU_BAS"):set(0) get_param_handle("PAGE_BAS"):set(0) get_param_handle("NAV_FOND"):set(1) get_param_handle("NAV_PORTEE"):set(40) get_param_handle("FEN_"..e):set(d) get_param_handle("ECL_"..e):set(0.5)
+				for _, q in ipairs(F.ECRANS[e][d] or {}) do get_param_handle("FEN_"..e.."_"..q[1]):set(vue) end
+			end
+			local function juste(e, d, g, w, vue)
+				local fen = v("FEN_"..e)
+				if g == "FULL" then return fen == 0 elseif g == "SPLIT" then return fen == (d + 1) % (#F.ECRANS[e] + 1) elseif g == "1/2" then return fen == 2
+				elseif g == "BRT-" then return v("ECL_"..e) == 0.4 elseif g == "BRT+" then return v("ECL_"..e) == 0.6 elseif g == "MENU" then return v("MENU_BAS") == 1 elseif g == "FOND" then return v("NAV_FOND") == 2
+				elseif g == "BACK" then return fen == d and v("FEN_"..e.."_"..w) > 0 elseif g == "<" then return v("FEN_"..e.."_"..w) == vue - 1 elseif g == ">" then return v("FEN_"..e.."_"..w) == vue + 1 end
+			end
+			local function essai(e, d, vue, g, x, y, l, h, w)
+				local bons = 0
+				for i = 1, 5 do for j = 1, 5 do remettre(e, d, vue) touche(e, x + l * (i - 0.5) / 5, y + h * (j - 0.5) / 5) if juste(e, d, g, w, vue) then bons = bons + 1 end end end
+				remettre(e, d, vue) touche(e, x + l / 2, y + h / 2)
+				local centre = juste(e, d, g, w, vue)
+				if arg and arg[1] == "boutons" then print(string.format("ecran %d decoupage %d vue %d %-5s fen %s : centre %s, %d/25", e, d, vue, g, tostring(w or "-"), centre and "ok" or "NON", bons)) end
+				voir(string.format("bouton %s, ecran %d, decoupage %d, fenetre %s : centre", g, e, d, tostring(w or "-")), centre, true)
+				voir(string.format("bouton %s, ecran %d, decoupage %d, fenetre %s : surface %d/25", g, e, d, tostring(w or "-"), bons), bons >= 20, true)
+			end
+			for e, ec in ipairs(F.ECRANS) do for d = 0, #ec do
+				for _, b in ipairs(F.BOUTONS) do if b.e == e and (b.d == nil or b.d == d) and b.p ~= 1 and b.geste ~= "3D" then essai(e, d, 2, b.geste, b.x, b.y, b.l, b.h) end end
+				for _, q in ipairs(ec[d] or {}) do
+					local w, x, y, l, h, ht = unpack(q)
+					for i = 1, q.titre or 0 do local b = F.TITRE[i] essai(e, d, 2, b[1], x + b[2], y + 8, b[3] - b[2], ht - 12, w) end
+					essai(e, d, 2, "<", x + 20, y + 8, 40, ht - 12, w) essai(e, d, 2, ">", x + l - 60, y + 8, 40, ht - 12, w)
+					for _, b in ipairs(F.choix(l)) do essai(e, d, 0, b[1], x + b[2] + 6, y + 8, b[3] - b[2] - 12, ht - 10, w) end
+				end
+			end
+				remettre(e, 0, 1) get_param_handle("ECL_"..e):set(1) for n, x in ipairs(ec.defaut) do get_param_handle("FEN_"..e.."_"..n):set(x) end
+			end
+			get_param_handle("NAV_FOND"):set(3)
+		end
 		-- retour a l'ecran entier : un bouton FULL visible dans chaque decoupage de chaque ecran, fenetres ouvertes sur une vue ou sur leur liste
 		do
 			local F = dofile(LockOn_Options.script_path.."Ecrans/reglages_fenetres.lua")

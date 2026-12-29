@@ -16,7 +16,7 @@ F.ECRANS = {
 }
 -- boutons du titre pendant le choix : nom, début et fin dans une fenêtre large ; une fenêtre étroite n'a que FULL et BACK
 F.CHOIX = {{"BRT-", 0, 136}, {"BRT+", 136, 272}, {"FULL", 272, 476}, {"BACK", 476, 680}}
-F.TITRE = {{"FULL", 80, 204}, {"SPLIT", 476, 600}} -- retour à l'écran entier, découpage suivant : les q.titre premiers, de part et d'autre du nom
+F.TITRE = {{"FULL", 80, 194}, {"SPLIT", 488, 600}} -- retour à l'écran entier, découpage suivant : les q.titre premiers, de part et d'autre du nom
 function F.nombre(q) return q.carte and #F.VUES or #F.VUES - 1 end -- vues offertes par une fenêtre
 function F.rangees(q) return math.ceil(F.nombre(q) / 2) end -- la liste est sur deux colonnes
 F.CHOIX_ETROIT = {{"FULL", 0, 185}, {"BACK", 185, 370}}

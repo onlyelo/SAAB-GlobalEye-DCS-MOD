@@ -26,6 +26,15 @@ return function(O)
 		local c = math.min(b.y + b.h, y + F.PAS_Y / 2) - math.max(b.y, y - F.PAS_Y / 2)
 		return a > 0 and c > 8 and a * c or 0
 	end
+	-- bouton d'un titre {nom, début, fin} que la zone couvre le plus
+	local function du_titre(liste, x)
+		local mieux, choix = 0, nil
+		for _, b in ipairs(liste) do
+			local a = math.min(b[3], x + F.PAS_X / 2) - math.max(b[2], x - F.PAS_X / 2)
+			if a > mieux then mieux, choix = a, b[1] end
+		end
+		return choix
+	end
 	local avant = {} -- ce que la fenêtre montrait avant d'ouvrir la liste
 	local function fenetre(e, q, x, y)
 		local n, fx, fy, l, haut, ht = unpack(q)
@@ -33,21 +42,24 @@ return function(O)
 		v = p:get()
 		x, y = x - fx, y - fy
 		if v > 0.5 then
-			if y >= ht then -- en haut à droite de la carte RANGE, et le fond dessous
-				if v >= F.CARTE and x > l - 200 then if y < ht + F.FOND.y1 then O.portee(0) elseif y < ht + F.FOND.y2 then O.fond() end end
+			local portee = v >= F.CARTE and x > l - 200
+			if y >= ht and (portee or y - F.PAS_Y / 2 > ht - 8) then -- en haut à droite de la carte RANGE, et le fond dessous
+				if portee then if y < ht + F.FOND.y1 then O.portee(0) elseif y < ht + F.FOND.y2 then O.fond() end end
 				return
 			end
-			for i = 1, q.titre or 0 do local b = F.TITRE[i] if x >= b[2] and x < b[3] then return geste(e, b[1]) end end
-			if x < F.FLECHE then p:set((v - 2) % F.nombre(q) + 1) elseif x > l - F.FLECHE then p:set(v % F.nombre(q) + 1)
+			local t = q.titre or 0
+			local liste = {{"<", 0, F.FLECHE}, {">", l - F.FLECHE, l}, {"LISTE", t > 0 and F.TITRE[1][3] or F.FLECHE, t > 1 and F.TITRE[2][2] or l - F.FLECHE}}
+			for i = 1, t do liste[#liste + 1] = F.TITRE[i] end
+			local g = du_titre(liste, x)
+			if g == "FULL" or g == "SPLIT" then return geste(e, g) end
+			if g == "<" then p:set((v - 2) % F.nombre(q) + 1) elseif g == ">" then p:set(v % F.nombre(q) + 1)
 			else avant[e * 10 + n] = v p:set(0) end
 			return
 		end
 		if y < ht then
-			for _, b in ipairs(F.choix(l)) do if x >= b[2] and x < b[3] then
-				if b[1] == "BACK" or b[1] == "FULL" then p:set(avant[e * 10 + n] or F.ECRANS[e].defaut[n]) end
-				if b[1] ~= "BACK" then geste(e, b[1]) end
-				return
-			end end
+			local g = du_titre(F.choix(l), x)
+			if g == "BACK" or g == "FULL" then p:set(avant[e * 10 + n] or F.ECRANS[e].defaut[n]) end
+			if g and g ~= "BACK" then geste(e, g) end
 			return
 		end
 		local nr = F.rangees(q)
@@ -74,8 +86,14 @@ return function(O)
 		end end
 		if choix then geste(e, choix.geste) return end
 		if page == 1 then return end
-		for _, q in ipairs(F.ECRANS[e][d] or {}) do if dans({x = q[2], y = q[3], l = q[4], h = q[5]}, x, y) then return fenetre(e, q, x, y) end end
-		if e == 4 and d < 2 and dans({x = F.PORTEE.x, y = 0, l = F.PORTEE.l, h = F.PORTEE.h}, x, y) then O.portee(0) end
+		if e == 4 and d < 2 and dans({x = F.PORTEE.x, y = 0, l = F.PORTEE.l, h = F.PORTEE.h}, x, y) then O.portee(0) return end
+		local f
+		mieux = 0
+		for _, q in ipairs(F.ECRANS[e][d] or {}) do
+			local a = touche({x = q[2], y = q[3], l = q[4], h = q[5]}, x, y)
+			if a > mieux then mieux, f = a, q end
+		end
+		if f then fenetre(e, f, x, y) end
 	end
 	function M.molette(s) if O.page() == 0 and (h("FEN_4"):get() < 1.5 or h("FEN_4"):get() > 2.5 and h("FEN_4_7"):get() >= F.CARTE) and h("ALIM_ECRAN_4"):get() > 0.5 then O.portee(s) end end
 	-- AIR PICTURE : les pistes les plus proches, ennemies et inconnues d'abord
