@@ -3,6 +3,7 @@
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
 ## 0.4.0 (29/12/2026, version d'essai)
+- Licence : tous droits réservés, redistribution interdite. Le mod reste gratuit pour jouer. Texte dans `LICENSE`, et dans `LICENCE.txt` à côté du mod.
 - L'avion s'appelle maintenant **SAAB GlobalEye** dans les listes de DCS, l'installeur et les notices. Les réglages de touches sont gardés.
 - Nouvelle livrée française à motif pixel, trois gris. Cocardes, drapeau et écritures sont intacts. *À vérifier en jeu.*
 - Menu principal de DCS : icône, fond, nom et image de chargement. *À vérifier en jeu.*

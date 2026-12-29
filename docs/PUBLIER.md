@@ -60,7 +60,7 @@ Limites de GitHub (docs.github.com, lues le 28/12/2026) : moins de 2 Gio par fic
 Tant que le dépôt est privé, ces liens répondent 404 à tout le monde.
 
 ## Passage en public : une seule fois
-Avant : fusionner les branches utiles dans `propre-1.1`, tout committer, choisir la licence (`docs/LICENCE_A_CHOISIR.md`).
+Avant : fusionner les branches utiles dans `propre-1.1`, tout committer, garder `mod/LICENCE.txt` identique à `LICENSE`.
 
 1. Copie propre de l'historique. Le vrai dépôt n'est que lu ; finir sur « Contrôle bon ».
 ```

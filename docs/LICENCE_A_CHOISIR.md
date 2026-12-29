@@ -1,6 +1,6 @@
 # Licence : à choisir par Luke
 
-Rien n'est décidé. Sans fichier `LICENSE`, tous les droits sont réservés : on peut lire le code, pas le réutiliser. Ceci n'est pas un avis juridique.
+**Décidé par Luke le 29/12/2026 : choix B, tous droits réservés, redistribution interdite, projet non open source** (fichier `LICENSE`, copié dans `mod/LICENCE.txt`). Ceci n'est pas un avis juridique.
 
 | Choix | Ce que les autres peuvent faire |
 |---|---|

@@ -1,0 +1,42 @@
+SAAB GlobalEye, mod pour DCS World
+Copyright (c) 2026 Lucty (onlyelo). Tous droits réservés.
+
+Ce projet n'est pas open source. Le code et les fichiers sont visibles, mais ils ne sont pas libres.
+
+Autorisé, gratuitement :
+- installer le mod depuis l'installeur officiel et l'utiliser dans DCS World, à titre personnel, en solo ou en multijoueur ;
+- publier des images et des vidéos du mod en jeu, en citant « SAAB GlobalEye par Lucty ».
+
+Interdit sans accord écrit de l'auteur :
+- redistribuer, héberger, mettre en miroir ou partager le mod, en entier ou en partie, même gratuitement ;
+- le vendre, ou le mettre derrière un paiement ou un don ;
+- publier une version modifiée ;
+- extraire ou réutiliser ailleurs le code, le modèle 3D, les textures, les sons, les images ou la documentation.
+
+Les éléments d'autres auteurs (three.js, MetaHuman d'Epic Games, données et outils cités dans le README) restent sous leurs propres licences. Les marques appartiennent à leurs propriétaires.
+
+Le mod est fourni tel quel, sans garantie. L'auteur ne peut pas être tenu responsable d'un dommage lié à son utilisation.
+Projet de fans, non affilié à Saab, Bombardier ou Eagle Dynamics.
+
+----------------------------------------------------------------------
+
+SAAB GlobalEye, a mod for DCS World
+Copyright (c) 2026 Lucty (onlyelo). All rights reserved.
+
+This project is not open source. The code and files can be viewed, but they are not free to reuse.
+
+Allowed, free of charge:
+- installing the mod from the official installer and using it in DCS World for personal purposes, in single player or multiplayer;
+- publishing screenshots and videos of the mod in game, crediting "SAAB GlobalEye by Lucty".
+
+Not allowed without the author's written permission:
+- redistributing, hosting, mirroring or sharing the mod, in whole or in part, even free of charge;
+- selling it, or placing it behind a payment or a donation;
+- publishing a modified version;
+- extracting or reusing the code, 3D model, textures, sounds, images or documentation elsewhere.
+
+Third-party material (three.js, Epic Games MetaHuman, data and tools listed in the README) remains under its own licence. Trademarks belong to their owners.
+
+The mod is provided as is, without warranty. The author cannot be held liable for any damage arising from its use.
+Fan-made project, not affiliated with Saab, Bombardier or Eagle Dynamics.
+THIS MATERIAL IS NOT MADE OR SUPPORTED BY EAGLE DYNAMICS SA.
