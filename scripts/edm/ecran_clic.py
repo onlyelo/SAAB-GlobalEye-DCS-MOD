@@ -11,8 +11,9 @@ CENTRE, BAS = Vector((4.175, .8717, .2583)), Vector((4.175, .842, .0504))   # co
 EPAIS = .003
 AVANT_COL, AVANT_RANG, AVANT_L, AVANT_H = 20, 17, .307, .23
 AVANT = (((11.9332, .438, .1111), (.1737, .9848)), ((11.9332, 0, .1111), (.1737, .9848)), ((11.9332, -.438, .1111), (.1737, .9848)), ((11.8105, 0, -.131), (.6692, .7431)))   # centre de ECRAN_1 à 4 ; vers le haut : x, z. Sert si la dalle n'est pas dans le fichier
-def dalle(e):
-    """Centre et sens « vers le haut » lus sur la dalle ECRAN_e du modèle : la grille suit si l'écran est déplacé ou incliné."""
+def dalle(e, oeil):
+    """Centre et sens « vers le haut » lus sur la dalle ECRAN_e du modèle : la grille suit si l'écran est déplacé ou incliné.
+    exporter.py a déjà ramené la dalle à l'œil du pilote : on lui rend sa place dans l'avion (oublié dans la 0.3.2 : zones 11 m trop loin, écrans avant sourds)."""
     o = bpy.data.objects.get(f'ECRAN_{e}')
     if not o or o.type != 'MESH' or not o.data.vertices: return AVANT[e - 1]
     v = [o.matrix_world @ s.co for s in o.data.vertices]
@@ -20,7 +21,9 @@ def dalle(e):
     a, b = sum(haut, Vector()) / len(haut), sum(bas, Vector()) / len(bas); s = (a - b).normalized()
     ecart = abs((a - b).length - AVANT_H), abs(max(p.y for p in v) - min(p.y for p in v) - AVANT_L)
     if max(ecart) > .004: raise ValueError(f'ECRAN_{e} : dalle de taille inattendue {ecart}')
-    return tuple((a + b) / 2), (s.x, s.z)
+    c = (a + b) / 2 + Vector(oeil)
+    if (c - Vector(AVANT[e - 1][0])).length > .15: raise ValueError(f'ECRAN_{e} : dalle loin de sa place {tuple(c)}')
+    return tuple(c), (s.x, s.z)
 RANGS_CLAVIER = (.668, .6455, .623, .6005, .578)   # milieu de chaque rangée de touches, du fond vers l'opérateur
 def zones(col, oeil):
     recul = Matrix.Translation(-Vector(oeil)); sortie = []
@@ -43,7 +46,7 @@ def zones(col, oeil):
         zone(f'PTR_KB_{poste}_81', Matrix.Translation((4.18, .56, -.106)), .14, .013)
     poste = 1   # écrans avant : pas de décalage
     for e in range(1, 5):
-        centre, (hx, hz) = dalle(e)
+        centre, (hx, hz) = dalle(e, oeil)
         droite, haut = Vector((0, -1, 0)), Vector((hx, 0, hz)); face = droite.cross(haut)   # vers les pilotes
         tourne = Matrix((droite, haut, face)).transposed().to_4x4(); l, h = AVANT_L / AVANT_COL, AVANT_H / AVANT_RANG
         for r in range(AVANT_RANG):

@@ -124,9 +124,8 @@ static void essai_croix() {
 	verifie("suivie a la main, elle mene sur l'axe et la pente", n > 1000 && fabs(A.e.pos.z) < 15 && fabs(val("ILS_GS")) < 0.25); A.m_rou = A.m_tan = 0; printf("%d faute(s)\n", rates);
 }
 static void essai_irs() {
-	titre("IRS et APU au demarrage"); auto m = [](int a, int b, int c) { return val("S_IRS_MODE1") == a && val("S_IRS_MODE2") == b && val("S_IRS_MODE3") == c; };
-	depart(0, 0, 0, 8000); cde("BATTERIE_AV", 1); cde("BATTERIE_AR", 1); vole(1); verifie("trois centrales eteintes, pas de suivi", m(0, 0, 0) && val("S_SUIVI") == 0);
-	for (auto n : {"CALAGE_IRS_1", "CALAGE_IRS_2", "CALAGE_IRS_3"}) { clic(n); vole(0.05); } verifie("trois clics a la suite (0,05 s) : trois NAV", m(1, 1, 1)); vole(0.5);
+	titre("IRS et APU au demarrage"); depart(0, 0, 0, 8000); vole(1); verifie("sans batterie : centrales eteintes, pas de suivi", val("S_IRS_MODE1") == 0 && val("S_IRS_MODE3") == 0 && val("S_SUIVI") == 0); auto m = [](int a, int b, int c) { return val("S_IRS_MODE1") == a && val("S_IRS_MODE2") == b && val("S_IRS_MODE3") == c; };
+	depart(0, 0, 0, 8000); cde("BATTERIE_AV", 1); cde("BATTERIE_AR", 1); vole(0.5); verifie("batterie sur ON : trois centrales en NAV, toutes seules", m(1, 1, 1) && val("S_SUIVI") == 1);
 	verifie("decompte des trois, vers 120 s", val("S_IRS_RESTE1") >= 119 && val("S_IRS_RESTE2") >= 119 && val("S_IRS_RESTE3") >= 119 && val("S_SUIVI") == 1);
 	clic("CALAGE_IRS_2"); vole(0.05); verifie("clic : IRS 2 en ATT, les autres en NAV", m(1, 2, 1)); vole(1); verifie("decompte ATT : moins de 20 s", val("S_IRS_RESTE2") > 0 && val("S_IRS_RESTE2") <= 20);
 	clic("CALAGE_IRS_2"); vole(0.05); verifie("clic : IRS 2 OFF, sans decompte", m(1, 0, 1) && val("S_IRS_RESTE2") == 0); clic("CALAGE_IRS_2", 3); vole(0.05); verifie("trois clics d'un coup : revient OFF", m(1, 0, 1)); clic("CALAGE_IRS_2"); vole(0.1); verifie("puis NAV", m(1, 1, 1));
@@ -136,7 +135,7 @@ static void essai_irs() {
 }
 static void essai_froid() {
 	titre("Demarrage a froid"); depart(0, 0, 0, 8000); auto dit = [&](const char* t) { printf("%5.0fs %-14s apu %3.0f bat %.1fV ac%d%d%d%d dc%d%d s%d hyd %3.0f %3.0f %3.0f air %2.0f %2.0f  n2 %4.1f %4.1f itt %3.0f %3.0f | %s\n", A.e.t, t, A.apu, A.volt_bat, A.ac[0], A.ac[1], A.ac[2], A.ac[3], A.dc[0], A.dc[1], A.dc_sec, A.hyd[0], A.hyd[1], A.hyd[2], A.air[0], A.air[1], A.m[0].n2, A.m[1].n2, A.m[0].itt, A.m[1].itt, cas().c_str()); };
-	dit("froid"); cde("BATTERIE_AV", 1); cde("BATTERIE_AR", 1); for (auto n : {"1", "2", "3"}) clic(std::string("CALAGE_IRS_") + n); for (auto n : {"OXYGENE_EQUIPAGE", "OXYGENE_PASSAGERS", "PORTE_POSTE_VERROU"}) cde(n, 1); vole(3); dit("batteries"); cde("APU_MARCHE", 1); vole(0.5); cde("APU_MARCHE", 0); vole(40); dit("apu"); cde("GENERATEUR_APU", 1); vole(2); dit("gen apu"); for (auto n : {"POMPE_CARB_G", "POMPE_CARB_D", "POMPE_HYD_1B", "POMPE_HYD_2B", "POMPE_HYD_3A", "POMPE_HYD_3B"}) cde(n, 0.1); vole(3);
+	dit("froid"); cde("BATTERIE_AV", 1); cde("BATTERIE_AR", 1); for (auto n : {"OXYGENE_EQUIPAGE", "OXYGENE_PASSAGERS", "PORTE_POSTE_VERROU"}) cde(n, 1); vole(3); dit("batteries"); cde("APU_MARCHE", 1); vole(0.5); cde("APU_MARCHE", 0); vole(40); dit("apu"); cde("GENERATEUR_APU", 1); vole(2); dit("gen apu"); for (auto n : {"POMPE_CARB_G", "POMPE_CARB_D", "POMPE_HYD_1B", "POMPE_HYD_2B", "POMPE_HYD_3A", "POMPE_HYD_3B"}) cde(n, 0.1); vole(3);
 	for (auto s : {"D", "G"}) { std::string c = s; clic("DEMARRAGE_" + c); vole(9); cde("MOTEUR_" + c + "_MARCHE", 1); vole(11); dit("pendant"); vole(25); dit("moteur"); } for (int i = 1; i < 5; i++) cde("GENERATEUR_" + std::to_string(i), 1); cde("NOSE_STEER", 0.1); vole(5); cde("APU_MARCHE", -1); cde("GENERATEUR_APU", 0); vole(20); dit("pret");
 }
 static void essai_apu() {
@@ -262,7 +261,7 @@ static void essai_etat(const char* f, const std::string& quoi) {
 		vole(.1); }
 	else if (quoi == "sol") { depart(1, 0, 0, 8000); cde("LEVIER_VOLETS", 0.6667); vole(15); }
 	else if (quoi == "froid") { depart(0, 0, 0, 8000); vole(3); }
-	else if (quoi == "demarrage") { depart(0, 0, 0, 8000); cde("BATTERIE_AV", 1); cde("BATTERIE_AR", 1); clic("CALAGE_IRS_1"); clic("CALAGE_IRS_2"); vole(4); clic("CALAGE_IRS_3", 2); cde("APU_MARCHE", 1); vole(0.5); cde("APU_MARCHE", 0); vole(14); }
+	else if (quoi == "demarrage") { depart(0, 0, 0, 8000); cde("BATTERIE_AV", 1); cde("BATTERIE_AR", 1); vole(4); clic("CALAGE_IRS_3", 1); cde("APU_MARCHE", 1); vole(0.5); cde("APU_MARCHE", 0); vole(14); }
 	else { depart(2, 6000, 180, 9000); clic("PA_AP"); vole(.1); clic("PA_ALT_HOLD"); clic("PA_AT"); clic("PA_HDG_SEL"); clic("PA_HDG", 60); if (quoi == "panne") { panne("moteur_d"); panne("hyd_1"); panne("gen_1"); } vole(20); }
 	FILE* o = fopen(f, "w"); for (auto& k : F.t) if (!k.second.s.empty()) fprintf(o, "%s\t%s\n", k.first.c_str(), k.second.s.c_str()); else fprintf(o, "%s\t%.9g\n", k.first.c_str(), k.second.v); fclose(o); ligne(quoi.c_str());
 }

@@ -35,7 +35,6 @@ local function preparation()
 		{faire = function() dire("Démarrage auto : casque, batteries") tous(1, get_player_crew_index() == 1 and "CASQUE_D" or "CASQUE_G", "BATT_MASTER", "FREIN_PARC", "FEU_NAV") tous(0, "MANETTE_GAZ_G", "MANETTE_GAZ_D") end, duree = 3},
 		{faire = function() if protege("SONDES", "MOTEURS", "CALES") then dire("Démarrage auto : l'équipe au sol enlève les caches et les cales") compteur("NB_SOL_ENLEVER") end end, pret = function() return not protege("SONDES", "MOTEURS", "CALES") end, limite = 12},
 		{faire = function()
-			for i = 1, 3 do if h("S_IRS"..i):get() < 0.5 then appui("CALAGE_IRS_"..i) end end -- centrales : alignées avant la fin du démarrage
 			tous(1, "OXYGENE_EQUIPAGE", "OXYGENE_PASSAGERS", "PORTE_POSTE_VERROU") tous(0, "SIGNE_CEINTURE", "SIGNE_FUMEE", "ISSUES_SECOURS")
 		end, duree = 0.5},
 		{faire = function() if h("S_APU"):get() < 90 then dire("Démarrage auto : groupe auxiliaire (APU)") geste("APU_MARCHE", 1) end end, duree = 0.7},
@@ -345,7 +344,9 @@ function SetCommand(id, v)
 	if FACE[id] then
 		if math.abs(v) < 0.0001 then return end
 		if h("INVITE"):get() > 0.5 then return ordre_clavier(id, v) end -- équipier : le geste part chez le pilote
-		return GetDevice(devices["ECRANS"]):SetCommand(id, v)
+		-- boîte aux lettres lue par Systems/ecrans.lua ; la molette cumule ses crans
+		if id == device_commands.T_FACE_CLIC then h("FACE_CLIC"):set(math.floor(v * 2000 + 0.5)) else h("FACE_MOLETTE"):set(h("FACE_MOLETTE"):get() + (v > 0 and 1 or -1)) end
+		return
 	end
 	local c, i = CLICS[id], get_player_crew_index() - 1
 	if not c and id ~= device_commands.T_ECRAN_MOLETTE then return ordre_clavier(id, v) end

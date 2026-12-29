@@ -14,7 +14,7 @@ for e, b in pairs(BARRE) do
 	if b == "M" then d = {13 + i * 0.7, 0.3 * i} elseif b == "P" then d = {4, 0.3 * i} end
 	alim[#alim + 1] = {p = get_param_handle("ALIM_"..e), barre = get_param_handle(b == "M" and "ALIM_MISSION" or b == "P" and "ALIM_OP"..i or "ALIM_BARRE_"..b), poste = b == "M" and get_param_handle("ALIM_OP"..i), boot = get_param_handle("BOOT_"..e), d = d, t = nil, coupe = 1e9}
 end
-local vecu, forcer = 0, nil
+local vecu, forcer, lire_clics = 0, nil, nil
 local function allumer(q, dt)
 	local barre = q.barre:get() > 0.5 and not (q.poste and q.poste:get() < 0.5) -- grand écran d'un poste : son interrupteur compte aussi
 	if not barre then
@@ -36,7 +36,7 @@ for c, a in pairs({[""] = "G", _D = "D"}) do VISEURS[#VISEURS + 1] = {bras = "VI
 function sur_temps(dt)
 	dt = dt or 0.05 vecu = vecu + dt
 	for _, q in ipairs(alim) do allumer(q, dt) end
-	forcer() FENETRES.temps(dt)
+	forcer() lire_clics() FENETRES.temps(dt)
 	local e, m = lire("REV_EICAS"), lire("REV_MFD")
 	vue1:set(e < 0.05 and 1 or m < 0.05 and 2 or 0)
 	vue3:set(e > 0.15 and 1 or m > 0.15 and 2 or 0)
@@ -76,8 +76,16 @@ FENETRES = dofile(LockOn_Options.script_path.."Systems/fenetres.lua")({aller = a
 		for i, p in ipairs(PORTEES) do if p == portee:get() then k = i end end
 		portee:set(PORTEES[s == 0 and k % #PORTEES + 1 or math.max(1, math.min(#PORTEES, k + s))])
 	end})
-function sur_ordre(id, v) -- envoyé par Systems/touches.lua
-	if id == device_commands["T_FACE_CLIC"] then FENETRES.clic(math.floor(v * 2000 + 0.5)) elseif id == device_commands["T_FACE_MOLETTE"] and v ~= 0 then FENETRES.molette(v > 0 and 1 or -1) end
+-- clics et molette dans les écrans avant, déposés par Systems/touches.lua
+local clic_face, molette_face, clics_dits = get_param_handle("FACE_CLIC"), get_param_handle("FACE_MOLETTE"), 0
+clic_face:set(0) molette_face:set(0)
+lire_clics = function()
+	local r, m = clic_face:get(), molette_face:get()
+	if r > 0.5 then
+		clic_face:set(0) FENETRES.clic(r)
+		if clics_dits < 5 and log and log.write then clics_dits = clics_dits + 1 log.write("GLOBALEYE", log.INFO, "écran avant "..(math.floor((r - 1) / 340) + 1).." : clic reçu, zone "..((r - 1) % 340 + 1)) end
+	end
+	if m ~= 0 then molette_face:set(0) for _ = 1, math.min(8, math.abs(m)) do FENETRES.molette(m > 0 and 1 or -1) end end
 end
 function sur_commande(nom, v)
 	if v < 0.5 then return end

@@ -20,7 +20,7 @@ local function agir(n, v) local c = mondes.MOTEURS.COMMANDES[id[n]] if not c the
 local function voir(titre, n, attendu) essais = essais + 1 local v = param(n).v if math.abs((tonumber(v) or -99) - attendu) > 0.001 then fautes = fautes + 1 print("FAUTE", titre, n, "attendu", attendu, "lu", v) end end
 for _, m in pairs(mondes) do m.post_initialize() end
 passer(3)
-agir("BATT_MASTER", 1) passer(2) voir("batterie", "CDE_OXYGENE_EQUIPAGE", 1) voir("batterie", "CDE_OXYGENE_PASSAGERS", 1) for i = 1, 3 do voir("centrale", "NB_CALAGE_IRS_"..i, 1) end
+agir("BATT_MASTER", 1) passer(2) voir("batterie", "CDE_OXYGENE_EQUIPAGE", 1) voir("batterie", "CDE_OXYGENE_PASSAGERS", 1) for i = 1, 3 do voir("centrale", "NB_CALAGE_IRS_"..i, 0) end
 agir("MOTEUR_G_MARCHE", 1) passer(1) voir("demarrage", "NB_DEMARRAGE_G", 1) voir("demarrage, l'autre", "NB_DEMARRAGE_D", 0) voir("sondes", "CDE_DEGIVRAGE_SONDES", 1) voir("relache", "CDE_DEMARRAGE_G", 0)
 param("S_DEM_G"):set(1) agir("MOTEUR_G_MARCHE", 0) passer(1) voir("demarrage abandonne", "NB_DEMARRAGE_G", 2) voir("sondes", "CDE_DEGIVRAGE_SONDES", 0) param("S_DEM_G"):set(0)
 param("S_N2_D"):set(65) agir("MOTEUR_D_MARCHE", 1) passer(1) voir("deja lance : demarreur au repos", "NB_DEMARRAGE_D", 0) agir("MOTEUR_D_MARCHE", 0) param("S_N2_D"):set(0)

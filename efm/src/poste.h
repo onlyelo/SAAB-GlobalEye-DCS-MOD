@@ -31,10 +31,12 @@ inline Poste bord;
 // ---------------------------------------------------------------- centrales à inertie et données air
 inline void centrales(double dt) {
 	Etat& e = A.e; int n[3] = {CRANS("CALAGE_IRS_1"), CRANS("CALAGE_IRS_2"), CRANS("CALAGE_IRS_3")}; bool jus = A.dc_sec || A.dc_bat;
+	static bool jus_av = false; bool allume = jus && !jus_av && !A.fige; jus_av = jus;   // batterie sur ON : les centrales coupées partent seules en NAV (demande de Luke, plus de bouton)
 	for (int i = 0; i < 3; i++) {
 		Centrale& c = bord.irs[i];
 		if (A.fige) { c.mode = A.depart ? IRS_NAV : IRS_OFF; c.t = A.depart ? IRS_T_NAV : 0; }
 		else {
+			if (allume && c.mode == IRS_OFF) c.mode = IRS_NAV;
 			for (int k = 0; k < n[i]; k++) c.mode = c.mode == IRS_OFF ? IRS_NAV : c.mode == IRS_NAV ? IRS_ATT : IRS_OFF;  // OFF, NAV, ATT, OFF…
 			c.noir = jus ? 0 : c.noir + dt;                                   // dix secondes de réserve interne
 			if (c.mode == IRS_OFF || c.noir > 10) c.t = 0; else c.t += dt * (c.t > IRS_T_ATT && e.sol > 1 ? 0.5 : 1);  // en mouvement : deux fois plus long

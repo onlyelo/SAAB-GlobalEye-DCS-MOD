@@ -1,7 +1,7 @@
 -- Fonctions sans bouton à elles : le vrai Global 6000 n'a pas ces boutons, un autre s'en charge. Appelé par Systems/commun.lua dans chaque système.
 -- Une commande « virtuel = true » (outils/generer_cockpit.mjs) garde sa valeur CDE_, son numéro et son effet, mais n'a plus de pièce à cliquer dans le poste.
 --   ENGINE RUN sur ON lance le démarreur ; START sur L CRANK ou R CRANK brasse sans allumer.  Tirer une poignée FIRE vide aussi une bouteille s'il y a le feu.
---   BATT MASTER sur ON aligne les centrales et ouvre l'oxygène.  Moteur en marche : les sondes chauffent.  ELT : balise.  Micro sur MASK : masque porté.
+--   BATT MASTER sur ON ouvre l'oxygène ; les centrales s'alignent seules dès que la batterie donne (efm/src/poste.h).  Moteur en marche : les sondes chauffent.  ELT : balise.  Micro sur MASK : masque porté.
 --   TUNE sur VHF2 121.5 : les deux radios sur les fréquences de détresse.  TEST des écrans latéraux : voyants, feu, décrochage, sol, fuite d'air, à la suite.
 --   CNTL des mêmes écrans : disjoncteurs réarmés.  AFT CABIN règle aussi la cabine de repos.  Éclairage de la planche gauche : bandeau compris.
 --   Porte du poste : LOCK la ferme et la verrouille, un second appui la déverrouille et l'ouvre.
@@ -35,7 +35,6 @@ R.DEMARREUR = function(v)
 end
 R.BATT_MASTER = function(v)
 	for _, n in ipairs({"OXYGENE_EQUIPAGE", "OXYGENE_PASSAGERS"}) do poser(n, v > -0.5 and 1 or 0) end
-	if v > 0.5 then plus_tard(1, function() for i = 1, 3 do if param("S_IRS"..i) < 0.5 then appui("CALAGE_IRS_"..i) end end end) end
 end
 R.ELT = function(v) poser("BALISE_SECOURS", v) end
 R.TUNE_RADIO = function(v) poser("RADIO_SECOURS", v < 0.05 and 1 or 0) end

@@ -2,6 +2,10 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
+## 0.3.3 (29/12/2026, version d'essai)
+- Écrans avant : ils répondent enfin aux clics. Les zones étaient posées hors de portée. *À vérifier en jeu.*
+- Centrales à inertie (IRS 1, 2, 3) : elles s'alignent seules dès que la batterie est sur ON. Compter deux minutes.
+
 ## 0.3.2 (29/12/2026, version d'essai)
 - Nouveau poste de pilotage, refait en entier d'après l'avion réel : bandeau du pilote automatique, planche, consoles, pylône, plafond, volants, palonniers, sièges, viseurs. *À vérifier en jeu.*
 - Batterie : un seul interrupteur `BATT MASTER` à trois positions (OFF, EMS, ON). Sur ON, les centrales à inertie s'alignent et l'oxygène s'ouvre.
