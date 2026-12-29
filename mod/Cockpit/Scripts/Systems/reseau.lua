@@ -51,7 +51,7 @@ local PRESSES = {}
 for i, nom in ipairs(LISTE_RESEAU) do if nom:find("^TETE_") or nom:find("^TUR_B") or nom:find("^MANCHE_") or nom == "TUR_CAP" or nom == "TUR_SITE_FIN" or nom == "TUR_CHAMP" then PRESSES[#PRESSES + 1] = i end end
 
 -- version : empreinte des deux listes, elle change dès qu'une valeur ou un bouton change ; premier nombre : à augmenter quand le sens d'une valeur change
-local version = 10
+local version = 11
 do
 	local l = {}
 	for id, c in pairs(COMMANDES) do l[#l + 1] = id..c.nom end

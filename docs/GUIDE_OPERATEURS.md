@@ -4,7 +4,7 @@ Le GlobalEye est un avion de guet : son radar voit très loin, et cinq opérateu
 
 **S'asseoir à un poste** : touches 3 à 7 (opérateurs 1 à 5). En multijoueur, la liste des places donne le rôle de chacun : 1 radar air, 2 radar surface, 3 ESM et contre-mesures, 4 caméra, 5 Liaison 16. C'est la page de départ : chaque poste peut ouvrir toutes les autres. Radar, écoute, tourelle et Liaison 16 doivent être en marche au poste de pilotage (le démarrage automatique le fait).
 
-**Les touches changent avec la place** : dès que tu t'assois à l'arrière, le clavier ne pilote plus l'avion, il commande ton poste. Réglages DCS : avion « GlobalEye France : postes arrière ».
+**Les touches changent avec la place** : dès que tu t'assois à l'arrière, le clavier ne pilote plus l'avion, il commande ton poste. Réglages DCS : avion « SAAB GlobalEye : postes arrière ».
 
 ## Les cinq pages
 Les cinq postes sont identiques : chacun peut ouvrir n'importe quelle page. Au départ, chaque poste montre la sienne.
@@ -243,8 +243,14 @@ Dans la fiche de la piste, la ligne IFF donne les codes répondus (1, 2, 3, C) p
 ## À la souris, dans l'écran et sur le clavier
 *Contrôlé hors du jeu, à confirmer en jeu.*
 
+Tout ce qui est dans un cadre se clique ; un bouton allumé montre l'état du moment. Plus besoin de chercher ton poste sur les panneaux.
+
 - **En haut** : `AIR`, `SURF`, `ESM`, `EO`, `L16` changent de page ; `-` et `+` autour de `BRT` règlent la luminosité.
-- **Une piste**, sur la carte ou dans la liste : un clic la choisit. `LIST`, `COM`, `ACT` : pistes, radios, actions.
+- **Autour de la carte** : `RANGE -` et `RANGE +`, mode du radar (`RADAR`), fond de carte (`CHART`), camp affiché (`SIDE`).
+- **Une piste**, sur la carte ou dans la liste : un clic la choisit. Dessous : `IFF`, `FRIEND`, `HOSTILE`, `NEUT`, `UNK` la classent, `CAM` y envoie la caméra, `NAME` la nomme.
+- **Page ESM** : `RELEASE`, `FLARE`, `CHAFF`, `MODE`, `PROG`, `JAM` ; `PREVIOUS`, `NEXT` et `ITS TRACK` dans la liste des émetteurs.
+- **Colonne de droite** : quatre onglets. `LIST` : pistes. `ACTIONS` : toutes les actions, rangées par famille. `RADIO` : écouter (`LISTEN`) et parler (`TALK`) sur chaque poste, volume, squelch. `STATION` : tout ton poste, casque, lumières et sons compris.
+- **En bas, sur toutes les pages** : ton casque. Première ligne : ce que tu écoutes. Deuxième ligne : veille, écoute ou émission, interphone (arrière, poste de pilotage, tous, coupé), appel, prise de la caméra, oxygène.
 - **D'un avion à l'autre** : cliquer le premier, puis le second. Le cadre `BRAA` donne direction et distance, la place par rapport au bullseye, et `INTERCEPT` le cap et le temps pour rejoindre. Clic droit : la piste reste la référence. Un clic sur le cadre efface.
 - **`ZONES`** : cache ou montre le bullseye et les zones dessinées dans l'éditeur de mission.
 - **Clavier** : taper un nom pour la piste choisie, un code, ou une fréquence comme `251.000`, puis ENTER.
@@ -264,7 +270,7 @@ Dans la fiche de la piste, la ligne IFF donne les codes répondus (1, 2, 3, C) p
 | Poste 3 : un leurre / une paillette | Suppr / Inser |
 | Poste 3 : mode / programme / brouilleur | Alt droite + , / P / J |
 
-Toutes s'assignent aussi à une manette (réglages DCS, avion « GlobalEye France : postes arrière »). La caméra a en plus trois axes : azimut, site et zoom.
+Toutes s'assignent aussi à une manette (réglages DCS, avion « SAAB GlobalEye : postes arrière »). La caméra a en plus trois axes : azimut, site et zoom.
 
 ## Parler et écouter
 Le bas de l'écran montre les radios écoutées (en vert), le mode (STANDBY, LISTEN, TRANSMIT), l'interphone et l'oxygène.

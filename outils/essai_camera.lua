@@ -195,7 +195,7 @@ do
 	for k, nom in ipairs(CAMERA_BOULE.voies) do
 		poser("MB_CAM_IMAGE", k) local t = photos()
 		voir("page, "..nom.." : une image", #t, 1) voir("page, "..nom.." : sa toile", t[1] and t[1].material, "mfd"..CAMERA_BOULE.toile)
-		for q, autre in ipairs(CAMERA_BOULE.voies) do voir("page, "..nom.." : écrit "..autre, ecrit(autre), q == k) end
+		for q, autre in ipairs(CAMERA_BOULE.voies) do voir("page, "..nom.." : écrit "..autre, ecrit((autre:gsub(" HOT$", ""))), q == k) end
 	end
 	-- pas d'image : la raison est écrite
 	poser("MB_CAM_IMAGE", 0) for etat, mot in pairs({"CAMERA NOT INSTALLED", "CAMERA OFF", "CAMERA UNAVAILABLE", "CAMERA STARTING"}) do poser("MB_CAM_ETAT", etat) voir("page : "..mot, ecrit(mot) and #photos(), 0) end poser("MB_CAM_ETAT", 5)

@@ -38,7 +38,7 @@ Places dans `mod/Cockpit/Scripts/reglages_camera_native.lua`, égales à celles 
 - VTH : 13,43 m en avant, 0,09 m plus haut, au centre, dans l'optique noire du nez (`EVS_VITRE`, `scripts/blender/244_camera_du_nez.py`). Elle était à l'œil du pilote : près du sol, l'image paraît maintenant un peu plus basse que le paysage. Les anciennes valeurs sont en commentaire dans le fichier.
 
 - Sans la réponse `get_camera_point`, le jeu prend direction et champ mais filme depuis l'œil du pilote : c'est ce qui montrait l'intérieur de la cabine dans la VTH jusqu'au 28/12/2026. Preuve : place mise 50 m plus haut, l'image n'a bougé qu'avec cette réponse.
-- La place donnée par le jeu a une image de retard (1,3 m à 220 m/s). `avance = 1` la rattrape ; à 0, le nez de l'avion revient en bas de la VTH.
+- La place donnée par le jeu a tantôt une image de retard (1,3 m à 220 m/s), tantôt aucune, car le jeu demande la caméra plusieurs fois par image et avance le poste entre deux demandes. `camera/src/retard.h` reconnaît les deux cas. Jusqu'à la 0.3.7, le pas était ajouté à chaque fois : l'avion sautillait dans l'image de la boule. Essai hors jeu : `camera/banc/retard.cpp` (écart moyen 0,03 m au lieu de 0,7 m à 150 images par seconde). `avance = 0` coupe la correction : le nez de l'avion revient alors en bas de la VTH.
 - Devant la boule, l'avion lui-même va jusqu'à 4,3 m (antenne, dessous du nez) : en vol, rien n'est dessiné avant 4,5 m (`proche`). Roues au sol, 0,7 m (`proche_sol`) : la piste est juste sous la boule, on voit donc aussi l'antenne et la jambe avant.
 
 ## Lumière et contraste

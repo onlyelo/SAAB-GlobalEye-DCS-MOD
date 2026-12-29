@@ -52,7 +52,7 @@ Format du jeu : `node outils/textures/dds.mjs [filtre]` écrit `mod/Textures/gef
 ## Reste à faire
 - Conversion au format du jeu faite (`outils/textures/dds.mjs`). À juger de près en jeu : les verres.
 - Pages d'écrans : images fixes et fictives, à animer avec les scripts `mod/Cockpit/Scripts/Ecrans`.
-- Livrée pixelisée : `cuire_peau.mjs tout 8192 pix` (prête, non posée).
+- Livrée à motif pixel : posée le 29/12/2026 (`GRAINE=41 node outils/textures/cuire_peau.mjs tout 8192 pix`, puis `dds.mjs "^PEAU"`). Trois gris, carrés de 15 cm, jamais de ton sombre sous « ARMÉE DE L'AIR ET DE L'ESPACE ». Ancienne livrée unie : `textures/peau_unie/` (hors dépôt).
 - Panneau supérieur : les boutons sont tournés de 180° (repère vers le bas, OFF à droite). Les gravures suivent ; relancer `gravures` et `touches` si on les retourne.
 - Commande de roue avant : seuls L et R sont gravés, la place manque pour son nom.
 - Découpe en vague des capots de nacelle : non faite, joints droits.

@@ -8,7 +8,7 @@ chapitre('Prendre en main', 'vues/v01_parking_aube.jpg', 'Installer le mod, choi
 page('Installer le mod',
 	p('Le GlobalEye est un avion de guet : un gros radar sur le dos, deux pilotes devant, cinq opérateurs derrière. Il ne tire pas. Il voit loin, identifie et prévient les autres.'),
 	h('Lancer l’installeur'),
-	s(['Fermer DCS. Prévoir 4 Go de libre et 1,7 Go à télécharger la première fois.', 'Ouvrir `GlobalEye_Installeur.exe`, cliquer sur `Installer`. Rien de ton DCS n’est remplacé.', 'Pour une mise à jour, rouvrir l’installeur : il ne prend que ce qui a changé.', 'Relancer DCS. L’avion s’appelle **GlobalEye France**.']),
+	s(['Fermer DCS. Prévoir 4 Go de libre et 1,7 Go à télécharger la première fois.', 'Ouvrir `GlobalEye_Installeur.exe`, cliquer sur `Installer`. Rien de ton DCS n’est remplacé.', 'Pour une mise à jour, rouvrir l’installeur : il ne prend que ce qui a changé.', 'Relancer DCS. L’avion s’appelle **SAAB GlobalEye**.']),
 	t(['Ce qu’il faut trouver après', 'À quoi ça sert'], [
 		['Mods\\aircraft\\GlobalEye_FR\\entry.lua', 'L’avion'],
 		['Scripts\\Hooks\\GlobalEyePasserelle.lua', 'La « passerelle » : véhicules et navires sur le radar, laser, touches selon la place, partage entre joueurs'],
@@ -43,7 +43,7 @@ page('Souris, vues et clavier',
 		t(['Action', 'Touche'], [['Freins, garder appuyé', '[[Z]]'], ['Frein de parc', '[[Maj gauche]] [[Z]]'], ['Aérofreins (spoilers)', '[[B]]'], ['Inverseurs de poussée', '[[Alt gauche]] [[R]]'], ['Démarrage automatique', '[[Windows gauche]] [[Début]]'], ['Arrêt automatique, au sol', '[[Windows gauche]] [[Fin]]'], ['Pilote auto', '[[Q]]'], ['Automanette', '[[Maj gauche]] [[Q]]']], [50, 50])]),
 	n('Les touches de cette notice sont celles d’un **clavier français AZERTY**. Dans les réglages, DCS les nomme comme sur un clavier américain : le [[Q]] français y est écrit A, le [[Z]] est écrit W, le [[W]] est écrit Z.'),
 	h('Manette, manche et réglages DCS'),
-	l(['Il y a deux avions dans les réglages : **GlobalEye France** (devant) et **GlobalEye France : postes arrière**. Les réglages de l’un ne changent pas l’autre.', 'Manche, palonnier et deux manettes de gaz séparées s’assignent dans le premier.', 'Les trois axes de la caméra (gauche-droite, haut-bas, zoom) s’assignent dans le second. Aucun n’est réglé d’avance.']),
+	l(['Il y a deux avions dans les réglages : **SAAB GlobalEye** (devant) et **SAAB GlobalEye : postes arrière**. Les réglages de l’un ne changent pas l’autre.', 'Manche, palonnier et deux manettes de gaz séparées s’assignent dans le premier.', 'Les trois axes de la caméra (gauche-droite, haut-bas, zoom) s’assignent dans le second. Aucun n’est réglé d’avance.']),
 );
 
 page('Le poste de pilotage',

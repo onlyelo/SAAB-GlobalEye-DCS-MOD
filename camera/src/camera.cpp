@@ -5,6 +5,7 @@
 // Le code et les fichiers du jeu ne sont jamais modifiés. Au moindre doute : état « indisponible », et rien n'est branché.
 // Méthode décrite par l'auteur du SYNTAX Typhoon, avec son accord ; code écrit pour ce mod. Voir docs/CAMERA_NATIVE.md.
 #include "jeu.h"
+#include "retard.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdarg>
@@ -72,7 +73,7 @@ struct Canal {
 	double champ_voulu = 24, champ_vu = 24, champ_q = 0;
 	int tour = 0;
 	double point[3];                        // place de la caméra dans le monde, redonnée au jeu par notre_point
-	double poste_p[3], pas_p[3], poste_q = -1; int images = 0, calculs = 0; // place du poste à l'image d'avant, chemin fait par image (lissé)
+	Retard retard; int calculs = 0;         // place du poste : à jour ou en retard d'une image (retard.h)
 	double image_q = -1;
 	volatile LONG ecran = 0, demandes = 0, pannes = 0;
 	void *volatile contexte = nullptr;
@@ -88,7 +89,7 @@ struct Canal {
 	bool verifier_(); bool verifier();
 	void *chercher_toile(bool noter_liste);
 	bool creer_cameras();
-	bool lire_poste(Pose *q); void rattraper(double *p, double q, const double *calcule);
+	bool lire_poste(Pose *q); void rattraper(double *p, double q);
 	const void *image(); const void *image_sure();
 	void nom_temoin(char *f, size_t n); void poser_temoin(); void oter_temoin();
 	bool brancher(void *o); void debrancher(); void arreter(const char *pourquoi);
@@ -246,20 +247,10 @@ bool Canal::lire_poste(Pose *q) { // place et sens du poste dans le monde, donn�
 	__try { J.poste(c, q); } __except (EXCEPTION_EXECUTE_HANDLER) { contexte = nullptr; return false; }
 	return sain(q->p, 3, 1e8) && sain(q->x, 3, 1.01) && fabs(norme(q->x) - 1) <= 0.01;
 }
-// Le jeu demande la caméra avant d'avoir fait avancer le poste pour cette image : la place lue a une image de retard (3 m à 220 m/s, donc dans la cabine ou le radôme).
-// On ajoute le chemin fait d'une image à l'autre, R.avance fois. À l'arrêt et en pause : rien.
-void Canal::rattraper(double *p, double q, const double *calcule) {
-	double d[3]; for (int i = 0; i < 3; i++) d[i] = p[i] - poste_p[i];
-	calculs++;
-	if (poste_q < 0 || norme(d) > 40) { memset(pas_p, 0, sizeof pas_p); memcpy(poste_p, p, sizeof poste_p); poste_q = q; images = calculs = 0; }
-	else if (norme(d) > 1e-3) {
-		bool premier = norme(pas_p) == 0;
-		for (int i = 0; i < 3; i++) pas_p[i] += (premier ? 1 : 0.3) * (d[i] - pas_p[i]);
-		if (++images == 300) noter("retard rattrapé : %.2f m par image, %.1f ms, %.1f calculs par image, %.2f m devant la place calculée, avance %.2f", norme(pas_p), (q - poste_q) * 1000, calculs / 300.0,
-			norme(V.vit) > 1 ? ((p[0] - calcule[0]) * V.vit[0] + (p[1] - calcule[1]) * V.vit[1] + (p[2] - calcule[2]) * V.vit[2]) / norme(V.vit) : 0, R.avance);
-		memcpy(poste_p, p, sizeof poste_p); poste_q = q;
-	} else if (q - poste_q > 0.15) memset(pas_p, 0, sizeof pas_p);
-	for (int i = 0; i < 3; i++) p[i] += pas_p[i] * R.avance;
+// La place lue a parfois une image de retard (1 à 3 m à 220 m/s, donc dans la cabine ou le radôme) : retard.h dit quand, et ajoute le chemin qui manque.
+void Canal::rattraper(double *p, double q) {
+	retard.corriger(p, q, V.vit, R.avance);
+	if (++calculs % 3000 == 600) noter("place du poste : %.2f m par image de %.1f ms, %d fois à jour et %d fois en retard", retard.per * norme(V.vit), retard.per * 1000, retard.frais, retard.vieux);
 }
 const void *Canal::image() { // sous verrou ; rend la caméra à jour, ou nullptr
 	double q = secondes();
@@ -272,7 +263,7 @@ const void *Canal::image() { // sous verrou ; rend la caméra à jour, ou nullpt
 	for (int i = 0; i < 3; i++) { p[i] = V.pos[i] + V.vit[i] * t; d[i] = V.dir[i] + V.rot[i] * t; }
 	if (origine && lire_poste(&k)) {
 		double e[3]; for (int i = 0; i < 3; i++) { if (origine == 2) k.p[i] -= V.oeil[i]; e[i] = k.p[i] - p[i]; }
-		if (norme(e) < 30) { rattraper(k.p, q, p); memcpy(p, k.p, sizeof p); }
+		if (norme(e) < 30) { rattraper(k.p, q); memcpy(p, k.p, sizeof p); }
 		// caméra fixe : le nez de l'avion à cette image même, sans retard, s'il ressemble bien au nôtre
 		if (R.fixe && fabs(norme(k.y) - 1) < 0.01 && k.x[0] * d[0] + k.x[1] * d[1] + k.x[2] * d[2] > 0.98 && k.y[0] * h[0] + k.y[1] * h[1] + k.y[2] * h[2] > 0.98) { memcpy(d, k.x, sizeof d); memcpy(h, k.y, sizeof h); }
 	}
@@ -438,7 +429,7 @@ bool Canal::demarrer(lua_State *l) {
 		texte(l, 1, "journal", journal, sizeof journal); texte(l, 1, "version", R.version, sizeof R.version); texte(l, 1, "retirer", R.retirer, sizeof R.retirer);
 		R.mfd = (int)nombre(l, 1, "mfd", -1); R.palier = (int)nombre(l, 1, "palier", 0); R.autre = (int)nombre(l, 1, "autre", -1); R.fixe = (int)nombre(l, 1, "fixe", 0);
 		R.tv = (int)nombre(l, 1, "ecran_tv", 0); R.ir = 0; R.ir_noir = (int)nombre(l, 1, "ecran_ir_noir", 0);
-		R.format = nombre(l, 1, "format", 4.0 / 3); R.proche = nombre(l, 1, "proche", 1); R.loin = nombre(l, 1, "loin", 150000); R.essai_s = nombre(l, 1, "essai_s", 8); R.avance = nombre(l, 1, "avance", 0); if (!(R.avance >= 0 && R.avance <= 4)) R.avance = 0; poste_q = -1;
+		R.format = nombre(l, 1, "format", 4.0 / 3); R.proche = nombre(l, 1, "proche", 1); R.loin = nombre(l, 1, "loin", 150000); R.essai_s = nombre(l, 1, "essai_s", 8); R.avance = nombre(l, 1, "avance", 0); if (!(R.avance >= 0 && R.avance <= 4)) R.avance = 0; retard = Retard(); calculs = 0;
 		voie_voulue = R.palier >= 4 && nombre(l, 1, "voie", 0) == 1; essai = 0; votes[0] = votes[1] = votes[2] = 0; origine = 0; recherche_q = off_q = active_q = 0; attente_q = secondes(); demandes = demandes_vues = demandes_essai = pannes = 0;
 		etat = COUPEE; raison[0] = 0;
 		char f[MAX_PATH + 32]; nom_temoin(f, sizeof f);

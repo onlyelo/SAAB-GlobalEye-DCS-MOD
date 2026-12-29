@@ -4,14 +4,15 @@ local self_ID = "GlobalEye_FR"
 declare_plugin(self_ID, {
 	installed		= true,
 	dirName			= current_mod_path,
-	displayName		= _("GlobalEye France"),
-	shortName		= "GlobalEye FR",
-	fileMenuName	= _("GlobalEye France"),
+	displayName		= _("SAAB GlobalEye"),
+	shortName		= "SAAB GlobalEye",
+	fileMenuName	= _("SAAB GlobalEye"),
 	developerName	= "Lucty",
-	version			= "0.2",
+	version			= "0.4",
 	state			= "installed",
 	info			= _("Avion de guet aérien GlobalEye, version française. Modèle de vol et systèmes de bord, version d'essai."),
 	load_immediately = true,
+	Skins			= {{name = _("SAAB GlobalEye"), dir = "Skins/1"}}, -- icône et fond du menu principal
 	binaries		= {"GlobalEyeFM"},
 	InputProfiles	= {["GlobalEye_FR"] = current_mod_path .. "/Input", ["GlobalEye_FR_ARRIERE"] = current_mod_path .. "/InputArriere"}, -- avant ; postes arrière
 })
@@ -20,6 +21,7 @@ mount_vfs_model_path	(current_mod_path .. "/Shapes")
 mount_vfs_model_path	(current_mod_path .. "/Cockpit/Shapes")
 mount_vfs_texture_path	(current_mod_path .. "/Textures")
 mount_vfs_liveries_path	(current_mod_path .. "/Liveries")
+mount_vfs_texture_path	(current_mod_path .. "/Skins/1/ME") -- image de chargement
 if mount_vfs_sounds_path then mount_vfs_sounds_path(current_mod_path .. "/Sounds") else mount_vfs_sound_path(current_mod_path .. "/Sounds") end
 
 dofile(current_mod_path .. "/lumieres.lua")

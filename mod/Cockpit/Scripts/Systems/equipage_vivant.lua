@@ -3,8 +3,8 @@
 --   local vivant = dofile(EQUIPAGE_CHEMIN.."equipage_vivant.lua")
 --   local r = vivant.pas(dt, t, etat)     à chaque pas, t = heure de la mission en secondes (la même sur tous les PC)
 --     etat = {places = {[0] = {assis =, ici =, porte =, parle =}, ... [6]}, lire = function(nom) ... end, texte = function(nom) ... end, pilote = 0}
---       demande (facultatif) : "cafe" ou "cigare" pendant un seul pas, quand un joueur clique sur l'objet
---       assis : un joueur tient la place ; ici : c'est le joueur de ce PC ; porte : casque voulu sur la tête (CDE_CASQUE_*) ; parle : 0 ou 1 ; pochette (facultatif) : sa planchette est prise, ni café, ni cigare, ni pause
+--       demande (facultatif) : "cafe", "cigare" ou "ecrire" pendant un seul pas, quand un joueur clique sur l'objet
+--       assis : un joueur tient la place ; ici : c'est le joueur de ce PC ; porte : casque voulu sur la tête (CDE_CASQUE_*) ; parle : 0 ou 1 ; pochette (facultatif) : sa planchette est prise, ni café, ni cigare, ni pause, ni écriture
 --       lire("S_RA") rend un nombre, texte("S_FMA_LAT") un texte (volant_pilotes.lua) ; pilote : 0 ou 1, qui tient le manche
 --   r[p][nom] : valeur de l'action <nom>, noms de actions.json (0 au repos)
 --   r[p].tete : 0 à 1, facteur des quatre mouvements de tête d'un joueur (0 pendant un geste qui touche la tête) ; r[p].tete_lacet, tete_tangage, tete_gauche_droite, tete_avant_arriere : la tête d'une place vide, facteur compris, nil si assis
@@ -20,12 +20,13 @@ for p = 2, 6 do E.CASQUE[p] = {4, 0.28, 0.78} end
 E.PETITS_GESTES = true                       -- pilotes : pause_tete et pause_menton
 -- Gestes des opérateurs, un seul à la fois : {nom, poids du tirage}. Un tirage toutes les PERIODE secondes.
 local PERIODE = 50
-E.GESTES = {[2] = {{"pause", 4}, {"clavier", 5}, {false, 1}}, [3] = {{"pause", 4}, {"clavier", 5}, {false, 1}}, [4] = {{"cafe", 4}, {"pause", 2}, {"clavier", 3}, {false, 1}},
+E.GESTES = {[2] = {{"ecrire", 4}, {"pause", 4}, {"clavier", 5}, {false, 1}}, [3] = {{"ecrire", 4}, {"pause", 4}, {"clavier", 5}, {false, 1}}, [4] = {{"cafe", 4}, {"pause", 2}, {"clavier", 3}, {false, 1}},
 	[5] = {{"cafe", 4}, {"pause", 2}, {"clavier", 3}, {false, 1}}, [6] = {{"cigare", 5}, {"pause", 2}, {"clavier", 3}}}
 -- aller, tenue, retour (s) ; cycle : 0 et 1 sont le repos, un seul passage de 0 à 1 ; tete : la tête se met au neutre ; souris : la main droite doit d'abord être au repos ; vite : retour quand on est interrompu
-local DUREES = {pause = {1.1, 2.2, 1.1, tete = true, vite = 0.7}, cafe = {3.4, 1.8, 3.2, tete = true, vite = 1.6}, cigare = {20, 0, 6, tete = true, cycle = true}, clavier = {0.9, 9, 0.9, vite = 0.5}}
+-- boucle : mouvement joué une fois pendant la tenue (les lignes d'écriture) ; il finit à 0 ou à 1, même pose, avant le retour. L'aller et le retour sont alors à vitesse constante : la douceur est déjà dans l'action.
+local DUREES = {pause = {1.1, 2.2, 1.1, tete = true, vite = 0.7}, cafe = {3.4, 1.8, 3.2, tete = true, vite = 1.6}, cigare = {20, 0, 6, tete = true, cycle = true}, clavier = {0.9, 9, 0.9, vite = 0.5}, ecrire = {4.6, 14.5, 4.6, tete = true, vite = 2.5, boucle = true}}
 E.DUREES = DUREES
-local ATTENTE = 12                           -- geste demandé d'un clic (h.demande = "cafe" ou "cigare", un seul pas) : on attend au plus ce temps que la place soit libre
+local ATTENTE = 12                           -- geste demandé d'un clic (h.demande = "cafe", "cigare" ou "ecrire", un seul pas) : on attend au plus ce temps que la place soit libre
 local etats = {}
 
 local function hasard(a, b, c) local x = math.sin(a * 12.9898 + b * 78.233 + c * 37.719 + 2.3) * 43758.5453 return x - math.floor(x) end
@@ -48,7 +49,7 @@ local function geste(s, p, t, dt, h, occupe, parle)
 	elseif h.demande then s.demande, s.reste = h.demande, ATTENTE end
 	if s.demande then
 		s.reste = s.reste - dt
-		if s.reste <= 0 or s.demande == "cafe" and h.porte then s.demande = nil
+		if s.reste <= 0 or s.demande == "cafe" and h.porte or s.demande == "ecrire" and h.pochette then s.demande = nil
 		elseif s.g then s.fin, s.vite = true, true                              -- le geste en cours finit vite
 		elseif not occupe and not parle then s.g, s.t, s.x, s.fin, s.voulu, s.demande = s.demande, 0, 0, false, true, nil end
 	end
@@ -68,7 +69,7 @@ local function geste(s, p, t, dt, h, occupe, parle)
 	end
 	if not s.g then return end
 	local d = DUREES[s.g]
-	if occupe or d.tete and parle or s.g == "cafe" and h.porte or d.tete and not s.voulu and (h.ici or h.pochette) then s.fin, s.vite = true, true end
+	if occupe or d.tete and parle or s.g == "cafe" and h.porte or s.g == "ecrire" and h.pochette or d.tete and not s.voulu and (h.ici or h.pochette) then s.fin, s.vite = true, true end
 	if s.t == 0 and s.x == 0 and (s.lib > 0 or s.f > 0) and not s.fin then return end -- la main finit d'abord ce qu'elle fait
 	s.t = s.t + dt
 	if d.cycle then                                                          -- cigare : interrompu, il finit vite par le bout le plus proche
@@ -77,10 +78,17 @@ local function geste(s, p, t, dt, h, occupe, parle)
 		if s.x <= 0 or s.x >= 1 then s.g, s.x, s.vite, s.sens = nil, 0, nil, nil end
 		return
 	end
+	if d.boucle and s.x == 1 and (s.b or 0) < 1 then                         -- écriture : interrompue, la pointe rejoint le bout le plus proche en 1 s au plus
+		local b = s.b or 0
+		s.sens = s.fin and (s.sens or (b < 0.5 and -1 or 1)) or nil
+		s.b = b + (s.fin and s.sens * dt / 2 or dt / d[2])
+		if s.b > 0 and s.b < 1 then return end
+		s.b, s.sens, s.fin = 1, nil, true
+	end
 	if s.fin or s.t > d[1] + d[2] then
 		s.fin = true
 		if s.d == 0 then s.x = s.x - dt / (s.vite and d.vite or d[3]) end    -- la frappe de la main droite finit son tour
-		if s.x <= 0 then s.g, s.x, s.vite = nil, 0, nil end
+		if s.x <= 0 then s.g, s.x, s.vite, s.b = nil, 0, nil, nil end
 	else s.x = math.min(1, s.x + dt / d[1]) end
 end
 
@@ -104,7 +112,7 @@ function E.pas(dt, t, etat)
 		else
 			geste(s, p, t, dt, h, s.occupe, parle)
 			local g = s.g
-			local x = g and DUREES[g].cycle and s.x or doux(s.x)
+			local x = g and (DUREES[g].cycle or DUREES[g].boucle) and s.x or doux(s.x)
 			-- main gauche au clavier : des rafales de neuf touches (1,5 s) ; à deux mains, presque sans arrêt
 			local deux = g == "clavier"
 			local k = math.floor(t / 4.3 + p * 0.31)
@@ -123,7 +131,8 @@ function E.pas(dt, t, etat)
 			elseif s.lib == 1 and not g and not s.occupe and u > 0 and u < 0.2 and s.m ~= m and hasard(m, p, 7) < 0.6 then s.cl, s.m = dt / 0.3, m end
 			v.clic = s.cl
 			v.frappe, v.frappe_droite = s.f, s.d
-			v.pause, v.clavier, v.cafe, v.cigare = 0, 0, 0, 0
+			v.pause, v.clavier, v.cafe, v.cigare, v.ecrire = 0, 0, 0, 0, 0
+			v.ecrire_boucle = s.b and s.b < 1 and s.b or 0                    -- 0 et 1 : même pose
 			if g then v[g] = x if DUREES[g].tete then local y = DUREES[g].cycle and 5 * math.min(x, 1 - x) or 2 * x libre = 1 - doux(math.min(1, y)) end end
 			v.respiration = 0.5 - 0.5 * math.cos(6.2832 * (t / 4.2 + p * 0.37))
 			v.cigare_pose = v.cigare > 0.18 and v.cigare < 0.85 and 0 or 1

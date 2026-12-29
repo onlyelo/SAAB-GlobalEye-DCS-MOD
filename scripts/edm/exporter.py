@@ -20,7 +20,11 @@ ECRANS_ACTIFS = ('ECRAN_1', 'ECRAN_2', 'ECRAN_3', 'ECRAN_4', 'ECRAN_SECOURS', 'E
 VERS_DEHORS = {'LUM_BALISE_BAS': ((0, 0, -1), 160), 'LUM_BALISE_HAUT': ((0, 0, 1), 160), 'LUM_NAV_G': ((.55, .83, 0), 150), 'LUM_NAV_D': ((.55, -.83, 0), 150), 'LUM_NAV_AR_G': ((-1, .25, 0), 140), 'LUM_NAV_AR_D': ((-1, -.25, 0), 140),
     'LUM_NAV_QUEUE': ((-1, 0, -.35), 100), 'LUM_ECLAT_G': ((0, 1, 0), 160), 'LUM_ECLAT_D': ((0, -1, 0), 160)}
 CABINE_VUE_DU_DEHORS = 1.7   # portee des lampes de cabine sur le modele exterieur : sous la distance aux ailes
-BAISSE = {'LUM_ATT': 15, 'LUM_TRAIN': 10, 'LUM_ROULAGE': 5, 'LUM_AILE': 3}  # phares trop forts en jeu : puissance divisee
+BAISSE = {'LUM_ATT': 3.5, 'LUM_TRAIN': 2, 'LUM_ROULAGE': 1.2, 'LUM_AILE': 3, 'LUM_NAV_AR': .25, 'LUM_NAV_QUEUE': .25, 'LUM_NAV': .16}  # puissance divisee ; sous 1 : renforcee (feux de navigation). Le premier nom qui convient compte
+# Phares vus trop hauts et trop courts en jeu (29/12/2026) : la piste ne s'eclairait qu'au toucher. Nom : portee (m), site voulu train sorti (degres sous l'axe de l'avion), ouverture (degres)
+PHARES = {'LUM_ATT': (700, 10, 28), 'LUM_TRAIN': (300, 6.5, 44), 'LUM_ROULAGE': (140, 10, 66)}
+PORTEE_NAV = {'LUM_NAV_AR': 30, 'LUM_NAV_QUEUE': 30, 'LUM_NAV': 45}
+SITE_TRAIN = 1.72   # site d'origine des phares de la jambe avant, train sorti (scripts/blender/205_consoles_train.py)
 # Rétroéclairage : une valeur par zone (jauges RETRO_* de mainpanel_init.lua, calculées par Systems/eclairage.lua)
 RETRO = {'PLANCHE_G': 8001, 'PLANCHE_D': 8002, 'BANDEAU': 8003, 'PLAFOND': 8004, 'PYLONE': 8005}   # consoles : 8011 à 8015
 RETRO_FORCE = 1.6   # molette à fond, par rapport à l'ancienne force fixe
@@ -248,9 +252,17 @@ if QUOI == 'exterieur':
     for o in objets('LUMIERES_EXT'):
         k = next((v for n, v in BAISSE.items() if o.name.startswith(n)), 1)
         o.data.energy /= k
-        for c in (o.data.animation_data.action.fcurves if k > 1 else []):
+        for c in (o.data.animation_data.action.fcurves if k != 1 else []):
             if c.data_path == 'energy':
                 for p in c.keyframe_points: p.co.y /= k; p.handle_left.y /= k; p.handle_right.y /= k
+        portee = next((v for n, v in PORTEE_NAV.items() if o.name.startswith(n)), None)
+        if portee: o.data.cutoff_distance = portee
+        nom = next((n for n in PHARES if o.name.startswith(n)), None)
+        if nom:
+            portee, site, angle = PHARES[nom]; o.data.cutoff_distance = portee; o.data.spot_size = math.radians(angle); m = o.matrix_world.copy(); d = m.to_3x3() @ Vector((0, 0, -1))
+            actuel = SITE_TRAIN if nom == 'LUM_TRAIN' else math.degrees(math.asin(-d.normalized().z))
+            o.matrix_world = Matrix.Translation(m.translation) @ Matrix.Rotation(math.radians(site - actuel), 4, 'Y') @ Matrix.Translation(-m.translation) @ m
+            bpy.context.view_layer.update(); d = (o.matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized(); print('PHARE', o.name, 'direction', [round(v, 3) for v in d], 'portee', portee, 'puissance', [round(p.co.y) for c in o.data.animation_data.action.fcurves if c.data_path == 'energy' for p in c.keyframe_points])
     for n in ('PHARE_TRAIN_G', 'PHARE_TRAIN_D'):   # phares de la jambe avant : caches tant que le train n'est pas presque sorti
         if n not in bpy.data.objects: continue
         o = bpy.data.objects[n]; assert not (o.animation_data and o.animation_data.action), n
@@ -267,7 +279,7 @@ if QUOI == 'exterieur':
     if NIVEAU in ('', 'lod1', 'lod2', 'lod3'): degats.poser(objets('EXTERIEUR'), image, SOUPLE)
     boite('BOITE_UTILE', 'USER_BOX', (-16.2, -14.5, -2.95), (14.5, 14.5, 5.6))
     boite('BOITE_TOTALE', 'BOUNDING_BOX', (-16.6, -14.8, -3.4), (15.0, 14.8, 5.8))
-    boite('BOITE_LUMIERE', 'LIGHT_BOX', (-40, -45, -25), (150, 45, 25))
+    boite('BOITE_LUMIERE', 'LIGHT_BOX', (-60, -200, -300), (750, 200, 60))
     if NIVEAU: lod.regrouper(C, NIVEAU)
     exporter(NOM + lod.SUFFIXE.get(NIVEAU, '') + '.edm')
     if NIVEAU: lod.verifier(RACINE, TEXTURES)

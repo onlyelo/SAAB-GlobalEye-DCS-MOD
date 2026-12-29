@@ -47,9 +47,9 @@ for s,d,l in json.load(sys.stdin):
 const som = [];
 pages.forEach((p, i) => { p.n = i + 3; if (p.tete) som.push({ ...p, l: [] }); else som.at(-1).l.push(p); });
 const sommaire = som.map(c => `<div class="sc"><a href="#p${c.n}"><b><i>${c.no}</i>${c.titre}</b><span>${c.n}</span></a>${c.l.map(p => `<a href="#p${p.n}">${p.titre}<span>${p.n}</span></a>`).join('')}</div>`).join('');
-const pied = (n, ch) => `<footer><span>GlobalEye France</span><span>${ch}</span><b>${n}</b></footer>`;
+const pied = (n, ch) => `<footer><span>SAAB GlobalEye</span><span>${ch}</span><b>${n}</b></footer>`;
 const corps = `<section class="page couv"><img src="${couverture}"><div class="voile"></div><div class="tc"><small>Mod pour DCS World</small><h1>GlobalEye<br>France</h1><p>Notice complète : démarrage, vol, navigation, alertes et pannes, postes arrière</p><em>Version d’essai du ${DATE}</em></div></section>
-<section class="page" id="p2"><header><small>GlobalEye France</small><h2>Sommaire</h2></header><main><div class="som">${sommaire}</div></main>${pied(2, 'Sommaire')}</section>
+<section class="page" id="p2"><header><small>SAAB GlobalEye</small><h2>Sommaire</h2></header><main><div class="som">${sommaire}</div></main>${pied(2, 'Sommaire')}</section>
 ${pages.map(p => p.tete ? `<section class="page chap" id="p${p.n}"><img src="${p.photo}"><div class="voile"></div><div class="tc"><small>Partie ${p.no}</small><h1>${p.titre}</h1><p>${p.intro}</p></div></section>`
 	: `<section class="page" id="p${p.n}"><header><small>${p.no}. ${p.ch}</small><h2>${p.titre}</h2></header><main>${p.c}</main>${pied(p.n, p.ch)}</section>`).join('\n')}`;
 const css = `@page{size:210mm 297mm;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -70,7 +70,7 @@ code{font:600 8.7pt Bahnschrift;background:#1b2126;color:#8fe3ff;border-radius:.
 .couv,.chap{padding:0;background:#0d0f11;color:#fff}.couv>img,.chap>img{position:absolute;width:100%;height:100%;object-fit:cover}.chap>img{height:62%}.voile{position:absolute;inset:0;background:linear-gradient(#0d0f1100 25%,#0d0f11f2 72%)}.chap .voile{background:linear-gradient(#0d0f1100 25%,#0d0f11 61%)}
 .tc{position:absolute;left:18mm;right:24mm;bottom:28mm}.tc h1{font:600 54pt/1 Bahnschrift;margin:2mm 0 6mm}.chap .tc{bottom:auto;top:188mm}.chap .tc h1{font-size:36pt;margin:1mm 0 5mm}.tc small{font:600 13pt Bahnschrift;color:#f9a54a}.tc p{font-size:14pt;line-height:1.4;max-width:150mm}.chap .tc p{font-size:12pt}.tc em{font-style:normal;color:#c3c8cc}
 .som{columns:2;column-gap:10mm}.sc{break-inside:avoid;margin-bottom:4.4mm}.sc a{display:flex;justify-content:space-between;gap:3mm;color:inherit;text-decoration:none;padding:.55mm 0;border-bottom:.2mm solid #e2e5e7;font-size:9.3pt}.sc b{font:600 12pt Bahnschrift}.sc i{font-style:normal;color:#d9730a;margin-right:2mm}.sc span{color:#6b7075}`;
-fs.writeFileSync(path.join(T, 'notice.html'), `<!doctype html><html lang="fr"><meta charset="utf-8"><title>GlobalEye France : notice complète</title><style>${css}</style><body>${corps}</body></html>`);
+fs.writeFileSync(path.join(T, 'notice.html'), `<!doctype html><html lang="fr"><meta charset="utf-8"><title>SAAB GlobalEye : notice complète</title><style>${css}</style><body>${corps}</body></html>`);
 
 // ---- mesure, PDF, images des pages
 const c = await ouvrir(); await c.taille(794, 1123);

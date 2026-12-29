@@ -1,6 +1,9 @@
 gefr_EQUIPAGE_BOUCHE_col
 gefr_EQUIPAGE_BOUCHE_nrm
 gefr_EQUIPAGE_BOUCHE_roughmet
+gefr_EQUIPAGE_CARNET_col
+gefr_EQUIPAGE_CARNET_nrm
+gefr_EQUIPAGE_CARNET_roughmet
 gefr_EQUIPAGE_CASQUE_col
 gefr_EQUIPAGE_CASQUE_nrm
 gefr_EQUIPAGE_CASQUE_roughmet
@@ -152,6 +155,9 @@ gefr_EQUIPAGE_POCHETTE_roughmet
 gefr_EQUIPAGE_POSTITS_col
 gefr_EQUIPAGE_POSTITS_nrm
 gefr_EQUIPAGE_POSTITS_roughmet
+gefr_EQUIPAGE_STYLO_col
+gefr_EQUIPAGE_STYLO_nrm
+gefr_EQUIPAGE_STYLO_roughmet
 gefr_EQUIPAGE_TASSE_col
 gefr_EQUIPAGE_TASSE_nrm
 gefr_EQUIPAGE_TASSE_roughmet

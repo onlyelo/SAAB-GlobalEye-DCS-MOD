@@ -5,7 +5,7 @@
 ## Deux jeux de touches
 À l'avant (pilote, copilote), les touches pilotent l'avion. À l'arrière (postes 1 à 5), elles commandent la caméra, la carte et le radar : une même touche peut donc servir deux fois. Le mod change de jeu tout seul quand tu changes de place, en une demi-seconde ; il lui faut le fichier « passerelle » (posé sur ce PC). Sans ce fichier, les touches du poste marchent quand même (Z Q S D, flèches, A, E…) : elles se règlent alors dans la catégorie « Postes arrière » du profil normal.
 
-Dans les réglages DCS, ce sont deux avions : « GlobalEye France » et « GlobalEye France : postes arrière ». Les réglages de l'un ne changent pas l'autre.
+Dans les réglages DCS, ce sont deux avions : « SAAB GlobalEye » et « SAAB GlobalEye : postes arrière ». Les réglages de l'un ne changent pas l'autre.
 
 ## L'essentiel
 | Action | Touche |
@@ -52,7 +52,7 @@ Dans les réglages DCS, ce sont deux avions : « GlobalEye France » et « Globa
 Cap, vitesse et altitude choisis : molettes du bandeau, à la souris (assignables aussi aux manettes).
 
 ## Sans bouton dans le poste, à assigner (catégorie Systems)
-Essuie-glaces, largage carburant, feux de formation, modes A B C D des feux de navigation, anticollision et à éclats.
+**Essuie-glaces : Alt gauche + W** (arrêt, lents, rapides ; pas au-dessus de 250 kt). À assigner : largage carburant, feux de formation, modes A B C D des feux de navigation, anticollision et à éclats.
 
 ## Navigation, vues, places
 | Action | Touche |
@@ -128,7 +128,7 @@ Le pilote auto en mode Route (Alt gauche + 2) suit aussitôt la nouvelle route.
 4. Approche : `GLOBALEYE_ESSAI_ILS`. Q, Maj gauche + Q, Alt gauche + 4 (rester en palier), puis Alt gauche + 3 : l'avion capture l'axe et le plan de descente tout seul. Sortir les volets et le train, puis descendre la vitesse choisie vers VREF + 5 (VREF est affichée sur l'écran de vol). À 200 pieds (« MINIMUMS »), couper le pilote auto, arrondir doucement, puis freiner.
 
 ## Manettes
-Les axes du manche, du palonnier et des **deux manettes de gaz séparées** s'assignent dans les réglages DCS, avion « GlobalEye France ». Pour la caméra, avion « GlobalEye France : postes arrière » : trois axes à assigner toi-même (azimut, site, zoom), utiles pour un petit joystick ou une mini-manette. Rien n'a été changé dans les réglages des autres avions.
+Les axes du manche, du palonnier et des **deux manettes de gaz séparées** s'assignent dans les réglages DCS, avion « SAAB GlobalEye ». Pour la caméra, avion « SAAB GlobalEye : postes arrière » : trois axes à assigner toi-même (azimut, site, zoom), utiles pour un petit joystick ou une mini-manette. Rien n'a été changé dans les réglages des autres avions.
 
 ## Voler à plusieurs
 DCS partage la position de l'avion, pas les boutons ni les écrans d'un mod : c'est le mod qui s'en charge, **sans adresse, sans port et sans serveur à part**. Les messages passent par DCS lui-même. Il faut chez chaque joueur :

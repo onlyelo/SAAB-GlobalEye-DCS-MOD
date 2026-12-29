@@ -1,1 +1,1 @@
-return _('GlobalEye France : postes arrière')
+return _('SAAB GlobalEye : postes arrière')

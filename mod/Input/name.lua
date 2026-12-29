@@ -1,1 +1,1 @@
-return _('GlobalEye France')
+return _('SAAB GlobalEye')

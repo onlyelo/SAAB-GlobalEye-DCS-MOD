@@ -12,7 +12,7 @@ local NUIT = {ecran = 0.72, tablette = 0.9, vth = 0.5} -- part d'éclat retirée
 -- Les deux VTH, chacune avec ses commandes : c = suffixe des paramètres et début du nom des commandes
 local VTH = {}
 for _, c in ipairs({"", "_D"}) do
-	VTH[#VTH + 1] = {cde = "VTH"..c.."_", eclat = get_param_handle("ECLAT_VTH"..c), image = get_param_handle("S_CAMERA"..c), niveau = get_param_handle("VTH_ST_NIVEAU"..c), alim = get_param_handle("ALIM_VERRE_VISEUR"..c)}
+	VTH[#VTH + 1] = {cde = "VTH"..c.."_", eclat = get_param_handle("ECLAT_VTH"..c), image = get_param_handle("S_CAMERA"..c), niveau = get_param_handle("VTH_ST_NIVEAU"..c), opaque = get_param_handle("VTH_ST_OPAQUE"..c), alim = get_param_handle("ALIM_VERRE_VISEUR"..c)}
 end
 local TITRES = {LUM = "HUD BRT", CTR = "HUD CTRST", ST_LUM = "SEE THRU BRT", ST_CTR = "SEE THRU CTRST"}
 local assombri = get_param_handle("MB_NUIT") -- 0 le jour, 1 la nuit : pour l'image des caméras
@@ -33,7 +33,8 @@ function sur_temps(dt)
 	if message and delai <= 0 then print_message_to_user(message, 1.5) message = nil end
 	for _, v in ipairs(VTH) do
 		v.eclat:set((1 - NUIT.vth * noir) * lire(v.cde.."LUM"))
-		v.niveau:set(math.floor(lire(v.cde.."ST_LUM") * 10 + 0.5))
+		v.niveau:set(math.floor(lire(v.cde.."ST_LUM") * 20 + 0.5)) -- 21 teintes (Ecrans/vth.lua)
+		v.opaque:set(lire(v.cde.."ST_CTR") ^ 2) -- course étalée : l'œil ne voyait plus de différence au-dessus de 10 %
 		v.image:set(lire(v.cde.."ST_ON") > 0.5 and v.alim:get() > 0.5 and 1 or 0) -- verre éteint ou relevé : pas d'image à calculer
 	end
 	local courant = alim:get() > 0.5 and 1 or 0

@@ -41,7 +41,7 @@ node outils/publier_version.mjs 0.3.0 --serveur --publiee
 ```
 6. Créer la Release avec l'installeur, **à chaque version même s'il n'a pas changé** : le lien de la page d'accueil pointe vers la dernière.
 ```
-gh release create v0.3.0 export/serveur/0.3.0/3_github/GlobalEye_Installeur.exe --target main --title "GlobalEye France 0.3.0" --notes-file docs/NOTES_VERSION_0.3.0.md --latest
+gh release create v0.3.0 export/serveur/0.3.0/3_github/GlobalEye_Installeur.exe --target main --title "SAAB GlobalEye 0.3.0" --notes-file docs/NOTES_VERSION_0.3.0.md --latest
 ```
 
 - Tant que le dépôt est privé, l'installeur est aussi sur le serveur (`DOSSIER/GlobalEye_Installeur.exe`) : le renvoyer par `scp` quand il change.

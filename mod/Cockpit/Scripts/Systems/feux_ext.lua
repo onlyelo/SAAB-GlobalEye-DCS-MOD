@@ -20,6 +20,7 @@ local FEUX = {
 	PHARE_ROULAGE = {209},
 }
 local TRAIN = {PHARE_NEZ = true} -- phare porté par la jambe avant : éteint train rentré
+local TAXI_NEZ = 0.6 -- l'interrupteur TAXI allume aussi les phares de la jambe avant, à cette part de leur éclat
 local t, barre = 0, get_param_handle("ALIM_BARRE_SEC")
 -- Surprise : feu TAXI allumé 20 fois de suite (jamais plus de 10 s entre deux) : NOEL = 1, vignettes sur les grands écrans (Ecrans/noel.lua).
 -- Pendant 10 s rien ne l'arrête ; ensuite, rallumer le feu TAXI une fois rend les écrans normaux.
@@ -37,6 +38,7 @@ function sur_temps(dt)
 	local courant = barre:get() > 0.5 -- batteries coupées : tout s'éteint dehors aussi
 	for nom, f in pairs(FEUX) do
 		local v = courant and lire(nom) or 0
+		if TRAIN[nom] and courant then v = math.max(v, TAXI_NEZ * lire("PHARE_ROULAGE")) end
 		if v > 0 and TRAIN[nom] and get_aircraft_draw_argument_value(0) < 0.9 then v = 0 end
 		local m = v > 0 and f.modes and f.modes[math.floor(lire(nom.."_MODE") * 10 + 0.5) + 1]
 		if m and m.periode then

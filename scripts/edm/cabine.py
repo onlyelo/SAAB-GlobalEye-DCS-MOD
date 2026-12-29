@@ -112,7 +112,7 @@ VIE = {1: 4400, 2: 4500, 3: 4600, 4: 4700, 5: 4800}   # premier des arguments de
 CASQUE_PILOTES = {'G': (4206, .30, .80), 'D': (4306, .31, .82)}   # meme chose pour les pilotes : argument, casque pris, casque mis
 CASQUE_PRIS, CASQUE_MIS = .28, .78   # mouvement + 6 : casque accroche avant, en main entre les deux, sur la tete apres (Systems/corps.lua)
 CIGARE = {'CIGARE_FUMANT': 4890, 'FUMEE': 4890, 'CIGARE_MAIN': 4891, 'FUMEE_MAIN': 4891, 'FUMEE_BOUFFEE': 4892}   # au cendrier, en main, fumee soufflee (Systems/corps.lua)
-PIECES = {3: ('TASSE',), 4: ('TASSE',), 5: ('CENDRIER', 'CIGARES', 'FUMEE_OS') + tuple(CIGARE)}   # pieces en plus : tasse, cendrier et cigares toujours la
+PIECES = {1: ('CARNET', 'STYLO'), 2: ('CARNET', 'STYLO'), 3: ('TASSE',), 4: ('TASSE',), 5: ('CENDRIER', 'CIGARES', 'FUMEE_OS') + tuple(CIGARE)}   # pieces en plus : carnet et stylo (caches quand la planchette est sortie), tasse, cendrier et cigares toujours la
 MOUVEMENTS_ARRIERE = ('tete_lacet', 'tete_tangage', 'tete_gauche_droite', 'tete_avant_arriere')
 def visible(o, arg, present=True):
     """present : montre quand l'argument vaut 1 ; sinon cache quand il vaut 1"""
@@ -141,6 +141,7 @@ def equipage_arriere(racine, parent):
                 if n in connues: t.material = bpy.data.materials[n]
             if o in L[6:]:
                 if o.name[len(q):] in CIGARE: visible(o, CIGARE[o.name[len(q):]])
+                elif o.name[len(q):] in ('CARNET', 'STYLO'): visible_plage(o, 7985 + poste, 0, .25)   # la planchette prend leur place
             elif o is L[5]: visible_plage(o, VIE[poste] + 6, CASQUE_PRIS, CASQUE_MIS)
             else: visible(o, corps if o is L[0] else tete if o in (L[1], L[4]) else fils.SUR_LA_TETE[f'A{poste}'])
         for t in L[3].animation_data.nla_tracks:   # l'exportateur lit le numero au debut du nom de l'action

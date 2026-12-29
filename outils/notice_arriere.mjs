@@ -278,8 +278,8 @@ page('Toutes les touches : derrière',
 		t(['Laser et saisie', 'Touche'], [['Armer, sécurité', '[[Alt droite]] [[L]]'], ['Tir, arrêt', '[[L]]'], ['Chiffres', '[[Maj droite]] [[0]] à [[9]]'], ['Effacer un chiffre', '[[Maj droite]] [[Retour arrière]]'], ['Valider', '[[Maj droite]] [[Entrée]]']], [42, 58]) +
 		t(['Contre-mesures, poste 3', 'Touche'], [['Larguer, confirmer', '[[Maj droite]] [[Espace]]'], ['Un leurre, une paillette', '[[Suppr]] / [[Inser]]'], ['Mode, programme', '[[Alt droite]] [[,]] / [[P]]'], ['Brouilleur', '[[Alt droite]] [[J]]']], [44, 56]) +
 		t(['Places', 'Touche'], [['Pilote, copilote', '[[1]] [[2]]'], ['Opérateurs 1 à 5', '[[3]] à [[7]]'], ['Place suivante', '[[Alt gauche]] [[P]]']], [48, 52]) +
-		n('**Sans la passerelle**, ces touches marchent quand même. Elles se règlent alors dans la catégorie « Postes arrière » de l’avion **GlobalEye France**.') +
-		n('Manette : tout s’assigne, avec trois axes pour la caméra, dans **GlobalEye France : postes arrière**.'),
+		n('**Sans la passerelle**, ces touches marchent quand même. Elles se règlent alors dans la catégorie « Postes arrière » de l’avion **SAAB GlobalEye**.') +
+		n('Manette : tout s’assigne, avec trois axes pour la caméra, dans **SAAB GlobalEye : postes arrière**.'),
 	], 5),
 );
 

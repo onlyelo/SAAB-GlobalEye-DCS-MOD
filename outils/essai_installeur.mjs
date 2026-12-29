@@ -8,7 +8,7 @@ const M='Mods/aircraft/GlobalEye_FR/',S={[M+'entry.lua']:'entree',[M+'a/b.lua']:
 const fichiers=[];let ou=0,blocs=[];for(const[c,t]of Object.entries(S)){const b=Buffer.from(t),z=zlib.deflateRawSync(b);fichiers.push({chemin:c,taille:b.length,sha256:sha(b),paquet:'p.gepak',debut:ou,stocke:z.length});ou+=z.length;blocs.push(z)}
 const paquet=Buffer.concat(blocs);let v={format:1,version:'0.9.0',date:'d',notes:['n'],paquets:{'p.gepak':'p.gepak'},fichiers},fichiersSrv={};
 // faux nouvel installeur : le même code, numéro 1.2
-const inf=fs.readFileSync(R+'/installeur/Infos.cs','utf8');fs.writeFileSync(path.join(T,'Infos.cs'),inf.replaceAll('1.1.0.0','1.2.0.0'));const W='C:/Windows/Microsoft.NET/Framework64/v4.0.30319/',I=R+'/installeur/';
+const inf=fs.readFileSync(R+'/installeur/Infos.cs','utf8');fs.writeFileSync(path.join(T,'Infos.cs'),inf.replaceAll('1.1.1.0','1.2.0.0'));const W='C:/Windows/Microsoft.NET/Framework64/v4.0.30319/',I=R+'/installeur/';
 execFileSync('C:/Program Files (x86)/Microsoft Visual Studio/2019/BuildTools/MSBuild/Current/Bin/Roslyn/csc.exe',['/nologo','/target:winexe','/platform:x64','/utf8output','/out:'+path.join(T,'neuf.exe'),...['WPF/PresentationFramework','WPF/PresentationCore','WPF/WindowsBase','System.Xaml','System.Web.Extensions','System','System.Core'].map(r=>'/r:'+W+r+'.dll'),...['Fenetre.xaml','fond.jpg','icone.png','adresse.txt'].map(f=>`/resource:${I}${f},${f}`),I+'Moteur.cs',I+'Fenetre.cs',path.join(T,'Infos.cs')]);
 const neuf=fs.readFileSync(path.join(T,'neuf.exe'));
 const s=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.slice(1));let b=u==='version.json'?Buffer.from(JSON.stringify(v)):u==='p.gepak'?paquet:u==='neuf.exe'?neuf:null;if(!b){r.writeHead(404);return r.end()}const m=/bytes=(\d+)-(\d+)/.exec(q.headers.range||'');if(m){b=b.subarray(+m[1],+m[2]+1);r.writeHead(206,{'Content-Length':b.length})}else r.writeHead(200,{'Content-Length':b.length});r.end(b)}).listen(0,'127.0.0.1');await new Promise(z=>s.on('listening',z));
@@ -25,7 +25,7 @@ fs.writeFileSync(path.join(dcs,I2),'modifiée');o=await go('--installer','--sans
 v.installeur={version:'1.2.0.0',sha256:'0'.repeat(64),taille:neuf.length,fichier:'neuf.exe'};o=await go('--outil');dit('nouvel installeur abîmé : refusé, rien ne change',/ECHEC/.test(o)&&fs.readFileSync(exe).equals(bon)&&fs.readdirSync(ici).length===1,o);
 v.installeur.sha256=sha(neuf);v.format=2;o=await go('--outil');dit('format futur : demande un installeur plus récent',/plus récent/.test(o),o);v.format=1;
 v.installeur.fichier='http://exemple.invalid/x.exe';o=await go('--outil');dit('adresse sans https : refusée',/Adresse refus/.test(o),o);v.installeur.fichier='neuf.exe';
-o=await go('--etat');dit('nouvel installeur annoncé',/1\.1\.0\.0, nouveau 1\.2\.0\.0/.test(o),o);
+o=await go('--etat');dit('nouvel installeur annoncé',/1\.1\.1\.0, nouveau 1\.2\.0\.0/.test(o),o);
 o=await go('--outil');dit('se remplace lui-même',/remplace/.test(o)&&fs.readFileSync(exe).equals(neuf),o);
 o=await go('--apres','999999','--etat');dit('relancé : nouvelle version, ancien effacé, plus rien à proposer',/1\.2\.0\.0 ;/.test(o)&&fs.readdirSync(ici).length===1,o);
 o=await go('--retirer');dit('désinstallation propre',!la(M+'entry.lua')&&la('Missions/A_MOI.miz'),o);console.log(n+' essais, '+f+' faute(s)');s.close();

@@ -98,7 +98,7 @@ return function(folder, _, clavier, env, res, arriere)
 	ordre("T_SOL_CALES", "Équipe au sol : cales, mettre / enlever", 'Systems')
 	end
 	if device_commands["T_ESSUIE_GLACE"] then -- fonctions sans bouton dans le poste
-	ordre("T_ESSUIE_GLACE", "Essuie-glaces : arrêt / lents / rapides", 'Systems')
+	ordre("T_ESSUIE_GLACE", "Essuie-glaces : arrêt / lents / rapides", 'Systems', "W", {"LAlt"})
 	ordre("T_LARGAGE_CARB", "Largage carburant : ouvrir / fermer", 'Systems')
 	ordre("T_FEU_FORMATION", "Feux de formation : un cran de plus, puis éteints", 'Systems')
 	ordre("T_FEU_NAV_MODE", "Feux de navigation : mode A B C D", 'Systems')

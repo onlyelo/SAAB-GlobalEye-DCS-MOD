@@ -740,10 +740,19 @@ local function contre_mesure(k) return function(i)
 	h("NB_CM_DEMANDE"):set(k)
 	dire(i, k == 4 and "COUNTERMEASURES "..MODES_CM[(lire_param("CM_MODE") + 1) % 4] or k == 6 and (lire_param("CM_BROUILLEUR") > 0.5 and "JAMMER OFF" or "JAMMER ON") or ({"PROGRAM RELEASED", "ONE FLARE", "ONE CHAFF", [5] = "NEXT PROGRAM"})[k])
 end end
--- menu MENU : même ordre que OP.actions (Ecrans/reglages_operateur.lua)
-local ACTIONS = {interroger, classer(2), classer(3), classer(4), classer(1), asservir, lacher, zoom(1), zoom(-1), pointer(-1, 0), pointer(1, 0), pointer(0, 1), pointer(0, -1), mode_radar, voie, contraste(1), contraste(-1), luminosite(1), luminosite(-1), incruster, echanger, image_ou_carte, mode_sol, image_zone, cote_sol, largeur_sol, orienter, geler_sol, marquer, effacer_marques, fond, camera_radar, champ_camera, prendre_camera, demander,
-	armer_laser, tirer_laser, code_laser(1), code_laser(-1), viser_route, viser_marque, interroger_secteur, iff_automatique, taille_directe(1), taille_directe(-1), choisir_surface,
-	contre_mesure(1), contre_mesure(4), contre_mesure(5), contre_mesure(6), function(i) CLIC.ouvrir_nom(i) end, function(i) BULLSEYE.poser(i) end, function(i) BULLSEYE.mission(i) end}
+-- menu ACTIONS : ce que fait chaque nom de OP.categories (Ecrans/boutons_operateur.lua)
+local ACTIONS = {
+	["INTERROGATE IFF"] = interroger, ["SET FRIEND"] = classer(2), ["SET HOSTILE"] = classer(3), ["SET NEUTRAL"] = classer(4), ["SET UNKNOWN"] = classer(1), ["NAME TRACK"] = function(i) CLIC.ouvrir_nom(i) end,
+	["IFF SECTOR"] = interroger_secteur, ["IFF AUTO ON / OFF"] = iff_automatique, ["MARK / UNMARK"] = marquer, ["CLEAR ALL MARKS"] = effacer_marques, ["SET BULLSEYE"] = function(i) BULLSEYE.poser(i) end, ["MISSION BULLSEYE"] = function(i) BULLSEYE.mission(i) end,
+	["RADAR MODE"] = mode_radar, ["RADAR SCREEN"] = image_ou_carte, ["RADAR MAP MODE"] = mode_sol, ["RADAR IMAGE"] = image_zone, ["RADAR SCAN WIDTH"] = largeur_sol, ["RADAR FREEZE"] = geler_sol, ["IMAGE SIZE SMALLER"] = taille_directe(1), ["IMAGE SIZE LARGER"] = taille_directe(-1),
+	["DECLUTTER SIDE"] = cote_sol, ["NOSE UP / SIDE UP"] = orienter, ["SURF MIX / SEA / GND"] = choisir_surface, ["MAP BACKGROUND"] = fond,
+	["SLAVE TURRET"] = asservir, ["RELEASE TURRET"] = lacher, ["ZOOM IN"] = zoom(1), ["ZOOM OUT"] = zoom(-1), ["TURRET LEFT"] = pointer(-1, 0), ["TURRET RIGHT"] = pointer(1, 0), ["TURRET UP"] = pointer(0, 1), ["TURRET DOWN"] = pointer(0, -1),
+	["NEXT SENSOR"] = voie, ["TAKE / GIVE CAMERA"] = demander, ["CAMERA TO WAYPOINT"] = viser_route, ["CAMERA TO MARK"] = viser_marque,
+	["CONTRAST UP"] = contraste(1), ["CONTRAST DOWN"] = contraste(-1), ["BRIGHTNESS UP"] = luminosite(1), ["BRIGHTNESS DOWN"] = luminosite(-1), ["PICTURE IN PICTURE"] = incruster, ["SWAP PICTURES"] = echanger,
+	["CAMERA ON RADAR"] = camera_radar, ["CAMERA WIDTH"] = champ_camera, ["CAMERA BY HAND"] = prendre_camera,
+	["LASER ARM / SAFE"] = armer_laser, ["LASER FIRE / STOP"] = tirer_laser, ["LASER CODE UP"] = code_laser(1), ["LASER CODE DOWN"] = code_laser(-1),
+	["CM: RELEASE / CONF"] = contre_mesure(1), ["CM: ONE FLARE"] = contre_mesure(2), ["CM: ONE CHAFF"] = contre_mesure(3), ["CM: NEXT MODE"] = contre_mesure(4), ["CM: NEXT PROGRAM"] = contre_mesure(5), ["CM: JAMMER ON / OFF"] = contre_mesure(6)}
+for n, nom in ipairs(OP.actions) do ACTIONS[n] = ACTIONS[nom] end
 -- C et V : radar du sol à la page SURFACE, caméra à la page de la tourelle
 local function selon(carte, camera) return function(i) if not sur_carte(i) then camera(i) elseif page[i] == 2 then carte(i) end end end
 -- ordres directs du clavier et des manettes (Systems/touches.lua) : numéro x 0,01 sur l'appui de la molette CANAL
@@ -759,7 +768,7 @@ DIRECTS[65] = choisir_surface
 for k = 1, 6 do DIRECTS[65 + k] = contre_mesure(k) end
 DIRECTS[72] = voie_3
 
-local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 COM, 2 NAV, 3 DATA, 4 MENU
+local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 RADIO, 2 portée, 3 LIST, 4 ACTIONS, 5 NAME, 6 STATION
 local function molette(i, n)
 	local m, pg = menu(i), page[i]
 	if m == 1 then h("OPS"..i.."_RADIO"):set(tourner(lire_param("OPS"..i.."_RADIO"), n, #OP.radios))
@@ -799,7 +808,7 @@ end
 
 -- écran et clavier cliquables, BRAA, bullseye, interception (Systems/ecran_clic.lua)
 CLIC = dofile(LockOn_Options.script_path.."Systems/ecran_clic.lua")({OP = OP, h = h, lire = function(n) return lire(n) end, lire_param = lire_param, geste = function(n, v) return geste(n, v) end, dire = dire, mettre = mettre, texte = texte, borner = borner, cap360 = cap360, msg_t = msg_t, curseur_t = curseur_t, neuve = neuve, pan = pan,
-	page = page, saisie = saisie, directs = DIRECTS, actions = ACTIONS, recevoir = recevoir, trouver = trouver, de_page = de_page, placer = function(...) return placer(...) end, image_sol = image_sol, eventail = eventail, vers_monde = vers_monde, vers_vrai = vers_vrai, ici = ici, portee = portee, diriger = diriger, pointer = pointer,
+	page = page, saisie = saisie, directs = DIRECTS, actions = ACTIONS, piste_sur_emetteur = piste_sur_emetteur, recevoir = recevoir, trouver = trouver, de_page = de_page, placer = function(...) return placer(...) end, image_sol = image_sol, eventail = eventail, vers_monde = vers_monde, vers_vrai = vers_vrai, ici = ici, portee = portee, diriger = diriger, pointer = pointer,
 	montrer_saisie = montrer_saisie, effacer_saisie = effacer_saisie, valider_saisie = valider_saisie, altitude = function(p) return ALTITUDE(p) end, ecart = function() return ecart end, emetteurs = function() return emetteurs end})
 CLIC.depart()
 DESSINS = dofile(LockOn_Options.script_path.."Systems/dessins.lua")({h = h, mettre = mettre, lire_param = lire_param, texte = texte})
@@ -1149,6 +1158,7 @@ local function ecran(i)
 	mettre(E.."CHRONO", string.format("%02d:%02d:%02d", math.floor(c / 3600) % 100, math.floor(c / 60) % 60, c % 60))
 	mettre(E.."DIT", H[O.."MSG"]:get() ~= "---" and 1 or 0)
 	local image = not avant and image_sol(i, pg)
+	mettre(E.."DROITE", (pg == 4 and not avant or image) and 0 or pg == 3 and 2 or 1) -- bloc du haut à droite : piste choisie, ou contre-mesures
 	mettre(E.."LARGE", (pg == 4 and not avant or image) and 1 or 0) -- page tourelle et écran du radar : grande image, colonne étroite
 	-- milieu de l'image du radar, compté depuis celui de la carte : tout ce qui se dessine dessus est décalé d'autant
 	local ox, oy = 0, 0
@@ -1265,15 +1275,16 @@ local function ecran(i)
 	local l, cle, choix = pg == 3 and emetteurs or montrees, pg == 3 and "k" or "NUM", pg == 3 and lire_param(O.."EMET") or sel
 	local rang = 0
 	for q, x in ipairs(l) do if x[cle] == choix then rang = q end end
-	local lignes = not avant and CLIC.actif(i) and lire_param(E.."LARGE") < 0.5 and OP.lignes_braa or OP.lignes -- le bloc BRAA prend le bas de la liste
+	local lignes = avant and OP.lignes_avant or lire_param(E.."LARGE") > 0.5 and OP.lignes_etroites or CLIC.actif(i) and OP.lignes_braa or OP.lignes -- le bloc BRAA prend le bas de la liste
 	local debut = borner(rang - math.floor(lignes / 2), 0, math.max(0, #l - lignes))
 	mettre(E.."RANG", rang > 0 and rang - debut or 0)
-	for r = 1, OP.lignes do
+	mettre(E.."LISTE", #l == 0 and "NONE" or string.format(caches > 0 and "%d TO %d OF %d  +%d HIDDEN" or "%d TO %d OF %d", debut + 1, math.min(debut + lignes, #l), #l, caches))
+	for r = 1, OP.lignes_avant do
 		local x, L = r <= lignes and l[debut + r] or nil, E.."L"..r
 		mettre(L, not x and 0 or pg == 3 and ({4, 1, 3})[x.etat] or x.id)
 		if x then
 			mettre(L.."N", x[cle]) mettre(L.."NOM", pg == 3 and (x.nom:sub(1, 8):gsub("%s+$", "")) or x.nom)   -- emetteurs : le relevement est plus large
-			mettre(L.."POS", pg == 3 and x.dist <= 0 and string.format("%03d DEG", cap360(x.rel + cap_vrai + ecart)) or string.format("%03d/%3.0f", cap360(x.rel + cap_vrai + ecart), x.dist))
+			mettre(L.."POS", pg == 3 and x.dist <= 0 and string.format("%03d/ --", cap360(x.rel + cap_vrai + ecart)) or string.format("%03d/%3.0f", cap360(x.rel + cap_vrai + ecart), x.dist))
 			mettre(L.."FIN", pg == 3 and ({"SEARCH", "TRACK", "LAUNCH"})[x.etat] or x.CAT == 1 and altitude(x) or string.format("%.0f KT", x.VIT))
 		end
 	end
@@ -1290,6 +1301,9 @@ local function ecran(i)
 	if avant then return end
 	-- audio
 	for k, q in ipairs(OP.volumes) do mettre(E.."VOL"..k, math.floor(lire("OP"..i.."_"..q[1]) * 100 + 0.5)) end
+	for k, q in ipairs(OP.lumieres) do mettre(E.."LUM"..k, math.floor(lire("OP"..i.."_"..q[1]) * 100 + 0.5)) end
+	mettre(E.."RAD", lire_param("CDE_RADAR_MISSION") > 0.5 and lire_param("ORD_RADAR_MODE") or 0) -- radar principal : 0 coupé, sinon son mode
+	mettre(E.."MASQUE", lire_param("S_CAB_ALT") >= 10000 and lire("OP"..i.."_OXYGENE") < 0.05 and 1 or 0)
 	mettre(E.."OXY", math.floor(lire("OP"..i.."_OXYGENE") * 10 + 0.5))
 	local mode = 1
 	for k, q in ipairs({"_AUD_VEILLE", "_AUD_ECOUTE", "_AUD_EMISSION"}) do if lire("OP"..i..q) > 0.5 then mode = k end end
@@ -1348,9 +1362,9 @@ end
 -- valeurs de départ, avant le premier dessin
 for i = 1, 6 do
 	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, ATT = 0, VUE = 0, EMET = 0, MENU = 3, ACTION = 1, SOL = 0, CUR = 0, CX = 0, CY = -60, RADIO = 1, EMIS = 1, DCLT = 0, SURF = 1, ORI = 1, FOND = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
-	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "DIFF", "AVEC", "CURT", "ZT", "ZC"}) do mettre("EOP"..i.."_"..k, "---") end
+	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "DIFF", "AVEC", "CURT", "ZT", "ZC", "LISTE"}) do mettre("EOP"..i.."_"..k, "---") end
 	mettre("EOP"..i.."_CHRONO", "00:00:00") mettre("EOP"..i.."_CAMT", "CAM: FREE")
-	for r = 1, OP.lignes do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
+	for r = 1, OP.lignes_avant do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
 end
 for i = 1, 6 do for k = 1, 4 do mettre("EOP"..i.."_RZ"..k.."T", "---") end for k = 1, OP.noms do mettre("EOP"..i.."_J"..k.."T", "---") end for k = 1, OP.points do mettre("EOP"..i.."_RT"..k, "---") end end
 for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") if k == 1 then CARTE_SITES.depart(mettre) end if k <= 6 then mettre("EOP_M"..k, 0) mettre("EOP_M"..k.."T", "---") end end

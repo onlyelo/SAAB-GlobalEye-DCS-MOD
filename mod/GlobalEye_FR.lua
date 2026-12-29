@@ -13,7 +13,7 @@ local function pannes(l) -- liste choisie par le créateur de mission (heure, du
 end
 local avion = {
 	Name			= "GlobalEye_FR",
-	DisplayName		= _("GlobalEye France"),
+	DisplayName		= _("SAAB GlobalEye"),
 	Rate			= 100,
 	HumanCockpit	= true,
 

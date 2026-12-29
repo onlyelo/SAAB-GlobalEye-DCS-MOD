@@ -5,7 +5,7 @@
 -- Son buste se tient 10 cm derrière ses yeux (recul ; 4 cm au poste arrière) : plus près, on verrait l'intérieur du col en baissant la tête.
 -- Casque : chacun clique sur le sien (CDE_CASQUE_*). Porté, il se voit sur la tête des autres (MB_PORTE_*) et son fil relie la poitrine à la prise (MB_FIL_*).
 -- Le fil suit la tête et le buste par les mêmes arguments que le corps ; ce qui pend se balance en plus (MB_BALLANT_*, formes : scripts/edm/fils.py).
--- Vie à bord : equipage_vivant.lua (PILOTE-3D) donne à chaque pas visages, mains, casque mis ou reposé, frappe, pause, café, cigare (MB_VIE_<place>_<ACTION>, cockpit/equipage_actions.json).
+-- Vie à bord : equipage_vivant.lua (PILOTE-3D) donne à chaque pas visages, mains, casque mis ou reposé, frappe, pause, café, cigare, carnet (MB_VIE_<place>_<ACTION>, cockpit/equipage_actions.json).
 -- Tout y dépend de l'heure de la mission et des valeurs déjà partagées : chaque PC montre la même chose. Un personnage caché ne fait rien (sa tasse reste posée).
 -- La touche du jeu « Show Pilot Body » (Maj droite + P) cache ou montre son corps.
 -- TEMPORAIRE (demande de Luke, 28/12/2026) : true = les sept personnages visibles, siège occupé ou non, pour les vérifier. Remettre false avant de publier : seuls les sièges occupés montrent alors leur personnage.
@@ -26,7 +26,7 @@ EQUIPAGE_CHEMIN = LockOn_Options.script_path.."Systems/"
 local vivant = dofile(EQUIPAGE_CHEMIN.."equipage_vivant.lua")
 local TOUS = "clignement bouche_ouverture bouche_forme regard_lacet regard_tangage respiration casque_mettre "
 local ACTIONS = {pilote = TOUS.."main_repos_gauche main_repos_droite suivi_tangage_gauche suivi_tangage_droite suivi_roulis_gauche suivi_roulis_droite pause_tete pause_menton pied_gauche pied_droit palonnier frein_gauche frein_droit",
-	arriere = TOUS.."frappe souris clic pause clavier frappe_droite", [4] = " cafe", [5] = " cafe", [6] = " cigare"}
+	arriere = TOUS.."frappe souris clic pause clavier frappe_droite", [2] = " ecrire ecrire_boucle", [3] = " ecrire ecrire_boucle", [4] = " cafe", [5] = " cafe", [6] = " cigare"}
 local AUTOMATIQUE = {LACET = "tete_lacet", TANGAGE = "tete_tangage", COTE = "tete_gauche_droite", AVANT = "tete_avant_arriere"} -- tête d'une place vide
 local valeurs = {}
 local function valeur(nom) local h = valeurs[nom] if not h then h = get_param_handle(nom) valeurs[nom] = h end return h:get() end
@@ -104,6 +104,7 @@ function bouger_corps(dt)
 	for p, l in pairs(places) do
 		local h = etat.places[p]
 		h.ici, h.assis, h.porte = p == ici, p == ici or l.voisin:get() > 0.5, l.casque:get() > 0.5
+		h.pochette = p > 1 and etat.lire("CDE_PLANCHETTE_OP"..(p - 1)) > 0.25 -- planchette sortie : ni écriture, ni café, ni pause
 		h.parle = tonumber((h.ici and je_parle or l.parle):get()) or 0
 	end
 	for p, l in pairs(places) do -- au journal : de quoi comparer deux PC

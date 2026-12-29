@@ -74,7 +74,7 @@ public class Fenetre {
 		int n = 0; bool maj = m.Installe() != null; var x = await Occuper(maj ? "Mise à jour en cours" : "Installation en cours", () => n = m.Installer()); if (x != null) { Souci(x); return; }
 		Fini(n);
 	}
-	public void Fini(int n) { Etat(); mode = "fini"; Barre(1); Dire("C'est prêt", (n == 0 ? "Tous les fichiers étaient déjà bons. " : "") + "Lancez DCS : l'avion s'appelle « GlobalEye France ». À plusieurs, chaque joueur doit avoir la version " + m.dispo.version + ".", "Fermer"); }
+	public void Fini(int n) { Etat(); mode = "fini"; Barre(1); Dire("C'est prêt", (n == 0 ? "Tous les fichiers étaient déjà bons. " : "") + "Lancez DCS : l'avion s'appelle « SAAB GlobalEye ». À plusieurs, chaque joueur doit avoir la version " + m.dispo.version + ".", "Fermer"); }
 	async void Retirer() {
 		if (!sur) { sur = true; Q<Button>("Retirer").Content = "Oui, désinstaller"; Q<TextBlock>("Titre").Text = "Désinstaller le mod ?"; Q<TextBlock>("Detail").Text = "Seuls les fichiers du GlobalEye sont effacés. Vos touches et vos autres mods restent."; return; }
 		System.Collections.Generic.List<string> r = null; var x = await Occuper("Désinstallation", () => r = m.Retirer()); if (x != null) { Souci(x); return; }

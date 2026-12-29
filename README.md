@@ -1,4 +1,4 @@
-# GlobalEye France pour DCS World
+# SAAB GlobalEye pour DCS World
 
 ![Le GlobalEye au sol](docs/notice/img/vues/v09_nez.jpg)
 
@@ -29,7 +29,7 @@ Un avion de guet pour **DCS World**, en version française imaginée : un gros r
 
 1. Télécharge **[GlobalEye_Installeur.exe](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/releases/latest/download/GlobalEye_Installeur.exe)** (0,3 Mo).
 2. Ferme DCS, ouvre l'installeur. Il trouve le dossier DCS tout seul ; sinon, **Changer…**
-3. Clique sur **Installer**, puis lance DCS. L'avion s'appelle **GlobalEye France**.
+3. Clique sur **Installer**, puis lance DCS. L'avion s'appelle **SAAB GlobalEye**.
 
 ![L'installeur](docs/images/installeur.jpg)
 
@@ -98,7 +98,7 @@ Ouvre un [ticket](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/issues/new/c
 - DCS World est un produit d'Eagle Dynamics. GlobalEye et Saab, Global 6500 et Bombardier sont des marques de leurs propriétaires.
 
 ## English summary
-**GlobalEye France** is a free, fan-made airborne early warning aircraft for DCS World: 7 playable seats (2 pilots, 5 operators), clickable cockpit, custom flight model, autopilot, FMS, radar tracks, ground mapping radar, steerable camera. Cockpit labels and screens are in English; tooltips, key names and the manual are in French.
+**SAAB GlobalEye** is a free, fan-made airborne early warning aircraft for DCS World: 7 playable seats (2 pilots, 5 operators), clickable cockpit, custom flight model, autopilot, FMS, radar tracks, ground mapping radar, steerable camera. Cockpit labels and screens are in English; tooltips, key names and the manual are in French.
 
 **Install:** close DCS, run [GlobalEye_Installeur.exe](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/releases/latest/download/GlobalEye_Installeur.exe), click **Installer**. It downloads about 2.5 GB from the project server the first time, then only what changed. 6 GB of free disk space needed.
 

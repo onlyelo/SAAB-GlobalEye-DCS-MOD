@@ -86,6 +86,18 @@ place = 2 TOU.SetCommand(cmd.T_EO_SURF, 1) TOU.SetCommand(cmd.T_EO_SURF, 0) pass
 -- écran et clavier cliquables : zones de 1360/30 x 892,5/34 pixels, codes envoyés comme le fait Systems/touches.lua
 function sur_ecran(i, x, y, droit) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], -(0.5 + ((droit and 1100 or 0) + math.floor(y / 26.25) * 30 + math.floor(x / 45.3333) + 1) * 0.0002)) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], 0) passer(0.3) end
 local TOUCHES = OPE.CLIC.TOUCHES
+-- bouton visible dont l'ordre est celui-ci (mots de « fait »), touché en son milieu ; sans bouton : faute
+function bouton(i, ...)
+	local q, b0 = {...}, nil
+	for _, g in ipairs(OPE.OP.groupes) do for _, b in ipairs(g.boutons) do
+		if b.fait and b.fait[1] == q[1] and b.fait[2] == q[2] and (q[3] == nil or b.fait[3] == q[3]) then
+			local x1, y1, x2, y2 = OPE.OP.place(b)
+			if OPE.CLIC.sous(i, math.floor((x1 + x2) / 2 / 45.3333), math.floor((y1 + y2) / 2 / 26.25)) == b then b0 = b end
+		end
+	end end
+	voir("bouton présent : "..table.concat({tostring(q[1]), tostring(q[2])}, " ")..", poste "..i, b0 ~= nil, true)
+	if b0 then local x1, y1, x2, y2 = OPE.OP.place(b0) sur_ecran(i, (x1 + x2) / 2, (y1 + y2) / 2) end
+end
 function frapper(i, ...) for _, t in ipairs({...}) do for n, u in ipairs(TOUCHES) do if u == t then OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], -(0.5 + (2200 + n) * 0.0002)) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], 0) break end end end passer(0.3) end
 function taper_mot(i, s) for c in s:gmatch(".") do frapper(i, c) end end
 do
@@ -96,7 +108,7 @@ do
 		local b0, x0, z0 = v("EOP_BULL_ON"), v("EOP_BULL_X"), v("EOP_BULL_Z")
 		D.lire(string.format("GEZ1|7|1|1|P,2,1,%d,%d,%d,%d,%d,%d;T,1,%d,%d,ZONE", x + 20000, z, x, z + 20000, x - 20000, z, x + 5000, z + 5000)) passer(1)
 		voir("zone : dessinée au poste 1", v("EOP1_D2_1") == 1 and v("EOP1_D2_3") == 1, true) voir("zone : son nom", v("EOP1_DT1T"), "ZONE")
-		sur_ecran(1, 70, 662) voir("zones : cachées d'un clic", v("OPS1_DZ") == 1 and v("EOP1_D2_1") == 0, true) voir("zones : l'autre poste les garde", v("OPS2_DZ"), 0)
+		sur_ecran(1, 70, 656) voir("zones : cachées d'un clic", v("OPS1_DZ") == 1 and v("EOP1_D2_1") == 0, true) voir("zones : l'autre poste les garde", v("OPS2_DZ"), 0)
 		frapper(1, "`") passer(0.5) voir("zones : remises au clavier", v("OPS1_DZ") == 0 and v("EOP1_D2_1") == 1, true)
 		D.lire("GEZ1|8|1|1|") passer(1) voir("zones : mission sans dessin", v("EOP1_D2_1"), 0)
 		P.EOP_BULL_ON.v, P.EOP_BULL_X.v, P.EOP_BULL_Z.v = b0, x0, z0
@@ -105,7 +117,7 @@ do
 	sur_ecran(1, 575, 432) voir("clic : seconde piste", v("OPS1_SEL"), 102) voir("clic : la première devient la référence", v("OPS1_REF"), 101) voir("BRAA affiché", v("EOP1_BR"), 1)
 	voir("BRAA : titre", v("EOP1_BRT"), "TRK 101 TO TRK 102") voir("BRAA : relèvement et distance", v("EOP1_BRV"), "212/89") voir("BRAA : aspect", tostring(v("EOP1_BRA")):find("HOT") ~= nil or tostring(v("EOP1_BRA")):find("FLANK") ~= nil, true)
 	voir("BRAA : trait de l'une", math.abs(v("EOP1_BTX1")) < 1 and math.abs(v("EOP1_BTY1") - 82.5) < 1, true) voir("BRAA : à l'autre", math.abs(v("EOP1_BTX2") - 165) < 1 and math.abs(v("EOP1_BTY2")) < 1, true)
-	voir("BRAA : sans bullseye reçu", v("EOP1_BRB") + v("EOP1_BUM"), 0) voir("BRAA : liste raccourcie", v("EOP1_L7"), 0)
+	voir("BRAA : sans bullseye reçu", v("EOP1_BRB") + v("EOP1_BUM"), 0) voir("BRAA : liste raccourcie", v("EOP1_L5"), 0)
 	-- interception : 101 à 450 kt vers 102 qui monte au nord à 420 kt ; la rencontre est au même instant pour les deux
 	do
 		local t, vit, e, n = OPE.CLIC.interception({X = 40 * 1852, Y = 0, VIT = 450, RTE = 270}, {X = 0, Y = -80 * 1852, VIT = 420, RTE = 0})
@@ -117,100 +129,136 @@ do
 	poser("EOP_BULL_X", 10 * 1852) poser("EOP_BULL_Z", 40 * 1852) poser("EOP_BULL_ON", 1) passer(0.3)
 	voir("bullseye : repère devant à gauche", v("EOP1_BU") == 1 and math.abs(v("EOP1_BUX") + 10 * 330 / 160) < 0.5 and math.abs(v("EOP1_BUY") + 82.5) < 0.5, true) voir("bullseye : notre place", v("EOP1_BUMT"), "BULL 261/41") voir("bullseye : la piste", v("EOP1_BUST"), "BULL 209/98") voir("bullseye : la référence", v("EOP1_BRB1"), "BULL 185/10")
 	sur_ecran(1, 286, 184, true) voir("clic droit : référence fixée", v("OPS1_REF"), 103) sur_ecran(1, 410, 350) voir("clic droit : elle reste quand on change de piste", v("OPS1_REF") * 1000 + v("OPS1_SEL"), 103101)
-	sur_ecran(1, 200, 600, true) voir("clic droit dans le vide : effacé", v("EOP1_BR"), 0)
+	sur_ecran(1, 230, 600, true) voir("clic droit dans le vide : effacé", v("EOP1_BR"), 0)
 	sur_ecran(1, 300, 600) voir("clic dans le vide : curseur", v("OPS1_CUR"), 1) voir("curseur au bon endroit", math.abs(v("OPS1_CX") + 110) < 23 and math.abs(v("OPS1_CY") - 168) < 14, true) frapper(1, "ESC") voir("ESC : curseur rangé", v("OPS1_CUR"), 0)
 	sur_ecran(1, 1000, 387) voir("clic dans la liste : première ligne", v("OPS1_SEL"), v("EOP1_L1N"))
 	-- onglets, luminosité, radios
 	sur_ecran(1, 7.5 * 45.33, 20) voir("onglet SURF", v("PAGE_OP1"), 2) sur_ecran(1, 5.5 * 45.33, 20) voir("onglet AIR", v("PAGE_OP1"), 1)
 	do local a = v("CDE_OP1_LUM_ECRAN") sur_ecran(1, 2.5 * 45.33, 20) voir("luminosité moins", v("CDE_OP1_LUM_ECRAN"), a - 0.1) sur_ecran(1, 4.5 * 45.33, 20) voir("luminosité plus", v("CDE_OP1_LUM_ECRAN"), a) end
-	sur_ecran(1, 24.5 * 45.33, 340) voir("onglet COM", v("OPS1_MENU"), 1) sur_ecran(1, 1000, 326 + 24 + 120) voir("radio choisie : UHF 1", v("OPS1_RADIO"), 4)
+	sur_ecran(1, 25 * 45.33, 340) voir("onglet RADIO", v("OPS1_MENU"), 1) sur_ecran(1, 1150, 380) voir("radio choisie : VHF 2", v("OPS1_RADIO"), 2) bouton(1, "radio", 4) voir("radio choisie : UHF 1", v("OPS1_RADIO"), 4)
 	taper_mot(1, "251000") frapper(1, "ENTER") voir("clavier : fréquence", v("ORD_FREQ2"), 251000) voir("clavier : fréquence dite", v("OPS1_MSG"), "UHF 1 SET 251.000")
 	taper_mot(1, "127.500") frapper(1, "ENTER") voir("clavier : avec un point", v("ORD_FREQ2"), 127500) taper_mot(1, "140.000") frapper(1, "ENTER") voir("clavier : hors bande refusée", v("ORD_FREQ2"), 127500) frapper(1, "ESC")
-	sur_ecran(1, 1300, 326 + 24 + 30) voir("émettre sur VHF 1", v("OPS1_EMIS"), 1) voir("émettre : dit", v("OPS1_MSG"), "TRANSMIT ON VHF 1")
-	sur_ecran(1, 26.5 * 45.33, 340) voir("onglet ACT", v("OPS1_MENU"), 4) sur_ecran(1, 22.5 * 45.33, 340) voir("onglet LIST", v("OPS1_MENU"), 3)
-	-- menu ACTION : chaque ligne cliquée en 9 points, aux cinq postes, sur toutes les pages, sur la caméra et sur l'image du radar ; la bonne action part, une seule fois
+	bouton(1, "emettre", 1) voir("émettre sur VHF 1", v("OPS1_EMIS"), 1) voir("émettre : dit", v("OPS1_MSG"), "TRANSMIT ON VHF 1")
+	sur_ecran(1, 22 * 45.33, 340) voir("onglet ACTIONS", v("OPS1_MENU"), 4) sur_ecran(1, 28 * 45.33, 340) voir("onglet STATION", v("OPS1_MENU"), 6) sur_ecran(1, 19 * 45.33, 340) voir("onglet LIST", v("OPS1_MENU"), 3)
+	-- casque, radios, lampes, chrono, oxygène, alerte : tout se fait à l'écran
 	do
-		local OP, prete = OPE.OP, nil
-		for _, f in pairs(OPE.CLIC) do if type(f) == "function" then for n = 1, 60 do local nom, val = debug.getupvalue(f, n) if not nom then break end if nom == "O" and val.actions then prete = val end end end end
-		voir("menu : actions trouvées", prete ~= nil and #prete.actions, #OP.actions)
-		voir("menu : lignes sur la grille", OP.zone, 1360 * 0.42 / 0.64 / OPE.CLIC.RANGEES)
-		local vraies, partie, image = {}, {}, prete.image_sol
-		for n, fa in ipairs(prete.actions) do vraies[n] = fa prete.actions[n] = function(i) partie[#partie + 1] = i * 100 + n end end
-		local function toucher(i, x, y) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], -(0.5 + (math.floor(y / 26.25) * 30 + math.floor(x / 45.3333) + 1) * 0.0002)) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], 0) end
-		local lignes, PG = 0, {"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON", "PAGE_MER"}
-		local pages = {} for i = 1, 5 do pages[i] = PG[v("PAGE_OP"..i)] end
-		for i = 1, 5 do for pg = 1, 6 do -- 6 : image du radar du sol
-			prete.image_sol = image
-			OPE.SetCommand(cmd["OP"..i.."_"..PG[pg]], 1) passer(0.1)
-			if pg == 6 then prete.image_sol = function() return true end end
-			poser("OPS"..i.."_MENU", 3)
-			local etroit = pg == 4 and 468 or pg == 6 and 496
-			for _, x in ipairs({1092, 1134, 1176}) do poser("OPS"..i.."_MENU", 3) toucher(i, x, (etroit or 326) + 18) voir("bouton COM, poste "..i..", page "..pg, v("OPS"..i.."_MENU"), 1) end
-			for _, x in ipairs({1183, 1224, 1266}) do poser("OPS"..i.."_MENU", 3) toucher(i, x, (etroit or 326) + 18) voir("bouton ACT, poste "..i..", page "..pg, v("OPS"..i.."_MENU"), 4) end
-			poser("OPS"..i.."_ACTION", 1) toucher(i, 1300, 344) voir("menu : page 2", v("OPS"..i.."_ACTION"), 2 * OP.rangs_menu + 1) toucher(i, 1300, 344) voir("menu : retour page 1", v("OPS"..i.."_ACTION"), 1)
-			for n = 1, #OP.actions do
-				local dans = (n - 1) % (2 * OP.rangs_menu)
-				local debut, x0, x1 = n - dans, 826, OP.milieu_menu - 4
-				if dans >= OP.rangs_menu then x0, x1 = OP.milieu_menu + 4, 1333 end
-				local y0 = (OP.haut_menu + dans % OP.rangs_menu) * OP.zone
-				for _, x in ipairs({x0, (x0 + x1) / 2, x1}) do for _, y in ipairs({y0 + 1, y0 + 13, y0 + 25}) do
-					poser("OPS"..i.."_ACTION", debut) partie = {}
-					toucher(i, x, y)
-					if #partie ~= 1 or partie[1] ~= i * 100 + n or v("OPS"..i.."_ACTION") ~= n then voir(("menu : poste %d, page %d, ligne %s"):format(i, pg, OP.actions[n]), tostring(partie[1]), i * 100 + n) end
-				end end
-				lignes = lignes + 1
+		local g = {} for _, n in ipairs({"AUD_VHF1", "AUD_UHF1"}) do g[n] = v("CDE_OP1_"..n) end
+		for _, q in ipairs({{1, 1}, {4, 1}, {1, 0}, {4, 0}}) do local n = OPE.OP.ecoutes[q[1]][1] poser("CDE_OP1_"..n, 1 - q[2]) bouton(1, "bascule", n) voir("écoute "..n.." d'un clic", v("CDE_OP1_"..n), q[2]) end
+		for _, n in ipairs({"AUD_VEILLE", "AUD_ECOUTE", "AUD_EMISSION", "INT_L1", "INT_L2", "INT_L3", "INT_L4", "OXYGENE", "AUD_LAMPE", "AUD_VOL", "INT_VOL", "HAUT_LUM"}) do g[n] = v("CDE_OP1_"..n) end
+		bouton(1, "geste", "AUD_EMISSION") voir("TRANSMIT", v("EOP1_MODE"), 3) bouton(1, "geste", "AUD_ECOUTE") voir("LISTEN", v("EOP1_MODE"), 2) bouton(1, "geste", "AUD_VEILLE") voir("STBY", v("EOP1_MODE"), 1)
+		for k = 1, 4 do bouton(1, "geste", "INT_L"..k) voir("interphone "..k, v("EOP1_LIGNE"), k) end
+		bouton(1, "appel") voir("CALL : appel lancé", v("APPEL_OP1"), 1) bouton(1, "appel") voir("CALL : arrêté", v("APPEL_OP1"), 0)
+		poser("CDE_OP1_OXYGENE", 0) bouton(1, "oxygene") voir("oxygène 100", v("EOP1_OXY"), 1) bouton(1, "oxygene") voir("oxygène secours", v("EOP1_OXY"), 2) bouton(1, "oxygene") voir("oxygène normal", v("EOP1_OXY"), 0)
+		poser("S_CAB_ALT", 20000) passer(0.3) voir("cabine haute : mettre le masque", v("EOP1_MASQUE"), 1) bouton(1, "oxygene") voir("masque mis", v("EOP1_MASQUE"), 0) poser("S_CAB_ALT", 6000) bouton(1, "oxygene") bouton(1, "oxygene")
+		bouton(1, "menu", "station") bouton(1, "coup", "CHRONO_RAZ") bouton(1, "coup", "CHRONO") passer(3) voir("chrono parti", v("CHRONO_OP1") >= 2, true) bouton(1, "coup", "CHRONO") bouton(1, "coup", "CHRONO_RAZ") passer(1) voir("chrono arrêté à zéro", v("CHRONO_OP1"), 0)
+		poser("CDE_OP1_AUD_VOL", 0.5) bouton(1, "regler", "AUD_VOL", 0.1) voir("casque plus fort", v("CDE_OP1_AUD_VOL"), 0.6) bouton(1, "regler", "AUD_VOL", -0.1) voir("casque moins fort", v("CDE_OP1_AUD_VOL"), 0.5)
+		poser("CDE_OP1_HAUT_LUM", 0) bouton(1, "regler", "HAUT_LUM", -0.1) voir("lampe : pas sous zéro", v("CDE_OP1_HAUT_LUM"), 0) bouton(1, "regler", "HAUT_LUM", 0.1) voir("lampe : écrite", v("EOP1_LUM2"), 10)
+		bouton(1, "geste", "OXYGENE", 0.2) voir("oxygène secours direct", v("EOP1_OXY"), 2) bouton(1, "geste", "OXYGENE", 0) voir("oxygène normal direct", v("EOP1_OXY"), 0)
+		bouton(1, "alerte") voir("alerte : un appui ne suffit pas", v("ALERTE_OP"), 0) voir("alerte : dit", v("OPS1_MSG"), "TOUCH AGAIN: GENERAL ALERT") bouton(1, "alerte") voir("alerte : deux appuis", v("ALERTE_OP"), 1) bouton(1, "alerte") voir("alerte : arrêtée", v("ALERTE_OP"), 0) passer(8)
+		bouton(1, "alerte") passer(8) bouton(1, "alerte") voir("alerte : trop tard, il faut recommencer", v("ALERTE_OP"), 0) passer(8)
+		for n, x in pairs(g) do poser("CDE_OP1_"..n, x) end bouton(1, "menu", "RAD_DATA") passer(0.5) sons = 0
+	end
+	-- tous les boutons : chacun cliqué en 9 points, aux cinq postes, sur chaque page et chaque menu ; le bon ordre part, une seule fois
+	do
+		local OP, CLIC, prete = OPE.OP, OPE.CLIC, nil
+		for _, f in pairs(CLIC) do if type(f) == "function" then for n = 1, 60 do local nom, val = debug.getupvalue(f, n) if not nom then break end if nom == "O" and val.actions then prete = val end end end end
+		voir("menu : lignes sur la grille", OP.zone, 1360 * 0.42 / 0.64 / CLIC.RANGEES)
+		-- la liste elle-même : ordres connus, place dans l'écran, texte qui tient
+		for _, nom in ipairs(OP.actions) do voir("action connue : "..nom, type(prete.actions[OP.action[nom]]), "function") end
+		local noms = {} for _, g in ipairs(OP.groupes) do for _, b in ipairs(g.boutons) do
+			local t = (b.t or "ligne").." "..b.c.."/"..b.r
+			if b.fait then
+				local genre, q = b.fait[1], b.fait[2]
+				voir("bouton "..t.." : ordre connu", type(CLIC.FAIRE[genre]), "function")
+				if genre == "direct" then voir("bouton "..t.." : ordre direct", type(prete.directs[q]), "function") elseif genre == "action" then voir("bouton "..t.." : action", OP.action[q] ~= nil, true) noms[q] = true
+				elseif genre == "geste" or genre == "bascule" or genre == "regler" or genre == "coup" then for i = 1, 5 do voir("bouton "..t.." : commande", cmd["OP"..i.."_"..q] ~= nil, true) end end
 			end
-			partie = {} poser("OPS"..i.."_ACTION", 31) toucher(i, 850, 760 - 13) toucher(i, 1300, 748) voir("menu : place vide, rien ne part", #partie <= 1, true)
-			toucher(i, 1040, 344) voir("menu : LIST le referme", v("OPS"..i.."_MENU"), 3)
-			prete.image_sol = image
+			voir("bouton "..t.." : dans la grille", b.c >= 0 and b.r >= 0 and b.c + b.l <= 30 and b.r + b.h <= 34, true)
+			local x1, y1, x2, y2 = OP.place(b)
+			voir("bouton "..t.." : assez grand", x2 - x1 >= 40 and y2 - y1 >= 20, true)
+			if b.t and not b.cote then local haut = math.min(b.grand or 25, (x2 - x1 - 10) / (#b.t * 0.68)) voir("bouton "..t.." : lisible ("..math.floor(haut * 10) / 10 ..")", haut >= 14.5, true) end
+			for _, e in ipairs(b.e and b.e[2] or {}) do voir("bouton "..t.." : état "..e[1].." lisible", (x2 - x1 - 10) / (#e[1] * 0.68) >= 14.5, true) end
+			for _, e in ipairs(b.feu or {}) do voir("bouton "..t.." : état "..e[5].." lisible", (x2 - x1 - 10) / (#e[5] * 0.68) >= 14.5, true) end
+		end end
+		for _, nom in ipairs(OP.actions) do voir("action à l'écran : "..nom, noms[nom], true) end
+		-- les clics
+		local vrais, parti, image = {}, {}, prete.image_sol
+		for n, fa in pairs(CLIC.FAIRE) do vrais[n] = fa CLIC.FAIRE[n] = function(i, a, b) parti[#parti + 1] = {i, n, a, b} end end
+		local function toucher(i, x, y) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], -(0.5 + (math.floor(y / 26.25) * 30 + math.floor(x / 45.3333) + 1) * 0.0002)) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], 0) end
+		local PG, vus, compte = {"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON", "PAGE_MER"}, {}, 0
+		local function montre(i, si) for _, q in ipairs(si) do
+			local x = q[1] == "P" and v("PAGE_OP"..i) or v(OP.parametre(i, q[1])) or 0
+			if x < q[2] or x > q[3] then return false end
+		end return true end
+		local pages = {} for i = 1, 5 do pages[i] = PG[v("PAGE_OP"..i)] end
+		local MENUS = {{1}, {3}, {3, 1, true}, {5}, {6}} for k, q in ipairs(OP.categories) do MENUS[#MENUS + 1] = {4, q.debut} MENUS[#MENUS + 1] = {4, q.fin} end
+		poser("EOP_DZ_N", 3)
+		-- sans argument : les cinq postes ; « bouton<n> » : ce poste, et rien après ; « sans » : aucun (essais lancés en même temps)
+		local seul = tostring(arg[3]):match("^bouton(%d)$") local de, a = tonumber(seul) or 1, (arg[3] == "sans" or arg[3] == "clic") and 0 or tonumber(seul) or 5
+		for i = de, a do for pg = 1, 6 do -- 6 : écran du radar du sol
+			OPE.SetCommand(cmd["OP"..i.."_"..PG[pg]], 1) poser("OPS"..i.."_SOL", pg == 6 and 1 or 0) poser("SOL_PATCH", 0)
+			for tour, m in ipairs(MENUS) do
+				poser("OPS"..i.."_VUE", pg == 6 and (tour + i) % 2 or 0)
+				poser("OPS"..i.."_MENU", m[1]) poser("OPS"..i.."_ACTION", m[2] or 1) poser("OPS"..i.."_SEL", m[3] and 102 or 0) poser("OPS"..i.."_REF", m[3] and 101 or 0) passer(0.3)
+				local dessus = {} -- cases prises par ce qui est dessiné par-dessus
+				for k = #OP.groupes, 1, -1 do local g = OP.groupes[k]
+					if montre(i, g.si) then
+						for _, b in ipairs(g.boutons) do
+							local x1, y1, x2, y2 = OP.place(b)
+							local pris = 0 for c = b.c, b.c + b.l - 1 do for r = b.r, b.r + b.h - 1 do pris = pris + (dessus[r * 30 + c] and 1 or 0) end end
+							local nom = ("poste %d, page %d, menu %d : %s"):format(i, pg, m[1], b.t or "ligne "..tostring(b.fait and b.fait[2]))
+							if pris > 0 and pris < b.l * b.h and not b.muet then voir("bouton à moitié caché, "..nom, pris, 0) end
+							if pris == 0 then
+								for _, x in ipairs({x1 + 1, (x1 + x2) / 2, x2 - 1}) do for _, y in ipairs({y1 + 1, (y1 + y2) / 2, y2 - 1}) do
+									parti = {} toucher(i, x, y) compte = compte + 1
+									local q = parti[1]
+									if b.fait and not (#parti == 1 and q[1] == i and q[2] == b.fait[1] and q[3] == b.fait[2] and q[4] == b.fait[3]) or not b.fait and #parti > 0 then voir("clic, "..nom, q and tostring(q[2]).." "..tostring(q[3]) or "rien", b.fait and b.fait[1].." "..tostring(b.fait[2]) or "rien") end
+								end end
+								vus[b] = true
+							end
+						end
+						for _, b in ipairs(g.boutons) do for c = b.c, b.c + b.l - 1 do for r = b.r, b.r + b.h - 1 do if dessus[r * 30 + c] == g then voir("deux boutons au même endroit : "..tostring(b.t), true, false) end dessus[r * 30 + c] = g end end end
+						if g.zone then for c = g.zone[1], g.zone[1] + g.zone[3] - 1 do for r = g.zone[2], g.zone[2] + g.zone[4] - 1 do dessus[r * 30 + c] = dessus[r * 30 + c] or g end end end
+					end
+				end
+			end
+			poser("OPS"..i.."_SOL", 0) poser("OPS"..i.."_VUE", 0) poser("OPS"..i.."_REF", 0) poser("OPS"..i.."_SEL", 0)
 		end OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1) end
-		voir("menu : lignes essayées", lignes, 30 * #OP.actions)
-		for n, fa in ipairs(vraies) do prete.actions[n] = fa end
-		-- radios : une ligne par rangée
-		for k = 1, #OP.radios do poser("OPS1_MENU", 1) for _, y in ipairs({1, 13, 25}) do poser("OPS1_RADIO", 0) toucher(1, 850, (OP.haut_menu + k - 1) * OP.zone + y) voir("menu COM : radio "..k, v("OPS1_RADIO"), k) end end
-		for i = 1, 5 do poser("OPS"..i.."_ACTION", 1) poser("OPS"..i.."_MENU", 3) end
+		for n, fa in pairs(vrais) do CLIC.FAIRE[n] = fa end
+		for _, g in ipairs(OP.groupes) do for _, b in ipairs(g.boutons) do if a > 0 and not vus[b] and not (b.fait and (b.fait[2] == 36 or b.fait[2] == 11 or b.fait[2] == 12 or b.fait[1] == "ligne")) then voir("bouton jamais atteint : "..tostring(b.t).." "..b.c.."/"..b.r, false, true) end end end
+		print("clics essayés : "..compte)
+		if seul then print(essais.." contrôles, "..fautes.." faute(s)") os.exit(fautes > 0 and 1 or 0) end
+		poser("EOP_DZ_N", 0) for i = 1, 5 do poser("OPS"..i.."_ACTION", 1) poser("OPS"..i.."_MENU", 3) end
 		passer(0.5) for i = 1, 5 do voir("menu : page remise, poste "..i, PG[v("PAGE_OP"..i)], pages[i]) end
 	end
-	-- clavier NAME : chaque touche en 9 points, aux cinq postes, page normale et caméra ; puis un nom gardé, montré, retiré
+	-- clavier NAME : chaque touche, aux cinq postes, page normale, caméra et radar du sol ; puis un nom gardé, montré, retiré
 	do
-		local OP = OPE.OP
-		local function toucher(i, x, y) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], -(0.5 + (math.floor(y / 26.25) * 30 + math.floor(x / 45.3333) + 1) * 0.0002)) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], 0) end
-		local PG = {"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"}
+		local OP, PG = OPE.OP, {"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"}
 		local pages = {} for i = 1, 5 do pages[i] = PG[v("PAGE_OP"..i)] end
-		local las, cam = {}, {}
 		for i = 1, 5 do for _, pg in ipairs({1, 2, 4, 5}) do
-			OPE.SetCommand(cmd["OP"..i.."_"..PG[pg]], 1) passer(0.3) poser("OPS"..i.."_MENU", 3) poser("OPS"..i.."_SEL", 0)
-			local bx, by = pg == 4 and 1134 or 1088, pg == 4 and 350 or 82
-			toucher(i, bx, by) voir("nom : sans piste, refusé", v("OPS"..i.."_MENU") * 10 + (v("OPS"..i.."_MSG") == "SELECT A TRACK FIRST" and 1 or 0), 31)
-			poser("OPS"..i.."_SEL", 103)
-			for _, dx in ipairs({-40, 0, 40}) do for _, dy in ipairs({-13, 0, 11}) do poser("OPS"..i.."_MENU", 3) toucher(i, bx + dx, by + dy) voir("nom : bouton NAME, poste "..i..", page "..pg, v("OPS"..i.."_MENU"), 5) end end
-			for r, t in ipairs(OP.lettres) do for k = 1, #t do for _, dx in ipairs({12, 45, 79}) do for _, dy in ipairs({3, 26, 49}) do
-				if not (k == 6 and dx > 60) then
-					toucher(i, 900, (OP.haut_menu + 13) * OP.zone + 26 - 0) -- SPACE, puis tout effacer
-					for _ = 1, 10 do toucher(i, 1020, (OP.haut_menu + 13) * OP.zone + 26) end
-					toucher(i, (16 + 2 * k) * 45.3333 + dx, (OP.haut_menu + 2 * r - 1) * OP.zone + dy)
-					local lu = v("OPS"..i.."_MSG") if lu ~= "NAME: "..t:sub(k, k).."_" then voir("nom : touche "..t:sub(k, k)..", poste "..i..", page "..pg, lu, "NAME: "..t:sub(k, k).."_") end
-				end
-			end end end end
-			toucher(i, 1040, 344) voir("nom : LIST ferme le clavier", v("OPS"..i.."_MENU"), 3)
+			OPE.SetCommand(cmd["OP"..i.."_"..PG[pg]], 1) passer(0.3) poser("OPS"..i.."_MENU", 3) poser("OPS"..i.."_SEL", 0) passer(0.3)
+			if pg == 4 then bouton(i, "nom") voir("nom : sans piste, refusé", v("OPS"..i.."_MENU") * 10 + (v("OPS"..i.."_MSG") == "SELECT A TRACK FIRST" and 1 or 0), 31) end
+			poser("OPS"..i.."_SEL", 103) passer(0.3) bouton(i, "nom") voir("nom : bouton NAME, poste "..i..", page "..pg, v("OPS"..i.."_MENU"), 5)
+			for _, t in ipairs(OP.lettres) do for k = 1, #t do
+				for _ = 1, 2 do bouton(i, "touche_nom", "BACK") end bouton(i, "lettre", t:sub(k, k)) voir("nom : touche, poste "..i..", page "..pg, v("OPS"..i.."_MSG"), "NAME: "..t:sub(k, k).."_")
+			end end
+			bouton(i, "menu", "RAD_DATA") voir("nom : LIST ferme le clavier", v("OPS"..i.."_MENU"), 3)
 		end OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1) end
-		OPE.SetCommand(cmd.OP1_PAGE_AIR, 1) passer(0.5) poser("OPS1_SEL", 103) toucher(1, 1088, 82)
-		local function lettre(c) for r, t in ipairs(OP.lettres) do local k = t:find(c, 1, true) if k then toucher(1, (17 + 2 * k) * 45.3333 - 10, (OP.haut_menu + 2 * r) * OP.zone) end end end
-		local bas = (OP.haut_menu + 14) * OP.zone
-		lettre("B") lettre("A") lettre("D") toucher(1, 850, bas) lettre("7") voir("nom : tapé", v("OPS1_MSG"), "NAME: BAD.7_") toucher(1, 1300, bas) passer(0.5)
+		OPE.SetCommand(cmd.OP1_PAGE_AIR, 1) passer(0.5) poser("OPS1_SEL", 103) passer(0.3) bouton(1, "nom")
+		for _, c in ipairs({"B", "A", "D"}) do bouton(1, "lettre", c) end bouton(1, "touche_nom", "SPACE") bouton(1, "lettre", "7") voir("nom : tapé", v("OPS1_MSG"), "NAME: BAD.7_") bouton(1, "touche_nom", "SAVE") passer(0.5)
 		voir("nom : gardé", v("EOP1_DNOM"), "BAD 7") voir("nom : clavier refermé", v("OPS1_MENU"), 3) voir("nom : dit", v("OPS1_MSG"), "TRK 103 NAMED BAD 7") voir("nom : sous le symbole", v("EOP1_J1") == 1 and v("EOP1_J1T") == "BAD 7", true)
 		-- mêmes touches au clavier du poste, quand le volet est ouvert : des chiffres restent un nom, pas un code laser
-		toucher(1, 1088, 82) taper_mot(1, "1688") frapper(1, "ENTER") passer(0.3) voir("nom : chiffres au clavier", v("EOP1_DNOM"), "T-1688") toucher(1, 1088, 82) frapper(1, "ESC") voir("nom : ESC ferme", v("OPS1_MENU"), 3) voir("nom : inchangé", v("EOP1_DNOM"), "T-1688")
-		toucher(1, 1088, 82) toucher(1, 1200, bas) passer(0.5) voir("nom : NO NAME l'enlève", v("EOP1_DNOM"), "SU-27") voir("nom : plus rien sous le symbole", v("EOP1_J1"), 0)
-		poser("OPS1_MENU", 4) poser("OPS1_ACTION", #OP.actions - 2) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 1) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 0) voir("nom : ligne du menu", OP.actions[#OP.actions - 2] == "NAME TRACK" and v("OPS1_MENU"), 5) toucher(1, 1040, 344)
-		-- laser : ARM puis FIRE, sur toute la surface des boutons, à chaque poste
+		bouton(1, "nom") taper_mot(1, "1688") frapper(1, "ENTER") passer(0.3) voir("nom : chiffres au clavier", v("EOP1_DNOM"), "T-1688") bouton(1, "nom") frapper(1, "ESC") voir("nom : ESC ferme", v("OPS1_MENU"), 3) voir("nom : inchangé", v("EOP1_DNOM"), "T-1688")
+		bouton(1, "nom") bouton(1, "touche_nom", "NO NAME") passer(0.5) voir("nom : NO NAME l'enlève", v("EOP1_DNOM"), "SU-27") voir("nom : plus rien sous le symbole", v("EOP1_J1"), 0)
+		poser("OPS1_MENU", 4) poser("OPS1_ACTION", OP.action["NAME TRACK"]) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 1) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 0) voir("nom : ligne du menu", v("OPS1_MENU"), 5) bouton(1, "menu", "RAD_DATA")
+		-- laser : ARM puis FIRE, à chaque poste
 		local optro, cama = v("CDE_OPTRONIQUE_MISSION"), v("ORD_CAM") poser("CDE_OPTRONIQUE_MISSION", 1)
 		for i = 1, 5 do
 			OPE.SetCommand(cmd["OP"..i.."_PAGE_OPTRO"], 1) passer(0.3) poser("ORD_CAM", 0)
-			for _, x in ipairs({1092, 1156, 1220}) do for _, y in ipairs({68, 82, 95}) do poser("ORD_LAS_ARME", 0) poser("ORD_LAS_TIR", 0) toucher(i, x + 0, y) voir("laser : ARM, poste "..i, v("ORD_LAS_ARME"), 1) end end
-			for _, x in ipairs({1228, 1280, 1330}) do for _, y in ipairs({68, 82, 95}) do poser("ORD_LAS_ARME", 1) poser("ORD_LAS_TIR", 0) toucher(i, x, y) voir("laser : FIRE, poste "..i, v("ORD_LAS_TIR"), 1) toucher(i, x, y) voir("laser : STOP, poste "..i, v("ORD_LAS_TIR"), 0) end end
-			poser("ORD_LAS_ARME", 0) toucher(i, 1280, 82) voir("laser : pas de tir en sécurité", v("ORD_LAS_TIR"), 0)
-			poser("EOP_RTE_N", 0) toucher(i, 1300, 486) voir("route : bouton WPT", v("OPS"..i.."_MSG"), "NO ROUTE")
+			poser("ORD_LAS_ARME", 0) poser("ORD_LAS_TIR", 0) sur_ecran(i, 1090, 80) voir("laser : ARM, poste "..i, v("ORD_LAS_ARME"), 1)
+			sur_ecran(i, 1270, 80) voir("laser : FIRE, poste "..i, v("ORD_LAS_TIR"), 1) sur_ecran(i, 1270, 80) voir("laser : STOP, poste "..i, v("ORD_LAS_TIR"), 0)
+			poser("ORD_LAS_ARME", 0) sur_ecran(i, 1270, 80) voir("laser : pas de tir en sécurité", v("ORD_LAS_TIR"), 0)
+			poser("EOP_RTE_N", 0) bouton(i, "direct", 53) voir("route : bouton WPT", v("OPS"..i.."_MSG"), "NO ROUTE")
 			OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1)
 		end
 		poser("CDE_OPTRONIQUE_MISSION", optro) poser("ORD_CAM", cama) poser("ORD_LAS_ARME", 0) poser("ORD_LAS_TIR", 0)
@@ -233,9 +281,10 @@ poser("CDE_RADAR_MISSION", 1) cran(1, 1) clic("OP1_RAD_CANAL_APPUI") voir("IFF",
 clic("OP2_RAD_CANAL_APPUI") voir("sans piste choisie", v("ORD_IFF"), 1)
 tenir("OP1_RAD_NAV") cran(1, 1) voir("portée 240", v("OPS1_PORTEE"), 240) voir("la lointaine paraît", v("EOP1_S10"), 1) voir("les autres postes gardent la leur", v("OPS2_PORTEE"), 160) clic("OP1_RAD_CANAL_APPUI") voir("portée de départ", v("OPS1_PORTEE"), 160)
 tenir("OP1_RAD_MENU") cran(1, 2) clic("OP1_RAD_CANAL_APPUI") voir("classer hostile", v("ORD_ID"), 3) voir("piste classée", v("ORD_ID_PISTE"), 101) voir("compteur", v("ORD_ID_N"), 1)
-cran(1, 3) clic("OP1_RAD_CANAL_APPUI") voir("tourelle asservie", v("ORD_TUR_PISTE"), 101)
-cran(1, 5) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 1) OPE.update() voir("tourelle à droite", v("ORD_TUR_AZ"), 0.5) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 0) passer(1) voir("elle s'arrête", v("ORD_TUR_AZ"), 0)
-cran(1, 3) clic("OP1_RAD_CANAL_APPUI") voir("mode radar", v("ORD_RADAR_MODE"), 1)
+local function jusqua(nom) cran(1, OPE.OP.action[nom] - v("OPS1_ACTION")) voir("molette jusqu'à "..nom, v("OPS1_ACTION"), OPE.OP.action[nom]) end
+jusqua("SLAVE TURRET") clic("OP1_RAD_CANAL_APPUI") voir("tourelle asservie", v("ORD_TUR_PISTE"), 101)
+jusqua("TURRET RIGHT") OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 1) OPE.update() voir("tourelle à droite", v("ORD_TUR_AZ"), 0.5) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 0) passer(1) voir("elle s'arrête", v("ORD_TUR_AZ"), 0)
+jusqua("RADAR MODE") clic("OP1_RAD_CANAL_APPUI") voir("mode radar", v("ORD_RADAR_MODE"), 1)
 
 voir("écoute : émetteurs", v("EOP3_NB"), 2) voir("à droite : x", v("EOP_E1X") > 0 and v("EOP_E1Y") < 0, true) voir("tir : à gauche", v("EOP_E2X") < 0, true) voir("tir en rouge", v("EOP3_L2"), 3)
 do -- sites : place, zones, textes ; tout reste dans la carte
@@ -315,7 +364,7 @@ place = 4
 place = 6 touche("PORTEE_PLUS") voir("poste 5", v("OPS5_PORTEE"), 240) place = 0 touche("PORTEE_PLUS") voir("pilote : rien", v("OPS1_PORTEE"), 160)
 
 poser("PST2_ID", 0) passer(0.5) voir("piste perdue", v("EOP1_D"), 0) voir("repère effacé", v("EOP1_SELV"), 0)
-for k = 1, 32 do piste(k, 2, 1, 200 + k, k, 0, 20000, 400, 90, 9, "F-16C") end passer(0.5) voir("amis non dessinés", v("EOP1_CACHES"), 24) voir("liste pleine", v("EOP1_L10N"), 210) tenir("OP1_RAD_DATA") cran(1, 20) voir("la liste suit le choix", v("EOP1_RANG") > 0, true)
+for k = 1, 32 do piste(k, 2, 1, 200 + k, k, 0, 20000, 400, 90, 9, "F-16C") end passer(0.5) voir("amis non dessinés", v("EOP1_CACHES"), 24) voir("liste pleine", v("EOP1_L6N"), 206) voir("liste : compte écrit", v("EOP1_LISTE"), "1 TO 6 OF 32  +24 HIDDEN") tenir("OP1_RAD_DATA") cran(1, 20) voir("la liste suit le choix", v("EOP1_RANG") > 0, true)
 -- les avions bougent tous : coût d'une seconde pour cinq écrans
 ecritures = 0
 local t = os.clock()
@@ -501,19 +550,19 @@ do
 		do -- boutons MARK et TO MK de la caméra, à chaque bout du bouton ; bullseye posé par un poste
 			for k = 1, 9 do poser("MRQ"..k, 0) end
 			local pg, menu = v("PAGE_OP2"), v("OPS2_MENU") OPE.SetCommand(cmd.OP2_PAGE_OPTRO, 1) poser("OPS2_MENU", 0) poser("OPS2_CUR", 0) poser("OPS2_SEL", 0) voler(1)
-			sur_ecran(2, 29 * 45.3333, 350) voir("TO MK : aucune marque, dit quoi faire", v("OPS2_MSG"), "NO MARK - PUT ONE WITH MARK")
-			local gx, gz = v("TUR_GX"), v("TUR_GZ") sur_ecran(2, 27 * 45.3333, 350) voir("MARK : la marque est sous la croix", v("MRQ1") == 1 and math.abs(v("MRQ1_X") - gx) < 150 and math.abs(v("MRQ1_Z") - gz) < 150, true)
-			for _, q in ipairs({{28.1, 340}, {28.1, 362}, {29.7, 340}, {29.7, 362}}) do poser("OPS2_MSG", "---") sur_ecran(2, q[1] * 45.3333, q[2]) voir("TO MK : clic en "..q[1]..", "..q[2], v("OPS2_MSG"), "CAMERA TO MARK 1") end
-			for k = 1, 9 do poser("MRQ"..k, 0) end poser("MRQ3", 1) poser("MRQ3_X", avion.x + 15000) poser("MRQ3_Z", avion.z + 4000) sur_ecran(2, 29 * 45.3333, 350) voler(4) voir("TO MK : la caméra regarde la marque", math.abs(v("TUR_GX") - avion.x - 15000) < 80 and math.abs(v("TUR_GZ") - avion.z - 4000) < 80, true)
+			bouton(2, "direct", 54) voir("TO MK : aucune marque, dit quoi faire", v("OPS2_MSG"), "NO MARK - PUT ONE WITH MARK")
+			local gx, gz = v("TUR_GX"), v("TUR_GZ") bouton(2, "direct", 31) voir("MARK : la marque est sous la croix", v("MRQ1") == 1 and math.abs(v("MRQ1_X") - gx) < 150 and math.abs(v("MRQ1_Z") - gz) < 150, true)
+			poser("OPS2_MSG", "---") bouton(2, "direct", 54) voir("TO MK", v("OPS2_MSG"), "CAMERA TO MARK 1")
+			for k = 1, 9 do poser("MRQ"..k, 0) end poser("MRQ3", 1) poser("MRQ3_X", avion.x + 15000) poser("MRQ3_Z", avion.z + 4000) bouton(2, "direct", 54) voler(4) voir("TO MK : la caméra regarde la marque", math.abs(v("TUR_GX") - avion.x - 15000) < 80 and math.abs(v("TUR_GZ") - avion.z - 4000) < 80, true)
 			local n, m = #OPE.OP.actions, 0 for k, t in ipairs(OPE.OP.actions) do if t == "CAMERA TO MARK" then m = k end end
 			local function menu_(k) poser("OPS2_MENU", 4) poser("OPS2_ACTION", k) OPE.SetCommand(cmd.OP2_RAD_CANAL_APPUI, 1) OPE.SetCommand(cmd.OP2_RAD_CANAL_APPUI, 0) voler(0.3) end
 			TOU.SetCommand(cmd.T_EO_DROITE, 1) voler(0.5) TOU.SetCommand(cmd.T_EO_DROITE, 0) menu_(m) voir("CAMERA TO MARK du menu, juste après un déplacement à la main", v("OPS2_MSG"), "CAMERA TO MARK 3") voler(4) voir("CAMERA TO MARK du menu : elle y va", math.abs(v("TUR_GX") - avion.x - 15000) < 80, true)
 			local b0, x0, z0 = v("EOP_BULL_ON"), v("EOP_BULL_X"), v("EOP_BULL_Z")
 			poser("EOP_BULL_ON", 1) poser("EOP_BULL_X", avion.x + 50000) poser("EOP_BULL_Z", avion.z) voler(1) local avant = v("EOP1_BUMT")
-			voir("bullseye : ligne du menu", OPE.OP.actions[n - 1], "SET BULLSEYE") menu_(n - 1) voir("bullseye : posé sous la croix", v("BULL_ON") == 1 and math.abs(v("BULL_X") - avion.x - 15000) < 150 and math.abs(v("BULL_Z") - avion.z - 4000) < 150, true) voir("bullseye : dit", tostring(v("OPS2_MSG")):sub(1, 8), "BULLSEYE")
+			menu_(OPE.OP.action["SET BULLSEYE"]) voir("bullseye : posé sous la croix", v("BULL_ON") == 1 and math.abs(v("BULL_X") - avion.x - 15000) < 150 and math.abs(v("BULL_Z") - avion.z - 4000) < 150, true) voir("bullseye : dit", tostring(v("OPS2_MSG")):sub(1, 8), "BULLSEYE")
 			voler(1) local pose = v("EOP1_BUMT") voir("bullseye : les autres postes le voient", pose ~= avant and tostring(pose):sub(1, 5) == "BULL ", true) voir("bullseye : même lecture partout", v("EOP5_BUMT"), pose)
-			menu_(n) voler(1) voir("bullseye : retour à celui de la mission", v("BULL_ON") == 0 and v("EOP1_BUMT") == avant, true) voir("bullseye : retour dit", v("OPS2_MSG"), "MISSION BULLSEYE")
-			poser("EOP_BULL_ON", 0) menu_(n) voir("bullseye : mission sans bullseye", v("OPS2_MSG"), "NO MISSION BULLSEYE") menu_(n - 1) voler(1) voir("bullseye : posé même sans celui de la mission", v("BULL_ON") == 1 and v("EOP1_BUMT") ~= avant, true)
+			menu_(OPE.OP.action["MISSION BULLSEYE"]) voler(1) voir("bullseye : retour à celui de la mission", v("BULL_ON") == 0 and v("EOP1_BUMT") == avant, true) voir("bullseye : retour dit", v("OPS2_MSG"), "MISSION BULLSEYE")
+			poser("EOP_BULL_ON", 0) menu_(OPE.OP.action["MISSION BULLSEYE"]) voir("bullseye : mission sans bullseye", v("OPS2_MSG"), "NO MISSION BULLSEYE") menu_(OPE.OP.action["SET BULLSEYE"]) voler(1) voir("bullseye : posé même sans celui de la mission", v("BULL_ON") == 1 and v("EOP1_BUMT") ~= avant, true)
 			poser("BULL_ON", 0) poser("EOP_BULL_ON", b0) poser("EOP_BULL_X", x0) poser("EOP_BULL_Z", z0) for k = 1, 9 do poser("MRQ"..k, 0) end
 			OPE.SetCommand(cmd["OP2_"..({"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"})[pg]], 1) poser("OPS2_MENU", menu) voler(1)
 		end
@@ -537,6 +586,6 @@ do
 	voir("contre-mesures : le poste 2 est renvoyé au 3", v("OPS2_MSG"), "COUNTERMEASURES: STATION 3")
 	t("T_OP_CM_MODE", 4) voir("contre-mesures : mode dit", v("OPS3_MSG"), "COUNTERMEASURES SEMI-AUTO")
 	poser("CM_ETAT", 1) voir("contre-mesures, au sol : refusé", t("T_OP_CM_LARGUER", 4), 0) voir("contre-mesures, au sol : dit", v("OPS3_MSG"), "NO RELEASE ON GROUND")
-	poser("CM_ETAT", 2) poser("OPS3_MENU", 4) for i, k in ipairs({1, 4, 5, 6}) do poser("OPS3_ACTION", #OPE.OP.actions - 7 + i) poser("NB_CM_DEMANDE", 0) OPE.SetCommand(cmd.OP3_RAD_CANAL_APPUI, 1) voir("contre-mesures, menu : "..OPE.OP.actions[#OPE.OP.actions - 7 + i], v("NB_CM_DEMANDE"), k) end
+	poser("CM_ETAT", 2) poser("OPS3_MENU", 4) for i, k in ipairs({1, 4, 5, 6, 2, 3}) do local n = OPE.OP.categories[6].debut + i - 1 poser("OPS3_ACTION", n) poser("NB_CM_DEMANDE", 0) OPE.SetCommand(cmd.OP3_RAD_CANAL_APPUI, 1) voir("contre-mesures, menu : "..OPE.OP.actions[n], v("NB_CM_DEMANDE"), k) end
 end
 print(essais.." essais, "..fautes.." faute(s)")

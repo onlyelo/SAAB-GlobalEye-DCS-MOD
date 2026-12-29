@@ -213,8 +213,8 @@ for id, c in pairs(creators) do
 		local function voir(titre, lu, attendu) n.essais_vth = (n.essais_vth or 0) + 1 if math.abs(P[lu].v - attendu) > 0.001 then faute("VTH :", titre, lu, tostring(P[lu].v), "au lieu de", attendu) end end
 		for _, q in ipairs({{"", "_D"}, {"_D", ""}}) do local moi, autre = q[1], q[2]
 			for _, c in ipairs(q) do get_param_handle("ALIM_VERRE_VISEUR"..c):set(1) SetCommand(N["VTH"..c.."_LUM"], 1) SetCommand(N["VTH"..c.."_ST_LUM"], 0.6) SetCommand(N["VTH"..c.."_ST_ON"], 0) end
-			SetCommand(N["VTH"..moi.."_LUM"], 0.4) SetCommand(N["VTH"..moi.."_ST_LUM"], 0.3) SetCommand(N["VTH"..moi.."_ST_ON"], 1) update()
-			voir("symboles", "ECLAT_VTH"..moi, 0.4) voir("autre cote", "ECLAT_VTH"..autre, 1) voir("image", "VTH_ST_NIVEAU"..moi, 3) voir("autre cote", "VTH_ST_NIVEAU"..autre, 6) voir("camera", "S_CAMERA"..moi, 1) voir("autre cote", "S_CAMERA"..autre, 0)
+			SetCommand(N["VTH"..moi.."_LUM"], 0.4) SetCommand(N["VTH"..moi.."_ST_LUM"], 0.3) SetCommand(N["VTH"..moi.."_ST_CTR"], 0.75) SetCommand(N["VTH"..moi.."_ST_ON"], 1) update()
+			voir("symboles", "ECLAT_VTH"..moi, 0.4) voir("autre cote", "ECLAT_VTH"..autre, 1) voir("image", "VTH_ST_NIVEAU"..moi, 6) voir("opacite", "VTH_ST_OPAQUE"..moi, 0.75 ^ 2) voir("autre cote", "VTH_ST_NIVEAU"..autre, 12) voir("camera", "S_CAMERA"..moi, 1) voir("autre cote", "S_CAMERA"..autre, 0)
 			get_param_handle("ALIM_VERRE_VISEUR"..moi):set(0) update() voir("verre eteint : pas d'image", "S_CAMERA"..moi, 0) SetCommand(N["VTH"..moi.."_ST_ON"], 0) update()
 		end
 	end

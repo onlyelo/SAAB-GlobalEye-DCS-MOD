@@ -148,6 +148,17 @@ do
 		n("TETE_A4_PARLE").v = 1 pas(8) clic("CAFE_OP4") voir("en train de parler : il attend", (pic("VIE_A4_CAFE", 4)), 0) n("TETE_A4_PARLE").v = 0 voir("puis il boit", pic("VIE_A4_CAFE", 9) > 0.97 and 1 or 0, 1)
 		print_message_to_user = ancien
 	end
+	-- carnet d'Élodie (A1) et d'Inès (A2) : elles écrivent d'elles-mêmes ; planchette sortie, elles posent le stylo et n'écrivent plus
+	for _, x in ipairs({{"A1", 1, 2}, {"A2", 2, 3}}) do
+		local e, b, pl = "VIE_"..x[1].."_ECRIRE", "VIE_"..x[1].."_ECRIRE_BOUCLE", n("CDE_PLANCHETTE_OP"..x[2])
+		pl.v = 0 pas(8)
+		local mal, saut, a, lignes, fois = 0, 0, v(e), 0, 0
+		for _ = 1, 60000 do update() local p, q = v(e), v(b) if q > 0 and p < 1 then mal = mal + 1 end if a == 0 and p > 0 then fois = fois + 1 end saut, lignes, a = math.max(saut, math.abs(p - a)), math.max(lignes, q), p end
+		voir("carnet "..x[1].." : écrit en 20 minutes", fois >= 3 and fois <= 12 and 1 or 0, 1) voir("carnet "..x[1].." : va au bout de ses lignes", lignes > 0.95 and 1 or 0, 1) voir("carnet "..x[1].." : lignes seulement stylo en main", mal, 0) voir("carnet "..x[1].." : sans saut", saut < 0.05 and 1 or 0, 1)
+		for _ = 1, 60000 do update() if v(b) > 0.3 then break end end pl.v = 0.5 local t0 for i = 1, 500 do update() if v(e) == 0 then t0 = i * 0.02 break end end
+		voir("carnet "..x[1].." : planchette sortie, stylo posé en 4 s", t0 and t0 <= 4 and 1 or 0, 1) local m = 0 for _ = 1, 30000 do update() m = math.max(m, v(e)) end voir("carnet "..x[1].." : n'écrit pas sur la planchette", m, 0) pl.v = 0
+		place, GLOBALEYE_PLACE = x[3], x[3] pas(12) m = 0 for _ = 1, 30000 do update() m = math.max(m, v(e)) end voir("carnet "..x[1].." : jamais tout seul pour le joueur", m, 0) place, GLOBALEYE_PLACE = 0, 0 pas(8)
+	end
 	-- volant : tenu à deux mains par les deux au décollage et en approche, sur les cuisses du copilote sinon
 	voir("croisière : copilote mains sur les cuisses", v("VIE_D_MAIN_REPOS_GAUCHE"), 1) voir("croisière : ses bras ne suivent plus le volant", v("VIE_D_SUIVI_ROULIS_GAUCHE"), 0)
 	n("S_FMA_LAT").v = "LOC" pas(4) for _, c in ipairs({"G", "D"}) do for _, m in ipairs({"GAUCHE", "DROITE"}) do voir("approche : main "..c.." "..m, v("VIE_"..c.."_MAIN_REPOS_"..m), 0) voir("approche : bras "..c.." "..m, v("VIE_"..c.."_SUIVI_ROULIS_"..m), 0.4) voir("approche : bras "..c.." "..m, v("VIE_"..c.."_SUIVI_TANGAGE_"..m), -0.3) end end

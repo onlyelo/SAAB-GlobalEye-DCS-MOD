@@ -2,6 +2,17 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
+## 0.4.0 (29/12/2026, version d'essai)
+- L'avion s'appelle maintenant **SAAB GlobalEye** dans les listes de DCS, l'installeur et les notices. Les réglages de touches sont gardés.
+- Nouvelle livrée française à motif pixel, trois gris. Cocardes, drapeau et écritures sont intacts. *À vérifier en jeu.*
+- Menu principal de DCS : icône, fond, nom et image de chargement. *À vérifier en jeu.*
+- Postes arrière : tous les menus sont redessinés en boutons cliquables, plus gros et plus contrastés, qui montrent leur état. Casque, interphone, radios, volumes, lumières et oxygène se règlent dans l'écran, plus besoin de trouver son poste sur les panneaux. *À vérifier en jeu.*
+- Carnet et stylo pour l'équipage, mains posées à plat. *À vérifier en jeu.*
+- Phares d'atterrissage : visés plus bas et plus forts, la piste s'éclaire avant le toucher. Phare de roulage du train avant plus puissant. Feux de navigation visibles de plus loin. *À vérifier en jeu.*
+- VTH : la transparence se règle sur toute la course de la molette, plus seulement tout en bas. *À vérifier en jeu.*
+- Caméra ventrale : la carcasse de l'avion ne sautille plus dans l'image. *À vérifier en jeu.*
+- Essuie-glaces : touche par défaut, Alt gauche + W.
+
 ## 0.3.7 (29/12/2026, version d'essai)
 - À plusieurs : le jeu du copilote ou d'un opérateur plantait dès qu'il rejoignait un avion en vol. L'échelle de vitesse des écrans de vol lui arrivait dans un format que DCS ne supporte pas. Cause trouvée dans un journal de plantage, reproduite et corrigée hors du jeu. *À vérifier en jeu à deux.*
 - Carte du relief : changer de portée ne relit plus tout le sol. Une image rapide s'affiche d'abord, puis elle s'affine ; les portées déjà vues restent en mémoire et la portée au-dessus se prépare d'avance. Fini les longues saccades à 160 et 320 NM. *À vérifier en jeu.*

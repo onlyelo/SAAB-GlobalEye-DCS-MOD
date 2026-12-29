@@ -2,6 +2,7 @@
 -- Zones posées par scripts/edm/ecran_clic.py, envoyées par Systems/touches.lua sur OPi_RAD_CANAL_APPUI : -(0,5 + code x 0,0002) ;
 --   code 1 à 1020 : clic gauche ; 1100 + zone : clic droit ; 2200 + touche : clavier ; 2290 et 2291 : zoom de la caméra, un cran.
 -- Partagés : OPSi_REF (piste de référence, 0 : aucune), OPNk_NUM et OPNk_T (noms donnés aux pistes), EOP_BULL_ON, EOP_BULL_X, EOP_BULL_Z (grille du jeu), ORD_FREQ1 et 2 (kHz, lus par Systems/radio.lua).
+-- Ce que fait chaque clic : les boutons de Ecrans/boutons_operateur.lua d'abord (la même liste sert au dessin), sinon la carte ou l'image.
 -- Dessinés par Ecrans/operateur.lua : EOPi_BR*, EOPi_BU*, EOPi_BT, EOPi_IT*.
 return function(O)
 	local M = {COLONNES = 30, RANGEES = 34, NOMS = O.OP.noms, sites = {}}
@@ -80,10 +81,10 @@ return function(O)
 		h(p(i, "CX")):set(x) h(p(i, "CY")):set(y) h(p(i, "CUR")):set(1) O.curseur_t[i] = 20
 	end
 
-	-- ------------------------------------------------------------ onglets, listes et menus
-	local PAGES, MENUS = {"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"}, {"RAD_DATA", "RAD_COM", "RAD_MENU"}
-	local VOLET = {RAD_DATA = 3, RAD_COM = 1, RAD_MENU = 4}
-	local function bouton(i, n) O.geste("OP"..i.."_"..n, 1) if VOLET[n] then h(p(i, "MENU")):set(VOLET[n]) end end -- écrit aussi le choix : la touche du pupitre peut être déjà enfoncée
+	-- ------------------------------------------------------------ boutons (Ecrans/boutons_operateur.lua)
+	local PAGES = {"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"}
+	local VOLET = {RAD_DATA = 3, RAD_COM = 1, RAD_MENU = 4, station = 6}
+	local function menu(i, n) if n ~= "station" then O.geste("OP"..i.."_"..n, 1) end h(p(i, "MENU")):set(VOLET[n]) end -- écrit aussi le choix : la touche du pupitre peut être déjà enfoncée
 	-- clavier NAME, à la place de la liste (OPSi_MENU = 5) : nommer la piste choisie
 	local NOM, ouvert = 5, {}
 	-- volet refermé autrement que par SAVE (onglet, touche du pupitre, autre page) : la saisie est oubliée
@@ -94,110 +95,76 @@ return function(O)
 		if not O.trouver(lire(p(i, "SEL"))) then return dire(i, "SELECT A TRACK FIRST") end
 		saisie[i], ouvert[i] = nil, true h(p(i, "MENU")):set(NOM) ecrire_nom(i)
 	end
-	local function fermer_nom(i) saisie[i], ouvert[i] = nil, nil bouton(i, "RAD_DATA") end
-	local function clavier_nom(i, rang, c) -- rang : rangée du volet, 1 la ligne du texte ; c : colonne de la grille
-		if rang < 2 or rang > 15 or c < 18 then return end
-		if rang >= 14 then
-			local t = O.OP.touches_nom[floor((c - 18) / 3) + 1]
+	local function fermer_nom(i) saisie[i], ouvert[i] = nil, nil menu(i, "RAD_DATA") end
+	local function dessins(i) local v = lire(p(i, "DZ")) > 0 and 0 or 1 h(p(i, "DZ")):set(v) dire(i, lire("EOP_DZ_N") == 0 and "NO MISSION DRAWINGS" or v > 0 and "MISSION DRAWINGS HIDDEN" or "MISSION DRAWINGS SHOWN") end
+	local function basculer(i, n) local nom = "OP"..i.."_"..n O.geste(nom, O.lire(nom) > 0.5 and 0 or 1) end
+	local ENCORE = "TOUCH AGAIN: GENERAL ALERT"
+	local FAIRE = { -- premier mot de « fait » ; a, b : les suivants
+		direct = function(i, n) d[n](i) end,
+		action = function(i, nom) local n = O.OP.action[nom] h(p(i, "ACTION")):set(n) O.actions[n](i) end,
+		categorie = function(i, k) h(p(i, "ACTION")):set(O.OP.categories[k].debut) end,
+		page = function(i, k) if k ~= page[i] then dernier[i] = nil O.geste("OP"..i.."_"..PAGES[k], 1) end end,
+		menu = menu,
+		regler = function(i, n, pas) local nom = "OP"..i.."_"..n O.geste(nom, floor(O.borner(O.lire(nom) + pas, 0, 1) * 100 + 0.5) / 100) end,
+		geste = function(i, n, v) O.geste("OP"..i.."_"..n, v) end,
+		coup = function(i, n) O.geste("OP"..i.."_"..n, 1) O.geste("OP"..i.."_"..n, 0) end,
+		bascule = basculer,
+		appel = function(i) O.geste("OP"..i.."_APPEL", 1) O.geste("OP"..i.."_APPEL", 0) end,
+		alerte = function(i) -- deux appuis pour la lancer, un seul pour l'arrêter
+			if O.lire("OP"..i.."_AUD_ALERTE") > 0.5 then basculer(i, "AUD_ALERTE") return dire(i, "GENERAL ALERT OFF") end
+			if h(p(i, "MSG")):get() ~= ENCORE then return dire(i, ENCORE) end
+			basculer(i, "AUD_ALERTE") dire(i, "GENERAL ALERT ON")
+		end,
+		oxygene = function(i) -- NORMAL, 100 %, EMERGENCY
+			local v = (floor(O.lire("OP"..i.."_OXYGENE") * 10 + 0.5) + 1) % 3
+			O.geste("OP"..i.."_OXYGENE", v / 10) dire(i, "OXYGEN "..({[0] = "NORMAL", "100 PERCENT", "EMERGENCY"})[v])
+		end,
+		radio = function(i, k) h(p(i, "RADIO")):set(k) dire(i, O.OP.radios[k][2].." SELECTED") end,
+		emettre = function(i, k) h(p(i, "RADIO")):set(k) h(p(i, "EMIS")):set(k) dire(i, "TRANSMIT ON "..O.OP.radios[k][2]) end,
+		zones = dessins, nom = function(i) M.ouvrir_nom(i) end, braa = effacer_braa,
+		aucune = function(i) if page[i] == 3 then h(p(i, "EMET")):set(0) end h(p(i, "SEL")):set(0) end,
+		sa_piste = function(i) O.piste_sur_emetteur(i) end,
+		ligne = function(i, r) -- ligne r de la liste : piste ou émetteur
+			local n = lire("EOP"..i.."_L"..r.."N")
+			if page[i] == 3 then h(p(i, "EMET")):set(n) else choisir(i, n) end
+		end,
+		lettre = function(i, l) saisie[i] = ((saisie[i] or "")..l):sub(1, 9) ecrire_nom(i) end,
+		touche_nom = function(i, t)
 			if t == "SPACE" then saisie[i] = ((saisie[i] or "").." "):sub(1, 9) return ecrire_nom(i)
 			elseif t == "BACK" then saisie[i] = (saisie[i] or ""):sub(1, -2) return ecrire_nom(i)
 			elseif t == "NO NAME" then M.nommer_piste(i) return fermer_nom(i) end
-			return M.garder_nom(i)
-		end
-		local k = floor((c - 18) / 2) + 1
-		local l = O.OP.lettres[floor((rang - 2) / 2) + 1]:sub(k, k)
-		saisie[i] = ((saisie[i] or "")..l):sub(1, 9) ecrire_nom(i)
+			M.garder_nom(i)
+		end}
+	M.FAIRE = FAIRE
+	local function large(i) return page[i] == 4 or O.image_sol(i) end
+	local DIRECT = { -- ce qui change à l'instant du clic est recalculé, sans attendre le prochain dessin de l'écran
+		P = function(i) return page[i] end,
+		["E:LARGE"] = function(i) return large(i) and 1 or 0 end,
+		["E:IMAGE"] = function(i) return O.image_sol(i) and 1 or 0 end,
+		["E:CARTE"] = function(i) return page[i] ~= 3 and not large(i) and 1 or 0 end,
+		["E:DROITE"] = function(i) return large(i) and 0 or page[i] == 3 and 2 or 1 end}
+	local function montre(i, si)
+		for _, q in ipairs(si) do local v = DIRECT[q[1]] and DIRECT[q[1]](i) or lire(O.OP.parametre(i, q[1])) if v < q[2] or v > q[3] then return false end end
+		return true
 	end
-	local function regler(i, n, pas) local nom = "OP"..i.."_"..n O.geste(nom, floor(O.borner(O.lire(nom) + pas, 0, 1) * 100 + 0.5) / 100) end
-	local function ligne(i, r) -- ligne r de la liste : piste ou émetteur
-		local P = "EOP"..i.."_L"..r
-		if lire(P) < 0.5 then return end
-		if page[i] == 3 then h(p(i, "EMET")):set(lire(P.."N")) else choisir(i, lire(P.."N")) end
-	end
-	local function haut(i, px)
-		local c = floor(px / L)
-		if c == 2 then return regler(i, "LUM_ECRAN", -0.1) elseif c == 4 then return regler(i, "LUM_ECRAN", 0.1) end
-		local k = floor((c - 5) / 2) + 1
-		if k >= 1 and k <= 5 then if k ~= page[i] then dernier[i] = nil bouton(i, PAGES[k]) end return end
-		if page[i] == 2 and c >= 15 and c <= 17 then d[65](i) end
-	end
-	local function colonne(i, px, py, droit) -- colonne de droite : piste choisie, puis liste, radios ou actions
-		local X, Y = 822, 326
-		if py < 318 then
-			local c = floor(px / L)
-			if page[i] ~= 3 and py < 105 and (c == 23 or c == 24) then return M.ouvrir_nom(i) end -- NAME
-			if page[i] ~= 3 and py > 255 then d[5](i) end
-			return
-		end
-		if py > 766 then return end
-		if py < Y + 38 then
-			local k = floor(px / L) - 22
-			k = floor(k / 2) + 1
-			if k >= 1 and k <= 3 then bouton(i, MENUS[k]) elseif k == 4 and lire(p(i, "MENU")) == 4 then local n = 2 * O.OP.rangs_menu h(p(i, "ACTION")):set((floor((lire(p(i, "ACTION")) - 1) / n) + 1) % math.ceil(#O.OP.actions / n) * n + 1) end -- page suivante
-			return
-		end
-		local m, rang = lire(p(i, "MENU")), floor(py / H) - O.OP.haut_menu + 1 -- menus COM et ACT : une ligne par rangée de zones
-		if m == 1 then
-			local r = rang
-			if r >= 1 and r <= #O.OP.radios then
-				local q = O.OP.radios[r]
-				h(p(i, "RADIO")):set(r)
-				if px > X + 440 then h(p(i, "EMIS")):set(r) dire(i, "TRANSMIT ON "..q[2])
-				elseif px > X + 330 then local n = "OP"..i.."_"..q[1] O.geste(n, O.lire(n) > 0.5 and 0 or 1) end
-				return
+	local function dans(q, c, r) return c >= q[1] and c < q[1] + q[3] and r >= q[2] and r < q[2] + q[4] end
+	-- bouton touché, ou faux si l'on touche un bandeau à côté d'un bouton ; rien : c'est la carte ou l'image. Le dernier dessiné répond le premier.
+	function M.sous(i, c, r)
+		local G = O.OP.groupes
+		for k = #G, 1, -1 do local g = G[k]
+			if montre(i, g.si) then
+				for _, b in ipairs(g.boutons) do if c >= b.c and c < b.c + b.l and r >= b.r and r < b.r + b.h then return b.fait and b or false end end
+				if g.zone and dans(g.zone, c, r) then return false end
 			end
-			local v = rang - 10 -- niveaux : moitié gauche de la ligne, moins ; moitié droite, plus
-			if v >= 0 and v <= 3 then
-				local cote = px < X + 257 and 0 or 1
-				local q = O.OP.volumes[v * 2 + cote + 1]
-				if q then regler(i, q[1], (px - X - 257 * cote > 128) and 0.1 or -0.1) end
-			end
-		elseif m == NOM then clavier_nom(i, rang, floor(px / L))
-		elseif m == 4 then
-			local q = O.OP.rangs_menu
-			if rang < 1 or rang > q then return end
-			local n = floor((lire(p(i, "ACTION")) - 1) / (2 * q)) * 2 * q + rang + (px > O.OP.milieu_menu and q or 0)
-			if O.actions[n] then h(p(i, "ACTION")):set(n) O.actions[n](i) end
-		else
-			if lire("EOP"..i.."_BR") > 0.5 and py > 600 then return effacer_braa(i) end
-			local r = floor((py - Y - 22) / 39 + 0.5)
-			if r >= 1 and r <= O.OP.lignes then ligne(i, r) end
 		end
 	end
-	local function etroite(i, px, py) -- colonne étroite, à côté de la caméra ou du radar ; COM et ACT dans son titre
-		local y = page[i] == 4 and 468 or 496
-		if py > y and py < y + 34 then
-			local k = floor((floor(px / L) - 22) / 2) + 1
-			if k >= 1 and k <= 3 then bouton(i, MENUS[k]) elseif k == 4 then d[53](i) end -- WPT : la caméra vers le point de route suivant
-			return
-		end
-		local c = floor(px / L)
-		if page[i] == 4 and py < 105 then if c >= 27 then d[40](i) elseif c >= 24 then d[39](i) end return end -- laser : FIRE, ARM
-		if c >= 24 and abs(py - (page[i] == 4 and 350 or 380)) < 24 then -- NAME, MARK, TO MK
-			if c < 26 then return M.ouvrir_nom(i) end
-			return d[c < 28 and 31 or 54](i)
-		end
-		local r = floor((py - y - 26) / 25.5 + 0.5)
-		if r >= 1 and r <= O.OP.lignes then ligne(i, r) end
-	end
-	local function dessins(i) local v = lire(p(i, "DZ")) > 0 and 0 or 1 h(p(i, "DZ")):set(v) dire(i, lire("EOP_DZ_N") == 0 and "NO MISSION DRAWINGS" or v > 0 and "MISSION DRAWINGS HIDDEN" or "MISSION DRAWINGS SHOWN") end
 	function M.zone(i, k, droit)
 		if k < 1 or k > M.COLONNES * M.RANGEES or page[i] < 1 or O.lire("OP"..i.."_ALIM") < 0.5 then return end
 		O.recevoir()
-		local px, py = ((k - 1) % M.COLONNES + 0.5) * L, (floor((k - 1) / M.COLONNES) + 0.5) * H
-		if py < 54 then if not droit then haut(i, px) end return end
-		local large = page[i] == 4 or O.image_sol(i)
-		local m = lire(p(i, "MENU"))
-		if large and (m == 1 or m >= 4) and px > 822 and py > 326 and py < 766 then if not droit then colonne(i, px, py) end return end -- menu ouvert par-dessus la caméra ou le radar
-		if px > (large and (page[i] == 4 and 972 or 998) or 822) then
-			if droit then return end
-			if large then etroite(i, px, py) else colonne(i, px, py) end
-			return
-		end
-		if not large and py > 774 then return end
-		if not droit and not large and page[i] ~= 3 and px < 136 and py > 640 and py < 682 and lire("EOP_DZ_N") > 0 then return dessins(i) end
-		if not droit and not large and page[i] ~= 3 and px > 690 and py < 126 then return d[17](i) end -- RADAR : AIR, SURF, MIXED
-		carte(i, k, px, py, droit)
+		local c, r = (k - 1) % M.COLONNES, floor((k - 1) / M.COLONNES)
+		local b = M.sous(i, c, r)
+		if b == nil then return carte(i, k, (c + 0.5) * L, (r + 0.5) * H, droit) end
+		if b and not droit then FAIRE[b.fait[1]](i, b.fait[2], b.fait[3]) end
 	end
 
 	-- ------------------------------------------------------------ clavier
@@ -219,7 +186,7 @@ return function(O)
 		local r = lire(p(i, "RADIO"))
 		local n = r == 1 and 1 or r == 4 and 2
 		local k = floor(mhz * 1000 + 0.5)
-		if not n then return dire(i, "SELECT VHF 1 OR UHF 1 IN COM MENU") end
+		if not n then return dire(i, "SELECT VHF 1 OR UHF 1 IN RADIO MENU") end
 		if not (k >= 118000 and k <= 136975 or k >= 225000 and k <= 399975) or k % 25 ~= 0 then return dire(i, "BAD FREQUENCY - 118 TO 136 OR 225 TO 399") end
 		saisie[i] = nil h("ORD_FREQ"..n):set(k) dire(i, string.format("%s SET %.3f", O.OP.radios[r][2], k / 1000))
 	end
@@ -270,7 +237,7 @@ return function(O)
 			else effacer_braa(i) end
 		end,
 	}
-	for k = 1, 5 do GESTES["F"..k] = function(i) bouton(i, PAGES[k]) end end
+	for k = 1, 5 do GESTES["F"..k] = function(i) FAIRE.page(i, k) end end
 	function M.touche(i, n)
 		local t = TOUCHES[n]
 		if not t or O.lire("OP"..i.."_ALIM") < 0.5 then return end
