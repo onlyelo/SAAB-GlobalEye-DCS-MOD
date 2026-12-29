@@ -50,7 +50,9 @@ for i = 1, 14 do get_param_handle("CAS_T"..i):set("-") get_param_handle("FPL_NOM
 local page = get_param_handle("PAGE_BAS")
 local portee, voulu = get_param_handle("NAV_PORTEE"), get_param_handle("NAV_ACTIF_VOULU")
 local fond, force = get_param_handle("NAV_FOND"), get_param_handle("NAV_FOND_L")
-fond:set(3) force:set(FONDS_NAV[3])
+dofile(LockOn_Options.script_path.."relief_carte.lua")
+local NB_FONDS = RELIEF_CARTE.actif and #FONDS_NAV or 2 -- relief coupé : cartes papier seulement
+fond:set(RELIEF_CARTE.actif and 3 or 1) force:set(FONDS_NAV[fond:get()])
 local touches_fms = get_param_handle("FMS_N") -- file lue par Systems/fms.lua
 touches_fms:set(0)
 -- Menu des pages de l'écran du bas : curseurs du pylône. MENU_CHOIX = numéro du bouton de page (16 = carte).
@@ -68,7 +70,7 @@ local function curseur(t)
 	elseif t == "RETOUR" then if ouvert then menu:set(0) else page:set(0) end end
 end
 local function changer_fond()
-	fond:set((fond:get() + 1) % (#FONDS_NAV + 1)) force:set(FONDS_NAV[fond:get()])
+	fond:set((fond:get() + 1) % (NB_FONDS + 1)) force:set(FONDS_NAV[fond:get()])
 end
 FENETRES = dofile(LockOn_Options.script_path.."Systems/fenetres.lua")({aller = aller, page = function() return page:get() end, menu = function() curseur("MENU") end, menu_ouvert = function() return menu:get() > 0.5 end, fond = changer_fond,
 	portee = function(s) -- un cran de plus ou de moins ; 0 : la suivante, en boucle

@@ -8,6 +8,7 @@ local function police(m)
 	return polices[m]
 end
 local function rangees(poser, dans, x, y, pas, nom, nb, etat, seule)
+	if not C.actif then return end
 	for m = seule or 1, seule or 2 do for j = 1, nb do
 		local e = CreateElement "ceStringPoly"
 		e.material = police(m)

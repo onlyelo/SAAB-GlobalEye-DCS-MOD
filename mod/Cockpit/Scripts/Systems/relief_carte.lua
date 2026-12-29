@@ -4,6 +4,7 @@
 --   RCP_DX, RCP_DY (mètres sur la dalle), RCP_R (radians) : déplacement de l'avion depuis le calcul de l'image à plat, elle glisse d'autant.
 dofile(LockOn_Options.script_path.."relief_carte.lua")
 local C = RELIEF_CARTE
+if not C.actif then get_param_handle("RCP_M"):set(0) get_param_handle("RCV_M"):set(0) return function() end end -- coupé : rien n'est lu dans la carte du jeu, aucun texte écrit
 local ok, Terrain = pcall(require, "terrain")
 if not ok or type(Terrain) ~= "table" or not Terrain.GetHeight then Terrain = nil end
 local floor, sin, cos, sqrt, abs, min, max, concat = math.floor, math.sin, math.cos, math.sqrt, math.abs, math.min, math.max, table.concat

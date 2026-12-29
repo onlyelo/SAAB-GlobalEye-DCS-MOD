@@ -356,6 +356,7 @@ Vérifié dans DCS, sauf mention contraire. Touches et premier vol : `docs/TOUCH
 - **Nuit** (mission `GLOBALEYE_ESSAI_PISTE_NUIT`) : gravures, écrans, VTH, phares et salle arrière vérifiés.
 
 ### Relief sur les écrans avant (28/12/2026)
+- **Coupé le 29/12/2026** (`actif = false` dans `Cockpit/Scripts/relief_carte.lua`) : en vol à deux, un équipier a perdu la liaison au moment du premier calcul de l'image. Cause exacte à confirmer avec le journal de l'équipier. Coupé, le mod ne calcule ni ne dessine ces images ; le bouton `3D` disparaît et la carte de navigation revient aux cartes papier.
 - **Vue de dessus** : fond de la carte de navigation, couleurs selon l'altitude, ombres. `Ecrans/relief_dessin.lua`, calcul dans `Systems/relief_carte.lua`.
 - **Vue 3D** : fond de l'horizon artificiel (`Ecrans/adi.lua`), au choix, bouton `3D` de l'écran de vol. Page TERRAIN : le même horizon, en grand. Calculée depuis l'avion, seulement si un écran la montre.
 - **Portée 75 km au plus** : lire le sol plus loin force DCS à charger le terrain (3 s d'arrêt). Au-delà, une bande de brume unie rejoint l'horizon.
