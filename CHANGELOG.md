@@ -4,6 +4,7 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 
 ## Prochaine version
 - Écrans avant : bouton `FULL` toujours visible dès qu'un écran est découpé, pour revenir à l'écran entier. Il manquait sur les deux écrans de vol, l'écran moteurs et l'écran du bas. *À vérifier en jeu.*
+- Écrans avant : le cadre ne mange plus les boutons du bas ni les bords de l'image. *À vérifier en jeu.*
 
 ## 0.3.4 (29/12/2026, version d'essai)
 - Relief 3D coupé pour le moment (fond de l'horizon artificiel et page TERRAIN) : des plantages sont signalés à deux depuis son arrivée, cause à confirmer. Le bouton `3D` disparaît ; la carte du relief vue de dessus reste. *À vérifier en jeu.*

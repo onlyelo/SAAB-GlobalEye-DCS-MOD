@@ -5,7 +5,7 @@ local genre = HUD and "vth" or ECRAN:match("^ECRAN_OP") and "op" or ECRAN:match(
 VUE, SANS_FOND = {P, 0, 1, n = "BOOT"}, not HUD or nil
 dofile(LockOn_Options.script_path.."Ecrans/briques.lua")
 VUE, SANS_FOND = nil, nil
-local L, H = LARGEUR, DALLE_H / K
+local L, H = LARGEUR, HAUTEUR_PX
 local function de(a, b, dessin) SI(P, a, b, dessin) end
 local OK, ALIGN = {"VALID", "vert", 0.5, 1e9}, {"ALIGN", "ambre", -1e9, 0.5}
 local MARCHE = {{"ON", "vert", 0.5, 1e9}, {"OFF", "ambre", -1e9, 0.5}}

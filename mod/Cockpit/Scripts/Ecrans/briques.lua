@@ -5,12 +5,17 @@ dofile(LockOn_Options.common_script_path.."elements_defs.lua")
 -- viseur (HUD) : un pixel = un milliradian, zéro au centre, dessin vu à l'infini (il reste posé sur le monde quand la tête bouge)
 if HUD then SetScale(MILLYRADIANS) else SetCustomScale(1.0) end -- sinon : mètres
 K = HUD and 1 or DALLE_L / LARGEUR
+HAUTEUR_PX = DALLE_H / K -- hauteur du dessin, en pixels
+-- écrans 1 à 3 : image réduite autour du centre, pour que le cadre ne mange pas les bords
+local REDUIT = not HUD and ECRAN:find("^ECRAN_[1-3]$") and dofile(LockOn_Options.script_path.."Ecrans/reglages_fenetres.lua").REDUIT or 1
+K = K * REDUIT
+local MX, MY = DALLE_L / 2 * REDUIT, DALLE_H / 2 * REDUIT
 -- DEMI : page serrée dans une moitié d'écran. {x = bord gauche en pixels de la dalle, e = réduction du dessin}
 local BORD = DEMI and DEMI.x * K or 0
 if DEMI then K = K * DEMI.e end
 local DECX, DECY = 0, 0 -- DECALER : déplace ce qui est posé directement sur la dalle
 local MOUV = HUD and 1 / 3000 or 1 -- viseur : gain mesuré en jeu avec une mire (100 demandés = 300 vus avec 1/1000)
-local HAUTEUR = DALLE_H / K
+local HAUTEUR = HAUTEUR_PX
 HUD = HUD or false
 local TEINTES = {fond = {5, 9, 13}, pan = {12, 21, 28}, pan2 = {23, 39, 51}, trait = {58, 80, 95}, inactif = {112, 132, 146}, gris = {154, 169, 180}, blanc = {240, 244, 246}, vert = {65, 227, 116},
 	cyan = {65, 205, 245}, mag = {242, 112, 232}, ambre = {255, 178, 46}, rouge = {255, 74, 61}, ciel = {37, 115, 196}, terre = {116, 72, 31}, noir = {0, 0, 0}, choix = {31, 86, 115},
@@ -45,7 +50,7 @@ local function finir(e, o)
 	local g = o.dans or GROUPE
 	if g then e.parent_element = g.name end
 	local x, y = o.x or 0, o.y or 0
-	if g or HUD then e.init_pos = {x * K, -y * K, 0} else e.init_pos = {(x + DECX) * K + BORD - DALLE_L / 2, DALLE_H / 2 - (y + DECY) * K, 0} end
+	if g or HUD then e.init_pos = {x * K, -y * K, 0} else e.init_pos = {(x + DECX) * K + BORD - MX, MY - (y + DECY) * K, 0} end
 	if o.rot then e.init_rot = {o.rot, 0, 0} end
 	local p, c = {}, {}
 	for _, v in ipairs(o.p or {}) do p[#p + 1] = v end

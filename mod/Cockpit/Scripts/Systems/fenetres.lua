@@ -58,6 +58,7 @@ return function(O)
 		if rang < 1 or rang > 4 * ZONES then return end
 		local e, z = math.floor((rang - 1) / ZONES) + 1, (rang - 1) % ZONES
 		local x, y = (z % F.COLONNES + 0.5) * F.PAS_X, (math.floor(z / F.COLONNES) + 0.5) * F.PAS_Y
+		x, y = F.vers_image(e, x, y)
 		if h("ALIM_ECRAN_"..e):get() < 0.5 or e ~= 2 and h("VUE_ECRAN_"..e):get() > 0.5 then return end -- éteint, ou en secours d'un autre
 		local d, page = h("FEN_"..e):get(), e == 4 and (O.page() == 0 and 0 or 1) or nil
 		if e == 4 and O.menu_ouvert() then

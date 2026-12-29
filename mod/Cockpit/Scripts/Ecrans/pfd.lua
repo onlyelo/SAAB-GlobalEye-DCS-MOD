@@ -219,7 +219,7 @@ local function page()
 		VAL("blanc", 30, 876, 26, "g", "%s", "ILS_NOM")
 	end)
 	VAL("cyan", 30, 918, 28, "g", "CRS %03.0f", "S_CRS"..COTE)
-	VAL("blanc", 30, 960, 28, "g", "WIND %03.0f", "S_VENT_DE") VAL("blanc", 232, 960, 28, "g", "/ %.0f", "S_VENT")
+	VAL("blanc", 30, 954, 28, "g", "WIND %03.0f", "S_VENT_DE") VAL("blanc", 232, 954, 28, "g", "/ %.0f", "S_VENT")
 	SI("S_VENT", 2, 400, function() REPERE(330, 950, {rot = {"S_VENT_REL", 1}}, function() RECT("blanc", -2, -26, 4, 40) POLY("blanc", {{0, -34}, {-10, -14}, {10, -14}}) end) end)
 	-- colonne droite
 	for i, l in ipairs({{"TAS KMH", "S_TAS_KMH", "%.0f"}, {"GS KMH", "S_SOL_KMH", "%.0f"}, {"SAT", "S_SAT", "%.0f C"}, {"TAT", "S_TAT", "%.0f C"}}) do
@@ -227,7 +227,7 @@ local function page()
 	end
 	TEXTE("blanc", 1132, 876, 28, "g", "HDG") VAL("cyan", 1330, 876, 30, "d", "%03.0f", "S_SEL_CAP")
 	ETAT(1132, 920, 28, "g", "S_MINIMA_BARO", {{"DH", "blanc", -0.5, 0.5}, {"MDA", "blanc", 0.5, 1.5}}) VAL("cyan", 1330, 920, 30, "d", "%.0f", "S_MINIMA")
-	VAL("blanc", 1330, 964, 28, "d", "%s", "NAV_HEURE")
+	VAL("blanc", 1330, 954, 28, "d", "%s", "NAV_HEURE")
 end
 local e = ECRAN:match("^ECRAN_([13])$")
 PAGE(function() if e then SI("FEN_"..e, DEMI and 1.5 or -0.5, DEMI and 2.5 or 1.5, page) else page() end end)

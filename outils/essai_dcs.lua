@@ -276,7 +276,7 @@ for id, c in pairs(creators) do
 		clic("CURSEUR_G_VALIDE") voir("page choisie", v("PAGE_BAS"), 17) voir("menu ferme", v("MENU_BAS"), 0) clic("CURSEUR_G_ECRAN") voir("page suivante", v("PAGE_BAS"), 18) clic("CURSEUR_G_RETOUR") voir("retour carte", v("PAGE_BAS"), 0)
 		clic("LAT_G_3") voir("page laterale", v("PAGE_LAT_G"), 3) clic("LAT_G_3") voir("resume", v("PAGE_LAT_G"), 0)
 		-- clics dans les ecrans : fenetres, choix, eclat, menu, portee (point en pixels de l'ecran e)
-		local function touche(e, x, y) get_param_handle("FACE_CLIC"):set((e - 1) * 340 + math.floor(y / 60) * 20 + math.floor(x / 68) + 1) update() end
+		local function touche(e, x, y) if e < 4 then x, y = (x - 680) * 0.972 + 680, (y - 510) * 0.972 + 510 end get_param_handle("FACE_CLIC"):set((e - 1) * 340 + math.floor(y / 60) * 20 + math.floor(x / 68) + 1) update() end
 		do get_param_handle("NAV_PORTEE"):set(40) get_param_handle("FACE_MOLETTE"):set(1) update() voir("molette dans l'ecran du bas", v("NAV_PORTEE") ~= 40, true) voir("molette : lue une fois", v("FACE_MOLETTE"), 0) get_param_handle("NAV_PORTEE"):set(40) end
 		touche(1, 700, 300) voir("fenetres : horizon, rien", v("FEN_1"), 0) touche(1, 100, 995) voir("fenetres : vol coupe", v("FEN_1"), 1) voir("fenetres : l'autre pilote garde le sien", v("FEN_3"), 0) voir("fenetres : situation aerienne", v("FEN_1_1"), 9)
 		touche(1, 640, 690) voir("fenetres : fleche suivante", v("FEN_1_1"), 10) touche(1, 640, 690) voir("fenetres : en boucle", v("FEN_1_1"), 1) touche(1, 30, 690) voir("fenetres : fleche precedente", v("FEN_1_1"), 10)

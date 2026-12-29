@@ -95,7 +95,7 @@ end
 local av = {x = CARTE.x, y = CARTE.y}
 -- fond : cartes aéronautiques du jeu, coupées au cadre
 local X1, X2, Y1, Y2 = CARTE.x1, CARTE.x2, CARTE.y1, CARTE.y2
-if DEMI then X1, X2, Y1, Y2 = -DALLE.l / 2 - DEMI.dx + DEMI.cx, DALLE.l / 2 - DEMI.dx + DEMI.cx, DEMI.y1, DEMI.y2 end
+if DEMI then X1, X2, Y1, Y2 = -(DEMI.l or DALLE.l / 2) - DEMI.dx + DEMI.cx, (DEMI.l or DALLE.l / 2) - DEMI.dx + DEMI.cx, DEMI.y1, DEMI.y2 end
 if ECRAN == "ECRAN_4" or DEMI then
 	dofile(LockOn_Options.script_path.."Ecrans/carte_fond.lua")
 	function MASQUE_NAV(relation)

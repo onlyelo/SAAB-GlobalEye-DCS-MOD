@@ -3,7 +3,7 @@ VUE, SANS_FOND = {"NOEL", 0.5, 1.5, n = "NOEL"}, true
 dofile(LockOn_Options.script_path.."Ecrans/briques.lua")
 VUE, SANS_FOND = nil, nil
 PAGE(function()
-	local L, H = LARGEUR, DALLE_H / K
+	local L, H = LARGEUR, HAUTEUR_PX
 	local h = L / 2 -- image deux fois plus large que haute
 	RECT("noir", 0, 0, L, H) vider()
 	local e = CreateElement "ceTexPoly"

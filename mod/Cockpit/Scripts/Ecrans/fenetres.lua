@@ -86,7 +86,7 @@ local function fleche(x, y, s) POLY("cyan", {{x + s * 13, y}, {x - s * 9, y - 15
 local function fenetre(q)
 	local n, x, y, l, h, ht = unpack(q)
 	local p, m = D.."_"..n, 8
-	RECT("fond", x, y, l, h) BOITE("pan", "trait", x + m / 2, y + m / 2, l - m, h - m, 2) RECT("pan2", x + m / 2 + 2, y + m / 2 + 2, l - m - 4, ht - m / 2 - 2)
+	RECT("fond", x, y, l, E == 4 and h or 1020 - y) BOITE("pan", "trait", x + m / 2, y + m / 2, l - m, h - m, 2) RECT("pan2", x + m / 2 + 2, y + m / 2 + 2, l - m - 4, ht - m / 2 - 2)
 	local cy = y + ht / 2 + 2
 	for k = 1, F.nombre(q) do local titre = F.VUES[k] est(p, k, function() TEXTE("blanc", x + l / 2, cy, l < 500 and 28 or 32, "m", titre) vue(k, x + 22, y + ht + 4, l - 44, h - ht - m - 4) end) end
 	SI(p, 0.5, 99, function()
@@ -116,7 +116,7 @@ PAGE(function()
 	if FENETRES_DESSUS then SI("PAGE_BAS", 0.5, 99, function() boutons(nil, 1) end) return end -- par-dessus les pages systèmes de l'écran du bas
 	local function dessin()
 	for d = 1, #W do est(D, d, function()
-		if E == 4 and d >= 2 then RECT("fond", 0, 960, 1360, 60) VAL("blanc", 680, 991, 34, "m", "%s", "NAV_HEURE") end
+		if E == 4 and d >= 2 then RECT("fond", 0, 960, 1360, 60) VAL("blanc", 680, 984, 34, "m", "%s", "NAV_HEURE") end
 		for _, q in ipairs(W[d]) do fenetre(q) end
 	end) end
 	for d = 0, #W do est(D, d, function() boutons(d, E == 4 and 0 or nil) end) end

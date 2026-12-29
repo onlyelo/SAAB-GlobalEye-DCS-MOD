@@ -10,8 +10,9 @@ if ECRAN == "ECRAN_1" or ECRAN == "ECRAN_3" then
 	local g = ECRAN == "ECRAN_1"
 	DEMI = {x = g and 0 or 680, e = 0.8} vue(0, "Ecrans/pfd.lua", 5) DEMI = nil
 	vue(0, "Ecrans/fenetres.lua", 4) -- fenêtres au choix par-dessus la page, quand le pilote coupe l'écran
-	local cx = g and 0.07675 or -0.07675
-	DEMI = {cx = cx, dx = cx + 0.0418, y1 = -0.1150, y2 = 0.1019, si = {{"FEN_"..(g and 1 or 3), 1.5, 2.5}, {"FEN_"..(g and 1 or 3).."_3", 10.5, 11.5}}} vue(0, "Ecrans/navigation.lua", 6) DEMI = nil
+	local r = dofile(LockOn_Options.script_path.."Ecrans/reglages_fenetres.lua").REDUIT
+	local cx = (g and 0.07675 or -0.07675) * r
+	DEMI = {cx = cx, dx = cx + 0.0418, l = 0.07675 * r, y1 = -0.1150 * r, y2 = 0.1019 * r, si = {{"FEN_"..(g and 1 or 3), 1.5, 2.5}, {"FEN_"..(g and 1 or 3).."_3", 10.5, 11.5}}} vue(0, "Ecrans/navigation.lua", 6) DEMI = nil
 elseif ECRAN == "ECRAN_2" then
 	dofile(LockOn_Options.script_path.."Ecrans/eicas.lua") vue(0, "Ecrans/fenetres.lua", 4)
 elseif ECRAN == "ECRAN_4" then
