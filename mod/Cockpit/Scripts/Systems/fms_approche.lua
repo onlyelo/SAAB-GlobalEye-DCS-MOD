@@ -74,17 +74,19 @@ return function(o)
 		end
 	end
 	local function distance(q) local x, z = o.position() return math.sqrt((q.x - x) ^ 2 + (q.z - z) ^ 2) / NM, o.angle(math.deg(math.atan2(q.z - z, q.x - x)) + o.ecart()) end
+	local function destination() -- terrain le plus près du dernier point du plan de vol (l'approche ne compte pas), et ce point
+		local r, dest, note, fin = o.route(), nil, 1e9, nil
+		for k = #r, 1, -1 do if not r[k].approche then fin = r[k] break end end
+		for _, t in ipairs(fin and terrains or {}) do local f = math.sqrt((t.x - fin.x) ^ 2 + (t.z - fin.z) ^ 2) if f < note then note, dest = f, t end end
+		return dest, note
+	end
 	local function liste_terrains()
 		if not terrains then charger() end
-		local r, dest, note = o.route(), nil, 10000
-		local fin = nil
-		for k = #r, 1, -1 do if not r[k].approche then fin = r[k] break end end
+		local dest = destination()
 		l = {}
 		for i, t in ipairs(terrains) do
 			local d, a = distance(t)
 			l[i] = {t = t, d = d, a = a}
-			local f = fin and math.sqrt((t.x - fin.x) ^ 2 + (t.z - fin.z) ^ 2)
-			if f and f < note then note, dest = f, t end
 		end
 		table.sort(l, function(a, b) return a.d < b.d end)
 		if l[1] then l[1].tag = "NEAREST" end
@@ -110,18 +112,27 @@ return function(o)
 		for k = #r, 1, -1 do if r[k].approche then o.oter(k) end end -- l'approche d'avant
 		local k = math.max(1, math.min(o.actif(), #r + 1))
 		local x, z = o.position()
-		local dx, dz = x - p.x, z - p.z
-		local devant, cote = -(dx * p.cx + dz * p.cz), math.abs(-dx * p.cz + dz * p.cx)
-		approche = {t = t, p = p, fa = "FA "..(p.ils and p.ils.id or p.nom)}
+		-- terrain marqué DESTINATION : l'approche se met au bout du plan de vol, l'avion garde sa route. Sinon il y va tout droit.
+		local dest, ecart = destination()
+		local avant, garde = ecart < 5 * NM and #r - 1 or #r, false -- le dernier point est le terrain lui-même : l'approche passe avant lui
+		if dest == t and avant >= k then garde, k, x, z = true, avant + 1, r[avant].x, r[avant].z end
+		local dx, dz = x - p.x, z - p.z -- d'où l'on arrive : l'avion, ou le dernier point de la route
+		local devant, cote, loin = -(dx * p.cx + dz * p.cz), math.abs(-dx * p.cz + dz * p.cx), math.sqrt(dx * dx + dz * dz)
+		local id = p.ils and p.ils.id or p.nom
+		approche = {t = t, p = p}
+		local function axe(nm, nom, ft) approche.fa = approche.fa or nom o.inserer(k, {x = p.x - p.cx * nm * NM, z = p.z - p.cz * nm * NM, alt = p.y + ft / FT, nom = nom, approche = true}) k = k + 1 end
+		local premier = k
 		if not (devant > NM and devant < 9.5 * NM and cote < devant * 0.1) then -- déjà en finale : pas de détour
-			o.inserer(k, {x = p.x - p.cx * 9 * NM, z = p.z - p.cz * 9 * NM, alt = p.y + 2500 / FT, nom = approche.fa, approche = true})
-		else approche.fa = nil end
-		o.inserer(approche.fa and k + 1 or k, {x = p.x, z = p.z, alt = p.y + 50 / FT, nom = "RW"..p.nom, piste = true, approche = true}) -- 50 ft au seuil
-		o.aller(k)
+			-- premier point dans l'axe : à 25 NM si l'on vient de plus loin, sinon à 15 ; aucun si l'on est déjà devant la piste, entre les deux. Altitudes sous la pente de 3 degrés.
+			if loin > 25 * NM then axe(25, "IF "..id, 6000) elseif not (devant > 9.5 * NM and devant < 16 * NM and cote < 5 * NM) then axe(15, "IF "..id, 3500) end
+			axe(9, "FA "..id, 2500)
+		end
+		o.inserer(k, {x = p.x, z = p.z, alt = p.y + 50 / FT, nom = "RW"..p.nom, piste = true, approche = true}) -- 50 ft au seuil
+		if not garde then o.aller(premier) end
 		o.regler(p.ils)
 		course(p.cap + o.ecart())
 		o.ouvrir(ILS)
-		o.dire((t.nom:sub(1, 10)).." RW"..p.nom..(p.ils and "" or " NO ILS"))
+		o.dire((t.nom:sub(1, 10)).." RW"..p.nom..(p.ils and "" or " NO ILS")..(garde and " AFTER ROUTE" or ""))
 	end
 	local function regler_station(b)
 		station = b
@@ -165,6 +176,8 @@ return function(o)
 		E.TITRE:set(approche.t.nom.."   RW"..p.nom)
 		E.CRS:set(o.angle(p.cap + o.ecart())) E.DIST:set((distance(p)))
 		E.RADIO:set(i and string.format("ILS %s   %.2f   NAV 1", i.id, i.freq) or "NO ILS ON THIS RUNWAY")
+		local w = o.route()[o.actif()]
+		local vers = w and not w.piste and w.nom or approche.fa -- le point que NAV suivra
 		local signal, coul, suite = "VISUAL APPROACH ONLY", 1, lat == "FMS" and "FLY THE ROUTE, LAND VISUALLY" or "PRESS NAV, THEN LAND VISUALLY"
 		if i and etat == 0 then signal, suite = "NAV 1 WAS CHANGED BY HAND", "PRESS DEP/ARR TO CHOOSE AGAIN"
 		elseif i then
@@ -173,7 +186,7 @@ return function(o)
 			else signal = "NO SIGNAL YET: NOT IN FRONT OF RUNWAY" end
 			if lat == "LOC" and etat == 3 then signal = ver == "GS" and "LOCALIZER AND GLIDE CAPTURED" or "LOCALIZER CAPTURED" end
 			suite = lat == "LOC" and (ver == "GS" and "NOTHING: MONITOR AND LAND" or "NOTHING: WAIT FOR THE GLIDE")
-				or etat ~= 3 and lat ~= "FMS" and (approche.fa and "PRESS NAV TO FLY TO "..approche.fa or "PRESS NAV") or arme and "NOTHING: APPR ARMED, WILL CAPTURE" or "PRESS APPR"
+				or etat ~= 3 and lat ~= "FMS" and (vers and "PRESS NAV TO FLY TO "..vers or "PRESS NAV") or arme and "NOTHING: APPR ARMED, WILL CAPTURE" or "PRESS APPR"
 		end
 		if suite:find("^NOTHING") and v("S_AP") < 0.5 then suite = "FOLLOW THE BARS, OR PRESS AP" end
 		E.SIGNAL:set(signal) E.COULEUR:set(coul) E.SUITE:set(suite)

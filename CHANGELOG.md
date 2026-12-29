@@ -16,6 +16,8 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 - Pilote automatique : recliquer sur `V/S` le coupe, l'avion garde alors son assiette (`PITCH`), comme `FLC` et `VNAV`. *À vérifier en jeu.*
 - Pilote automatique, `FLC` et `VNAV` : l'avion monte tout de suite, même s'il est plus lent que la vitesse demandée ; avant, il restait plus d'une minute en palier pour accélérer. Sans automanette et sans gaz, l'écran de vol écrit `ADD THRUST TO CLIMB`. *À vérifier en jeu.*
 - Bandeau : la couronne `FT / M` de l'altitude fonctionne. Sur M, la fenêtre et la molette passent en mètres (100 m par cran) et l'écran de vol ajoute les mètres. *À vérifier en jeu.*
+- Approche ILS : un deuxième point, `IF`, dans l'axe de la piste avant `FA`. À 25 NM et 6000 pieds au-dessus de la piste si l'on vient de plus loin, sinon à 15 NM et 3500 pieds. *À vérifier en jeu.*
+- DEP/ARR : quand le terrain choisi est la destination du plan de vol, l'approche s'ajoute au bout de la route (`AFTER ROUTE`) ; avant, l'avion quittait sa route pour aller droit à l'approche. *À vérifier en jeu.*
 - Carte de navigation : boutons `ZOOM -` et `ZOOM +`, sur l'écran du bas et dans les fenêtres MAP en hauteur. *À vérifier en jeu.*
 
 ## 0.3.5 (29/12/2026, version d'essai)

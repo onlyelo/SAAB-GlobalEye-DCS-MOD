@@ -41,7 +41,7 @@ taper("N4210.50E04224.30", "EXEC") voir("coordonnées", "LL01", P.NAV_NOM.v)
 taper("DEL", "EXEC") taper("NORD", "EXEC") voir("point déjà dans la route", "NORD", P.NAV_NOM.v) voir("pas ajouté deux fois", 4, P.NAV_ACTIF.v)
 taper("N4299E04224", "EXEC") voir("minutes fausses", "MINUTES MUST BE BELOW 60", P.FMS_MSG.v) for i = 1, 20 do touche("CLR") end voir("effacement", "> ", P.FMS_SAISIE.v)
 taper("XYZT", "EXEC") voir("inconnu", "UNKNOWN: EXEC AGAIN TO CREATE", P.FMS_MSG.v) for i = 1, 6 do touche("CLR") end
-taper("KUTAISI", "DEP") voir("approche", "KUTAISI RW07", P.FMS_MSG.v) voir("point d'axe", "FA IKS", P.NAV_NOM.v)
+taper("KUTAISI", "DEP") voir("approche au bout du plan de vol", "KUTAISI RW07 AFTER ROUTE", P.FMS_MSG.v) voir("point suivi gardé", "NORD", P.NAV_NOM.v)
 A.x, A.z = -290000, 650000 taper("SENAKI", "LEGS") voir("ajout en fin", "SENAKI-KOL ADDED", P.FMS_MSG.v)
 touche("NAVDATA") print("       terrain le plus proche : "..P.FMS_SAISIE.v.."  "..P.FMS_MSG.v) touche("NAVDATA") print("       suivant : "..P.FMS_SAISIE.v.."  "..P.FMS_MSG.v)
 for i = 1, 30 do touche("CLR") end for i = 1, 12 do taper("DEL", "EXEC") end voir("route vidée", "NO WAYPOINT IN THE ROUTE", P.FMS_MSG.v) voir("plus de point", 0, P.NAV_POINT.v)
@@ -236,8 +236,8 @@ cran(1) touche("EXEC") voir("pistes", 5, P.FMS_VUE.v) voir_lignes("pistes d'Inci
 voir("face au vent avec ILS d'abord", true, P.FMS_L_B1.v:find("^ILS") ~= nil) voir("vent de face", 20, P.FMS_L_D1.v)
 get_param_handle("S_VENT_DE"):set((cap_piste + 175) % 360) touche("CLR") cran(1) touche("EXEC") voir("vent contraire : l'autre piste d'abord", true, P.FMS_L_D1.v > 0)
 get_param_handle("S_VENT"):set(0) touche("CLR") cran(1) touche("EXEC") voir("vent nul : la finale la plus proche", true, P.FMS_L_B1.v:find("IDNA") ~= nil) get_param_handle("S_VENT"):set(10) get_param_handle("S_VENT_DE"):set((cap_piste - 5) % 360) touche("CLR") cran(1) touche("EXEC") touche("EXEC") sur_temps(0.05) voir("ILS réglé en trois touches", 6, P.FMS_VUE.v)
-voir("NAV 1 sur la bonne fréquence", string.format("%.2f MHz", loc.frequency / 1e6), string.format("%.2f MHz", P.NAV1_ACTIVE.v)) voir("course donnée au pilote auto", 1, P.FMS_CRS_N.v) voir("course", (cap_piste - 5) % 360, P.FMS_CRS.v) voir("point d'approche visé", true, P.NAV_NOM.v:find("^FA ") ~= nil)
-attendre() voir("trop loin", true, P.FMS_E_SIGNAL.v:find("^NO SIGNAL YET: %d+ NM, NEEDS 25") ~= nil) voir("ambre", 1, P.FMS_E_COULEUR.v) voir("quoi faire", true, P.FMS_E_SUITE.v:find("^PRESS NAV TO FLY TO FA") ~= nil) voir("pas d'ILS montré", 0, P.ILS_VU.v) sain() etat("ils_loin")
+voir("NAV 1 sur la bonne fréquence", string.format("%.2f MHz", loc.frequency / 1e6), string.format("%.2f MHz", P.NAV1_ACTIVE.v)) voir("course donnée au pilote auto", 1, P.FMS_CRS_N.v) voir("course", (cap_piste - 5) % 360, P.FMS_CRS.v) voir("point d'approche visé", true, P.NAV_NOM.v:find("^IF ") ~= nil)
+attendre() voir("trop loin", true, P.FMS_E_SIGNAL.v:find("^NO SIGNAL YET: %d+ NM, NEEDS 25") ~= nil) voir("ambre", 1, P.FMS_E_COULEUR.v) voir("quoi faire", true, P.FMS_E_SUITE.v:find("^PRESS NAV TO FLY TO IF") ~= nil) voir("pas d'ILS montré", 0, P.ILS_VU.v) sain() etat("ils_loin")
 P.S_FMA_LAT:set("FMS") attendre() voir("NAV en service", "PRESS APPR", P.FMS_E_SUITE.v)
 A.x, A.z, A.cap = seuil.x + 9000 * math.cos(c), seuil.z + 9000 * math.sin(c), c attendre() voir("derrière la piste", "NO SIGNAL YET: NOT IN FRONT OF RUNWAY", P.FMS_E_SIGNAL.v)
 A.x, A.z = seuil.x - 18000 * math.cos(c), seuil.z - 18000 * math.sin(c) attendre() voir("reçu", "SIGNAL RECEIVED", P.FMS_E_SIGNAL.v) voir("vert", 2, P.FMS_E_COULEUR.v) voir("l'ILS choisi est montré", 1, P.ILS_VU.v) voir("PFD sur l'ILS", 1, P.ILS_FMS.v) voir("dans l'axe", 0, P.ILS_LOC.v) get_param_handle("E_ILS"):set(1) etat("ils_recu")
@@ -261,6 +261,23 @@ for _, q in ipairs({{"PersianGulf", 50000, 0}, {"Afghanistan", 0, 0}}) do
 	voir(q[1].." : liste ou message", true, ouvert or P.FMS_MSG.v == "NO AIRPORT DATA ON THIS MAP")
 	if ouvert then touche("NAVDATA") else taper("76X", "EXEC") end
 	voir(q[1].." : TACAN", true, P.FMS_VUE.v >= 7) sain()
+end
+-- premier point dans l'axe : 25 ou 15 NM selon d'où l'on vient ; au bout du plan de vol quand il finit sur ce terrain
+do
+	local function au(nm, cote) return seuil.x - nm * 1852 * math.cos(c) - cote * 1852 * math.sin(c), seuil.z - nm * 1852 * math.sin(c) + cote * 1852 * math.cos(c) end
+	local function plan() local t = {} for i = 1, 14 do if P["FPL_"..i].v > 0 then t[#t + 1] = P["FPL_NOM"..i].v:gsub(" .*", "")..(P["FPL_ALT"..i].v > 0 and string.format(":%.0f", P["FPL_ALT"..i].v) or "") end end return table.concat(t, " ") end
+	local function arrivee(nm, cote, route) ROUTE = route local x, z = au(nm, cote) carte("Syria", T_ESSAI, x, z, 0) taper(loc.callsign, "DEP") P.PAGE_BAS:set(17) attendre() sain() end
+	local function ecart_seuil() local x, z = P.NAV_DIST.v, 0 return x end
+	arrivee(60, 0, {}) voir("de loin : IF, FA, piste", "IF:6230 FA:2730 RW05:280", plan()) voir("IF à 25 NM", 35, ecart_seuil())
+	arrivee(20, 8, {}) voir("de près : IF plus bas", "IF:3730 FA:2730 RW05:280", plan()) voir("IF à 15 NM", math.sqrt(25 + 64), ecart_seuil())
+	arrivee(12, 1, {}) voir("déjà devant : FA seulement", "FA:2730 RW05:280", plan())
+	arrivee(6, 0, {}) voir("en finale : la piste", "RW05:280", plan())
+	local x1, z1 = au(80, 40) local x2, z2 = au(50, 10) local x3, z3 = au(0, 0)
+	local r = {{x = x1, y = z1, alt = 3000}, {x = x2, y = z2, alt = 3048, name = "Alpha"}, {x = x2 + 1000, y = z2, alt = 3048, name = "Bravo"}, {x = x3, y = z3, alt = 0, type = "Land", name = "Fin"}}
+	arrivee(90, 40, r) voir("plan de vol gardé, approche avant le terrain", "START:9840 ALPHA:10000 BRAVO:10000 IF:6230 FA:2730 RW05:280 FIN", plan()) voir("point suivi inchangé", "ALPHA", P.NAV_NOM.v)
+	voir("c'est dit", "INCIRLIK RW05 AFTER ROUTE", P.FMS_MSG.v) voir("NAV suit la route", "PRESS NAV TO FLY TO ALPHA", P.FMS_E_SUITE.v)
+	r[4] = nil r[3].x, r[3].y = au(-12, 3) arrivee(90, 40, r) voir("plan de vol qui finit avant le terrain", "START:9840 ALPHA:10000 BRAVO:10000 IF:3730 FA:2730 RW05:280", plan())
+	taper(loc.callsign, "DEP") voir("choisie deux fois : une seule approche", "START:9840 ALPHA:10000 BRAVO:10000 IF:3730 FA:2730 RW05:280", plan())
 end
 CARTE_JEU = "Aucune" carte("Aucune", nil, 0, 0, 0) touche("DEP") voir("carte sans données", "NO AIRPORT DATA ON THIS MAP", P.FMS_MSG.v)
 print(fautes.." faute(s)")

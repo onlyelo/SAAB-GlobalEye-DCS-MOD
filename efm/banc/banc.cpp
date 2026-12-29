@@ -255,6 +255,26 @@ static void essai_vnav(bool dit) {
 	printf("%d faute(s)\n", rates);
 }
 // Sort tous les paramètres d'un moment du vol, pour dessiner les écrans hors jeu (outils/ecrans/apercu_jeu.lua)
+// Arrivée complète, comme Systems/fms_approche.lua la pose : IF dans l'axe (25 ou 15 NM), FA à 9 NM, piste. NAV + VNAV, puis APPR dès que l'ILS est reçu.
+static void essai_arrivee() {
+	titre("Arrivee : route, altitudes, puis ILS");
+	for (int loin : {1, 0}) {
+		double seuil = loin ? 70 : 32, xi = seuil - (loin ? 25 : 15), h0 = loin ? 20000 : 6000, hi = loin ? 6000 : 3500; size_t k = 0; double nm[] = {xi, seuil - 9, seuil}, h[] = {hi, 2500, 50};
+		depart(2, h0 / FT, loin ? 200 : 130, 7000); clic("PA_AP"); clic("PA_AT"); vole(.1); P.alt = h0; clic("PA_ALT_HOLD"); vole(20); P.vit_man = false; P.alt = 2500; A.e.pos.x = 0; A.e.pos.z = 0; met("NAV_POINT", 1); met("NAV_AXE", 0); clic("PA_NAV"); clic("PA_VNAV");
+		bool appr = false, sous = false; double a_if = 0, a_fa = 0, bas = 1e9, d_gs = 0, d = seuil, pr = 0, t0 = A.e.t;
+		while (d > 2 && !A.sol && A.e.t < t0 + 2400) {
+			double x = A.e.pos.x / 1852, z = A.e.pos.z; d = seuil - x; if (k < 2 && nm[k] - x < 1.5) { (k ? a_fa : a_if) = P.alt_baro; k++; }
+			met("NAV_XTK", z); met("NAV_VNAV_OK", 1); met("NAV_VNAV_ALT", h[k]); met("NAV_VNAV_DIST", std::max(0.0, nm[k] - x - (k == 2 ? 0 : 2.7)) * 1852);
+			bool recu = d < 25; met("ILS_VU", recu); met("ILS_CAP", 0); met("ILS_LOC", atan2(z, d * 1852 + 3000) * DEG); met("ILS_DIST", d * 1852); met("ILS_GS", atan2(A.e.pos.y - 15, d * 1852) * DEG - 3);
+			if (recu && !appr) { appr = true; clic("PA_APPR"); } if (d < 14) cde("LEVIER_VOLETS", 0.6667); if (d < 8) { cde("LEVIER_TRAIN", 0); cde("LEVIER_VOLETS", 1); }
+			if (P.ver == VER_GS && !d_gs) d_gs = d; if (!d_gs) bas = std::min(bas, P.alt_baro); if (d_gs && fabs(val("ILS_GS")) > 0.6 && d < d_gs - 2) sous = true;
+			pas(0.012); if (A.e.t > pr) { pr = A.e.t + 60; char t[20]; snprintf(t, 20, "%.0f NM", d); ligne(t); }
+		}
+		printf("       IF %.0f ft, FA %.0f ft, mini avant la pente %.0f ft, pente prise a %.1f NM\n", a_if, a_fa, bas, d_gs);
+		verifie(loin ? "25 NM : altitude du premier point, axe et pente pris seuls" : "15 NM : altitude du premier point, axe et pente pris seuls", fabs(a_if - hi) < 250 && bas > 2350 && d_gs > 6 && P.lat == LAT_LOC && P.ver == VER_GS && !sous && fabs(val("ILS_GS")) < 0.3);
+		met("ILS_VU", 0); met("NAV_POINT", 0); met("NAV_VNAV_OK", 0); cde("LEVIER_VOLETS", 0); cde("LEVIER_TRAIN", 1);
+	}
+}
 static void essai_etat(const char* f, const std::string& quoi) {
 	if (quoi == "approche" || quoi == "nuit") { depart(2, 760, 78, 5000, 20); clic("PA_AP"); clic("PA_AT"); cde("LEVIER_VOLETS", 1); cde("LEVIER_TRAIN", 0); vole(.1); P.vit = 125; met("ILS_VU", 1); met("ILS_CAP", 28); met("ILS_LOC", 0.7); met("ILS_GS", -0.2); met("ILS_DIST", 14200); vole(1); clic("PA_APPR"); vole(26); met("ILS_VU", 1);
 		// piste synthétique : 2500 x 45 m, seuil à 4 km devant et 80 m à gauche, sous une pente de 3 degrés, axe décalé de 4 degrés
@@ -353,4 +373,4 @@ static void essai_sol() {
 	depart(0, 0, 0, 8000); met("S_SOL_SONDES", 1); met("S_SOL_MOTEURS", 1); met("S_SOL_CALES", 1); met("INVITE", 1); vole(.2); verifie("equipier : etat de la place 1", A.protege[0] && A.protege[1] && A.protege[2] && args() == 3); met("INVITE", 0); printf("%d faute(s)\n", rates);
 }
 int main(int n, char** v) { if (n > 3 && std::string(v[1]) == "etat") { essai_etat(v[2], v[3]); return 0; } std::string q = n > 1 ? v[1] : "tout"; auto t = [&](const char* s) { return q == "tout" || q == s; };
-	if (t("apu")) essai_apu(); if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("vnavdec")) essai_vnavdec(); if (t("vmax")) essai_vmax(); if (t("irs")) essai_irs(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("gouvernes")) essai_gouvernes(); if (t("ailes")) essai_ailes(); if (t("decrochage")) essai_decrochage(); if (t("degats")) essai_degats(); if (t("palonnier")) essai_palonnier(); if (t("croisiere")) essai_vitesses(); if (t("flc")) essai_flc(); if (t("vnav")) essai_vnav(n > 2); if (t("boutons")) essai_boutons(); if (t("perfs")) essai_perfs(); if (t("mains")) essai_mains(); if (t("croix")) essai_croix(); if (t("sol")) essai_sol(); }
+	if (t("apu")) essai_apu(); if (t("palier")) essai_palier(); if (t("pa")) essai_pa(); if (t("vnavdec")) essai_vnavdec(); if (t("vmax")) essai_vmax(); if (t("irs")) essai_irs(); if (t("pique")) essai_pique(); if (t("decollage")) essai_decollage(); if (t("ils")) essai_ils(); if (t("froid")) essai_froid(); if (t("pannes")) essai_pannes(); if (t("gouvernes")) essai_gouvernes(); if (t("ailes")) essai_ailes(); if (t("decrochage")) essai_decrochage(); if (t("degats")) essai_degats(); if (t("palonnier")) essai_palonnier(); if (t("croisiere")) essai_vitesses(); if (t("flc")) essai_flc(); if (t("vnav")) essai_vnav(n > 2); if (t("arrivee")) essai_arrivee(); if (t("boutons")) essai_boutons(); if (t("perfs")) essai_perfs(); if (t("mains")) essai_mains(); if (t("croix")) essai_croix(); if (t("sol")) essai_sol(); }
