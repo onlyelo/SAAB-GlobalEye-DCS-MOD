@@ -23,7 +23,7 @@ if 'icones' in quoi:
 if 'fonds' in quoi:
     Image.MAX_IMAGE_PIXELS = None; f = Image.open(V + '/m31_8K.png').convert('RGB').resize(TAILLE, HD); f.save(D + '/ME/base-menu-window.png', optimize=True); f.save(D + '/ME/BackGround-GlobalEye_FR.png', optimize=True)
     if not os.path.exists(V + '/lagune_8K.png'): sys.exit('lagune absente')
-    l = Image.open(V + '/lagune_8K.png').convert('RGB'); L, H = TAILLE; k = l.resize((L, L * 9 // 16), HD); n = Image.new('RGB', TAILLE); b = int(H * .30); y = (k.height - b) // 2; n.paste(k.crop((0, y, L, y + b)), (0, (H - b) // 2)); n.save(D + '/ME/loading-window.png', optimize=True)
-    c = l.crop((0, 0, l.height, l.height)).resize((1024, 1024), HD); c.save(D + '/ME/briefing-map-default.png', optimize=True)
+    l = Image.open(V + '/lagune_8K.png').convert('RGB'); L, H = TAILLE; k = l.resize((L, L * 9 // 16), HD); n = Image.new('RGB', TAILLE); b = int(H * .30); y = int(k.height * .597 - b / 2); n.paste(k.crop((0, y, L, y + b)), (0, (H - b) // 2)); n.save(D + '/ME/loading-window.png', optimize=True)
+    c = l.crop((1200, 0, 1200 + l.height, l.height)).resize((1024, 1024), HD); c.save(D + '/ME/briefing-map-default.png', optimize=True)
 for r, _, F in os.walk(D):
     for f in F: q = os.path.join(r, f); print(os.path.relpath(q, D), Image.open(q).size, Image.open(q).mode, os.path.getsize(q) // 1024, 'Ko')
