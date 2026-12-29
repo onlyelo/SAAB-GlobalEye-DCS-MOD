@@ -7,6 +7,7 @@ Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le
 - L'avion s'appelle maintenant **SAAB GlobalEye** dans les listes de DCS, l'installeur et les notices. Les réglages de touches sont gardés.
 - Nouvelle livrée française à motif pixel, trois gris. Cocardes, drapeau et écritures sont intacts. *À vérifier en jeu.*
 - Menu principal de DCS : icône, fond, nom et image de chargement. *À vérifier en jeu.*
+- Musique propre au mod dans le menu principal de DCS, quand le GlobalEye y est choisi comme thème : une intro, puis une boucle. *À vérifier en jeu.*
 - Postes arrière : tous les menus sont redessinés en boutons cliquables, plus gros et plus contrastés, qui montrent leur état. Casque, interphone, radios, volumes, lumières et oxygène se règlent dans l'écran, plus besoin de trouver son poste sur les panneaux. *À vérifier en jeu.*
 - Carnet et stylo pour l'équipage, mains posées à plat. *À vérifier en jeu.*
 - Phares d'atterrissage : visés plus bas et plus forts, la piste s'éclaire avant le toucher. Phare de roulage du train avant plus puissant. Feux de navigation visibles de plus loin. *À vérifier en jeu.*

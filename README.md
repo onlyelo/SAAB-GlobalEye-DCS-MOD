@@ -93,6 +93,7 @@ Ouvre un [ticket](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/issues/new/c
 ## Crédits
 - Conception et réalisation : Lucty (onlyelo), avec l'aide de Claude (Anthropic).
 - Équipage : personnages faits à partir de MetaHuman (Epic Games).
+- Musique du menu : « Spark Inside the Frame », créée avec Suno.
 - Export du modèle : outil Blender d'Eagle Dynamics.
 - Visionneuse 3D : [three.js](https://threejs.org), licence MIT.
 - DCS World est un produit d'Eagle Dynamics. GlobalEye et Saab, Global 6500 et Bombardier sont des marques de leurs propriétaires.
