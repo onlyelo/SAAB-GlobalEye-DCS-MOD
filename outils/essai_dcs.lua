@@ -288,6 +288,26 @@ for id, c in pairs(creators) do
 		touche(4, 470, 40) voir("fenetres : carte et deux", v("FEN_4"), 1) touche(4, 1330, 150) voir("fenetres : etroite", v("FEN_4_5"), 10) touche(4, 1170, 570) voir("fenetres : etroite, liste", v("FEN_4_6"), 0) touche(4, 1300, 650) voir("fenetres : etroite, choix", v("FEN_4_6"), 6)
 		touche(4, 470, 40) voir("fenetres : quatre", v("FEN_4"), 2) touche(4, 1330, 500) voir("fenetres : la quatrieme", v("FEN_4_4"), 3) touche(4, 300, 990) voir("fenetres : moitie-moitie en bas", v("FEN_4"), 3) voir("fenetres : carte a gauche", v("FEN_4_7"), 11) touche(4, 650, 30) voir("fenetres : retour au debut", v("FEN_4_7"), 1) touche(4, 30, 30) touche(4, 1330, 30) voir("fenetres : l'autre moitie n'a pas la carte", v("FEN_4_8"), 9) touche(4, 1330, 30) touche(4, 1330, 30) voir("fenetres : l'autre moitie, en boucle", v("FEN_4_8"), 1) voir("fenetres : carte revenue", v("FEN_4_7"), 11)
 		touche(4, 300, 990) voir("fenetres : carte entiere", v("FEN_4"), 0)
+		-- retour a l'ecran entier : un bouton FULL visible dans chaque decoupage de chaque ecran, fenetres ouvertes sur une vue ou sur leur liste
+		do
+			local F = dofile(LockOn_Options.script_path.."Ecrans/reglages_fenetres.lua")
+			for e, w in ipairs(F.ECRANS) do for d = 1, #w do for vue = 0, 2 do -- 0 : listes ouvertes, 1 et 2 : vues
+				local function poser() get_param_handle("FEN_"..e):set(d) for _, q in ipairs(w[d]) do get_param_handle("FEN_"..e.."_"..q[1]):set(vue == 2 and q.carte and F.CARTE or vue) end end
+				local retours, suivants = 0, 0
+				for y = 30, 1000, 60 do for x = 34, 1350, 68 do
+					poser() touche(e, x, y) local r = v("FEN_"..e)
+					if r == 0 then retours = retours + 1 elseif r ~= d then suivants = suivants + 1 end
+				end end
+				voir("retour : ecran "..e..", decoupage "..d..", etat "..vue.." ("..retours.." zones)", retours >= 1, true)
+				poser()
+			end end
+				get_param_handle("FEN_"..e):set(0) for n, x in ipairs(w.defaut) do get_param_handle("FEN_"..e.."_"..n):set(x) end get_param_handle("ECL_"..e):set(1)
+			end
+			get_param_handle("NAV_PORTEE"):set(40) get_param_handle("NAV_FOND"):set(3) get_param_handle("MENU_BAS"):set(0) get_param_handle("PAGE_BAS"):set(0) get_param_handle("PFD_FOND_1"):set(0) get_param_handle("PFD_FOND_3"):set(0)
+			touche(1, 100, 995) touche(1, 140, 690) voir("retour : FULL de la fenetre gauche", v("FEN_1"), 0) touche(1, 100, 995) touche(1, 820, 690) voir("retour : FULL de la fenetre droite", v("FEN_1"), 0) touche(1, 100, 995) touche(1, 540, 690) voir("SPLIT du titre : suivant", v("FEN_1"), 2) touche(1, 820, 30) voir("retour : FULL de la moitie", v("FEN_1"), 0)
+			touche(2, 1250, 600) touche(2, 820, 610) voir("retour : moteurs", v("FEN_2"), 0) touche(4, 470, 40) touche(4, 510, 40) voir("retour : ecran du bas, deux fenetres", v("FEN_4"), 0) touche(4, 470, 40) touche(4, 440, 40) touche(4, 470, 990) voir("retour : ecran du bas, quatre", v("FEN_4"), 0)
+			get_param_handle("FEN_1_3"):set(F.CARTE)
+		end
 		-- fond de carte et relief
 		get_param_handle("NAV_FOND"):set(3) get_param_handle("NAV_PORTEE"):set(40)
 		do local f = v("NAV_FOND") touche(4, 100, 920) voir("relief : fond suivant", v("NAV_FOND"), (f + 1) % 5) for _ = 1, 4 do touche(4, 100, 920) end voir("relief : en boucle", v("NAV_FOND"), f) end

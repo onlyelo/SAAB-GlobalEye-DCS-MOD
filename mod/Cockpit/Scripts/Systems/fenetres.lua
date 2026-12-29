@@ -37,6 +37,7 @@ return function(O)
 				if v >= F.CARTE and x > l - 200 then if y < ht + F.FOND.y1 then O.portee(0) elseif y < ht + F.FOND.y2 then O.fond() end end
 				return
 			end
+			for i = 1, q.titre or 0 do local b = F.TITRE[i] if x >= b[2] and x < b[3] then return geste(e, b[1]) end end
 			if x < F.FLECHE then p:set((v - 2) % F.nombre(q) + 1) elseif x > l - F.FLECHE then p:set(v % F.nombre(q) + 1)
 			else avant[e * 10 + n] = v p:set(0) end
 			return

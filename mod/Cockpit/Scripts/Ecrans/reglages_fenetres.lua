@@ -4,16 +4,17 @@ local F = {COLONNES = 20, RANGEES = 17, PAS_X = 68, PAS_Y = 60, FLECHE = 76}
 -- ce qu'une fenêtre peut montrer ; FEN_<écran>_<fenêtre> = numéro, 0 = la liste de choix
 F.VUES = {"ENGINES", "FUEL", "ELECTRICAL", "HYDRAULICS", "CABIN", "FLT CONTROLS", "AIR DATA", "FLIGHT PLAN", "AIR PICTURE", "DEFENSE", "MAP"}
 F.CARTE = 11 -- seulement dans une fenêtre haute : carte (Ecrans/navigation.lua, DEMI)
--- FEN_<écran> = disposition, 0 : écran entier. Pour chaque disposition : numéro de la fenêtre, x, y, largeur, hauteur, hauteur du titre
-local BAS_VOL = {{1, 0, 662, 680, 358, 58}, {2, 680, 662, 680, 358, 58}}
+-- FEN_<écran> = disposition, 0 : écran entier. Pour chaque disposition : numéro de la fenêtre, x, y, largeur, hauteur, hauteur du titre ; titre : boutons toujours visibles dans le titre
+local BAS_VOL = {{1, 0, 662, 680, 358, 58, titre = 2}, {2, 680, 662, 680, 358, 58, titre = 2}}
 F.ECRANS = {
-	[1] = {defaut = {9, 8, 11}, BAS_VOL, {{3, 680, 0, 680, 1020, 58, carte = true}}}, -- moitié-moitié : écran de vol en hauteur côté pilote, fenêtre de l'autre
-	[2] = {defaut = {6}, {{1, 686, 569, 674, 451, 91}}},
-	[3] = {defaut = {1, 2, 11}, BAS_VOL, {{3, 0, 0, 680, 1020, 58, carte = true}}},
+	[1] = {defaut = {9, 8, 11}, BAS_VOL, {{3, 680, 0, 680, 1020, 58, carte = true, titre = 1}}}, -- moitié-moitié : écran de vol en hauteur côté pilote, fenêtre de l'autre
+	[2] = {defaut = {6}, {{1, 686, 569, 674, 451, 91, titre = 1}}},
+	[3] = {defaut = {1, 2, 11}, BAS_VOL, {{3, 0, 0, 680, 1020, 58, carte = true, titre = 1}}},
 	[4] = {defaut = {9, 8, 1, 2, 9, 8, 11, 8}, {{5, 990, 94, 370, 446, 86}, {6, 990, 540, 370, 480, 60}}, {{1, 0, 0, 680, 480, 60}, {2, 680, 0, 680, 480, 60}, {3, 0, 480, 680, 480, 60}, {4, 680, 480, 680, 480, 60}}, {{7, 0, 0, 680, 960, 60, carte = true}, {8, 680, 0, 680, 960, 60}}},
 }
 -- boutons du titre pendant le choix : nom, début et fin dans une fenêtre large ; une fenêtre étroite n'a que FULL et BACK
 F.CHOIX = {{"BRT-", 0, 136}, {"BRT+", 136, 272}, {"FULL", 272, 476}, {"BACK", 476, 680}}
+F.TITRE = {{"FULL", 80, 204}, {"SPLIT", 476, 600}} -- retour à l'écran entier, découpage suivant : les q.titre premiers, de part et d'autre du nom
 function F.nombre(q) return q.carte and #F.VUES or #F.VUES - 1 end -- vues offertes par une fenêtre
 function F.rangees(q) return math.ceil(F.nombre(q) / 2) end -- la liste est sur deux colonnes
 F.CHOIX_ETROIT = {{"FULL", 0, 185}, {"BACK", 185, 370}}
@@ -24,8 +25,9 @@ local function b(e, d, p, geste, x, y, l, h) F.BOUTONS[#F.BOUTONS + 1] = {e = e,
 for _, e in ipairs({1, 3}) do b(e, 0, nil, "SPLIT", 6, 978, 124, 38) b(e, 0, nil, "1/2", 142, 978, 72, 38) b(e, 0, nil, "3D", 226, 978, 130, 38) b(e, 0, nil, "BRT-", 1096, 978, 124, 38) b(e, 0, nil, "BRT+", 1230, 978, 124, 38) end
 for e, x in pairs({[1] = 0, [3] = 680}) do b(e, 2, nil, "FULL", x + 6, 978, 84, 38) b(e, 2, nil, "3D", x + 98, 978, 100, 38) b(e, 2, nil, "BRT-", x + 416, 978, 124, 38) b(e, 2, nil, "BRT+", x + 550, 978, 124, 38) end
 b(2, 0, nil, "SPLIT", 1160, 586, 172, 34) b(2, nil, nil, "BRT-", 206, 794, 66, 34) b(2, nil, nil, "BRT+", 342, 794, 66, 34)
-for d = 0, 1 do b(4, d, 0, "MENU", 276, 14, 126, 64) b(4, d, 0, "SPLIT", 412, 14, 126, 64) b(4, d, 0, "BRT-", 546, 14, 64, 64) b(4, d, 0, "BRT+", 616, 14, 64, 64) b(4, d, 0, "FOND", 6, 896, 192, 52) end -- FOND : dessiné par Ecrans/navigation.lua
-for d = 2, 3 do b(4, d, 0, "MENU", 6, 966, 192, 48) b(4, d, 0, "SPLIT", 210, 966, 192, 48) b(4, d, 0, "BRT-", 1096, 966, 124, 48) b(4, d, 0, "BRT+", 1230, 966, 124, 48) end
+b(4, 0, 0, "SPLIT", 412, 14, 126, 64) b(4, 1, 0, "SPLIT", 412, 14, 62, 64) b(4, 1, 0, "FULL", 480, 14, 62, 64)
+for d = 0, 1 do b(4, d, 0, "MENU", 276, 14, 126, 64) b(4, d, 0, "BRT-", 546, 14, 64, 64) b(4, d, 0, "BRT+", 616, 14, 64, 64) b(4, d, 0, "FOND", 6, 896, 192, 52) end -- FOND : dessiné par Ecrans/navigation.lua
+for d = 2, 3 do b(4, d, 0, "MENU", 6, 966, 192, 48) b(4, d, 0, "SPLIT", 210, 966, 192, 48) b(4, d, 0, "FULL", 414, 966, 126, 48) b(4, d, 0, "BRT-", 1096, 966, 124, 48) b(4, d, 0, "BRT+", 1230, 966, 124, 48) end
 b(4, nil, 1, "MAP", 890, 5, 124, 44) b(4, nil, 1, "MENU", 1026, 5, 124, 44)
 F.MENU = {x = 170, y = 240, l = 340, h = 60, rangees = 9} -- choix des pages de l'écran du bas : trois colonnes de neuf
 F.FOND = {y1 = 122, y2 = 190} -- bouton du fond dans une fenêtre haute : hauteurs sous le titre, à droite

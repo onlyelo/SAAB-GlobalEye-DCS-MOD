@@ -269,7 +269,7 @@ page('Couper un écran en deux, voir le relief',
 	t(['Bouton', 'Effet'], [
 		['`SPLIT`', 'Change le découpage. Encore un appui : le suivant, puis retour à l’écran entier'],
 		['`1/2`', 'Écran de vol : moitié vol, moitié autre vue, par exemple la carte'],
-		['`FULL`', 'Revient à l’écran entier'],
+		['`FULL`', 'Revient à l’écran entier. Visible dès que l’écran est découpé'],
 		['`3D`', 'Écran de vol : relief derrière l’horizon, ou fond bleu et vert'],
 		['`BRT-` `BRT+`', 'Luminosité de cet écran'],
 		['`MENU`', 'Écran du bas : la liste des pages'],

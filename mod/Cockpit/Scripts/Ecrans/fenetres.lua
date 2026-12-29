@@ -89,7 +89,10 @@ local function fenetre(q)
 	RECT("fond", x, y, l, h) BOITE("pan", "trait", x + m / 2, y + m / 2, l - m, h - m, 2) RECT("pan2", x + m / 2 + 2, y + m / 2 + 2, l - m - 4, ht - m / 2 - 2)
 	local cy = y + ht / 2 + 2
 	for k = 1, F.nombre(q) do local titre = F.VUES[k] est(p, k, function() TEXTE("blanc", x + l / 2, cy, l < 500 and 28 or 32, "m", titre) vue(k, x + 22, y + ht + 4, l - 44, h - ht - m - 4) end) end
-	SI(p, 0.5, 99, function() fleche(x + 36, cy, -1) fleche(x + l - 36, cy, 1) end)
+	SI(p, 0.5, 99, function()
+		fleche(x + 36, cy, -1) fleche(x + l - 36, cy, 1)
+		for i = 1, q.titre or 0 do local b = F.TITRE[i] BOITE("choix", "cyan", x + b[2], y + 8, b[3] - b[2], ht - 12, 2) TEXTE("blanc", x + (b[2] + b[3]) / 2, cy, 24, "m", b[1]) end
+	end)
 	est(p, 0, function() -- liste de choix
 		for _, b in ipairs(F.choix(l)) do BOITE("choix", "cyan", x + b[2] + 6, y + 8, b[3] - b[2] - 12, ht - 10, 2) TEXTE("blanc", x + (b[2] + b[3]) / 2, cy, 27, "m", b[1]) end
 		local nr = F.rangees(q)
