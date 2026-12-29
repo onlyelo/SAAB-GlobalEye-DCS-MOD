@@ -233,6 +233,7 @@ local function croix(x, y, l, e) for _, c in ipairs({{"noir", e + 3, 2}, {"blanc
 	RECT(c[1], x + (a < 0 and -l or 28) - c[3], y - c[2] / 2, l - 28 + 2 * c[3], c[2]) RECT(c[1], x - c[2] / 2, y + (a < 0 and -l or 28) - c[3], c[2], l - 28 + 2 * c[3])
 end end end
 -- colonne étroite : piste choisie (en y1) et liste (en y2)
+local touche
 local function pistes_etroites(x, l, y1, y2)
 	local g, d, m = x + 14, x + l - 14, x + l * 0.49
 	BLOC(x, y1, l, 128, "SELECTED")
@@ -243,6 +244,7 @@ local function pistes_etroites(x, l, y1, y2)
 		VAL("blanc", g + 62, y1 + 58, 23, "g", "%s", E.."DNOM") VAL("blanc", g, y1 + 100, 24, "g", "%03.0f", E.."DBRG") VAL("blanc", m + 10, y1 + 100, 24, "d", "%.1f NM", E.."DDIST") VAL("blanc", d, y1 + 100, 24, "d", "%s", E.."DALT")
 	end)
 	BLOC(x, y2, l, 296, "TRACKS")
+	touche(24, 2, y2 + 3, 30, "COM", 22) touche(26, 2, y2 + 3, 30, "ACT", 22)
 	for r = 1, OP.lignes do
 		local q, p = y2 + 26 + r * 25.5, E.."L"..r
 		est(E.."RANG", r, function() RECT("choix", x + 4, q - 12, l - 8, 25) end)
@@ -524,7 +526,7 @@ end
 local Y, H = 326, 440
 -- boutons à toucher : fond plus clair, cadre, et bleu vif pour celui qui est choisi
 local CASE = LARGEUR / 30 -- largeur d'une zone de clic (scripts/edm/ecran_clic.py)
-local function touche(c, n, y, h, t, taille, p, k) -- colonne c, n colonnes de large
+function touche(c, n, y, h, t, taille, p, k) -- colonne c, n colonnes de large
 	local x, l = c * CASE + 2, n * CASE - 4
 	BOITE("pan", "trait", x, y, l, h, 2)
 	if p then
@@ -562,29 +564,29 @@ end
 local function comms()
 	BLOC(X, Y, L, H, "RADIOS") onglets()
 	for k, q in ipairs(OP.radios) do
-		local y = Y + 24 + k * 30
-		est(O.."RADIO", k, function() RECT("choix", X + 4, y - 15, L - 8, 30) end)
+		local y = (OP.haut_menu + k - 0.5) * OP.zone
+		est(O.."RADIO", k, function() RECT("choix", X + 4, y - 13, L - 8, 26) end)
 		TEXTE("blanc", X + 14, y, 24, "g", q[2])
 		if q[3] then SI(q[3], 1, 1000, function() VAL("vert", X + 300, y, 24, "d", "%.3f", q[3]) end) end
-		est(C..q[1], 0, function() TEXTE("gris", X + 384, y, 22, "m", "RX") end) est(C..q[1], 1, function() RECT("vert", X + 352, y - 13, 64, 26) TEXTE("noir", X + 384, y, 23, "m", "RX") end)
-		est(O.."EMIS", k, function() est(E.."MODE", 3, function() RECT("ambre", X + 442, y - 13, 64, 26) TEXTE("noir", X + 474, y, 23, "m", "TX") end) SI(E.."MODE", 0, 2.5, function() TEXTE("ambre", X + 474, y, 23, "m", "SET") end) end)
+		est(C..q[1], 0, function() TEXTE("gris", X + 384, y, 22, "m", "RX") end) est(C..q[1], 1, function() RECT("vert", X + 352, y - 12, 64, 24) TEXTE("noir", X + 384, y, 23, "m", "RX") end)
+		est(O.."EMIS", k, function() est(E.."MODE", 3, function() RECT("ambre", X + 442, y - 12, 64, 24) TEXTE("noir", X + 474, y, 23, "m", "TX") end) SI(E.."MODE", 0, 2.5, function() TEXTE("ambre", X + 474, y, 23, "m", "SET") end) end)
 	end
-	RECT("trait", X + 12, Y + 286, L - 24, 2)
-	for k, q in ipairs(OP.volumes) do ligne(k % 2 == 1 and X + 14 or X + 272, Y + 306 + math.floor((k - 1) / 2) * 27, k % 2 == 1 and 226 or 230, q[2], "%.0f", E.."VOL"..k) end
-	ligne(X + 14, Y + 418, 226, "HEARD LEVEL", "%.0f", E.."NIVEAU", "vert")
-	VAL("vert", X + L - 14, Y + 418, 24, "d", "%s", E.."AVEC")
+	RECT("trait", X + 12, (OP.haut_menu + 8.5) * OP.zone, L - 24, 2)
+	for k, q in ipairs(OP.volumes) do ligne(k % 2 == 1 and X + 14 or X + 272, (OP.haut_menu + 9.5 + math.floor((k - 1) / 2)) * OP.zone, k % 2 == 1 and 226 or 230, q[2], "%.0f", E.."VOL"..k) end
+	ligne(X + 14, (OP.haut_menu + 13.5) * OP.zone, 226, "HEARD LEVEL", "%.0f", E.."NIVEAU", "vert")
+	VAL("vert", X + L - 14, (OP.haut_menu + 13.5) * OP.zone, 24, "d", "%s", E.."AVEC")
 end
 local function actions()
 	BLOC(X, Y, L, H, "ACTIONS") onglets()
-	local rangs = 13 -- deux colonnes par page ; la page suit l'action choisie
-	local pas, pages = (H - 45) / rangs, math.ceil(#OP.actions / rangs / 2)
+	local rangs, pas = OP.rangs_menu, OP.zone -- deux colonnes par page ; la page suit l'action choisie
+	local pages = math.ceil(#OP.actions / rangs / 2)
 	for p = 1, pages do
 		local debut = (p - 1) * rangs * 2
 		SI(O.."ACTION", debut + 0.5, debut + rangs * 2 + 0.5, function()
-			TEXTE("cyan", X + 138, Y + 21, 22, "g", p.."/"..pages)
+			touche(28, 1.5, Y + 4, 32, p.."/"..pages, 22)
 			for r = 1, math.min(rangs * 2, #OP.actions - debut) do
-				local x, y = X + (r > rangs and L / 2 or 0), Y + 41 + ((r - 1) % rangs + 0.5) * pas
-				est(O.."ACTION", debut + r, function() RECT("choix", x + 4, y - pas / 2, L / 2 - 8, pas) end)
+				local x, y = r > rangs and OP.milieu_menu or X, (OP.haut_menu + (r - 1) % rangs + 0.5) * pas
+				est(O.."ACTION", debut + r, function() RECT("choix", x + 4, y - pas / 2, (r > rangs and X + L or OP.milieu_menu) - x - 8, pas) end)
 				TEXTE("blanc", x + 12, y, 21, "g", OP.actions[debut + r])
 			end
 		end)

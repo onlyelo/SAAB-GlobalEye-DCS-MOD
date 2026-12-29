@@ -103,12 +103,12 @@ return function(O)
 		if py < Y + 38 then
 			local k = floor(px / L) - 22
 			k = floor(k / 2) + 1
-			if k >= 1 and k <= 3 then bouton(i, MENUS[k]) elseif lire(p(i, "MENU")) == 4 and px > X + 120 then h(p(i, "ACTION")):set((lire(p(i, "ACTION")) + 25) % #O.OP.actions + 1) end
+			if k >= 1 and k <= 3 then bouton(i, MENUS[k]) elseif k == 4 and lire(p(i, "MENU")) == 4 then local n = 2 * O.OP.rangs_menu h(p(i, "ACTION")):set((floor((lire(p(i, "ACTION")) - 1) / n) + 1) % math.ceil(#O.OP.actions / n) * n + 1) end -- page suivante
 			return
 		end
-		local m = lire(p(i, "MENU"))
+		local m, rang = lire(p(i, "MENU")), floor(py / H) - O.OP.haut_menu + 1 -- menus COM et ACT : une ligne par rangée de zones
 		if m == 1 then
-			local r = floor((py - Y - 24) / 30 + 0.5)
+			local r = rang
 			if r >= 1 and r <= #O.OP.radios then
 				local q = O.OP.radios[r]
 				h(p(i, "RADIO")):set(r)
@@ -116,15 +116,16 @@ return function(O)
 				elseif px > X + 330 then local n = "OP"..i.."_"..q[1] O.geste(n, O.lire(n) > 0.5 and 0 or 1) end
 				return
 			end
-			local v = floor((py - Y - 306) / 27 + 0.5) -- niveaux : moitié gauche de la ligne, moins ; moitié droite, plus
+			local v = rang - 10 -- niveaux : moitié gauche de la ligne, moins ; moitié droite, plus
 			if v >= 0 and v <= 3 then
 				local cote = px < X + 257 and 0 or 1
 				local q = O.OP.volumes[v * 2 + cote + 1]
 				if q then regler(i, q[1], (px - X - 257 * cote > 128) and 0.1 or -0.1) end
 			end
 		elseif m == 4 then
-			local r = O.borner(floor((py - Y - 41) / ((440 - 45) / 13)) + 1, 1, 13) + (px > X + 258 and 13 or 0)
-			local n = floor((lire(p(i, "ACTION")) - 1) / 26) * 26 + r
+			local q = O.OP.rangs_menu
+			if rang < 1 or rang > q then return end
+			local n = floor((lire(p(i, "ACTION")) - 1) / (2 * q)) * 2 * q + rang + (px > O.OP.milieu_menu and q or 0)
 			if O.actions[n] then h(p(i, "ACTION")):set(n) O.actions[n](i) end
 		else
 			if lire("EOP"..i.."_BR") > 0.5 and py > 600 then return effacer_braa(i) end
@@ -132,8 +133,14 @@ return function(O)
 			if r >= 1 and r <= O.OP.lignes then ligne(i, r) end
 		end
 	end
-	local function etroite(i, py) -- colonne étroite, à côté de la caméra ou du radar
-		local r = floor((py - (page[i] == 4 and 468 or 496) - 26) / 25.5 + 0.5)
+	local function etroite(i, px, py) -- colonne étroite, à côté de la caméra ou du radar ; COM et ACT dans son titre
+		local y = page[i] == 4 and 468 or 496
+		if py > y and py < y + 34 then
+			local k = floor((floor(px / L) - 22) / 2) + 1
+			if k == 2 or k == 3 then bouton(i, MENUS[k]) end
+			return
+		end
+		local r = floor((py - y - 26) / 25.5 + 0.5)
 		if r >= 1 and r <= O.OP.lignes then ligne(i, r) end
 	end
 	local function dessins(i) local v = lire(p(i, "DZ")) > 0 and 0 or 1 h(p(i, "DZ")):set(v) dire(i, lire("EOP_DZ_N") == 0 and "NO MISSION DRAWINGS" or v > 0 and "MISSION DRAWINGS HIDDEN" or "MISSION DRAWINGS SHOWN") end
@@ -143,9 +150,11 @@ return function(O)
 		local px, py = ((k - 1) % M.COLONNES + 0.5) * L, (floor((k - 1) / M.COLONNES) + 0.5) * H
 		if py < 54 then if not droit then haut(i, px) end return end
 		local large = page[i] == 4 or O.image_sol(i)
+		local m = lire(p(i, "MENU"))
+		if large and (m == 1 or m == 4) and px > 822 and py > 326 and py < 766 then if not droit then colonne(i, px, py) end return end -- menu ouvert par-dessus la caméra ou le radar
 		if px > (large and (page[i] == 4 and 972 or 998) or 822) then
 			if droit then return end
-			if large then etroite(i, py) else colonne(i, px, py) end
+			if large then etroite(i, px, py) else colonne(i, px, py) end
 			return
 		end
 		if not large and py > 774 then return end

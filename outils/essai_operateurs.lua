@@ -128,6 +128,49 @@ do
 	taper_mot(1, "127.500") frapper(1, "ENTER") voir("clavier : avec un point", v("ORD_FREQ2"), 127500) taper_mot(1, "140.000") frapper(1, "ENTER") voir("clavier : hors bande refusée", v("ORD_FREQ2"), 127500) frapper(1, "ESC")
 	sur_ecran(1, 1300, 326 + 24 + 30) voir("émettre sur VHF 1", v("OPS1_EMIS"), 1) voir("émettre : dit", v("OPS1_MSG"), "TRANSMIT ON VHF 1")
 	sur_ecran(1, 26.5 * 45.33, 340) voir("onglet ACT", v("OPS1_MENU"), 4) sur_ecran(1, 22.5 * 45.33, 340) voir("onglet LIST", v("OPS1_MENU"), 3)
+	-- menu ACTION : chaque ligne cliquée en 9 points, aux cinq postes, sur toutes les pages, sur la caméra et sur l'image du radar ; la bonne action part, une seule fois
+	do
+		local OP, prete = OPE.OP, nil
+		for _, f in pairs(OPE.CLIC) do if type(f) == "function" then for n = 1, 60 do local nom, val = debug.getupvalue(f, n) if not nom then break end if nom == "O" and val.actions then prete = val end end end end
+		voir("menu : actions trouvées", prete ~= nil and #prete.actions, #OP.actions)
+		voir("menu : lignes sur la grille", OP.zone, 1360 * 0.42 / 0.64 / OPE.CLIC.RANGEES)
+		local vraies, partie, image = {}, {}, prete.image_sol
+		for n, fa in ipairs(prete.actions) do vraies[n] = fa prete.actions[n] = function(i) partie[#partie + 1] = i * 100 + n end end
+		local function toucher(i, x, y) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], -(0.5 + (math.floor(y / 26.25) * 30 + math.floor(x / 45.3333) + 1) * 0.0002)) OPE.SetCommand(cmd["OP"..i.."_RAD_CANAL_APPUI"], 0) end
+		local lignes, PG = 0, {"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON", "PAGE_MER"}
+		local pages = {} for i = 1, 5 do pages[i] = PG[v("PAGE_OP"..i)] end
+		for i = 1, 5 do for pg = 1, 6 do -- 6 : image du radar du sol
+			prete.image_sol = image
+			OPE.SetCommand(cmd["OP"..i.."_"..PG[pg]], 1) passer(0.1)
+			if pg == 6 then prete.image_sol = function() return true end end
+			poser("OPS"..i.."_MENU", 3)
+			local etroit = pg == 4 and 468 or pg == 6 and 496
+			for _, x in ipairs({1092, 1134, 1176}) do poser("OPS"..i.."_MENU", 3) toucher(i, x, (etroit or 326) + 18) voir("bouton COM, poste "..i..", page "..pg, v("OPS"..i.."_MENU"), 1) end
+			for _, x in ipairs({1183, 1224, 1266}) do poser("OPS"..i.."_MENU", 3) toucher(i, x, (etroit or 326) + 18) voir("bouton ACT, poste "..i..", page "..pg, v("OPS"..i.."_MENU"), 4) end
+			poser("OPS"..i.."_ACTION", 1) toucher(i, 1300, 344) voir("menu : page 2", v("OPS"..i.."_ACTION"), 2 * OP.rangs_menu + 1) toucher(i, 1300, 344) voir("menu : retour page 1", v("OPS"..i.."_ACTION"), 1)
+			for n = 1, #OP.actions do
+				local dans = (n - 1) % (2 * OP.rangs_menu)
+				local debut, x0, x1 = n - dans, 826, OP.milieu_menu - 4
+				if dans >= OP.rangs_menu then x0, x1 = OP.milieu_menu + 4, 1333 end
+				local y0 = (OP.haut_menu + dans % OP.rangs_menu) * OP.zone
+				for _, x in ipairs({x0, (x0 + x1) / 2, x1}) do for _, y in ipairs({y0 + 1, y0 + 13, y0 + 25}) do
+					poser("OPS"..i.."_ACTION", debut) partie = {}
+					toucher(i, x, y)
+					if #partie ~= 1 or partie[1] ~= i * 100 + n or v("OPS"..i.."_ACTION") ~= n then voir(("menu : poste %d, page %d, ligne %s"):format(i, pg, OP.actions[n]), tostring(partie[1]), i * 100 + n) end
+				end end
+				lignes = lignes + 1
+			end
+			partie = {} poser("OPS"..i.."_ACTION", 31) toucher(i, 850, 760 - 13) toucher(i, 1300, 748) voir("menu : place vide, rien ne part", #partie <= 1, true)
+			toucher(i, 1040, 344) voir("menu : LIST le referme", v("OPS"..i.."_MENU"), 3)
+			prete.image_sol = image
+		end OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1) end
+		voir("menu : lignes essayées", lignes, 30 * #OP.actions)
+		for n, fa in ipairs(vraies) do prete.actions[n] = fa end
+		-- radios : une ligne par rangée
+		for k = 1, #OP.radios do poser("OPS1_MENU", 1) for _, y in ipairs({1, 13, 25}) do poser("OPS1_RADIO", 0) toucher(1, 850, (OP.haut_menu + k - 1) * OP.zone + y) voir("menu COM : radio "..k, v("OPS1_RADIO"), k) end end
+		for i = 1, 5 do poser("OPS"..i.."_ACTION", 1) poser("OPS"..i.."_MENU", 3) end
+		passer(0.5) for i = 1, 5 do voir("menu : page remise, poste "..i, PG[v("PAGE_OP"..i)], pages[i]) end
+	end
 	-- nom donné à une piste, partagé entre les postes
 	sur_ecran(1, 410, 350) taper_mot(1, "VIPER 1") voir("clavier : saisie montrée", v("OPS1_MSG"), "ENTRY VIPER.1_") frapper(1, "BKSP", "2", "ENTER") voir("clavier : piste nommée", v("EOP1_DNOM"), "VIPER 2")
 	OPE.SetCommand(cmd.OP2_PAGE_AIR, 1) passer(0.5) sur_ecran(2, 410, 350) voir("nom vu au poste 2", v("EOP2_DNOM"), "VIPER 2") frapper(1, "DEL") voir("DEL : nom retiré", v("EOP1_DNOM"), "UNK")

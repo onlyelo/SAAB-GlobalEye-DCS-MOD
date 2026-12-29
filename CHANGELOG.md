@@ -2,6 +2,10 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
+## Prochaine version
+- Postes arrière : le menu ACTIONS se clique ligne par ligne, y compris par-dessus la caméra et l'image du radar, où les clics partaient dans l'image. Boutons `COM` et `ACT` ajoutés sur ces deux pages. *À vérifier en jeu.*
+- Postes arrière : les lignes des menus ACTIONS et RADIOS suivent la grille des clics ; on ne déclenche plus la ligne voisine.
+
 ## 0.3.5 (29/12/2026, version d'essai)
 - Écrans avant : bouton `FULL` toujours visible dès qu'un écran est découpé, pour revenir à l'écran entier. Il manquait sur les deux écrans de vol, l'écran moteurs et l'écran du bas. *À vérifier en jeu.*
 - Écrans avant : le cadre ne mange plus les boutons du bas ni les bords de l'image. *À vérifier en jeu.*
