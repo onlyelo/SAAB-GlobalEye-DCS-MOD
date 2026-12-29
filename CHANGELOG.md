@@ -2,7 +2,7 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
-## Prochaine version
+## 0.3.6 (29/12/2026, version d'essai)
 - Postes arrière : le menu ACTIONS se clique ligne par ligne, y compris par-dessus la caméra et l'image du radar, où les clics partaient dans l'image. Boutons `COM` et `ACT` ajoutés sur ces deux pages. *À vérifier en jeu.*
 - Postes arrière : les lignes des menus ACTIONS et RADIOS suivent la grille des clics ; on ne déclenche plus la ligne voisine.
 - Postes arrière : nommer une piste. Bouton `NAME` à côté de la piste choisie, ou `NAME TRACK` dans le menu ACTIONS : un clavier s'ouvre dans l'écran. Le nom s'affiche dans la liste et sous le symbole, pour tous les postes. *À vérifier en jeu.*
