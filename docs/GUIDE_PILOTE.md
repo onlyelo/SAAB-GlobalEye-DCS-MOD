@@ -100,7 +100,7 @@ Plafond, panneau EXTERNAL LIGHTS. Chaque feu a son interrupteur ; quatre modes A
 | STROBE | deux éclats | un éclat | trois éclats | quatre éclats |
 
 ## Les essuie-glaces
-**Alt gauche + W** : arrêt, lents, rapides. Le vrai poste n'a pas de bouton visible pour eux, d'où la touche (réglages DCS, Systems, « Essuie-glaces »). Le balai dégage les gouttes sur son passage. Pas au-dessus de 250 kt.
+**Alt gauche + Z** (DCS l'écrit « W ») : arrêt, lents, rapides. Le vrai poste n'a pas de bouton visible pour eux, d'où la touche (réglages DCS, Systems, « Essuie-glaces »). Le balai dégage les gouttes sur son passage. Pas au-dessus de 250 kt.
 
 ## Ton corps dans le cockpit
 Tu vois ton propre corps : les mains suivent le volant, le buste suit ta tête (souris, TrackIR). **Maj droite + P** le cache ou le remontre, par exemple pour atteindre un bouton derrière le volant. Le siège d'à côté montre un pilote quand un autre joueur l'occupe ; sa tête et son buste suivent les siens. Aux postes arrière 1 et 2, c'est une opératrice.

@@ -29,13 +29,14 @@ for (const z of D) {
 	const poser = (x, y, h, s) => { z.c = T(z.R, sub([x, y, h], z.t)); z.s = s; z.mini = Math.min(z.mini, s) }, w = monde(z, z.c);
 	if (/^MANETTE_GAZ/.test(z.nom)) poser(11.4168, /G$/.test(z.nom) ? .0114 : -.0584, -.1664, .040); // le barillet, sous le bouton TO/GA (scripts/edm/boutons.py)
 	if (/^INVERSEUR/.test(z.nom)) poser(w[0], w[1], w[2], .026);
+	if (z.nom === 'FREIN_PARC') { poser(11.270, w[1], -.216, .042); z.forme = [3.1, .55, 1.1] } // longue poignée : couvre la poignée baissée et sa tête une fois tirée
 	if (z.nom === 'LEVIER_TRAIN') poser(11.892, w[1], w[2], .045); // la boule, au bout du levier
 	if (/^FAUTEUIL/.test(z.nom)) z.c = T(z.R, [0, .26, .02 - z.t[2] - .33]); // bord avant de l'assise, vers la console
 }
 const place = z => { const m = z.nom.match(/^(?:OP|TABLETTE_|FAUTEUIL_)(\d)/); return m ? ['O' + m[1]] : monde(z, z.c)[1] > .12 ? ['P'] : monde(z, z.c)[1] < -.12 ? ['C'] : ['P', 'C'] };
 for (const z of D) { z.g = 1; z.piece = dims([z.lo, z.hi]) }
 // g : part de la marge gardée. Les leviers et grandes pièces (special) gardent un cube, posé sur leur bout, qui peut rétrécir de moitié.
-const tailler = z => { z.b = z.special ? [0, 1, 2].map(() => z.mini + (z.s - z.mini) * z.g) : z.piece.map(p => p + z.g * Math.max(2 * MARGE, MINI - p)) };
+const tailler = z => { z.b = z.special ? (z.forme || [1, 1, 1]).map(k => k * (z.mini + (z.s - z.mini) * z.g)) : z.piece.map(p => p + z.g * Math.max(2 * MARGE, MINI - p)) };
 for (const z of D) if (z.special) z.mini = Math.min(z.s, Math.max(MINI, z.s * .5));
 D.forEach(tailler);
 // Pour chaque œil, seules les commandes dont la sphère touche le faisceau œil -> pièce peuvent gêner : on ne teste que celles-là.

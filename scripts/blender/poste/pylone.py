@@ -385,14 +385,24 @@ def bac(fixe):
     for x in (xc - 32.5, xc + 32.5): p.t(x, yy(-22), 'PARK/EMER', 3.5).t(x, yy(-27.5), 'BRAKE', 4.4)
     k = p.fin(); k.anneaux([(T, -4), (rentre(T, 1.2), -20), (rentre(T, 2.5), -30), (rentre(T, 6), -36), (rentre(T, 12), -39)], 'INT_GRIS_BAC'); q = k.pts([(a, b, -39) for a, b in rentre(T, 12)]); k.face(q, 'INT_GRIS_BAC'); k.anneaux([(rr(24, 33, 5, 4, xc, -yy(-28)), -4), (rr(24, 33, 5, 4, xc, -yy(-28)), -16)], 'INT_NOIR'); k.face(k.pts([(a, b, -16) for a, b in rr(24, 33, 5, 4, xc, -yy(-28))]), 'INT_NOIR')
     for x, y in ((6.5, yy(86.5)), (92.5, yy(86.5)), (6.5, yy(-41)), (92.5, yy(-41))): cruci(k, x, -y, 0, 2.5, x)
-    fixe.ajoute(k, T3(XM, oy)); X, yp, zp = XM + xc, -58., -8.; m = Maille()        # poignee : pivot a l'arriere, tiree vers le haut
-    z0 = lambda y: 12 + (y + 69) * .36                                          # fil de la poignee, y absolu
-    S = [(-69, 8, 8), (-67.5, 15, 13), (-62, 20, 18), (-52, 21, 20), (-30, 21, 20), (-14, 21, 20), (-6, 20, 18)]
-    for a, b, mat in ((0, 1, 'INT_BOUTON'),): I = m.anneaux([[(u, y - yp + .36 * -v, z0(y) + 4 + v - zp) for u, v in [(q[0], q[1]) for q in rr(w2, h2, min(w2, h2) * .42, 4)]] for y, w2, h2 in S][::-1], mat); m.face(I[0][::-1], mat); m.face(I[-1], mat)
-    for s in (-1, 1): m.anneaux([[(s * (q2 / 2 + .25) if abs(q2) else 0, y - yp - .36 * v, z0(y) + 4 + v - zp) for v in ((-3, 3) if s > 0 else (3, -3))] for y, q2, _ in S[1:]], 'INT_ROUGE', ferme=False)
-    t = Maille(); c = rr(23, 26, 8, 6); b = cercle(6.2, 26, 0, 1); t.anneaux([(rentre(c, 1), -9), (c, -7.5), (c, 1.6)], 'INT_LEVIER_USE'); t.plaque(c, [b], 1.6, 3.4, 'INT_LEVIER', tranche='INT_LEVIER_POLI', biseau=1.2, bt=1.2, paroi='INT_LEVIER_POLI'); t.tour([(6.2, 2), (5.9, .9), (5.4, .9), (5.2, 2.8), (4.4, 3.3), (0, 3)], 'INT_BOUTON', 26, 0, 1)
-    m.ajoute(t, T3(0, -10 - yp, z0(-10) + 13 - zp) @ Matrix.Rotation(radians(20), 4, 'X')); loft(m, [(0, -26 - yp, 11, 16, 3, -15 - zp), (0, -26 - yp, 11, 16, 3, 24 - zp)], 'INT_BOUTON', False)
-    commande('FREIN_PARC', m, C, X, yp, zp, axe=(1, 0, 0), taille=13, deg=26.); clic('FREIN_PARC', 0, -10 - yp, z0(-10) + 15 - zp)
+    fixe.ajoute(k, T3(XM, oy)); X, yp, zp = XM + xc, -58., -8.; m = Maille()        # frein de parc : longue poignee couchee vers l'avant par-dessus le bac ; pivot a l'arriere, sous la fente ; tiree vers le haut
+    zc = lambda y: 19.5 - .035 * y                                                  # fil de la poignee, y absolu (vers l'avant)
+    def barre(S, mat, r=.4, a=False, b=False):                                       # sections [(y, largeur, hauteur, decalage z)] de l'arriere vers l'avant
+        I = m.anneaux([[(u, y - yp, zc(y) + dz + v - zp) for u, v in rr(w2, h2, min(w2, h2) * r, 5)] for y, w2, h2, dz in S][::-1], mat)
+        if b: m.face(I[0][::-1], mat)
+        if a: m.face(I[-1], mat)
+    barre([(-13, 11, 9, -1), (-12.4, 14, 12, -.6), (-11, 16.4, 14.6, -.2), (-8.5, 18, 16, 0), (13.4, 18, 16, 0), (14.2, 17.4, 15.4, 0), (14.4, 16, 14, 0)], 'INT_LEVIER_USE', .3, a=True)      # tete : bloc de metal
+    barre([(14.4, 16, 14, 0), (14.6, 17, 15, 0), (18, 17, 15, 0), (18.2, 16, 14, 0)], 'INT_ROUGE')
+    barre([(18.2, 16, 14, 0), (18.6, 16.6, 14.6, 0), (30, 17, 15, 0), (55, 17.4, 15.4, 0), (80, 16.8, 14.8, 0), (89.4, 16, 14, 0), (89.8, 15.2, 13.2, 0)], 'INT_BOUTON')
+    barre([(89.8, 15.2, 13.2, 0), (90.2, 16, 14, 0), (94, 15.4, 13.4, 0), (98.5, 13.4, 11.6, -.3), (102, 10.4, 9, -.8), (104.4, 6.6, 5.6, -1.4), (105.4, 3, 2.6, -1.8)], 'INT_LEVIER', b=True)      # embout clair
+    t = Maille(); c = rr(15.6, 24, 6.4, 9); b = cercle(5.2, 30, 0, -2.5); t.anneaux([(c, -1.5), (c, .5)], 'INT_LEVIER_USE'); t.plaque(c, [b], .5, 1.8, 'INT_LEVIER', tranche='INT_LEVIER_POLI', biseau=1.1, bt=.8, paroi='INT_LEVIER_POLI'); t.tour([(5.2, .6), (4.9, -.2), (4.6, -.2), (4.5, 1.4), (4.1, 1.9), (3.4, 2.1), (0, 1.8)], 'INT_BOUTON', 30, 0, -2.5)
+    m.ajoute(t, T3(0, 1.8 - yp, zc(1.8) + 7.8 - zp))
+    A = [(32 * math.cos(radians(a)), 32 * math.sin(radians(a))) for a in (-52, -44, -36, -28, -21, -14, -7, 0)] + [(32.4, 5), (33.6, 11), (36.2, 17), (40, 22), (44.6, 25.6), (50, 27.4)]      # bras en arc autour du pivot : tire, il sort toujours du fond du trou
+    P = []
+    for i, (y, z) in enumerate(A):
+        (y0, z0), (y1, z1) = A[max(i - 1, 0)], A[min(i + 1, len(A) - 1)]; d = math.hypot(y1 - y0, z1 - z0); ny, nz = (z1 - z0) / d, -(y1 - y0) / d; P.append([(u, y + ny * v, z + nz * v) for u, v in rr(11, 13, 3, 4)])
+    for a, b, mat in ((0, 4, 'INT_BOUTON'), (4, 5, 'INT_LEVIER_POLI'), (5, 7, 'INT_BOUTON'), (7, 8, 'INT_LEVIER_POLI'), (8, 13, 'INT_BOUTON')): m.anneaux(P[a:b + 1], mat)      # deux bagues claires visibles dans la fente
+    commande('FREIN_PARC', m, C, X, yp, zp, axe=(1, 0, 0), taille=13, deg=26.); clic('FREIN_PARC', 0, 2 - yp, zc(2) + 10 - zp)
 def volets(fixe):
     oy, w, H = 94, 48.5, 144; p = Pan(w, H, F[0]); xf = 22.5; Yc, dz = 25., -74.; yy = lambda Y: oy - Y; pos = lambda v: Yc - dz * math.tan(radians(26 - 52 * v)); W = [0, .28, .52, .76, 1.]
     for v, a, b in zip(W, ('IN', 'OUT', 'OUT', 'OUT', 'OUT'), ('0', '0', '6', '16', '30')): p.t(8.6, yy(pos(v)), a, 3.8, larg=12).t(38, yy(pos(v)), b, 3.8)

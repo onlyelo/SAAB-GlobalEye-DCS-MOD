@@ -3,7 +3,7 @@ vue : nom connu (V) ou nom=ox,oy,oz,vx,vy,vz,focale. NUIT=1 : retroeclairage seu
 import bpy, sys, os
 from mathutils import Vector
 A = sys.argv[sys.argv.index('--') + 1:]; DOS, PRE, VUES = A[0], A[1], A[2:]; R = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); NUIT = os.environ.get('NUIT')
-S = bpy.data.scenes['Scene']; bpy.context.window.scene = S; S.frame_set(100)
+S = bpy.data.scenes['Scene']; bpy.context.window.scene = S; S.frame_set(int(os.environ.get('IMAGE', 100)))      # IMAGE=200 : commandes en bout de course
 V = {'pilote': ((11.10, .53, .61), (11.93, .16, .17), 20), 'bandeau': ((11.33, .06, .47), (11.87, 0, .318), 42), 'bandeau_pres': ((11.62, .13, .42), (11.87, .06, .32), 40), 'bandeau_large': ((11.15, .3, .60), (11.87, .02, .27), 27),
      'planche_g': ((11.2, .55, .5), (11.9, .62, .08), 26), 'train': ((11.55, -.1, .28), (11.93, -.22, .1), 40), 'pylone': ((11.0, .22, .35), (11.45, -.02, -.32), 28), 'plafond': ((11.05, .35, .25), (11.6, -.05, .85), 24), 'siege': ((11.75, .05, .75), (11.0, .62, -.05), 24), 'volant': ((11.18, .75, .42), (11.60, .53, .05), 35), 'viseur': ((11.05, .53, .66), (11.46, .53, .74), 28), 'cote': ((11.2, .2, .55), (11.75, .95, .1), 22)}
 for i in bpy.data.images:

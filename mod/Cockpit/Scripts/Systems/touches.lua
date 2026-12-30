@@ -340,9 +340,19 @@ local CLICS = {[device_commands.T_ECRAN_CLIC] = {2000, 0}, [device_commands.T_EC
 for id in pairs(CLICS) do GetSelf():listen_command(id) end GetSelf():listen_command(device_commands.T_ECRAN_MOLETTE)
 local ordre_clavier = SetCommand
 local FACE = {[device_commands.T_FACE_CLIC] = true, [device_commands.T_FACE_MOLETTE] = true} for id in pairs(FACE) do GetSelf():listen_command(id) end -- écrans avant : Systems/fenetres.lua
+-- Boutons portés par les manettes de gaz (clickabledata.lua) : rang 1401 à 1465, une zone par cran de la course. Le clic ne compte que là où se trouve la manette.
+local appui_toga = {}
+local function clic_manette(n)
+	local at, c, k = n > 1440, (n - 1401) % 40 < 20 and "G" or "D", (n - 1401) % 20
+	local dernier = at and 4 or 12
+	if math.abs(k - h("S_LEVIER_"..c):get() * dernier) > (at and 0.95 or 1.6) then return end
+	if not at then h("TOGA_APPUI_"..c):set(1) appui_toga[c] = 0.25 end
+	ordre_clavier(at and device_commands.T_AUTOMANETTE or device_commands.T_TOGA, 1)
+end
 function SetCommand(id, v)
 	if FACE[id] then
 		if math.abs(v) < 0.0001 then return end
+		if id == device_commands.T_FACE_CLIC and v * 2000 > 1400.5 then return clic_manette(math.floor(v * 2000 + 0.5)) end
 		if h("INVITE"):get() > 0.5 then return ordre_clavier(id, v) end -- équipier : le geste part chez le pilote
 		-- boîte aux lettres lue par Systems/ecrans.lua ; la molette cumule ses crans
 		if id == device_commands.T_FACE_CLIC then h("FACE_CLIC"):set(math.floor(v * 2000 + 0.5)) else h("FACE_MOLETTE"):set(h("FACE_MOLETTE"):get() + (v > 0 and 1 or -1)) end
@@ -363,6 +373,7 @@ function dire_place(p)
 end
 function update()
 	pas_commun()
+	for c, t in pairs(appui_toga) do appui_toga[c] = t > dt and t - dt or nil if t <= dt then h("TOGA_APPUI_"..c):set(0) end end -- le bouton remonte
 	local p = get_player_crew_index() - 1
 	if place_vue and p ~= place_vue and place_vue >= 1 and place_vue <= 5 then
 		local n = "OP"..place_vue.."_RAD_CANAL_APPUI"

@@ -422,7 +422,7 @@ page('Les modes des feux',
 		['`STROBE`', 'Deux éclats', 'Un éclat', 'Trois éclats', 'Quatre éclats'],
 	], [24, 16, 20, 18, 22]) +
 	i('blocs/feux_ext.jpg', 'Les interrupteurs, n° 13.', 90),
-	n('Même catégorie, même façon de faire : « Feux de formation » (un cran de plus à chaque appui, puis éteints), « Essuie-glaces » (Alt gauche + W : arrêt, lents, rapides) et « Largage carburant ».'),
+	n('Même catégorie, même façon de faire : « Feux de formation » (un cran de plus à chaque appui, puis éteints), « Essuie-glaces » (Alt gauche + Z, que DCS écrit W : arrêt, lents, rapides) et « Largage carburant ».'),
 );
 
 page('La VTH et la caméra avant',

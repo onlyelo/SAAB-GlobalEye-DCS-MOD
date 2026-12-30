@@ -186,6 +186,20 @@ local function le_long(k, x, z)
 	if l < 500 then return end
 	return ((x - q.x) * dx + (z - q.z) * dz) / l, l, (-(x - q.x) * dz + (z - q.z) * dx) / l
 end
+-- virage pris avant le point k (mètres) pour sortir sur la branche suivante sans la dépasser : rayon à 20 degrés d'inclinaison ; 1,5 NM au moins. Même calcul au banc (efm/banc/banc.cpp, essai_route).
+local function anticipe(k, x, z, v)
+	v = math.min(v, capteurs.getTrueAirSpeed() * 1.4) -- un saut de position (début de partie) ne compte pas
+	local w, s = route[k], route[k + 1]
+	local q = P.DIRECT:get() ~= k and route[k - 1] or {x = x, z = z}
+	local mini = 1.5 * NM
+	if not w or not s then return mini end
+	local l1, l2 = math.sqrt((w.x - q.x) ^ 2 + (w.z - q.z) ^ 2), math.sqrt((s.x - w.x) ^ 2 + (s.z - w.z) ^ 2)
+	if l1 < 500 or l2 < 500 then return mini end
+	local virage = math.abs((deg(math.atan2(s.z - w.z, s.x - w.x)) - deg(math.atan2(w.z - q.z, w.x - q.x)) + 180) % 360 - 180)
+	local a = v * v / (9.81 * math.tan(math.rad(20))) * math.tan(math.rad(math.min(virage, 100) / 2)) + v * 4
+	return math.max(mini, math.min(a, l2 * 0.5, P.DIRECT:get() == k and 10 * NM or l1 * 0.5))
+end
+local branche_voulue, en_nav = 0, false -- point dont la branche a été demandée au FMS ; mode NAV déjà engagé
 local fms = dofile(LockOn_Options.script_path.."Systems/fms.lua")({
 	route = function() return route end, actif = function() return P.ACTIF:get() end,
 	aller = function(k) P.ACTIF:set(k) P.ACTIF_VOULU:set(0) P.DIRECT:set(k) end,
@@ -193,7 +207,7 @@ local fms = dofile(LockOn_Options.script_path.."Systems/fms.lua")({
 		local x, _, z = capteurs.getSelfCoordinates()
 		local d, l = le_long(k, x, z)
 		local oui = d ~= nil and d < l
-		P.ACTIF:set(k) P.ACTIF_VOULU:set(0) P.DIRECT:set(oui and 0 or k)
+		P.ACTIF:set(k) P.ACTIF_VOULU:set(0) P.DIRECT:set(oui and 0 or k) branche_voulue = oui and k or 0
 		return oui
 	end,
 	suivre = function(k, direct) if direct or P.DIRECT:get() == P.ACTIF:get() then P.DIRECT:set(k) else P.DIRECT:set(0) end P.ACTIF:set(k) end, -- même point, nouveau numéro
@@ -269,7 +283,7 @@ function sur_temps(dt)
 	local vs = math.sqrt(suivi.vn ^ 2 + suivi.ve ^ 2)
 	local vers = vs > 5 and deg(math.atan2(suivi.ve, suivi.vn)) or cap
 
-	-- point visé : choix du pilote, sinon passage automatique à moins de 1,5 NM
+	-- point visé : choix du pilote, sinon passage automatique avant le point, selon la vitesse et le virage à prendre
 	local n, actif = #route, P.ACTIF:get()
 	local voulu = P.ACTIF_VOULU:get()
 	if voulu ~= 0 and fms.cran(voulu) then P.ACTIF_VOULU:set(0) voulu = 0 end -- page FLIGHT PLAN : choisit une ligne au lieu de changer de point
@@ -278,11 +292,19 @@ function sur_temps(dt)
 	local d = w and math.sqrt((w.x - x) ^ 2 + (w.z - z) ^ 2) or 0
 	local fait, long_b, cote = le_long(actif, x, z)
 	local travers = fait and P.DIRECT:get() ~= actif and fait > long_b and math.abs(cote) < 10 * NM -- dépassé par le travers en suivant la route
-	if w and (d < 1.5 * NM or travers) and actif < n and not w.piste and vs > 40 and voulu == 0 then
+	local proche = w and (d < 1.5 * NM or P.DIRECT:get() == actif and d < anticipe(actif, x, z, vs) or P.DIRECT:get() ~= actif and fait and math.abs(cote) < 3 * NM and long_b - fait < anticipe(actif, x, z, vs))
+	if w and (proche or travers) and actif < n and not w.piste and vs > 40 and voulu == 0 then
 		actif = actif + 1
 		w = route[actif]
 		d = math.sqrt((w.x - x) ^ 2 + (w.z - z) ^ 2)
 	end
+	-- NAV engagé loin de la route : droit vers le point, au lieu de couper d'abord vers la ligne. Pas en approche (il faut l'axe de la piste) ni si le pilote a demandé la branche au FMS.
+	local nav = get_param_handle("S_FMA_LAT"):get() == "FMS"
+	if nav and not en_nav and w and not w.approche and branche_voulue ~= actif then
+		local _, _, c = le_long(actif, x, z)
+		if c and math.abs(c) > NM then P.DIRECT:set(actif) end
+	end
+	en_nav = nav
 	P.ACTIF:set(actif)
 
 	P.CAP:set(math.rad(cap_mag))
@@ -306,7 +328,7 @@ function sur_temps(dt)
 	P.POINT:set(w and 1 or 0)
 	plan(actif, fms.ligne(), x, z, ecart)
 	-- VNAV du pilote auto (efm/src/pilote.h) : prochain point qui a une altitude, distance le long de la route.
-	-- L'altitude est atteinte un peu avant le point : 1,2 NM pour l'arrondi, 1,5 NM car le point suivant est pris à cette distance. Au seuil d'une piste : juste dessus.
+	-- L'altitude est atteinte un peu avant le point : 1,2 NM pour l'arrondi, plus la distance à laquelle le point suivant est pris. Au seuil d'une piste : juste dessus.
 	local k, long = actif, d
 	while route[k] and not route[k].alt do
 		if route[k + 1] then long = long + math.sqrt((route[k + 1].x - route[k].x) ^ 2 + (route[k + 1].z - route[k].z) ^ 2) end
@@ -314,7 +336,7 @@ function sur_temps(dt)
 	end
 	local v = route[k]
 	P.VNAV_OK:set(v and 1 or 0)
-	if v then P.VNAV_ALT:set(v.alt * FT) P.VNAV_DIST:set(math.max(0, long - (v.piste and 0 or k < n and 2.7 or 1.2) * NM)) end
+	if v then P.VNAV_ALT:set(v.alt * FT) P.VNAV_DIST:set(math.max(0, long - (v.piste and 0 or 1.2 * NM + (k < n and anticipe(k, x, z, vs) or 0)))) end
 	if w then
 		local rel = deg(math.atan2(w.z - z, w.x - x))
 		-- route voulue : du point précédent au point visé, écart de l'avion compté à droite (pilote auto, mode FMS)

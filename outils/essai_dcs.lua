@@ -69,7 +69,7 @@ for nom, e in pairs(elements) do
 	for i, l in ipairs(e.arg_lim) do
 		if type(l) ~= "table" or l[1] >= l[2] then faute(nom, "butees fausses") end
 		if type(e.action[i]) ~= "number" then faute(nom, "commande absente") end
-		if args[e.arg[i]] and args[e.arg[i]] ~= nom and not (nom:find("^PTR_[EK][ABC]_") and args[e.arg[i]]:find("^PTR_[EK][ABC]_")) then faute(nom, "argument deja pris par", args[e.arg[i]]) end -- zones des écrans et des claviers arrière : un seul argument factice pour toutes, exprès
+		if args[e.arg[i]] and args[e.arg[i]] ~= nom and e.arg[i] ~= 8026 then faute(nom, "argument deja pris par", args[e.arg[i]]) end -- zones des écrans et des claviers arrière : un seul argument factice pour toutes, exprès
 		args[e.arg[i]] = nom
 	end
 end

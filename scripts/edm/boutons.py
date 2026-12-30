@@ -82,15 +82,18 @@ def toga(col):
         bouton.location = depart
     return faits
 
+PIVOT_X, PIVOT_Z, COURSE = 11.516, -0.3068, 38.0     # axe des manettes, degres du ralenti a fond (animations 1518 et 1520)
+CRANS_TOGA, CRANS_AT = 13, 5     # zones le long de la course ; memes nombres dans clickabledata.lua et Systems/touches.lua
 def zones(col, oeil):
-    """PTR_TOGA_x et PTR_AT_x : suivent la manette. Echelle = demi-taille."""
+    """PTR_TOGA_x_kk et PTR_AT_x_k : DCS garde une zone a sa place du chargement, meme posee sur une piece mobile. D'ou des zones fixes tout le long de la course ; touches.lua ne garde que celle ou se trouve la manette. Echelle = demi-taille."""
     faits = []; recul = Matrix.Translation(-Vector(oeil)); bpy.context.view_layer.update()
     for c, (y, s) in POIGNEES.items():
-        g = bpy.data.objects['CK_MANETTE_GAZ_' + c]
         bout = Matrix.Translation(Vector((AXE_X, y + s * (DEMI - 0.0035), AXE_Z)))     # tout le bout exterieur du barillet, visible des deux places
-        for nom, m, k in (('PTR_TOGA_' + c, repere_poignee(y_toga(c), VERS_PILOTE, RAYON + 0.0020), (0.0050, 0.0050, 0.0030)), ('PTR_AT_' + c, bout, (0.0250, 0.0045, 0.0250))):
-            e = bpy.data.objects.new(nom, None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
-            e.parent = g; e.matrix_parent_inverse = g.matrix_world.inverted(); e.matrix_world = recul @ m @ Matrix.Diagonal((*k, 1)); faits.append(e)
+        for nom, n, m, k in (('PTR_TOGA_' + c + '_%02d', CRANS_TOGA, repere_poignee(y_toga(c), VERS_PILOTE, RAYON + 0.0020), (0.0050, 0.0050, 0.0030)), ('PTR_AT_' + c + '_%d', CRANS_AT, bout, (0.0250, 0.0045, 0.0250))):
+            for i in range(n):
+                p = Matrix.Translation((PIVOT_X, 0, PIVOT_Z)); tour = p @ Matrix.Rotation(math.radians(COURSE * i / (n - 1)), 4, 'Y') @ p.inverted()
+                e = bpy.data.objects.new(nom % (i + 1), None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
+                e.matrix_basis = recul @ tour @ m @ Matrix.Diagonal((*k, 1)); faits.append(e)
     for c in 'GD':   # centre du volant (demander les commandes) : juste le moyeu, derrière la planchette quand elle est posée dessus
         g = bpy.data.objects['CK_VOLANT_' + c]; e = bpy.data.objects.new(f'PTR_VOLANT_{c}_CENTRE', None); col.objects.link(e); e['edm_type'] = 'Connector'; e.EDMProps.SPECIAL_TYPE = 'CONNECTOR'
         o = g.matrix_world.translation; e.parent = g; e.matrix_parent_inverse = g.matrix_world.inverted()

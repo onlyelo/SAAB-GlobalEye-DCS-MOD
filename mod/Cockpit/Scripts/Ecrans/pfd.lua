@@ -137,6 +137,7 @@ local function page()
 
 	SI("S_PROT", 0.5, 1.5, function() BOITE("fond", "ambre", 200, 106, 820, 44, 2) TEXTE("ambre", 610, 128, 30, "m", "ADD THRUST TO CLIMB") end) -- FLC ou VNAV sans automanette : la poussée manque
 	SI("S_PROT", 1.5, 3.5, function() BOITE("fond", "ambre", 200, 106, 820, 44, 2) TEXTE("ambre", 610, 128, 30, "m", "LOW SPEED - ADD THRUST") end) -- le pilote auto baisse le nez : à toi de pousser
+	SI("S_PROT", 3.5, 4.5, function() BOITE("fond", "ambre", 200, 106, 820, 44, 2) TEXTE("ambre", 610, 128, 30, "m", "VNAV HELD - RESET ALT KNOB") end) -- VNAV voudrait monter ou descendre, l'altitude choisie à la molette l'arrête
 	end)
 	-- ------------------------------------------------ ILS, radiosonde, minima
 	SI("E_ILS", 0.5, 1.5, function()

@@ -863,10 +863,10 @@ end
 for i, c in ipairs({"G", "D"}) do
 	elements["PTR_VOLANT_"..c.."_CENTRE"] = {class = {class_type.BTN}, hint = _("Volant : demander ou donner les commandes"), device = devices["TOUCHES"], action = {device_commands["T_DEMANDE_COMMANDES"]}, arg = {5569 + i}, arg_value = {1}, arg_lim = {{0, 1}}, use_OBB = true}
 end
--- Boutons des manettes de gaz : TO/GA et bouton rouge (Systems/touches.lua)
+-- Boutons des manettes de gaz : TO/GA et bouton rouge. DCS ne déplace pas une zone avec sa manette : des zones fixes le long de la course (scripts/edm/boutons.py), et Systems/touches.lua ne garde que celle où se trouve la manette.
 for i, c in ipairs({"G", "D"}) do
-	elements["PTR_TOGA_"..c] = {class = {class_type.BTN}, hint = _("TO/GA : mode décollage / remise des gaz"), device = devices["TOUCHES"], action = {device_commands["T_TOGA"]}, arg = {5559 + i}, arg_value = {1}, arg_lim = {{0, 1}}, use_OBB = true}
-	elements["PTR_AT_"..c] = {class = {class_type.BTN}, hint = _("Automanette : marche / arrêt"), device = devices["TOUCHES"], action = {device_commands["T_AUTOMANETTE"]}, arg = {5561 + i}, arg_value = {1}, arg_lim = {{0, 1}}, use_OBB = true}
+	for k = 1, 13 do elements[("PTR_TOGA_%s_%02d"):format(c, k)] = {class = {class_type.BTN}, hint = _("TO/GA : mode décollage / remise des gaz"), device = devices["TOUCHES"], action = {device_commands["T_FACE_CLIC"]}, arg = {8026}, arg_value = {(1380 + 20 * i + k) / 2000}, arg_lim = {{0, 1}}, use_OBB = true} end
+	for k = 1, 5 do elements[("PTR_AT_%s_%d"):format(c, k)] = {class = {class_type.BTN}, hint = _("Automanette : marche / arrêt"), device = devices["TOUCHES"], action = {device_commands["T_FACE_CLIC"]}, arg = {8026}, arg_value = {(1420 + 20 * i + k) / 2000}, arg_lim = {{0, 1}}, use_OBB = true} end
 end
 -- Écrans et claviers des opérateurs : une grille fixe par poste (scripts/edm/ecran_clic.py) ; DCS ne suit pas une zone posée sur une pièce mobile. Clic gauche : choisir ; clic droit : référence du BRAA ; molette : portée.
 for poste = 1, 5 do

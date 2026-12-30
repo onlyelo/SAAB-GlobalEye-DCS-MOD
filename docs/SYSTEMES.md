@@ -251,6 +251,7 @@ Simulé : DCS ne fournit pas de carte des pluies. Échos placés d'après la mé
 - Piège : `getHeading` tourne à l'envers, `getMagneticHeading` est normal.
 - Pilote automatique : Lua gère les modes et calcule roulis, vitesse verticale et vitesse voulus. L'EFM bouge les gouvernes. Avant l'EFM : directeur de vol, puis essai des ordres DCS 386, 389 et 408.
 - Modes : HDG, NAV, ALT, VS, FLC, VNAV, APPR, automanette. Boutons TO/GA et bouton rouge (automanette) sur les manettes : pièces et zones de clic posées à l'export par `scripts/edm/boutons.py`.
+- TOGA engage l'automanette. NAV prend le virage avant le point (`anticipe`, `Systems/navigation.lua`) et va droit au point s'il est engagé à plus de 1 NM de la ligne. VNAV retenu par la molette ALT : `S_PROT` = 4, message « VNAV HELD - RESET ALT KNOB » au PFD. Contrôles : banc `toga`, `route`, `vnav` ; `outils/essai_route.lua`.
 - Fond de carte : fait, avec les cartes aéronautiques du jeu (voir plus bas).
 
 ### Autres systèmes prévus par DCS
@@ -420,7 +421,7 @@ Lua vers DLL : `CDE_<bouton>` (position), `NB_<bouton>` (nombre d'appuis), `ENT_
 - Numéros de commande (`command_defs.lua`) : jamais au-delà de 3999. Au-dessus, DCS transmet une valeur fausse (20,375 à l'appui, 20,25 au relâchement) : le relâchement passe pour un deuxième appui.
 - Créer un calque de touches depuis le Hook : appeler d'abord `Input.Data.initialize`, sinon le calque existe mais reste vide.
 - Portée du bras : variable `arm_length` (mètres) dans `clickable_defs.lua`. Sans elle, environ 1 m : les bords des consoles ne répondent pas. Ici 5.
-- **Zone de clic sur une pièce mobile** (mesuré en jeu le 28/12/2026) : DCS la garde à sa place du chargement, même avec `updatable = true` ou `arg` = l'argument de la pièce. Il faut des zones fixes.
+- **Zone de clic sur une pièce mobile** (mesuré en jeu le 28/12/2026) : DCS la garde à sa place du chargement, même avec `updatable = true` ou `arg` = l'argument de la pièce. Il faut des zones fixes. Manettes de gaz : `PTR_TOGA_x_kk` et `PTR_AT_x_k` le long de la course, `Systems/touches.lua` (`clic_manette`) ne garde que celle où se trouve la manette.
 - **Boutons des écrans arrière** (0.4.0) : une seule table, `Ecrans/boutons_operateur.lua`, dessinée par `Ecrans/operateur.lua` et lue par `Systems/ecran_clic.lua`. Ajouter un bouton = une ligne de cette table, sans nouvel export. Contrôle : `outils/essai_operateurs.lua` (chaque bouton, en plusieurs points, sur les cinq postes ; textes trop longs signalés).
 - **Menu principal de DCS** : `mod/Skins/1`, images faites par `outils/menu_dcs.py`, déclarées dans `entry.lua` (`Skins`, puis `mount_vfs_texture_path` pour l'image de chargement).
 - **Clavier NAME** : `OPSi_MENU` = 5, `Systems/ecran_clic.lua` (`ouvrir_nom`, `clavier_nom`), dessin `nommer_piste` dans `Ecrans/operateur.lua`. Noms partagés `OPNk_NUM` / `OPNk_T`, huit au plus.

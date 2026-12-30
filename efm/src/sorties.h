@@ -34,7 +34,7 @@ inline void sorties() {
 	ECRIRE("S_AP", P.ap); ECRIRE("S_AT", P.at); ECRIRE("S_YD", A.yd > 0.5); ECRIRE("S_AP_ALERTE", e.t - P.coupure_t < 4 && P.coupure_t > 0 && fmod(e.t, 0.6) < 0.35);
 	auto txt = [](Param& p, const char* t) { p.ecrire(*t ? t : " "); };
 	txt(PARAM("S_FMA_LAT"), NOM_LAT[P.lat]); txt(PARAM("S_FMA_VER"), P.ver == VER_VNAV ? NOM_VN[P.vn] : NOM_VER[P.ver]); txt(PARAM("S_FMA_LAT_ARME"), P.arme_loc ? "LOC" : ""); txt(PARAM("S_FMA_VER_ARME"), P.arme_gs ? "GS" : (P.ver == VER_FLC || P.ver == VER_VS || P.ver == VER_VNAV || P.ver == VER_PIT || P.to()) ? "ALTS" : "");
-	bool plein = P.at && P.plein(), mini = P.at && P.mini();
+	bool plein = P.at && P.plein() && !P.trop_vite, mini = P.at && P.mini();
 	txt(PARAM("S_FMA_AT"), !P.at ? "" : plein ? "THRUST" : mini ? "IDLE" : P.en_mach ? "MACH" : "SPEED");
 	ECRIRE("VOY_PA_AP", P.ap); ECRIRE("VOY_PA_AT", P.at); ECRIRE("VOY_PA_YD", A.yd > 0.5); ECRIRE("VOY_PA_FD1", P.fd1); ECRIRE("VOY_PA_FD2", P.fd2);
 	ECRIRE("VOY_PA_HDG_SEL", P.lat == LAT_HDG); ECRIRE("VOY_PA_NAV", P.lat == LAT_NAV); ECRIRE("VOY_PA_APPR", P.arme_loc || P.lat == LAT_LOC || P.ver == VER_GS); ECRIRE("VOY_PA_VS", P.ver == VER_VS); ECRIRE("VOY_PA_ALT_HOLD", P.ver == VER_ALT || P.ver == VER_ALTS); ECRIRE("VOY_PA_FLC", P.ver == VER_FLC); ECRIRE("VOY_PA_VNAV", P.ver == VER_VNAV); ECRIRE("VOY_PA_BANK", P.demi); ECRIRE("VOY_PA_SPD_MAN", P.vit_man);

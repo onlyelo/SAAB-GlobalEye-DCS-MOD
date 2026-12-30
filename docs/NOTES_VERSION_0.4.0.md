@@ -7,7 +7,7 @@
 - Le mod s'appelle **SAAB GlobalEye** ; icône, fond et image de chargement dans le menu de DCS.
 - Livrée française à motif pixel.
 - Postes arrière : tous les menus en boutons cliquables, plus lisibles, avec le casque, l'interphone, les radios et les lumières dans l'écran.
-- Carnet pour l'équipage. Essuie-glaces sur Alt gauche + W.
+- Carnet pour l'équipage. Essuie-glaces sur Alt gauche + Z (« W » dans DCS).
 
 ## Corrigé
 - Phares d'atterrissage visés plus bas, phare de roulage et feux de navigation plus forts.

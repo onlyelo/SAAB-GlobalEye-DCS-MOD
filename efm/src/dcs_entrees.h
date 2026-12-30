@@ -7,9 +7,9 @@ inline double pedale(int i, double v) {           // axe de frein : la première
 inline double depart_axe[2] = {-1, -1}; inline bool vraie[2] = {false, false}; inline int vraie_part = -1;
 // Axe des gaz du joueur. Automanette en marche : un axe qui tremble ne touche plus aux manettes ; un vrai geste (plus de 4 % de la course) lui rend la main.
 inline void axe_gaz(int i, double g) {
-	static double repos[2] = {0, 0}; bool tenu = P.at && !A.fige; if (!tenu || P.to() || A.gaz_axe[i] < 0) repos[i] = g;
+	static double repos[2] = {0, 0}, pic[2] = {0, 0}; pic[i] = P.to() && P.at ? std::max(pic[i], g) : g; bool tenu = P.at && !A.fige; if (!tenu || P.to() || A.gaz_axe[i] < 0) repos[i] = g;
 	if (fabs(g - A.gaz_axe[i]) <= 0.002) return;
-	A.gaz_axe[i] = g; if (tenu && fabs(g - repos[i]) > 0.04) A.gaz_bouge[i] = true;
+	A.gaz_axe[i] = g; if (tenu && (fabs(g - repos[i]) > 0.04 || g < pic[i] - 0.15)) A.gaz_bouge[i] = true;   // décollage : pousser les gaz accompagne l'automanette, les reculer la coupe (arrêt du décollage)
 	if (!A.fige && (!tenu || A.gaz_bouge[i])) A.levier[i] = g;
 }
 // Un seul pilote : QUI_PILOTE = 1 et MB_COPI_OK = 1 (Systems/reseau.lua), le manche et les gaz viennent du copilote par MB_COPI_* ; ceux de ce PC sont notés mais pas suivis.
