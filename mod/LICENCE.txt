@@ -15,7 +15,7 @@ Interdit sans accord écrit de l'auteur :
 
 Les éléments d'autres auteurs (three.js, MetaHuman d'Epic Games, données et outils cités dans le README) restent sous leurs propres licences. Les marques appartiennent à leurs propriétaires.
 
-Le mod est fourni tel quel, sans garantie. L'auteur ne peut pas être tenu responsable d'un dommage lié à son utilisation.
+Le mod, et les contenus d'Epic Games qu'il contient, sont fournis « tels quels », sans aucune garantie, expresse ou implicite. Ni l'auteur du mod ni Epic Games ne peuvent être tenus responsables d'un dommage lié à leur utilisation.
 Projet de fans, non affilié à Saab, Bombardier ou Eagle Dynamics.
 
 ----------------------------------------------------------------------
@@ -37,6 +37,6 @@ Not allowed without the author's written permission:
 
 Third-party material (three.js, Epic Games MetaHuman, data and tools listed in the README) remains under its own licence. Trademarks belong to their owners.
 
-The mod is provided as is, without warranty. The author cannot be held liable for any damage arising from its use.
+The mod, and the Epic Games content it contains, are provided "as is", without warranty of any kind, express or implied. Neither the author of the mod nor Epic Games can be held liable for any damage arising from their use.
 Fan-made project, not affiliated with Saab, Bombardier or Eagle Dynamics.
 THIS MATERIAL IS NOT MADE OR SUPPORTED BY EAGLE DYNAMICS SA.

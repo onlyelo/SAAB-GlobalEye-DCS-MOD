@@ -3,8 +3,10 @@
 -- Il ne fait que lire les valeurs publiées par le poste (Systems/radio.lua) : il marche donc à toutes les places, même invitées.
 -- Transpondeur : status 0 veille, 1 en marche, 2 IDENT ; modes 1 à 3 : code affiché, -1 coupé ; mode 4 : vrai s'il répond. SRS n'a pas de case pour le mode C.
 local AVION = "GlobalEye_FR"
+-- SRS 2.5.0.1 et après : le fichier tourne hors du poste, get_param_handle n'y existe plus, SRS prête SR.getParam. Avant : get_param_handle.
+local outil
 local function lire(nom, defaut)
-	local ok, v = pcall(function() return get_param_handle(nom):get() end)
+	local ok, v = pcall(function() if outil and outil.getParam then return outil.getParam(nom) end return get_param_handle(nom):get() end)
 	return ok and tonumber(v) or defaut
 end
 local function volume(v) return math.max(0, math.min(1, v)) end
@@ -48,6 +50,7 @@ end
 
 local M = {}
 function M.register(SR)
+	outil = SR
 	SR.exporters[AVION] = poste
 end
 return M

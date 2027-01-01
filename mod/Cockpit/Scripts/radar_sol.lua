@@ -3,15 +3,15 @@
 -- L'image est écrite comme un texte : chaque lettre = deux points de 8 nuances (outils/radar_sol/police.mjs fabrique la police).
 RADAR_IMAGE = {
 	points = 480, apercu = 120, lignes = 240, colonnes = 298, niveaux = 8, -- image carrée : points par côté, comme le F-15E, et premier jet grossier ; éventail : cases en hauteur et en largeur (nombre pair) ; nuances
-	repos = 10,                            -- secondes d'une image à la suivante de la même zone (calcul compris), tant que rien n'est gelé
+	repos = 10,                            -- secondes d'une image à la suivante de la même zone (prise comprise), au moins, tant que rien n'est gelé
 	pas = 0.025,                           -- secondes entre deux calculs
 	budget = 0.004, budget_vif = 0.008, budget_loin = 0.001, -- secondes de calcul au plus à chaque pas : entretien ; première image ; personne au poste sur ce PC
 	modes = {"RBM", "GMT", "HRM"},
 	portees = {4.7, 10, 20, 40, 80, 160}, portee_depart = 4, -- éventail, en milles marins
 	largeurs = {80, 40, 20, 10, 4.7, 3.3, 1.3, 0.67}, -- côté de l'image carrée, en milles marins
-	bornes = {{88, 120}, {44, 140}, {22, 150}, {11, 155}, {5.2, 77.65}, {4.4, 48.65}, {3.4, 39.33}, {3, 39.33}}, -- distance du centre, au moins et au plus (NM)
+	bornes = {{41.5, 160}, {21.5, 160}, {11.5, 160}, {6.5, 160}, {3.9, 160}, {3.2, 160}, {2.2, 160}, {1.8, 160}}, -- distance du centre, au moins (l'avion reste hors du cadre) et au plus (NM) ; choix de Luke du 31/12/2026 : on vise partout, la distance se paie en grain et en temps
 	largeur_depart = 4,
-	aveugle = 8,                           -- degrés de part et d'autre de la route : l'avion n'y défile pas assez pour former l'image
+	aveugle = 2,                           -- degrés de part et d'autre de la route : 4 degrés aveugles devant, 4 derrière, 176 vus de chaque côté (choix de Luke)
 	axes = {0, -90, 90}, noms_axes = {"NOSE", "LEFT", "RIGHT"}, -- côté où regarde l'éventail
 	demi = {50, 25, 12.5}, noms_demi = {"FULL", "HALF", "QTR"}, -- demi-angle balayé
 	rayons = 240, distances = 240, faisceau = {2, 0, 1}, -- éventail : directions sur 100 degrés, points par direction ; directions prises d'un coup, par mode (RBM : faisceau large)
@@ -30,6 +30,12 @@ function RADAR_IMAGE.etat(marche, rang, d, g)
 	elseif g < RADAR_IMAGE.aveugle or g > 180 - RADAR_IMAGE.aveugle then return -2 end
 	return 1
 end
+-- rang de la taille la plus proche de l (mètres)
+function RADAR_IMAGE.rang(l) local k = 1 for q, v in ipairs(RADAR_IMAGE.largeurs) do if math.abs(v * 1852 - l) < math.abs(RADAR_IMAGE.largeurs[k] * 1852 - l) then k = q end end return k end
+-- secondes pour prendre une image : plus c'est loin et plus c'est fin, plus l'antenne doit écouter. d en mètres.
+function RADAR_IMAGE.duree(rang, d) return 2 + 0.06 * d / 1852 * (1 + 0.1 * (rang - 1)) end
+-- grain : l'écho faiblit avec la distance (1 vers 27 NM, 2,5 à 160)
+function RADAR_IMAGE.grain(d) return 0.7 + d / 1852 / 90 end
 -- Sens de l'écran (ORD_SOL_ORI) : 1, nez de l'avion en haut, donc avion au bord gauche quand on regarde à droite ; 2, côté regardé en haut, avion en bas.
 -- Rendu : de combien tourne le dessin fait « avion en bas », en degrés vers la droite.
 function RADAR_IMAGE.tour_eventail(axe, ori) return ori == 2 and 0 or RADAR_IMAGE.axes[axe] or 0 end

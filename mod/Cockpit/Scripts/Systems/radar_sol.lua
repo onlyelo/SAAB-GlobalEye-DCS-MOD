@@ -3,7 +3,7 @@
 --   Mode ORD_SOL_MODE, portée ORD_SOL_P, côté ORD_SOL_AXE, largeur ORD_SOL_W. Place et cap de l'avion au départ du passage : EOP_SOLPX, EOP_SOLPZ (grille), EOP_SOLPCAP (degrés, grille) ; EOP_SOLPOSE = 1 quand ils valent.
 -- Image carrée (SOL_PATCH = 1) : première image d'une zone (SOL_ZONE change), un jet grossier puis le fin ; ensuite chaque reprise recouvre la précédente. Toujours en s'éloignant de l'avion.
 -- ORD_SOL_FRZ = 1 : le passage en cours finit, puis l'écran garde ce qu'il montre. ORD_SOL_ORI : sens de l'écran.
--- Ordre reçu de Systems/mission.lua : SOL_N (n° d'image), SOL_X, SOL_Z (centre), SOL_L (côté, mètres), SOL_AX, SOL_AZ, SOL_ALT (avion au moment de l'image), SOL_E<k> (échos).
+-- Ordre reçu de Systems/mission.lua : SOL_N (n° d'image), SOL_X, SOL_Z (centre), SOL_L (côté, mètres), SOL_AX, SOL_AZ, SOL_ALT, SOL_CAP (avion au moment de l'image ; cap dans la grille, pour la bande aveugle), SOL_E<k> (échos).
 -- Résultat : EOP_SOL<j> (éventail) et EOP_SOI<j> (image), j = 1 en bas de l'écran ; EOP_SOIV (image prête), EOP_SOLT (secondes avant la fin de la première image), EOP_SOLFAIT (n° de la dernière image finie), EOP_SOLK (rang de l'arc où en est l'écho, -1 entre deux passages).
 -- Le plus lent est de demander au jeu s'il y a un bâtiment (4,5 millionièmes de seconde, dix fois une hauteur) : les réponses sont gardées, le passage suivant va dix fois plus vite.
 dofile(LockOn_Options.script_path.."radar_sol.lua")
@@ -137,8 +137,9 @@ local function commencer(n, premiere)
 	local cx, cz, l = lu("SOL_X"), lu("SOL_Z"), math.max(100, lu("SOL_L"))
 	local ax, az = lu("SOL_AX"), lu("SOL_AZ")
 	local d = math.max(1, sqrt((cx - ax) ^ 2 + (cz - az) ^ 2))
-	I = {n = n, t = 0, l = l, d = d, alt = lu("SOL_ALT"), ax = ax, az = az, ux = (cx - ax) / d, uz = (cz - az) / d, cx = cx, cz = cz, pistes = {}, cout = 0}
+	I = {n = n, t = 0, l = l, d = d, alt = lu("SOL_ALT"), ax = ax, az = az, ux = (cx - ax) / d, uz = (cz - az) / d, cx = cx, cz = cz, pistes = {}, cout = 0, total = 0}
 	I.vers = atan2(I.uz, I.ux)
+	I.nez, I.duree, I.grain = math.deg(I.vers) - lu("SOL_CAP"), RADAR_IMAGE.duree(RADAR_IMAGE.rang(l), d), RADAR_IMAGE.grain(d)
 	if not pistes then lire_pistes() end
 	for _, p in ipairs(pistes) do if abs(p.x - cx) < l + p.l and abs(p.z - cz) < l + p.l then I.pistes[#I.pistes + 1] = p end end
 	preparer_passe(premiere and RADAR_IMAGE.apercu or N)
@@ -154,7 +155,8 @@ local function ligne(j)
 		local h = Terrain.GetHeight(x + ux * pas / 2, z + uz * pas / 2)
 		local vue = (h - alt) / math.max(r, 1)
 		local e
-		if vue < I.pente[i] - 0.0005 or r > HORIZON * (sqrt(math.max(0, alt)) + sqrt(math.max(0, h))) then e = -1 -- dans l'ombre du relief
+		local nez = abs((I.nez + math.deg(atan2(s, r)) + 180) % 360 - 180)
+		if nez < RADAR_IMAGE.aveugle or nez > 180 - RADAR_IMAGE.aveugle or vue < I.pente[i] - 0.0005 or r > HORIZON * (sqrt(math.max(0, alt)) + sqrt(math.max(0, h))) then e = -1 -- bande aveugle, ou dans l'ombre du relief
 		else
 			I.pente[i] = vue
 			local c = sol.lire(floor(x / cote), floor(z / cote))
@@ -174,7 +176,7 @@ local function ligne(j)
 			local q = I.echos[j * 1000 + i] if q then e = math.max(e, q) end
 		end
 		I.h[i] = h
-		e = e + (hasard() + hasard() - 1) * (e < 0 and 0.6 or e < 0.5 and 0.9 or 1.3) -- grain du radar
+		e = e + (hasard() + hasard() - 1) * (e < 0 and 0.6 or e < 0.5 and 0.9 or 1.3) * I.grain -- grain du radar
 		e = floor(e + 0.5)
 		v[i] = e < 0 and 0 or e > NIV - 1 and NIV - 1 or e
 	end
@@ -249,6 +251,8 @@ local function anneau(mode) -- l'anneau E.b, direction par direction ; faux si l
 	local d = (b - 0.5) * pas
 	local base, gain, seuil, bati, grain = 2.1, 1.4, 5.8, 0.9, 1.2
 	if mode == 1 then base, gain, seuil, bati, grain = 1.9, 2.6, 6, 0.7, 0.8 end -- faisceau large : seulement les masses
+	grain = grain * RADAR_IMAGE.grain(d)
+	local eau = 0.7 * RADAR_IMAGE.grain(d)
 	local portee, GetHeight = HORIZON * sqrt(math.max(0, alt)), Terrain.GetHeight
 	local depart, fin_r = E.r or E.r1, E.r2
 	local vif, ux, uz, pente, hp, vers, ex, ez, lire = E.vif, E.ux, E.uz, E.pente, E.hp, E.vers, E.x, E.z, sol.lire
@@ -271,7 +275,7 @@ local function anneau(mode) -- l'anneau E.b, direction par direction ; faux si l
 					e = max(0.2, min(e, seuil))
 					if c ~= NU then e = e + mur(c, vers[r]) * bati end
 				end
-				e = floor(e + (hasard() + hasard() - 1) * (e < 0.5 and 0.7 or grain) + 0.5)
+				e = floor(e + (hasard() + hasard() - 1) * (e < 0.5 and eau or grain) + 0.5)
 				e = e < 0 and 0 or e > NIV - 1 and NIV - 1 or e
 			end
 			hp[r] = h
@@ -309,7 +313,7 @@ local function balayer(dt, mode, gel)
 		demarrer(mode)
 	end
 	E.t = E.t + dt
-	local vise = math.min(DIST, math.ceil(DIST * E.t / RADAR_IMAGE.passage[mode]))
+	local vise = math.min(DIST, math.ceil(DIST * E.t / (RADAR_IMAGE.passage[mode] * (1 + (RADAR_IMAGE.portees[p] or 40) / 80))))
 	if E.f == 0 then E.b = vise + 1 -- GMT : pas d'image, seulement les échos mobiles
 	else while E.b <= vise and anneau(mode) do E.b = E.b + 1 if heure() >= fin then break end end end
 	H.EOP_SOLK:set(math.min(RADAR_IMAGE.arcs, math.ceil(E.b / DIST * RADAR_IMAGE.arcs)))
@@ -327,13 +331,15 @@ H.EOP_SOLT:set(0) H.EOP_SOLK:set(-1) H.EOP_SOIV:set(0) H.EOP_SOLFAIT:set(0) H.EO
 for j = 1, N do H["EOP_SOI"..j]:set(string.rep(lettre[0], N / 2)) end
 local faite, zone, finie, age, montre = 0, 0, false, 0, nil
 local function former(dt) -- image carrée : des lignes entières, sans dépasser le temps permis
-	I.t = I.t + dt
+	I.t, I.total = I.t + dt, I.total + dt
+	local vise = math.ceil(I.N * I.t / (I.duree * (I.N < N and 0.15 or 0.85))) -- le vrai temps de prise, même si le calcul est plus rapide
+	if I.j >= vise then return end
 	local debut = heure()
 	repeat
 		I.j = I.j + 1
 		local bon, e = pcall(ligne, I.j)
 		if not bon then noter("image radar, ligne : "..tostring(e)) I = nil return end
-	until I.j >= I.N or heure() >= fin
+	until I.j >= I.N or I.j >= vise or heure() >= fin
 	I.cout = I.cout + heure() - debut
 	if I.j < I.N then return end
 	noter(string.format("image radar du sol : %.1f km de côté, %d points, %.0f ms de calcul en %.1f s", I.l / 1000, I.N, I.cout * 1000, I.t))
@@ -365,7 +371,7 @@ return function(dt, au_poste) -- à chaque pas, même invité ; au_poste : quelq
 	local tour = RADAR_IMAGE.tour_image(lu("SOL_COTE"), lu("ORD_SOL_ORI"))
 	if tour ~= tour_pose then tour_pose = tour tout_poser() end
 	if vu and carree then envoyer() end
-	H.EOP_SOLT:set(I and not finie and math.min(98, math.ceil(I.N < N and 9 or math.max(1, (N - I.j) / math.max(I.j, 1) * I.t))) or 0)
+	H.EOP_SOLT:set(I and not finie and math.min(98, math.max(1, math.ceil(I.duree - I.total))) or 0)
 	H.EOP_SOLMAJ:set(I and finie and 1 or 0) H.EOP_SOLAGE:set(floor(age))
 	-- éventail
 	local mode = vu and not carree and lu("SOL_MARCHE") > 0.5 and lu("ORD_SOL_MODE") or 0

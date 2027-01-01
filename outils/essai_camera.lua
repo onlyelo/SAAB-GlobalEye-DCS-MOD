@@ -4,7 +4,8 @@ local S = "mod/Cockpit/Scripts/"
 dofile("outils/ecrans/lfs_faux.lua")
 LockOn_Options = {script_path = S, common_script_path = "G:/DCS World/Scripts/Aircrafts/_Common/Cockpit/", init_conditions = {birth_place = "AIR_HOT"}}
 local P = {}
-function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
+local CONTROLE = dofile("outils/textes_ecran.lua")
+function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) CONTROLE(nom, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
 local function v(nom) return P[nom] and P[nom].v end
 local function poser(nom, x) get_param_handle(nom):set(x) end
 function make_default_activity() end
@@ -178,6 +179,49 @@ do
 	local connus = {} for _, n in ipairs(LISTE_RESEAU) do connus[n] = true end for _, n in ipairs({"TUR_VOIE", "TUR_CAP", "TUR_SITE_FIN", "TUR_CHAMP", "TUR_BX"}) do voir("partage : "..n, connus[n], true) end
 end
 
+-- 5 bis. corrections venues du Tigre : arrêt sûr des touches, manette, nuit d'après le soleil, lumière automatique, champs
+do
+	depart(faux()) place = 5 passer(2) poser("ORD_CAM", 4)
+	local t, vrai = 36000, get_absolute_model_time
+	get_absolute_model_time = function() return t end
+	local function tenir(n, s, repete) for k = 1, s * 20 do if repete then TOU.SetCommand(cmd["T_EO_"..n], 1) end TOU.update() t = t + 0.05 passer(0.05) end end
+	local function bouge() return math.abs(v("ORD_TUR_AZ")) + math.abs(v("ORD_TUR_SITE")) + math.abs(v("ORD_TUR_ZOOMER")) > 0 end
+	TOU.update()
+	for _, n in ipairs({"HAUT", "BAS", "GAUCHE", "DROITE", "LENT_H", "LENT_B", "LENT_G", "LENT_D", "ZOOM_PLUS", "ZOOM_MOINS"}) do
+		TOU.SetCommand(cmd["T_EO_"..n], 1) tenir(n, 5, true) voir(n.." : tenue cinq secondes, bouge encore", bouge(), true)
+		TOU.SetCommand(cmd["T_EO_"..n], 0) tenir(n, 0.2) voir(n.." : arrêt au relâchement", bouge(), false)
+		tenir(n, 1, true) voir(n.." : repart", bouge(), true) tenir(n, 0.6) voir(n.." : relâché perdu, arrêt", bouge(), false)
+		tenir(n, 1)
+	end
+	TOU.SetCommand(cmd.T_EO_DROITE, 1) tenir("DROITE", 2) voir("sans répétition : tient encore à 2 s", bouge(), true) tenir("DROITE", 1.6) voir("sans répétition : arrêtée après 3 s", bouge(), false) TOU.SetCommand(cmd.T_EO_DROITE, 0)
+	tenir("DROITE", 1, true) OPE.SetCommand(cmd.OP4_PAGE_AIR, 1) passer(0.5, true) tenir("DROITE", 0.5, true) voir("page changée, touche encore tenue : arrêt", bouge(), false)
+	OPE.SetCommand(cmd.OP4_PAGE_OPTRO, 1) passer(0.5, true) tenir("DROITE", 0.5, true) voir("page rouverte, touche jamais lâchée : toujours arrêtée", bouge(), false)
+	TOU.SetCommand(cmd.T_EO_DROITE, 0) tenir("DROITE", 1) tenir("DROITE", 1, true) voir("rappuyée : bouge", bouge(), true) TOU.SetCommand(cmd.T_EO_DROITE, 0) tenir("DROITE", 0.3)
+	get_absolute_model_time = vrai
+	-- nuit et lumière : une image TV très sombre, un infrarouge calé tout seul, le réglage du joueur par-dessus
+	passer(2) poser("TUR_LUM", 0) poser("TUR_VOIE", 1) poser("MB_NUIT", 1) passer(1) voir("TV, nuit : image 1", v("MB_CAM_IMAGE"), 1) voir("TV, nuit : il reste 3 %", 1 - v("MB_CAM_VOILE") < 0.031, true) voir("TV, nuit : lumière", v("MB_CAM_LUM"), 0)
+	poser("TUR_LUM", 3) passer(0.1) voir("TV, nuit, +3 : comme avant", v("MB_CAM_VOILE") > 0.45 and v("MB_CAM_VOILE") < 0.55, true)
+	for k = 2, 3 do
+		local m = CAMERA_BOULE.images[k]
+		poser("TUR_VOIE", k) poser("TUR_LUM", 0) passer(1) voir("IR "..k..", nuit : automatique", v("MB_CAM_LUM"), m.nuit) voir("IR "..k..", nuit : voile", v("MB_CAM_VOILE"), m.voile)
+		poser("TUR_LUM", 1) passer(0.1) voir("IR "..k..", nuit : le joueur ajoute un cran", v("MB_CAM_LUM"), m.nuit + 1) poser("TUR_LUM", -3) passer(0.1) voir("IR "..k.." : butée", v("MB_CAM_LUM"), -3)
+		poser("TUR_LUM", 0) poser("TUR_PIP", 1) passer(0.1) voir("petite image, nuit : sa propre lumière", v("MB_PETIT_LUM"), CAMERA_BOULE.images[5 - k].nuit) poser("TUR_PIP", 0)
+		poser("MB_NUIT", 0) passer(0.1) voir("IR "..k..", jour : réglage du joueur seul", v("MB_CAM_LUM") + v("MB_CAM_VOILE"), 0) poser("MB_NUIT", 1)
+	end
+	-- vrai soleil : 45° nord, 30° est, 21 juin
+	LockOn_Options.date = {year = 2026, month = 6, day = 21} lo_to_geo_coords = function(x, z) return {lat = 45 + x / 111000, lon = 30 + z / 78000} end
+	for _, q in ipairs({{12, 0, 0}, {24, 1, 1}}) do get_absolute_model_time = function() return q[1] * 3600 end BOU = charger("BOULE") passer(1, true) voir("soleil à "..q[1].." h", v("MB_CAM_NUIT"), q[2]) end
+	local avant for q = 18, 24, 0.5 do get_absolute_model_time = function() return q * 3600 end BOU = charger("BOULE") passer(0.5, true) voir("crépuscule "..q.." h : ne revient jamais au jour", not avant or v("MB_CAM_NUIT") >= avant, true) avant = v("MB_CAM_NUIT") end
+	get_absolute_model_time, LockOn_Options.date = vrai, nil poser("MB_NUIT", 0) poser("TUR_VOIE", 1) BOU = charger("BOULE") passer(1, true)
+	-- ZOOM - et ZOOM + : champ suivant, depuis n'importe quel champ ; la molette garde son cran
+	local cran = TOURELLE and TOURELLE.cran or 1.25
+	local function apres(n, champ) poser("TUR_CHAMP", champ) local z = v("ORD_TUR_ZOOM") or 0 OPE.CLIC.recevoir(4, n) return champ / cran ^ (v("ORD_TUR_ZOOM") - z) end
+	voir("molette : un cran", apres(2290, 10), 8)
+	for _, q in ipairs({{1, 40, 20}, {1, 20, 6}, {1, 6, 1.8}, {1, 1.8, 0.8}, {1, 0.8, 0.8}, {-1, 0.8, 1.8}, {-1, 1.8, 6}, {-1, 13, 20}, {-1, 20, 60}, {-1, 60, 60}}) do
+		poser("TUR_CHAMP", q[2]) local z = v("ORD_TUR_ZOOM") or 0 poser("OPS4_MENU", 4) poser("OPS4_ACTION", OPE.OP.action[q[1] > 0 and "ZOOM IN" or "ZOOM OUT"]) OPE.SetCommand(cmd.OP4_RAD_CANAL_APPUI, 1) OPE.SetCommand(cmd.OP4_RAD_CANAL_APPUI, 0) voir("champ "..q[2]..(q[1] > 0 and " serré" or " élargi"), q[2] / cran ^ (v("ORD_TUR_ZOOM") - z), q[3])
+	end
+end
+
 -- 6. page EO TURRET : une seule grande image à la fois, la bonne texture, et IR écrit seulement sur l'infrarouge
 do
 	local E = {}
@@ -197,8 +241,9 @@ do
 		voir("page, "..nom.." : une image", #t, 1) voir("page, "..nom.." : sa toile", t[1] and t[1].material, "mfd"..CAMERA_BOULE.toile)
 		for q, autre in ipairs(CAMERA_BOULE.voies) do voir("page, "..nom.." : écrit "..autre, ecrit((autre:gsub(" HOT$", ""))), q == k) end
 	end
+	voir("page : image là, pas de NO VIDEO", ecrit("NO VIDEO"), false)
 	-- pas d'image : la raison est écrite
-	poser("MB_CAM_IMAGE", 0) for etat, mot in pairs({"CAMERA NOT INSTALLED", "CAMERA OFF", "CAMERA UNAVAILABLE", "CAMERA STARTING"}) do poser("MB_CAM_ETAT", etat) voir("page : "..mot, ecrit(mot) and #photos(), 0) end poser("MB_CAM_ETAT", 5)
+	poser("MB_CAM_IMAGE", 0) for etat, mot in pairs({"CAMERA NOT INSTALLED", "CAMERA OFF", "CAMERA UNAVAILABLE", "CAMERA STARTING"}) do poser("MB_CAM_ETAT", etat) voir("page : "..mot, ecrit(mot) and #photos(), 0) voir("page : NO VIDEO", ecrit("NO VIDEO"), true) end poser("MB_CAM_ETAT", 5)
 	-- petite image : l'autre infrarouge ; en couleurs, le milieu grossi
 	for _, q in ipairs({{2, 3, 2}, {3, 2, 2}, {1, 1, 2}, {1, 0, 1}, {0, 0, 0}}) do poser("MB_CAM_IMAGE", q[1]) poser("MB_PETIT", q[2]) voir("petite image "..q[1].." / "..q[2], #photos(), q[3]) voir("petite image "..q[1].." / "..q[2].." : message", ecrit("DAY TV  x3"), q[2] == 1) end
 	poser("MB_PETIT", 0)
@@ -208,7 +253,7 @@ do
 		local t, fonds, avant = photos(), 0, nil
 		for _, e in ipairs(E) do if e.type == "ceMeshPoly" and e.element_params and e.element_params[1] == "MB_CAM_IMAGE" and visible(e) and teinte(e, k) then fonds = fonds + 1 end end
 		voir("molette contraste "..ctr..", voie "..k.." : image et fond", #t * 10 + fonds, 11)
-		for lum = -3, 3, 0.5 do local g, n = teinte(t[1], lum) voir("molettes "..ctr.." / "..lum..", voie "..k, n == 1 and g * m.sens > 0 and (not avant or g * m.sens > avant), true) avant = g * m.sens end
+		for lum = -3, 3, 0.5 do poser("TUR_LUM", -lum) local g, n = teinte(t[1], lum) voir("molettes "..ctr.." / "..lum..", voie "..k, n == 1 and g * m.sens > 0 and (not avant or g * m.sens > avant), true) avant = g * m.sens end
 	end end
 	voir("miroirs du jeu : jamais touchés", bascules, 0)
 	-- toile vide

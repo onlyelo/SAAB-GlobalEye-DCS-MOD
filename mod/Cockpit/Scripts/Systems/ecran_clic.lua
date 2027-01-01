@@ -10,6 +10,7 @@ return function(O)
 	local PRES, NM = 48, 1852 -- une piste à moins de tant de pixels du clic est touchée
 	local h, lire, dire, mettre, page, saisie, d = O.h, O.lire_param, O.dire, O.mettre, O.page, O.saisie, O.directs
 	local floor, abs, sqrt, rad, deg, sin, cos, atan2 = math.floor, math.abs, math.sqrt, math.rad, math.deg, math.sin, math.cos, math.atan2
+	local GESTES
 	local epinglee, dernier = {}, {} -- référence choisie au clic droit ; dernier clic : zone et rang dans le paquet
 	local function p(i, n) return "OPS"..i.."_"..n end
 
@@ -27,13 +28,16 @@ return function(O)
 
 	-- ------------------------------------------------------------ clic sur la carte
 	local function milieu(i) -- centre de ce qui est montré : carte, éventail ou image du radar
-		if not O.image_sol(i) then return O.OP.cx, O.OP.cy, O.OP.r end
+		if not O.image_sol(i) then
+			if page[i] ~= 4 then return O.OP.surv.x, O.OP.surv.y, O.OP.surv.l end
+			return O.OP.cx, O.OP.cy, O.OP.r
+		end
 		if O.eventail(i) then return O.OP.eventail_x, O.OP.sol_y, O.OP.sol_l end
 		return O.OP.carre_x, O.OP.sol_y, O.OP.sol
 	end
 	local function touchees(i, x, y) -- pistes sous le clic, la plus proche d'abord
 		local l, por = {}, math.max(1, lire(p(i, "PORTEE")))
-		for _, q in ipairs(O.de_page(page[i], i)) do
+		for _, q in ipairs(O.de_page(page[i] == 3 and 1 or page[i], i)) do
 			local a, b = O.placer(q, page[i], por, nil, i)
 			local e = a and sqrt((a - x) ^ 2 + (b - y) ^ 2)
 			if e and e < PRES then l[#l + 1] = {num = q.NUM, e = e} end
@@ -51,16 +55,19 @@ return function(O)
 		local mieux, choix = PRES, nil
 		for _, e in ipairs(O.emetteurs()) do
 			local s = M.sites[i] and M.sites[i][e.k]
-			local a, b = s and s[1] or lire("EOP_E"..e.k.."X"), s and s[2] or lire("EOP_E"..e.k.."Y")
-			local ecart = sqrt((a - x) ^ 2 + (b - y) ^ 2)
+			local ecart = s and sqrt((s[1] - x) ^ 2 + (s[2] - y) ^ 2) or 1e9
 			if ecart < mieux then mieux, choix = ecart, e.k end
 		end
-		if choix then h(p(i, "EMET")):set(choix) end
+		if choix then -- le panneau suit ce que l'on touche : une piste, son panneau ; un émetteur, celui de l'écoute
+			h(p(i, "EMET")):set(choix) h(p(i, "CUR")):set(0) O.curseur_t[i] = nil
+			if page[i] ~= 3 then O.geste("OP"..i.."_PAGE_ESM", 1) end
+		end
+		return choix
 	end
 	local function carte(i, zone, px, py, droit)
 		local cx, cy, r = milieu(i)
 		local x, y = px - cx, py - cy
-		if page[i] == 3 then if sqrt(x * x + y * y) < r + PRES then emetteur(i, x, y) end return end
+		if page[i] == 3 and not droit and emetteur(i, x, y) then return end
 		if page[i] == 4 then -- la caméra va vers le clic ; sur le repère d'une piste, elle la suit
 			local l = touchees(i, x, y)
 			if #l > 0 then h(p(i, "SEL")):set(parmi(i, zone, l)) O.neuve[i] = true return d[10](i) end
@@ -74,10 +81,11 @@ return function(O)
 			if lire(p(i, "SEL")) == n then h(p(i, "SEL")):set(0) end
 			referencer(i, n, true) return dire(i, "BRAA FROM TRK "..n)
 		end
-		if #l > 0 then h(p(i, "CUR")):set(0) O.curseur_t[i] = nil return choisir(i, parmi(i, zone, l)) end
+		if #l > 0 then h(p(i, "CUR")):set(0) O.curseur_t[i] = nil choisir(i, parmi(i, zone, l)) if page[i] == 3 then O.geste("OP"..i.."_PAGE_AIR", 1) end return end
+		if page[i] ~= 3 and emetteur(i, x, y) then return end
 		dernier[i] = nil
-		local carree = O.image_sol(i) or lire(p(i, "DCLT")) > 0
-		if carree and (abs(x) > r + 8 or abs(y) > (O.image_sol(i) and O.OP.sol or r) + 8) or not carree and x * x + y * y > r * r then return end
+		if O.image_sol(i) then if abs(x) > r + 8 or abs(y) > O.OP.sol + 8 then return end
+		elseif x < -r or x > (lire(p(i, "PANN")) > 0.5 and O.OP.surv.large or r) or abs(y) > O.OP.surv.h then return end
 		h(p(i, "CX")):set(x) h(p(i, "CY")):set(y) h(p(i, "CUR")):set(1) O.curseur_t[i] = 20
 	end
 
@@ -100,11 +108,13 @@ return function(O)
 	local function basculer(i, n) local nom = "OP"..i.."_"..n O.geste(nom, O.lire(nom) > 0.5 and 0 or 1) end
 	local ENCORE = "TOUCH AGAIN: GENERAL ALERT"
 	local FAIRE = { -- premier mot de « fait » ; a, b : les suivants
-		direct = function(i, n) d[n](i) end,
+		direct = function(i, n) d[n](i, (n == 11 or n == 12) and "palier" or nil) end, -- ZOOM - et ZOOM + : champ suivant
 		action = function(i, nom) local n = O.OP.action[nom] h(p(i, "ACTION")):set(n) O.actions[n](i) end,
 		categorie = function(i, k) h(p(i, "ACTION")):set(O.OP.categories[k].debut) end,
 		page = function(i, k) if k ~= page[i] then dernier[i] = nil O.geste("OP"..i.."_"..PAGES[k], 1) end end,
 		menu = menu,
+		ecoute = function(i) local v = lire(p(i, "ECOU")) > 0.5 and 0 or 1 h(p(i, "ECOU")):set(v) dire(i, v > 0 and "EMITTERS ON MAP" or "EMITTERS HIDDEN") end,
+		radar = function(i) if page[i] ~= 2 then O.geste("OP"..i.."_PAGE_MER", 1) if lire(p(i, "SOL")) > 0.5 then return end end O.actions[O.OP.action["RADAR SCREEN"]](i) end,
 		regler = function(i, n, pas) local nom = "OP"..i.."_"..n O.geste(nom, floor(O.borner(O.lire(nom) + pas, 0, 1) * 100 + 0.5) / 100) end,
 		geste = function(i, n, v) O.geste("OP"..i.."_"..n, v) end,
 		coup = function(i, n) O.geste("OP"..i.."_"..n, 1) O.geste("OP"..i.."_"..n, 0) end,
@@ -139,10 +149,10 @@ return function(O)
 	local function large(i) return page[i] == 4 or O.image_sol(i) end
 	local DIRECT = { -- ce qui change à l'instant du clic est recalculé, sans attendre le prochain dessin de l'écran
 		P = function(i) return page[i] end,
-		["E:LARGE"] = function(i) return large(i) and 1 or 0 end,
 		["E:IMAGE"] = function(i) return O.image_sol(i) and 1 or 0 end,
-		["E:CARTE"] = function(i) return page[i] ~= 3 and not large(i) and 1 or 0 end,
-		["E:DROITE"] = function(i) return large(i) and 0 or page[i] == 3 and 2 or 1 end}
+		["E:CARTE"] = function(i) return not large(i) and 1 or 0 end,
+		["E:BANDE"] = function(i) return lire(p(i, "BAND")) > 0.5 and 1 or 0 end,
+		["E:PAN"] = function(i) return O.image_sol(i) and 4 or page[i] == 4 and 3 or page[i] == 3 and 2 or 1 end}
 	local function montre(i, si)
 		for _, q in ipairs(si) do local v = DIRECT[q[1]] and DIRECT[q[1]](i) or lire(O.OP.parametre(i, q[1])) if v < q[2] or v > q[3] then return false end end
 		return true
@@ -221,7 +231,7 @@ return function(O)
 		if s:match("^[%d%.]+$") then return dire(i, "FREQUENCY: 6 DIGITS, AS 251.000") end
 		nommer(i, s)
 	end
-	local GESTES = {
+	GESTES = {
 		TAB = function(i) d[3](i) end, NEXT = function(i) d[3](i) end, PGUP = function(i) d[1](i) end, PGDN = function(i) d[2](i) end,
 		HOME = function(i) h(p(i, "PORTEE")):set(O.OP.portee_depart) end, END = function(i) if not effacer_braa(i) then dire(i, "NO BRAA") end end,
 		["`"] = dessins, F6 = function(i) d[33](i) end, F7 = function(i) d[29](i) end, F8 = function(i) d[30](i) end, F9 = function(i) d[31](i) end, INS = function(i) d[31](i) end,
@@ -315,6 +325,7 @@ return function(O)
 		mettre(P, 1) mettre(P.."X1", x1) mettre(P.."Y1", -y1) mettre(P.."X2", x2) mettre(P.."Y2", -y2)
 		return (x1 + x2) / 2, (y1 + y2) / 2
 	end
+	function M.mesurer(i) if M.actif(i) then effacer_braa(i) else GESTES.F12(i) end end -- bouton MEASURE
 	function M.actif(i) return lire(p(i, "REF")) > 0 and O.trouver(lire(p(i, "REF"))) and O.trouver(lire(p(i, "SEL"))) and lire(p(i, "REF")) ~= lire(p(i, "SEL")) end
 	function M.calculer(i, pg, proj, dedans) -- proj : est, nord (mètres) vers l'écran ; dedans : ce point se voit-il ? rien sur les pages sans carte
 		local E = "EOP"..i.."_"

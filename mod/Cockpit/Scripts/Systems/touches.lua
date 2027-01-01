@@ -253,7 +253,7 @@ for k, n in pairs({"PORTEE_PLUS", "PORTEE_MOINS", "PISTE_SUIVANTE", "PISTE_PRECE
 	local id = device_commands["T_OP_"..n]
 	if id then OPERATEUR[id] = k GetSelf():listen_command(id) end
 end
--- Cartes : X un seul côté (DCLT), W sens de l'écran, B marquer, G geler l'écran du radar, N fond de carte ; écran du radar : P caméra à côté, O largeur de sol qu'elle montre, Espace la prendre en main, H la demander ou la rendre.
+-- Cartes : X l'avion au centre, Z le curseur ou la piste choisie au centre (écran du radar : côté regardé, sens de l'écran), B marquer, G geler l'écran du radar, N fond de carte ; écran du radar : P caméra à côté, O largeur de sol qu'elle montre, Espace la prendre en main, H la demander ou la rendre.
 -- Cartes (pages 1, 2 et 5) : Z Q S D déplacent le curseur, A E changent la portée, T piste suivante, F y envoie la caméra. Page 2 : R écran du radar du sol, C son mode, V image fine. Écoute (page 3) : T et F seulement.
 local SUR_CARTE = {[3] = 3, [10] = 10, [11] = 2, [12] = 1, [22] = 22, [27] = 27, [28] = 28, [29] = 29, [30] = 30, [31] = 31, [32] = 32, [33] = 33, [34] = 34, [35] = 35, [36] = 36, [37] = 37, [39] = 39, [40] = 40, [63] = 63, [64] = 64, [65] = 65}
 -- Page tourelle affichée : les touches de vol servent à la caméra (Z Q S D bouger, A E zoomer, R changer de voie, C petite image, V échanger, T piste suivante, F suivre la piste). Ailleurs, elles gardent leur rôle.
@@ -384,4 +384,43 @@ function update()
 	if place_vue and p ~= place_vue then for _, n in ipairs({"TANGAGE", "ROULIS", "LACET", "GAZ", "GAZ_G", "GAZ_D", "TRIM_TANGAGE", "TRIM_ROULIS", "TRIM_LACET", "FREIN"}) do h("ENT_"..n):set(0) end end -- touche encore tenue en changeant de profil
 	place_vue = p
 	dire_place(p + 1)
+end
+-- Caméra : arrêt sûr (méthode du Tigre, vue en jeu le 31/12/2026). Le jeu répète la commande tant que la touche est tenue (« pressed »). Sans nouvelle, elle est tenue pour lâchée, même si le relâché s'est perdu.
+-- 0,3 s sans nouvelle quand les répétitions arrivent ; 3 s au plus si elles n'arrivent pas. Autres arrêts : page changée, place quittée ; il faut alors rappuyer. Seuls le premier appui et l'arrêt partent vers le poste.
+-- Axes : une manette ne compte qu'après être passée près du centre, sinon une manette posée en butée ferait tourner la caméra dès qu'on s'assoit.
+do
+	local envoyer, passer, TETE, centre, ici, page_vue = SetCommand, update, {}, {}, nil, nil
+	for _, n in ipairs({"HAUT", "BAS", "GAUCHE", "DROITE", "LENT_H", "LENT_B", "LENT_G", "LENT_D", "ZOOM_PLUS", "ZOOM_MOINS"}) do TETE[device_commands["T_EO_"..n]] = {nom = n, v = 0, t = -99} end
+	local function page(p) return p >= 1 and p <= 5 and tonumber(h("PAGE_OP"..p):get()) or 0 end
+	local function arreter(id, k, pourquoi)
+		if k.v == 0 then return end
+		k.v = 0 envoyer(id, 0)
+		if pourquoi and log and log.write then log.write("GLOBALEYE", log.INFO, "caméra, touche "..k.nom.." : arrêt, "..pourquoi) end
+	end
+	function SetCommand(id, v)
+		if AXES[id] then
+			if math.abs(v) < 0.25 then centre[id] = true end
+			if centre[id] then envoyer(id, v) end
+			return
+		end
+		local k, t = TETE[id], get_absolute_model_time()
+		if not k then return envoyer(id, v) end
+		if v <= 0.5 then k.bloque = nil return arreter(id, k) end
+		k.rapide = t > k.t and t - k.t < 0.25
+		if not k.rapide then k.bloque = nil end
+		k.t = t
+		if k.bloque or k.v == 1 then return end
+		k.v = 1 envoyer(id, 1)
+	end
+	function update()
+		local p = get_player_crew_index() - 1
+		if p ~= ici then ici, centre, page_vue = p, {}, page(p) for _, k in pairs(TETE) do k.v, k.bloque = 0, k.v == 1 or k.bloque end end -- l'arrêt lui-même : update précédent, à l'ancien poste
+		passer()
+		local t, pg = get_absolute_model_time(), page(p)
+		for id, k in pairs(TETE) do
+			if pg ~= page_vue and k.v == 1 then arreter(id, k, "page changée") k.bloque = true end
+			if t < k.t or t - k.t > (k.rapide and 0.3 or 3) then arreter(id, k, "relâché non reçu") end
+		end
+		page_vue = pg
+	end
 end

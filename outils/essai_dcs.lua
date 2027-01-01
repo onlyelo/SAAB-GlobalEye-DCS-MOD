@@ -10,7 +10,8 @@ package.preload["i_18n"] = function() return {translate = function(s) return s e
 dofile("outils/ecrans/lfs_faux.lua")
 _ = function(s) return s end
 local P = {}
-function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
+local CONTROLE = dofile("outils/textes_ecran.lua")
+function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) CONTROLE(nom, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
 function make_default_activity(d) dt_feux = d end
 -- Radios et interphone du jeu, simulés. Le jeu ne documente pas set_on_off : COM1 n'accepte ici que vrai/faux, COM2 que 1/0.
 JEU = {ordres = {}}
@@ -477,6 +478,7 @@ for ligne in io.lines(S.."device_init.lua") do local nom = ligne:match('^[%- ]*e
 				end
 				-- un format %s sur un paramètre encore à zéro fait planter DCS dès la première image
 				if e.formats and e.formats[1]:find("%%s") and DEPART[e.element_params[1]] ~= "string" then error("texte vide au depart : "..e.element_params[1]) end
+				if e.formats and e.formats[1]:find("%%s") then TEXTES = TEXTES or {} TEXTES[e.element_params[1]] = true end
 				if e.formats then n.textes = (n.textes or 0) + 1 end end
 			d(page) dofile = d
 		end)
@@ -537,6 +539,12 @@ do
 	n.partagees = #l
 	if arg and arg[1] == "liste" then local f = io.open(S.."reseau_liste.lua", "wb") f:write(t) f:close()
 	else local f = io.open(S.."reseau_liste.lua", "rb") if not f or f:read("*a") ~= t then faute("liste du partage à refaire : outils/essai_dcs.lua liste") end if f then f:close() end end
+end
+do -- valeurs écrites avec %s, pour outils/textes_ecran.lua
+	local l = {} for nom in pairs(TEXTES or {}) do l[#l + 1] = nom end table.sort(l) n.textes_lus = #l
+	local t, f = table.concat(l, "\n").."\n", io.open("outils/textes_ecran.txt", "rb")
+	local avant = f and f:read("*a") if f then f:close() end
+	if avant ~= t then f = io.open("outils/textes_ecran.txt", "wb") f:write(t) f:close() faute("liste des textes refaite : relancer les essais") end
 end
 for k, v in pairs(n) do print(k, v) end
 print(#fautes.." faute(s)")

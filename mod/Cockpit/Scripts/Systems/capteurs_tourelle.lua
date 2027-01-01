@@ -14,16 +14,21 @@ local function viser(moi, x, z, alt)
 	local plat = math.sqrt(dx * dx + dz * dz)
 	return ecart(deg(math.atan2(dz, dx)) - moi.cap), deg(math.atan2(dy, math.max(plat, 1))), math.sqrt(plat * plat + dy * dy)
 end
--- le rayon descend jusqu'au relief : pas de 500 m puis dichotomie
+-- le rayon descend jusqu'au relief : pas réglé sur la hauteur au-dessus du sol (méthode du Tigre), puis dichotomie. Un pas fixe de 500 m sautait les crêtes étroites
 local function toucher(moi, hauteur)
 	if T.site > -0.3 then return end
 	local c, s, p = rad(moi.cap + T.az), sin(rad(T.site)), cos(rad(T.site))
-	local function dessous(r) return moi.alt + r * s <= hauteur(moi.x + r * p * cos(c), moi.z + r * p * sin(c)) end
-	local r, pas = 0, 500
-	repeat r = r + pas until r > TOURELLE.portee_sol or dessous(r)
-	if r > TOURELLE.portee_sol then return end
-	local a, b = r - pas, r
-	for _ = 1, 12 do local m = (a + b) / 2 if dessous(m) then b = m else a = m end end
+	local function reste(r) return moi.alt + r * s - hauteur(moi.x + r * p * cos(c), moi.z + r * p * sin(c)) end
+	local function dessous(r) return reste(r) <= 0 end
+	local a, b, h = 0, 0, reste(0)
+	for _ = 1, 600 do
+		if h <= 0 then break end
+		if b >= TOURELLE.portee_sol then return end
+		a, b = b, math.min(TOURELLE.portee_sol, b + math.max(4 + b * 0.006, 0.6 * h / math.max(0.25, 0.25 - s)))
+		h = reste(b)
+	end
+	if h > 0 or b == 0 then return end
+	for _ = 1, 16 do local m = (a + b) / 2 if dessous(m) then b = m else a = m end end
 	local x, z = moi.x + b * p * cos(c), moi.z + b * p * sin(c)
 	return {x = x, z = z, alt = hauteur(x, z)}, b
 end

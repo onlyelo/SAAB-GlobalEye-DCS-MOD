@@ -23,35 +23,35 @@ page('S’asseoir et allumer le poste',
 page('Le pupitre et le grand écran',
 	g('106mm 1fr', [i('poste/e2_poste.jpg'),
 		h('Le pupitre') + t(['N°', 'Rôle'], [['1', 'Allumer ou éteindre le poste'], ['2', 'Choisir la page'], ['3', 'Prendre, demander ou rendre la caméra'], ['4', 'Armer le laser'], ['5', 'Éclat du grand écran'], ['6', 'Lumière et contraste de la caméra']], [16, 84]) +
-		h('L’écran') + t(['', 'Zone'], [['A', 'La carte, l’avion au centre, l’avant en haut'], ['B', 'La fiche de la piste choisie'], ['C', 'Quatre onglets : pistes, actions, radios, ton poste'], ['D', 'Le rôle de la molette (en bleu), le dernier message, les radios, l’oxygène, qui tient la caméra']], [16, 84]) +
+		h('L’écran') + t(['', 'Zone'], [['A', 'La carte, nord en haut'], ['B', 'La fiche de la piste choisie'], ['C', 'Quatre onglets : pistes, actions, radios, ton poste'], ['D', 'Le rôle de la molette (en bleu), le dernier message, les radios, l’oxygène, qui tient la caméra']], [16, 84]) +
 		h('Lire une piste') + l(['Triangle : avion. Bateau : navire. Carré : véhicule.', 'Bleu : ami. Rouge : hostile. Vert : neutre. **Jaune : inconnu.**', 'Le trait : où elle sera dans deux minutes.', '`AGE` : secondes depuis la dernière détection. Elle monte, la piste se perd.'])], 5),
-	n('Les deux traits sombres devant et derrière l’avion sont les zones où le grand radar ne voit rien. Pour surveiller un endroit, l’avion doit passer **à côté**, pas foncer dessus.'),
+	n('Le grand radar ne voit rien à 15° devant et derrière l’avion. Pour surveiller un endroit, l’avion doit passer **à côté**, pas foncer dessus.'),
 );
 
 page('Cliquer dans l’écran et sur le clavier',
-	p('Tout ce qui est dans un cadre se clique, et un bouton allumé montre l’état du moment. La molette du pupitre marche toujours.'),
-	g('112mm 1fr', [E('clic_air', 'Page AIR, deux pistes choisies.'), t(['Clic sur', 'Effet'], [
-		['`AIR` à `L16`, en haut', 'Change de page'],
+	g('100mm 1fr', [E('clic_air', 'Page SURV, un hostile choisi.'), t(['Clic sur', 'Effet'], [
+		['`SURV` à `LINK 16`, en haut', 'Change de page'],
 		['`-` `+` autour de `BRT`', 'Luminosité'],
 		['Une piste, carte ou liste', 'La choisit'],
-		['`RANGE` `CHART` `SIDE`', 'Portée, fond de carte, camp affiché'],
+		['`RNG` `CTR` `N` `S` `E` `W`', 'Portée, centre, déplacement'], ['`TAGS` à `TOWNS`', 'Ce que la carte montre'], ['`HOSTILE` à `GND`', 'Contacts montrés'],
 		['`IFF` à `CAM`', 'Interroge, classe, y envoie la caméra'],
-		['`LIST` `ACTIONS` `RADIO` `STATION`', 'Pistes, actions, radios, ton poste'],
-		['Les deux lignes du bas', 'Casque, interphone, oxygène'],
+		['`ACTIONS` `RADIO` `STATION`', 'Actions, radios, ton poste'],
+		['`AUDIO`', 'Casque et interphone'],
 	], [48, 52])], 5),
+	p('**Tout cadre se clique, et il n’y a qu’une carte.** En haut, on choisit ce qu’elle montre ; en bas, `ESM`, `CAMERA` et `GND RDR` ajoutent l’écoute, la caméra en fenêtre ou le radar du sol. Toucher un émetteur ouvre son panneau à droite.'),
 	h('D’un avion à l’autre'),
 	s(['Cliquer un premier avion, puis un second. Le cadre `BRAA` donne la direction et la distance du premier au second.', 'En dessous : leur place par rapport au **bullseye**, puis `INTERCEPT`, le cap et le temps pour rejoindre.', 'Clic **droit** sur une piste : elle reste la référence pour les suivantes. Un clic sur le cadre `BRAA` efface.']),
 	h('Bullseye et zones de la mission'),
 	p('Le bullseye et les zones dessinées dans l’éditeur de mission apparaissent sur les cartes. Seulement celles de ton camp et celles du calque commun. `SET BULLSEYE` (menu ACTIONS) en pose un autre, pour tout l’équipage : au curseur, sur la piste choisie, ou au point visé par la caméra. `MISSION BULLSEYE` remet celui de la mission.'),
 	h('Le clavier'),
-	g('1fr 72mm', [p('Chaque touche se clique, lettre par lettre. On tape un nom pour la piste choisie, un code, ou une fréquence comme 251.000, puis ENTER.') + w('Écran et clavier cliquables : contrôlés hors du jeu, pas encore dans une vraie partie.'), E('clic_station', 'Onglet `STATION` : casque, lumières et sons de ton poste.')], 5),
+	g('1fr 72mm', [p('Chaque touche se clique, lettre par lettre. On tape un nom pour la piste choisie, un code, ou une fréquence comme 251.000, puis ENTER.') + w('Écran et clavier cliquables : contrôlés hors du jeu, pas encore dans une vraie partie.'), E('clic_station', 'Onglet `STATION` : ton poste.')], 5),
 );
 
 page('Les cinq pages',
-	g(2, [E('op_air', '**AIR.** Les avions autour de nous.'), E('op_surface', '**SURF.** Navires et véhicules, et le radar du sol. Encore un appui : SEA, GROUND ou MIX.'), E('op_esm', '**ESM.** Les radars qui nous éclairent : une direction d’abord, une zone ensuite.'), i('jeu/camera_1.jpg', '**EO/IR.** La vraie image de la caméra sous l’avion.')]),
+	g(2, [E('op_air', '**SURV.** La carte tactique : tous les contacts, la route, le relief.'), E('op_surface', '**SURF.** Navires et véhicules, et le radar du sol. Encore un appui : SEA, GROUND ou MIX.'), E('op_esm', '**ESM.** Les radars qui nous éclairent : une direction d’abord, une zone ensuite.'), i('jeu/camera_1.jpg', '**EO/IR.** La vraie image de la caméra sous l’avion.')]),
 	g('86mm 1fr', [E('op_l16', '**LINK.** Ce que les amis nous envoient.'),
-		t(['Page', 'À ouvrir quand…'], [['AIR', 'On cherche des avions, on les classe'], ['SURF', 'On cherche au sol ou en mer, on veut une image radar'], ['ESM', 'Un radar ennemi s’allume : vert il cherche, orange il nous suit, **rouge il tire**'], ['EO/IR', 'On veut voir, identifier, viser au laser'], ['LINK', 'On veut savoir où sont les amis']], [18, 82]) +
-		p('Chaque poste peut ouvrir n’importe quelle page. Au départ, le poste 1 montre AIR, le 2 SURF, le 3 ESM, le 4 EO/IR, le 5 LINK.')], 5),
+		t(['Page', 'À ouvrir quand…'], [['SURV', 'On veut tout voir, trier et suivre'], ['SURF', 'On cherche au sol ou en mer, on veut une image radar'], ['ESM', 'Un radar ennemi s’allume : vert il cherche, orange il nous suit, **rouge il tire**'], ['EO/IR', 'On veut voir, identifier, viser au laser'], ['LINK', 'On veut savoir où sont les amis']], [18, 82]) +
+		p('Chaque poste peut ouvrir n’importe quelle page. Au départ, le poste 1 montre SURV, le 2 SURF, le 3 ESM, le 4 EO/IR, le 5 LINK.')], 5),
 	h('Une équipe de cinq'),
 	p('Un bon partage : le poste 1 trie les avions, le 2 fouille le sol, le 3 surveille les menaces et tient les contre-mesures, le 4 tient la caméra et le laser, le 5 parle avec les amis. Seul à bord ? Reste au poste 2 : la carte, le radar du sol et la caméra à côté tiennent sur un écran.'),
 );
@@ -78,7 +78,7 @@ page('Les 53 actions du sous-mode MENU',
 	p('Chaque action a presque toujours une touche du clavier, plus rapide. Le menu sert à la souris, ou quand on a oublié la touche.'),
 	g(2, [
 		t(['Pistes', 'Touche'], [['INTERROGATE IFF', '[[I]]'], ['SET FRIEND', '[[Alt droite]] [[1]]'], ['SET HOSTILE', '[[Alt droite]] [[2]]'], ['SET NEUTRAL', '[[Alt droite]] [[3]]'], ['SET UNKNOWN', '[[Alt droite]] [[4]]'], ['IFF SECTOR : tout un côté', ''], ['IFF AUTO ON / OFF', ''], ['NAME TRACK : nommer la piste', ''], ['SET BULLSEYE : poser le bullseye', ''], ['MISSION BULLSEYE : remettre celui de la mission', '']], [62, 38]) +
-		t(['Radar et cartes', 'Touche'], [['RADAR MODE : air, mer, les deux', '[[Alt droite]] [[R]]'], ['DECLUTTER SIDE : un seul côté', '[[X]]'], ['NOSE UP / SIDE UP', '[[W]]'], ['MARK / UNMARK', '[[B]]'], ['CLEAR ALL MARKS', ''], ['MAP BACKGROUND', '[[N]]'], ['RADAR SCREEN : radar du sol', '[[R]]'], ['RADAR MAP MODE : RBM, GMT, HRM', '[[C]]'], ['RADAR IMAGE : image fine', '[[V]]'], ['RADAR SCAN WIDTH : balayage', ''], ['RADAR FREEZE', '[[G]]'], ['CAMERA ON RADAR : caméra à côté', '[[P]]'], ['CAMERA WIDTH : largeur de sol', '[[O]]'], ['CAMERA BY HAND', '[[Espace]]'], ['IMAGE SIZE SMALLER, LARGER', '[[Y]] / [[U]]'], ['SURF MIX / SEA / GND', '[[J]]']], [62, 38]),
+		t(['Radar et cartes', 'Touche'], [['RADAR MODE : air, mer, les deux', '[[Alt droite]] [[R]]'], ['CENTER ON US : l’avion au centre', '[[X]]'], ['CENTER ON TRACK : la piste', '[[W]]'], ['MARK / UNMARK', '[[B]]'], ['CLEAR ALL MARKS', ''], ['MAP BACKGROUND', '[[N]]'], ['RADAR SCREEN : radar du sol', '[[R]]'], ['RADAR MAP MODE : RBM, GMT, HRM', '[[C]]'], ['RADAR IMAGE : prendre l’image', '[[V]]'], ['RADAR SCAN WIDTH : balayage', ''], ['RADAR FREEZE', '[[G]]'], ['CAMERA ON RADAR : caméra à côté', '[[P]]'], ['CAMERA WIDTH : largeur de sol', '[[O]]'], ['CAMERA BY HAND', '[[Espace]]'], ['IMAGE SIZE SMALLER, LARGER', '[[U]] / [[Y]]'], ['SURF MIX / SEA / GND', '[[J]]']], [62, 38]),
 		t(['Caméra', 'Touche'], [['TAKE / GIVE CAMERA', '[[H]]'], ['SLAVE TURRET : aller sur la piste', '[[F]]'], ['RELEASE TURRET : lâcher', '[[F]]'], ['TURRET LEFT, RIGHT, UP, DOWN', '[[Q]] [[D]] [[Z]] [[S]]'], ['ZOOM IN, ZOOM OUT', '[[E]] / [[A]]'], ['NEXT SENSOR : jour, chaud blanc, chaud noir', '[[R]]'], ['PICTURE IN PICTURE', '[[C]]'], ['SWAP PICTURES', '[[V]]'], ['CONTRAST UP, DOWN', '[[Alt droite]] [[C]] / [[X]]'], ['BRIGHTNESS UP, DOWN', '[[Alt droite]] [[V]] / [[K]]'], ['CAMERA TO WAYPOINT', '[[Alt droite]] [[W]]'], ['CAMERA TO MARK', '[[Alt droite]] [[H]]']], [60, 40]) +
 		t(['Laser', 'Touche'], [['LASER ARM / SAFE', '[[Alt droite]] [[L]]'], ['LASER FIRE / STOP', '[[L]]'], ['LASER CODE UP, DOWN', 'ou saisie directe']], [60, 40]) +
 		t(['Contre-mesures, poste 3', 'Touche'], [['CM: RELEASE / CONF : larguer', '[[Maj droite]] [[Espace]]'], ['CM: NEXT MODE', '[[Alt droite]] [[,]]'], ['CM: NEXT PROGRAM', '[[Alt droite]] [[P]]'], ['CM: JAMMER ON / OFF', '[[Alt droite]] [[J]]']], [54, 46]),
@@ -88,20 +88,20 @@ page('Les 53 actions du sous-mode MENU',
 );
 
 page('Le curseur des cartes',
-	p('Il marche sur les pages AIR, SURF et LINK. Il s’efface après 20 secondes sans bouger. Son relèvement et sa distance sont en haut à droite : `CUR`.'),
+	p('Il marche sur la carte, à toutes les pages. Il s’efface après 20 secondes sans bouger. Son relèvement et sa distance sont en bas à droite de la carte. Poussé contre le bord, il fait glisser la carte.'),
 	t(['Action', 'Touche'], [
 		['Déplacer le curseur', '[[Z]] [[Q]] [[S]] [[D]] ou flèches'],
 		['Le déplacer lentement', '[[Maj gauche]] avec [[Z]] [[Q]] [[S]] [[D]]'],
 		['Choisir un contact', 'Curseur dessus ; ou [[T]] suivant, [[Maj gauche]] [[T]] précédent'],
 		['Envoyer la caméra sur ce contact ou ce point du sol', '[[F]]'],
 		['Portée plus petite, plus grande', '[[E]] / [[A]]'],
-		['Côté montré : tout autour, gauche, droite', '[[X]]'],
-		['Avec un seul côté : nez en haut, ou côté en haut', '[[W]]'],
+		['Remettre l’avion au centre', '[[X]]'],
+		['Centrer sur le curseur, sinon sur la piste choisie', '[[W]]'],
 		['Marquer le point ; dessus, l’effacer', '[[B]]'],
-		['Vraie carte derrière : douce, claire, éteinte', '[[N]]'],
+		['Fond de carte : clair, éteint, doux', '[[N]]'],
 	], [54, 46]),
-	h('Un seul côté (DCLT)'),
-	p('Le radar voit surtout sur les côtés. En n’en gardant qu’un, l’image est deux fois plus grande. Les contacts de l’autre côté ne sont pas oubliés : `3 NOT DRAWN` en orange les compte.'),
+	h('Lire la carte'),
+	p('Le nord est en haut, l’avion est la silhouette verte. Trait rouge épais : l’hostile choisi, avec son relèvement et sa distance. Traits rouges fins : les autres hostiles. Magenta : la route en cours. Points gris : le chemin suivi par une piste. Relief, côtes et villes : Caucase, Syrie, golfe Persique et Afghanistan ; ailleurs, fond noir.'),
 	h('Les marques, pour travailler ensemble'),
 	l(['Neuf épingles orange au plus, numérotées, avec leurs coordonnées dans la ligne de message.', 'Elles paraissent sur les cartes des cinq postes, sur le radar du sol **et sur la carte des pilotes**.', 'Le pilote tape `MARK1` au FMS puis EXEC : l’avion y va.', '[[Alt droite]] [[H]] envoie la caméra dessus, l’une après l’autre.', 'Elles ne paraissent pas sur la carte F10 du jeu.']),
 	h('Ce que voit le radar'),
@@ -142,33 +142,33 @@ page('Identifier et classer',
 		['`BY GAME: SIDE ONLY`', 'Avion de l’ordinateur : le jeu ne connaît que son camp'],
 	], [32, 68]),
 	h('Interroger beaucoup d’un coup'),
-	l(['**IFF AUTO** : l’interrogateur fait le tour tout seul. L’éteindre rend l’avion plus discret.', '**IFF SECTOR** : 30° de chaque côté du curseur ou de la piste. Sinon le côté choisi avec [[X]], sinon tout autour.']),
+	l(['**IFF AUTO** : l’interrogateur fait le tour tout seul. L’éteindre rend l’avion plus discret.', '**IFF SECTOR** : 30° de chaque côté du curseur ou de la piste. Sans curseur ni piste, tout autour.']),
 	h('D’où viennent les codes des autres'),
 	p('Dans l’ordre : un autre GlobalEye, puis SRS (seulement sur le PC qui héberge le serveur SRS), puis le nom de l’unité dans la mission, écrit comme pour LotATC : `Viper @IFF:(12)[7384]7512FR`.'),
 );
 
 page('Le radar du sol : trois modes',
 	p('Page SURF, touche [[R]]. Il dessine le terrain de jour, de nuit et à travers les nuages. [[C]] passe d’un mode au suivant.'),
-	i('poste/e3_radar.jpg', '', 82),
+	i('poste/e3_radar.jpg', '', 79),
 	t(['Mode', 'Pour quoi faire', 'À savoir'], [
 		['**RBM**', 'Voir large : relief, côtes, villes', 'Refait en 1 seconde, voit aussi droit devant, reste grossier'],
 		['**GMT**', 'Trouver ce qui roule : croix jaunes', 'Jusqu’à 32 NM. Un véhicule qui passe de travers reste invisible'],
-		['**HRM**', 'Comme RBM, avec les petits détails', 'Bande noire de 8° de chaque côté de la route'],
+		['**HRM**', 'Comme RBM, avec les petits détails', 'Bande noire de 2° de chaque côté de la route'],
 	], [12, 38, 50]),
 	t(['Action', 'Touche'], [
-		['Regarder devant, à gauche, à droite', '[[X]]'], ['Portée, de 4,7 à 160 NM', '[[E]] / [[A]]'], ['Geler l’écran, repartir', '[[G]]'], ['Marquer le curseur', '[[B]]'], ['Envoyer la caméra sur le curseur', '[[F]]'], ['Faire une image fine, la quitter', '[[V]]'], ['Taille de l’image fine : moins, plus', '[[U]] / [[Y]]'], ['Revenir à la carte des pistes', '[[R]]'],
+		['Regarder devant, à gauche, à droite', '[[X]]'], ['Portée, de 4,7 à 160 NM', '[[E]] / [[A]]'], ['Geler l’écran, repartir', '[[G]]'], ['Marquer le curseur', '[[B]]'], ['Envoyer la caméra sur le curseur', '[[F]]'], ['Faire une image fine du cadre rose', '[[V]]'], ['Taille du cadre rose : moins, plus', '[[U]] / [[Y]]'], ['Revenir à la carte des pistes', '[[R]]'],
 	], [58, 42]),
 	n('`RES 617 M` en bas à droite : un point de l’écran couvre 617 mètres. Plus la portée est courte, plus c’est fin. `RADAR SCAN WIDTH` (MENU) resserre le balayage autour du curseur : il repasse plus souvent.'),
 );
 
 page('Le radar du sol : l’image fine',
 	p('Une zone carrée, prise comme une photo. La plus petite montre chaque maison, et un camion seul fait un point brillant.'),
-	s(['Poser le curseur sur la zone. Le cadre **rose** montre ce qui sera pris. **Orange** : impossible, la raison est écrite.', '[[V]] : une image grossière en moins d’une seconde, l’image fine en 3 à 6 secondes.', 'Resserrer : curseur dessus, un cadre plus petit s’affiche, [[E]] le prend. [[A]] élargit.', 'Changer la taille à tout moment : [[U]] plus petite, [[Y]] plus grande.', 'L’image se refait toute seule toutes les 7 secondes environ. [[G]] la gèle.', '[[V]] encore : quitter.']),
+	s(['Poser le curseur sur la zone. Le cadre **rose** montre ce qui sera pris. **Orange** : impossible, la raison est écrite.', '[[V]] : l’image se prend en 3 à 18 secondes. Plus c’est loin, plus c’est long et plus il y a de grain.', 'Zoom direct autour du curseur : [[E]] plus serré, [[A]] plus large.', 'Ou choisir d’abord : [[U]] et [[Y]] changent le cadre rose, [[V]] le prend.', 'L’image se refait toute seule. [[G]] la gèle.', '[[C]] ramène l’éventail, [[R]] la carte.']),
 	t(['Côté de la zone', '80', '40', '20', '10', '4,7', '3,3', '1,3', '0,67 NM'], [['Un point vaut', '309 m', '154 m', '77 m', '39 m', '18 m', '13 m', '5 m', '2,6 m']], [20, 10, 10, 10, 10, 10, 10, 10, 10]),
 	h('Lire l’image'),
 	g(2, [l(['**Clair** : pentes tournées vers nous, bâtiments, véhicules, navires.', '**Noir** : eau, pistes d’aéroport, et ombre derrière le relief.', 'Les routes et les forêts n’apparaissent pas.']), l(['Le petit avion vert au bord dit de quel côté nous sommes.', 'La flèche N montre le nord.', 'Le petit plan en bas à droite : zone, relèvement, distance, côté.'])]),
 	h('Quand il refuse'),
-	t(['Message', 'Remède'], [['`TOO CLOSE TO TRACK LINE`', 'Zone droit devant ou derrière : l’avion doit tourner'], ['`AREA TOO FAR`', 'Se rapprocher, ou prendre plus large'], ['`AREA TOO CLOSE`', 'S’éloigner'], ['`SURF RADAR OFF`', 'RADAR MODE sur SEA ou MIX : [[Alt droite]] [[R]]']], [38, 62]),
+	t(['Message', 'Remède'], [['`TOO CLOSE TO TRACK LINE`', 'Zone à moins de 2° de l’axe de l’avion : tourner un peu'], ['`AREA TOO FAR`', 'Plus de 160 NM : se rapprocher'], ['`AREA TOO CLOSE`', 'Cadre trop grand pour cette distance : [[U]]'], ['`SURF RADAR OFF`', 'RADAR MODE sur SEA ou MIX : [[Alt droite]] [[R]]']], [38, 62]),
 	h('Désigner au radar, vérifier à la caméra'),
 	s(['[[P]] : la caméra s’affiche à droite du radar. Elle va où tu mets le curseur.', '[[O]] : largeur de sol montrée, 120, 300, 800 ou 2000 mètres.', '[[Espace]] : tu prends la caméra en main, `CAMERA BY HAND`. [[Z]] [[Q]] [[S]] [[D]] la bougent, [[F]] verrouille.', '[[Espace]] encore : le curseur du radar reste sur le point trouvé. [[V]] en fait l’image fine.']),
 );
@@ -185,7 +185,7 @@ page('La caméra (page EO/IR)',
 		['Contraste, luminosité', '[[Alt droite]] [[C]] / [[X]], [[Alt droite]] [[V]] / [[K]]'],
 	], [48, 52]),
 	t(['Écran', 'Sens'], [['`TRACKING`, quatre coins verts', 'Elle suit la cible toute seule'], ['`GROUND POINT`, losange vert', 'Elle garde ce point du sol, même quand l’avion tourne'], ['`FOV`, `AZ`, `EL`', 'Champ de 60 à 0,8 degré ; direction de la caméra']], [40, 60]),
-	n('**La nuit** : infrarouge chaud en blanc, choisi d’office entre 21 h et 5 h. **Lumière et contraste** : molettes `CAM BRT` et `CAM CONT` ; chaque voie garde son réglage. En couleurs, la petite image montre le centre de la grande, grossi trois fois.'),
+	n('**La nuit** : infrarouge chaud en blanc, choisi d’office entre 21 h et 5 h. **Lumière et contraste** : molettes `CAM BRT` et `CAM CONT` ; chaque voie garde son réglage. Lumière à 0 = `AUTO`, selon le soleil. De nuit, `DAY TV` est presque noire. En couleurs, la petite image montre le centre de la grande, grossi trois fois.'),
 	h('Qui tient la caméra ? Bouton CAM, ou [[H]]'),
 	t(['Situation', 'Geste', 'Voyant'], [['Personne ne l’utilise', 'Un appui : elle est à toi', 'Vert'], ['Un autre poste la tient', 'Un appui : tu la demandes, il est prévenu', 'Orange'], ['Tu as fini', 'Un appui : le poste en attente la reçoit', 'Éteint'], ['Tu attends et c’est urgent', 'Deux appuis de plus en moins de 3 secondes : tu la prends', 'Vert']], [32, 52, 16]),
 	p('Il n’y a qu’une caméra pour tout l’avion. Les autres voient l’image sans pouvoir la bouger. Le bas de chaque écran dit qui la tient : `CAM: STN 4`. Changer de place la rend.'),
@@ -251,7 +251,7 @@ page('Voler à plusieurs dans le même avion',
 	w('**Pas encore essayé entre deux vrais joueurs.** Tout marche sur le banc d’essai. Si ton ami ne voit pas les mêmes écrans, notez l’heure et gardez les deux fichiers dcs.log.'),
 	h('Si la liaison ne se fait pas'),
 	t(['Vérifier', 'Où'], [
-		['Même version', 'Date écrite dans `LISEZ_MOI_GlobalEye.txt`'],
+		['Même version', 'Numéro affiché par l’installeur, chez chacun. Le journal de DCS dit « version du mod différente » sinon'],
 		['Passerelle présente', '`Scripts\\Hooks`, chez les deux'],
 		['Même avion', 'Deux GlobalEye dans la mission ? Prendre une place du bon'],
 		['Dernier recours', 'Réseau local ou VPN de jeu : `voie = "direct"` dans `Cockpit\\Scripts\\reglages_reseau.lua`'],
@@ -275,7 +275,7 @@ page('Toutes les touches : devant',
 page('Toutes les touches : derrière',
 	g(2, [
 		t(['Partout', 'Touche'], [['Curseur ou caméra', '[[Z]] [[Q]] [[S]] [[D]] ou flèches'], ['Plus lentement', '[[Maj gauche]] en plus'], ['Portée ou zoom', '[[E]] / [[A]]'], ['Piste suivante', '[[T]]'], ['Piste précédente', '[[Maj gauche]] [[T]]'], ['Suivre, verrouiller, lâcher', '[[F]]'], ['Interroger (IFF)', '[[I]]'], ['Classer amie', '[[Alt droite]] [[1]]'], ['Classer hostile', '[[Alt droite]] [[2]]'], ['Classer neutre', '[[Alt droite]] [[3]]'], ['Classer inconnue', '[[Alt droite]] [[4]]'], ['Radar : air, surface, les deux', '[[Alt droite]] [[R]]'], ['Marquer', '[[B]]'], ['Fond de carte', '[[N]]'], ['Prendre, rendre la caméra', '[[H]]']], [48, 52]) +
-		t(['Page SURF, radar du sol', 'Touche'], [['Tout, navires, véhicules', '[[J]]'], ['Radar du sol, retour', '[[R]]'], ['Mode RBM, GMT, HRM', '[[C]]'], ['Image fine, sa taille', '[[V]], [[U]] / [[Y]]'], ['Devant, gauche, droite', '[[X]]'], ['Nez ou côté en haut', '[[W]]'], ['Geler', '[[G]]'], ['Caméra à côté', '[[P]]'], ['Largeur de sol', '[[O]]'], ['Caméra en main', '[[Espace]]']], [54, 46]),
+		t(['Page SURF, radar du sol', 'Touche'], [['Tout, navires, véhicules', '[[J]]'], ['Radar du sol, retour', '[[R]]'], ['Mode RBM, GMT, HRM', '[[C]]'], ['Image du cadre, sa taille', '[[V]], [[U]] / [[Y]]'], ['Zoom direct dans l’image', '[[E]] / [[A]]'], ['Devant, gauche, droite', '[[X]]'], ['Nez ou côté en haut', '[[W]]'], ['Geler', '[[G]]'], ['Caméra à côté', '[[P]]'], ['Largeur de sol', '[[O]]'], ['Caméra en main', '[[Espace]]']], [54, 46]),
 		t(['Page EO/IR', 'Touche'], [['Voie suivante', '[[R]]'], ['Petite image', '[[C]]'], ['Échanger les images', '[[V]]'], ['Contraste', '[[Alt droite]] [[C]] / [[X]]'], ['Luminosité', '[[Alt droite]] [[V]] / [[K]]'], ['Vers un point de route', '[[Alt droite]] [[W]]'], ['Vers une marque', '[[Alt droite]] [[H]]']], [48, 52]) +
 		t(['Laser et saisie', 'Touche'], [['Armer, sécurité', '[[Alt droite]] [[L]]'], ['Tir, arrêt', '[[L]]'], ['Chiffres', '[[Maj droite]] [[0]] à [[9]]'], ['Effacer un chiffre', '[[Maj droite]] [[Retour arrière]]'], ['Valider', '[[Maj droite]] [[Entrée]]']], [42, 58]) +
 		t(['Contre-mesures, poste 3', 'Touche'], [['Larguer, confirmer', '[[Maj droite]] [[Espace]]'], ['Un leurre, une paillette', '[[Suppr]] / [[Inser]]'], ['Mode, programme', '[[Alt droite]] [[,]] / [[P]]'], ['Brouilleur', '[[Alt droite]] [[J]]']], [44, 56]) +

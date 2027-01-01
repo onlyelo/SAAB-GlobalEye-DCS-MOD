@@ -3,7 +3,7 @@
 // Une toile est un ccIndicator vide (Ecrans/TOILE_CAMERA, TOILE_AVANT). On lui donne une copie de sa table de fonctions où trois réponses sont les nôtres :
 // « quelle est ta caméra ? » (direction et champ), « depuis quel point du monde ? » et « quel genre d'écran es-tu ? ». Le jeu fait tout le dessin. À l'arrêt, sa table d'origine est remise.
 // Le code et les fichiers du jeu ne sont jamais modifiés. Au moindre doute : état « indisponible », et rien n'est branché.
-// Méthode décrite par l'auteur du SYNTAX Typhoon, avec son accord ; code écrit pour ce mod. Voir docs/CAMERA_NATIVE.md.
+// Code écrit pour ce mod. Voir docs/CAMERA_NATIVE.md.
 #include "jeu.h"
 #include "retard.h"
 #include <cmath>
@@ -505,7 +505,9 @@ static int l_voie(lua_State *l) { // 0 TV, 1 blanc chaud, 2 noir chaud ; faux si
 static int l_genre(lua_State *l) { canal(l).impose = L.type(l, 1) == 3 ? (int)L.tonumber(l, 1) : 0; return 0; }
 static int l_pas(lua_State *l) { Canal &c = canal(l); c.pas(); L.pushnumber(l, c.essai); return 1; }
 static int l_etat(lua_State *l) { Canal &c = canal(l); L.pushstring(l, NOMS[c.etat]); L.pushstring(l, c.raison); return 2; }
-static int l_fin(lua_State *) { for (Canal &c : CANAUX) { qui = c.nom; c.arreter("fin du système Lua"); } return 0; }
+// Un système Lua qui se ferme rend les toiles, mais seulement si c'est le dernier ouvert : l'ancien poste peut être détruit après la création du nouveau (correction venue du Tigre).
+static int generation = 0;
+static int l_fin(lua_State *l) { if ((int)L.tonumber(l, -10003) != generation) return 0; for (Canal &c : CANAUX) { qui = c.nom; c.arreter("fin du système Lua"); } return 0; }
 
 extern "C" __declspec(dllexport) int luaopen_GlobalEyeCamera(lua_State *l) {
 	HMODULE soi;
@@ -523,6 +525,6 @@ extern "C" __declspec(dllexport) int luaopen_GlobalEyeCamera(lua_State *l) {
 		for (auto &f : F) { L.pushnumber(l, k); L.pushcclosure(l, f.f, 1); L.setfield(l, -2, f.nom); }
 		if (k) L.setfield(l, -2, "avant");
 	}
-	L.newuserdata(l, 1); L.createtable(l, 0, 1); L.pushcclosure(l, l_fin, 0); L.setfield(l, -2, "__gc"); L.setmetatable(l, -2); L.setfield(l, -2, "gardien"); // rend la toile si le système Lua se ferme
+	L.newuserdata(l, 1); L.createtable(l, 0, 1); L.pushnumber(l, ++generation); L.pushcclosure(l, l_fin, 1); L.setfield(l, -2, "__gc"); L.setmetatable(l, -2); L.setfield(l, -2, "gardien"); // rend la toile si le système Lua se ferme
 	return 1;
 }

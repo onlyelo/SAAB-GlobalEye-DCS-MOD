@@ -20,6 +20,11 @@ local function vers(p, x, y, z) local a, b = p.x - x, p.z - z return deg(math.at
 -- Image montrée (MB_CAM_IMAGE, numéro dans CAMERA_BOULE.images) : 0 rien (la caméra démarre ou manque, MB_CAM_ETAT dit pourquoi).
 -- MB_PETIT : petite image, l'autre infrarouge (2, 3) ; 1 : en couleurs, le milieu de la même image, grossi. MB_AVANT_IMAGE : 1 quand la VTH a la sienne.
 local assis, attente, vie, vie_t = nil, 0, nil, 0
+-- Nuit et lumière automatique (méthode du Tigre) : MB_CAM_NUIT, 0 le jour (soleil à 5 degrés ou plus), 1 en nuit noire (12 degrés sous l'horizon), d'après le vrai soleil de la mission ; à défaut, l'heure (MB_NUIT).
+-- MB_CAM_LUM et MB_PETIT_LUM : lumière de chaque image, réglage du joueur (TUR_LUM, partagé, 0 = AUTO) plus celui de la nuit. L'image elle-même ne peut pas être mesurée par le mod.
+local soleil, soleil_t = nil, 0 -- azimut (quadrillage du jeu) et site, en radians
+local function borner(v, a, b) return math.max(a, math.min(b, v)) end
+local function lumiere(image, nuit) return image > 0 and borner(math.floor((lire("TUR_LUM") + CAMERA_BOULE.images[image].nuit * nuit) * 2 + 0.5) / 2, -3, 3) or 0 end
 local function choisir()
 	local place, n = get_player_crew_index(), lire("MB_CAM_NATIVE")
 	if lire("MB_CAM_VIE") ~= vie then vie, vie_t = lire("MB_CAM_VIE"), 0 else vie_t = vie_t + dt end
@@ -29,8 +34,10 @@ local function choisir()
 	attente = attente - dt -- le temps que le changement de place soit fini
 	n = vivante and page and n or 0
 	P.MB_CAM_IMAGE:set(n)
-	P.MB_CAM_VOILE:set(n > 0 and 1 - (1 - CAMERA_BOULE.images[n].voile) ^ lire("MB_NUIT") or 0)
-	P.MB_PETIT:set((n < 1 or lire("TUR_PIP") < 0.5) and 0 or n > 1 and 5 - n or 1)
+	local nuit, petite, m = soleil and borner((5 - deg(soleil.site)) / 17, 0, 1) or lire("MB_NUIT"), (n < 1 or lire("TUR_PIP") < 0.5) and 0 or n > 1 and 5 - n or 1, CAMERA_BOULE.images[n]
+	P.MB_CAM_NUIT:set(nuit)
+	P.MB_CAM_VOILE:set(m and 1 - (1 - m.voile) ^ (nuit * (1 - (m.rappel or 0) * borner(lire("TUR_LUM") / 3, 0, 1))) or 0)
+	P.MB_PETIT:set(petite) P.MB_CAM_LUM:set(lumiere(n, nuit)) P.MB_PETIT_LUM:set(lumiere(petite, nuit))
 	P.MB_IMAGE:set(page and attente <= 0 and 1 or 0)
 	P.MB_AVANT_IMAGE:set(vivante and (place == 0 or place == 1) and lire(place == 1 and "S_CAMERA_D" or "S_CAMERA") > 0.5 and lire("MB_AVANT_PRETE") > 0.5 and 1 or 0)
 	P.MB_VTH_AILLEURS:set(place > 0 and 1 or 0) P.MB_VTH_AILLEURS_D:set(place ~= 1 and 1 or 0) -- 1 : ce viseur n'est pas celui du joueur, on ne le dessine pas (Ecrans/briques.lua)
@@ -44,7 +51,6 @@ end
 -- (Ecrans/operateur.lua) : MB_SOLEIL_X, MB_SOLEIL_Y en pixels depuis le centre de l'image, MB_SOLEIL = taille du disque (0 : hors de l'image).
 dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
 local bon_terrain, Terrain = pcall(require, "terrain")
-local soleil, soleil_t = nil, 0 -- azimut (quadrillage du jeu) et site, en radians
 local function calculer_soleil()
 	local D = LockOn_Options.date
 	if not D or not D.year then return end

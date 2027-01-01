@@ -470,7 +470,7 @@ local function former_image(x, z, rang, d, g)
 		elseif u.v < RADAR_IMAGE.immobile then echo(u.x, u.z, 1) end
 	end
 	for k = nb + 1, RADAR_IMAGE.echos do publier("SOL_E"..k, 0) end
-	publier("SOL_X", arrondi(x)) publier("SOL_Z", arrondi(z)) publier("SOL_L", l) publier("SOL_AX", moi.x) publier("SOL_AZ", moi.z) publier("SOL_ALT", moi.alt)
+	publier("SOL_X", arrondi(x)) publier("SOL_Z", arrondi(z)) publier("SOL_L", l) publier("SOL_AX", moi.x) publier("SOL_AZ", moi.z) publier("SOL_ALT", moi.alt) publier("SOL_CAP", arrondi((q.axe - g) * 10) / 10)
 	publier("SOL_N", valeur("SOL_N") + 1)
 	q.n = valeur("SOL_N")
 	return q
@@ -495,7 +495,7 @@ local function photographier(marche)
 		for i = 1, 5 do regarde = regarde or valeur("OPS"..i.."_SOL") > 0.5 end
 		if prochaine and fini >= prochaine.n then image, prochaine = prochaine, nil end
 		if not prochaine and fini >= image.n and marche and regarde and valeur("SOL_PATCH") > 0.5 and valeur("ORD_SOL_FRZ") < 0.5 then
-			if age_image >= RADAR_IMAGE.repos and attente_image <= 0 then
+			if age_image >= math.max(RADAR_IMAGE.repos, RADAR_IMAGE.duree(image.rang, distance(image, moi)) + 3) and attente_image <= 0 then
 				attente_image = 2 -- refusée (trop loin, angle mort) : on garde l'image, on réessaie bientôt
 				local d, g = distance(image, moi), gisement(image)
 				if RADAR_IMAGE.etat(true, image.rang, d, g) == 1 then prochaine, age_image = former_image(image.x, image.z, image.rang, d, g), 0 end
@@ -631,7 +631,7 @@ dofile(LockOn_Options.script_path.."Systems/commun.lua")
 montrer() guetter(false)
 for _, k in ipairs({"TUR_LAT", "TUR_LON"}) do P[k]:set("---") end
 ecouter(false)
-for _, k in ipairs({"SOL_N", "SOL_X", "SOL_Z", "SOL_L", "SOL_AX", "SOL_AZ", "SOL_ALT", "SOL_DE", "SOL_DN", "SOL_AXE", "SOL_ETAT", "SOL_REP", "SOL_MARCHE", "SOL_ZONE", "SOL_COTE", "SOL_GX", "SOL_GZ", "PST_MX", "PST_MZ", "PST_CONV", "TUR_VU", "TUR_GX", "TUR_GZ", "ORD_SOL_FRZ"}) do P[k]:set(0) end
+for _, k in ipairs({"SOL_N", "SOL_X", "SOL_Z", "SOL_L", "SOL_AX", "SOL_AZ", "SOL_ALT", "SOL_CAP", "SOL_DE", "SOL_DN", "SOL_AXE", "SOL_ETAT", "SOL_REP", "SOL_MARCHE", "SOL_ZONE", "SOL_COTE", "SOL_GX", "SOL_GZ", "PST_MX", "PST_MZ", "PST_CONV", "TUR_VU", "TUR_GX", "TUR_GZ", "ORD_SOL_FRZ"}) do P[k]:set(0) end
 for k = 1, RADAR_IMAGE.mobiles do P["SOL_G"..k]:set(0) end
 for k = 1, RADAR_IMAGE.echos do P["SOL_E"..k]:set(0) end
 dire("source : "..nom_source..(Terrain and ", relief lu" or ", relief absent"))

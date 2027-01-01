@@ -1,5 +1,5 @@
--- Écran d'un poste opérateur : 5 pages choisies par les touches AIR, MER, ESM, OPTRO et LIAISON de la console.
--- À gauche la carte (ou la vue de la tourelle), à droite la piste choisie et un volet qui suit le menu COM / NAV / DATA / MENU, en bas l'audio et l'aide.
+-- Écran d'un poste opérateur : une seule carte (Ecrans/carte_surv.lua), des couches et des panneaux ; 5 pages choisies par les touches AIR, MER, ESM, OPTRO et LIAISON de la console.
+-- À gauche les réglages, au milieu la carte (l'image de la caméra ou du radar du sol en grand prend sa place), à droite un panneau, en bas les couches et les menus.
 -- Tout est calculé dans Systems/operateurs.lua (EOP*, OPS*) ; ici on ne fait que dessiner. Sans piste reçue, l'écran le dit.
 -- AVANT : la même chose en répétiteur sur l'écran du bas des pilotes (pages 19 et 22 à 26), sous le numéro de poste 6, sans audio ni menus.
 local AVANT = ECRAN == "ECRAN_4"
@@ -10,7 +10,7 @@ dofile(LockOn_Options.script_path.."camera_boule.lua")
 dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
 dofile(LockOn_Options.script_path.."radar_sol.lua")
 dofile(LockOn_Options.script_path.."reglages_contre_mesures.lua")
-dofile(LockOn_Options.script_path.."Ecrans/carte_fond.lua")
+dofile(LockOn_Options.script_path.."Ecrans/silhouette.lua")
 local N = AVANT and "6" or ECRAN:sub(-1)
 local E, O, C, PAGE_OP, MENU = "EOP"..N.."_", "OPS"..N.."_", "CDE_OP"..N.."_", "PAGE_OP"..N, "OPS"..N.."_MENU"
 local CX, CY, R = OP.cx, OP.cy, OP.r
@@ -24,7 +24,7 @@ local function ligne(x, y, l, titre, f, p, coul) TEXTE("gris", x, y, 23, "g", ti
 
 -- zone vue par le radar du sol : quatre bords et le trait depuis l'avion (carre, Systems/operateurs.lua)
 local function carre(coul, p, x, y, e, seul) REPERE(x, y, {}, function() for b = 1, seul and 4 or 5 do TRAIT_MOBILE(coul, p..b, b == 5 and e * 0.6 or e, K) end end) end
-local function avion(x, y) RECT("vert", x - 2, y - 20, 4, 38) POLY("vert", {{x, y - 8}, {x + 22, y + 5}, {x + 22, y + 9}, {x - 22, y + 9}, {x - 22, y + 5}}) RECT("vert", x - 9, y + 14, 18, 4) end
+local function avion(x, y) SILHOUETTE("vert", "noir", x, y, 56) end -- le GlobalEye vu de dessus
 -- vers où vole l'avion : une grande flèche qui part de son nez, lisible sur l'image comme sur la carte
 local function sens(x, y, l)
 	for _, q in ipairs({{"noir", 3}, {"vert", 0}}) do local m = q[2]
@@ -37,47 +37,14 @@ local function graduations(r) -- rose tournée au cap
 	for a = 0, 330, 30 do local x, y = POL(0, 0, r - 32, a) TEXTE("gris", x, y, 22, "m", ({[0] = "N", [90] = "E", [180] = "S", [270] = "W"})[a] or tostring(a / 10), {rot = -a}) end
 end
 local function axe_tourelle(x, y, r) SI("TUR_MODE", 1.5, 4.5, function() REPERE(x, y, {rot = {"EOP_TURR", 1}}, function() for q = -r, -60, 30 do RECT("cyan", -1, q, 2, 14) end end) end) end
--- carte réduite à un côté (DCLT) : avion au bord, à gauche, à droite ou en bas
-local Q, R2 = OP.demi, 2 * R
-local CARRE = BORDS(CX - Q, CY - Q, 2 * Q, 2 * Q)
-local function un_cote()
-	FENETRE(CARRE, function() REPERE(CX, CY, {dx = {E.."AX", 1}, dy = {E.."AY", 1}}, function()
-		for k = 1, 4 do CERCLE(k % 2 == 0 and "gris" or "trait", 0, 0, R2 * k / 4, 2) end
-		REPERE(0, 0, {rot = {E.."NEZ", 1}}, function()
-			REPERE(0, 0, {rot = {"NAV_CAP", 1}}, function() graduations(R) end)
-			est("CDE_RADAR_MISSION", 1, function() for _, a in ipairs({15, 165, -15, -165}) do local x1, y1 = POL(0, 0, 60, a) local x2, y2 = POL(0, 0, R2, a) TRAIT("vtf", x1, y1, x2, y2, 3) end end)
-			axe_tourelle(0, 0, R2)
-			avion(0, 0) sens(0, 0, 74)
-		end)
-	end) end)
-	CADRE("trait", CARRE[1][1], CARRE[1][2], 2 * Q, 2 * Q, 2)
-	for _, b in ipairs({{20, 62, 170, AVANT and 100 or 178}, {622, 62, 186, 154}, {20, 574, 118, AVANT and 0 or 110}, {20, AVANT and 706 or 676, 186, AVANT and 60 or 90}, {630, 676, 178, 90}, {722, 574, 86, AVANT and 0 or 60}}) do RECT("fond", b[1], b[2], b[3], b[4]) end -- place des textes
-	for d = 1, 2 do est(E.."DCLT", d, function()
-		local s = d == 1 and 1 or -1
-		est(O.."ORI", 1, function() VAL("cyan", CX + s * R - s * (R - 6), CY + 16, 22, s > 0 and "d" or "g", "%.0f", E.."DEMI") VAL("cyan", CX - s * (Q - 8), CY + 16, 22, s > 0 and "g" or "d", "%.0f NM", O.."PORTEE") end)
-	end) end
-	est(O.."ORI", 2, function() VAL("cyan", CX + 8, CY + 14, 22, "g", "%.0f", E.."DEMI") VAL("cyan", CX + 8, CY - Q + 46, 22, "g", "%.0f NM", O.."PORTEE") end)
-end
--- vraie carte aéronautique derrière les pistes ; ECH : portée qu'aurait la carte entière à la même échelle
-local function fond_carte()
-	if not CARTES then return end
-	local rond = {} for a = 0, 354, 6 do rond[#rond + 1] = {POL(CX, CY, R, a)} end
-	FENETRE(nil, function()
-		FOND_CARTE({poser = poser_metres, x = CX * K, y = -CY * K, r = R * K, portees = {5, 10, 20, 40, 80, 120, 160, 240, 320}, portee = E.."ECH", force = E.."FOND", cap = "CARTE_R", loin = 2.3, place = {E.."AX", E.."AY", K}, nez = E.."NEZ"})
-	end, {{rond, {E.."VUE", -0.5, 0.5}}, {CARRE, {E.."VUE", 0.5, 1.5}}})
-	SI(E.."FOND", 0.01, 2, function() for p, m in pairs(CARTES.echelles) do SI(E.."ECH", p - 0.4, p + 0.4, function() TEXTE("gris", 800, 652, 20, "d", "CHART "..CARTES.noms[m]) end) end end)
-end
 -- points marqués : une épingle juste au-dessus du point, pour ne pas cacher l'écho
-local function marques() for k = 1, OP.marques do local M = E.."M"..k est(M, 1, function() REPERE(CX, CY, {dx = {M.."X", 1}, dy = {M.."Y", 1}}, function()
+local function marques(CX, CY) for k = 1, OP.marques do local M = E.."M"..k est(M, 1, function() REPERE(CX, CY, {dx = {M.."X", 1}, dy = {M.."Y", 1}}, function()
 	POLY("noir", {{0, -9}, {-15, -48}, {15, -48}}) POLY("ambre", {{0, -12}, {-12, -45}, {12, -45}}) TEXTE("noir", 0, -35, 21, "m", tostring(k))
 end) end) end end
 local function rose()
-	est(E.."VUE", 1, un_cote)
-	est(E.."VUE", 0, function()
 	CERCLE("gris", CX, CY, R, 2) CERCLE("trait", CX, CY, R / 2, 2)
 	REPERE(CX, CY, {rot = {"NAV_CAP", 1}}, function() graduations(R) end)
 	axe_tourelle(CX, CY, R) avion(CX, CY) sens(CX, CY, 74)
-	end)
 	BOITE("fond", "vert", CX - 42, 62, 84, 36, 3) VAL("vert", CX, 81, 30, "m", "%03.0f", "NAV_CAP_TXT")
 	ligne(24, 84, 190, "GS", "%.0f KT", "S_SOL", "vert") ligne(24, 114, 190, "ALT", "%.0f FT", "S_ALT", "vert")
 	VAL("vert", 24, 722, 22, "g", "%s", "NAV_LAT") VAL("vert", 24, 750, 22, "g", "%s", "NAV_LON")
@@ -89,7 +56,7 @@ local function zones_sol(x, y) for k = 1, 4 do local P = E.."RZ"..k est(P, 1, fu
 	REPERE(x, y, {dx = {P.."X", 1}, dy = {P.."Y", 1}}, function() VAL("jaune", 0, 0, 20, "m", "%s", P.."T") end)
 end) end end
 -- bullseye, et BRAA d'une piste à l'autre (Systems/ecran_clic.lua)
-local function braa()
+local function braa(CX, CY)
 	est(E.."BU", 1, function() REPERE(CX, CY, {dx = {E.."BUX", 1}, dy = {E.."BUY", 1}}, function()
 		for _, q in ipairs({{"noir", 7}, {"cyan", 3}}) do CERCLE(q[1], 0, 0, 16, q[2]) end
 		CERCLE("cyan", 0, 0, 8, 2.5) RECT("cyan", -2, -2, 4, 4)
@@ -106,23 +73,20 @@ local function braa()
 end
 -- zones, lignes et textes dessinés dans l'éditeur de mission (Systems/dessins.lua)
 local TEINTES_DESSINS = {"bleu", "rouge", "vert", "ambre", "gris"} -- le blanc devient gris : les pistes doivent rester ce qui se voit le mieux
-local function dessins()
+local function dessins(CX, CY)
 	REPERE(CX, CY, {}, function() for c, n in ipairs({30, 30, 20, 20, 24}) do for k = 1, n do TRAIT_MOBILE(TEINTES_DESSINS[c], E.."D"..c.."_"..k, 2, K) end end end)
 	for k = 1, 10 do local P = E.."DT"..k for c, t in ipairs(TEINTES_DESSINS) do est(P, c, function() REPERE(CX, CY, {dx = {P.."X", 1}, dy = {P.."Y", -1}}, function() VAL(t, 0, 0, 18, "m", "%s", P.."T") end) end) end end
 end
 local function carte()
-	if not AVANT then
-		est(E.."BUC", 1, function() VAL("mag", 800, 720, 22, "d", "%s", E.."BUCT") end)
-	end
 	for k = 1, OP.points do REPERE(CX, CY, {dx = {E.."R"..k.."X", 1}, dy = {E.."R"..k.."Y", 1}}, function()
 		for j, c in ipairs({"blanc", "mag"}) do est(E.."R"..k, j, function() LIGNES(c, {{0, -8}, {8, 0}, {0, 8}, {-8, 0}}, 2, true) end) end
 	end) end
 	-- couverture du radar : 150 degrés de chaque côté, angles morts devant et derrière
-	est(E.."VUE", 0, function() est("CDE_RADAR_MISSION", 1, function() for _, k in ipairs({1, -1}) do
+	est("CDE_RADAR_MISSION", 1, function() for _, k in ipairs({1, -1}) do
 		ARC("vert", CX, CY, R - 5, k > 0 and 15 or -165, k > 0 and 165 or -15, 3)
 		for _, a in ipairs({15, 165}) do local x1, y1 = POL(CX, CY, 60, a * k) local x2, y2 = POL(CX, CY, R - 6, a * k) TRAIT("vtf", x1, y1, x2, y2, 3) end
 	end end)
-	VAL("cyan", CX + R / 2 + 6, CY + 16, 22, "g", "%.0f", E.."DEMI") VAL("cyan", CX + R - 6, CY + 16, 22, "d", "%.0f NM", O.."PORTEE") end)
+	VAL("cyan", CX + R / 2 + 6, CY + 16, 22, "g", "%.0f", E.."DEMI") VAL("cyan", CX + R - 6, CY + 16, 22, "d", "%.0f NM", O.."PORTEE")
 	if AVANT then TEXTE("gris", 800, 84, 22, "d", "RADAR") ETAT(800, 112, 24, "d", "CDE_RADAR_MISSION", {{"OFF", "ambre", -1, 0.5}})
 	est("CDE_RADAR_MISSION", 1, function() ETAT(800, 112, 24, "d", "ORD_RADAR_MODE", {{"AIR", "cyan", 0.5, 1.5}, {"SURF", "cyan", 1.5, 2.5}, {"MIXED", "cyan", 2.5, 3.5}}) end) end
 	est(E.."CUR", 1, function() VAL("mag", 800, 124, 24, "d", "%s", E.."CURT") end)
@@ -280,22 +244,6 @@ local function boutons(choix) for _, g in ipairs(OP.groupes) do if choix(g) and 
 	local montre for _, b in ipairs(g.boutons) do montre = montre or not b.muet end
 	if montre then suite(1) end
 end end end
--- colonne étroite : piste choisie (rangée r, deux lignes) et liste (à la rangée suivante)
-local function pistes_etroites(x, l, r)
-	local g, d, y = x + 14, x + l - 14, r * ZONE
-	est(E.."D", 0, function() TEXTE("gris", x + l / 2, y + 27, 24, "m", "NO TRACK SELECTED") end)
-	SI(E.."D", 0.5, 4.5, function()
-		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, g, y + 14, 25, "g", "%.0f", E.."DNUM") TEXTE(c, d, y + 14, 22, "d", NOMS[k]) end) end
-		VAL("blanc", g + 66, y + 14, 23, "g", "%s", E.."DNOM") VAL("blanc", g, y + 40, 23, "g", "%03.0f", E.."DBRG") VAL("blanc", x + l * 0.49, y + 40, 23, "d", "%.1f NM", E.."DDIST") VAL("blanc", d, y + 40, 23, "d", "%s", E.."DALT")
-	end)
-	RECT("trait", x + 6, y + 2 * ZONE, l - 12, 2)
-	for k = 1, OP.lignes_etroites do
-		local q, p = y + (k + 1.5) * ZONE, E.."L"..k
-		est(E.."RANG", k, function() RECT("choix", x + 4, q - 12, l - 8, 24) end)
-		for n, c in ipairs(COULEURS) do est(p, n, function() RECT(c, x + 10, q - 8, 8, 17) end) end
-		SI(p, 0.5, 4.5, function() VAL("blanc", x + 68, q, 22, "d", "%.0f", p.."N") VAL("blanc", x + 78, q, 22, "g", "%s", p.."NOM") VAL("blanc", d, q, 22, "d", "%s", p.."POS") end)
-	end
-end
 local function rond(coul, r) local t = {} for i = 0, 47 do t[#t + 1] = {POL(0, 0, r, i * 7.5)} end POLY(coul, t) end
 local function entre(t, n) local k = math.floor(n) return n == k and t[k] or math.sqrt(t[k] * t[k + 1]) end -- demi-cran entre deux réglages
 -- voile noir de la nuit sur l'image, comme celui des autres écrans (MB_CAM_VOILE, Systems/boule.lua)
@@ -321,7 +269,7 @@ local function vue(x, y, l, p, sauf, zoom)
 			e.vertices, e.indices, e.tex_coords = coins, faces, {{0.5 - 0.5 / z, 0.5 - 0.5 / z}, {0.5 + 0.5 / z, 0.5 - 0.5 / z}, {0.5 + 0.5 / z, 0.5 + 0.5 / z}, {0.5 - 0.5 / z, 0.5 + 0.5 / z}}
 			local c = {}
 			for lum = -3, 3, 0.5 do local g = 2 * pente * entre(m.lumieres, lum + 4) c[#c + 1] = {"change_color_when_parameter_equal_to_number", 0, lum, g, g, g} end
-			poser(e, {x = x, y = y, p = {"TUR_LUM"}, c = c})
+			poser(e, {x = x, y = y, p = {p == "MB_PETIT" and "MB_PETIT_LUM" or "MB_CAM_LUM"}, c = c}) -- réglage du joueur et nuit, Systems/boule.lua
 		end) end
 		-- le soleil, trop fort pour l'écran : disque opaque par-dessus (Systems/boule.lua)
 		if m.soleil then FENETRE(BORDS(x - l, y - haut, 2 * l, 2 * haut), function()
@@ -341,12 +289,12 @@ local function laser_vu(x, y, t)
 	ETAT(x, y, t, "m", "LAS_ETAT", {{"LASER ARMED", "ambre", 0.5, 1.5}, {"LASER: NO TARGET", "ambre", 1.5, 2.5}, {"LASER: NO SPOT", "ambre", 3.5, 4.5}})
 end
 local function tourelle()
-	local I, x, l = OP.image, 972, 366
-	RECT("noir", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h)
+	local I = OP.image
+	RECT("noir", OP.surv.x - OP.surv.l, OP.surv.y - OP.surv.h, 2 * OP.surv.l, 2 * OP.surv.h)
 	est("CDE_OPTRONIQUE_MISSION", 0, function() TEXTE("ambre", I.x, I.y, 44, "m", "TURRET OFF") end)
 	SI("MB_IMAGE", 0.5, 1.5, function()
 		vue(I.x, I.y, I.l, "MB_CAM_IMAGE") voile(I.x, I.y, I.l)
-		est("MB_CAM_IMAGE", 0, function() ETAT(I.x, I.y - 60, 30, "m", "MB_CAM_ETAT", {{"CAMERA NOT INSTALLED", "ambre", 0.5, 1.5}, {"CAMERA OFF", "ambre", 1.5, 2.5}, {"CAMERA UNAVAILABLE", "ambre", 2.5, 3.5}, {"CAMERA STARTING", "gris", 3.5, 5.5}}) end)
+		est("MB_CAM_IMAGE", 0, function() TEXTE("ambre", I.x, I.y - 110, 44, "m", "NO VIDEO") ETAT(I.x, I.y - 60, 30, "m", "MB_CAM_ETAT", {{"CAMERA NOT INSTALLED", "ambre", 0.5, 1.5}, {"CAMERA OFF", "ambre", 1.5, 2.5}, {"CAMERA UNAVAILABLE", "ambre", 2.5, 3.5}, {"CAMERA STARTING", "gris", 3.5, 5.5}}) end)
 		SI("MB_PETIT", 0.5, 3.5, function() -- petite image, en bas à droite : l'autre infrarouge, ou de jour le milieu de l'image grossi
 			local l = OP.petite.l
 			RECT("noir", OP.petite.x - l - 3, OP.petite.y - l * 0.75 - 3, 2 * l + 6, l * 1.5 + 6) vue(OP.petite.x, OP.petite.y, l, "MB_PETIT", {true}) vue(OP.petite.x, OP.petite.y, l, "MB_PETIT", {[2] = true, [3] = true}, OP.petite.zoom) voile(OP.petite.x, OP.petite.y, l)
@@ -364,25 +312,14 @@ local function tourelle()
 	laser_vu(I.x, I.y + 135, 30)
 	CADRE("trait", I.x - I.l, I.y - I.h, 2 * I.l, 2 * I.h, 3)
 	est("CDE_OPTRONIQUE_MISSION", 1, function()
-		CERCLE("cyan", 78, 706, 40, 2) REPERE(78, 706, {rot = {"EOP_TURR", 1}}, function() RECT("cyan", -2, -40, 4, 40) end) RECT("vert", 75, 700, 6, 12) -- direction vue de dessus
-		RECT("cyan", 936, 200, 3, 440) for s = -90, 20, 30 do RECT("cyan", 924, 280 - s * 4, 12, 2) end
-		SI("TUR_SITE", -90.5, 20.5, function() REPERE(936, 280, {dy = {"TUR_SITE", -4}}, function() POLY("cyan", {{-4, 0}, {-20, -9}, {-20, 9}}) end) end)
+		CERCLE("cyan", 146, 770, 36, 2) REPERE(146, 770, {rot = {"EOP_TURR", 1}}, function() RECT("cyan", -2, -36, 4, 36) end) RECT("vert", 143, 764, 6, 12) -- direction vue de dessus
+		RECT("cyan", 1066, 200, 3, 440) for s = -90, 20, 30 do RECT("cyan", 1054, 280 - s * 4, 12, 2) end
+		SI("TUR_SITE", -90.5, 20.5, function() REPERE(1066, 280, {dy = {"TUR_SITE", -4}}, function() POLY("cyan", {{-4, 0}, {-20, -9}, {-20, 9}}) end) end)
 	end)
-	BOITE("pan", "trait", x, 56, l, 707, 2)
-	local g, d, m, y, pas = x + 14, x + l - 14, x + 178, 116, 21.5
-	ETAT(g, y, 24, "g", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"TRACKING", "vert", 2.5, 3.5}, {"GROUND POINT", "vert", 3.5, 4.5}})
-	SI("TUR_PISTE", 0.5, 1e6, function() VAL("vert", d, y, 24, "d", "TRK %.0f", "TUR_PISTE") end)
-	local function paire(k, t1, f1, p1, t2, f2, p2) local q = y + pas * k TEXTE("gris", g, q, 21, "g", t1) VAL("vert", m, q, 24, "d", f1, p1) TEXTE("gris", m + 18, q, 21, "g", t2) VAL("vert", d, q, 24, "d", f2, p2) end
-	paire(1, "FOV", "%.1f", "TUR_CHAMP", "NM", "%.1f", "TUR_DIST") paire(2, "AZ", "%+.1f", "TUR_AZ", "EL", "%+.1f", "TUR_SITE")
-	local q = y + 3 * pas
-	TEXTE("gris", g, q, 21, "g", "LASER") VAL("vert", d, q, 24, "d", "CODE %.0f", "ORD_LAS_CODE")
-	ETAT(g + 82, q, 24, "g", "LAS_ETAT", {{"SAFE", "gris", -0.5, 0.5}, {"ARMED", "ambre", 0.5, 2.5}, {"LASING", "rouge", 2.5, 3.5}, {"NO SPOT", "ambre", 3.5, 4.5}})
-	VAL("vert", g, y + 4 * pas, 22, "g", "%s", "EOP_TURLAT") VAL("vert", d, y + 4 * pas, 22, "d", "%s", "EOP_TURLON")
-	pistes_etroites(x, l, 18)
 end
 local function liaison()
-	ETAT(24, 150, 26, "g", "L16_ETAT", {{"L16 OFF", "ambre", -0.5, 0.5}, {"NET ENTRY", "ambre", 0.5, 1.5}, {"IN NET", "vert", 1.5, 2.5}})
-	SI("L16_ETAT", 1.5, 2.5, function() VAL("vert", 24, 180, 24, "g", "%.0f UNITS", "L16_NB") end)
+	ETAT(AVANT and 24 or 690, AVANT and 150 or 40, AVANT and 26 or 16, "g", "L16_ETAT", {{"L16 OFF", "ambre", -0.5, 0.5}, {"NET ENTRY", "ambre", 0.5, 1.5}, {"IN NET", "vert", 1.5, 2.5}})
+	if AVANT then SI("L16_ETAT", 1.5, 2.5, function() VAL("vert", 24, 180, 24, "g", "%.0f UNITS", "L16_NB") end) end
 end
 
 -- éventail vu de dessus, avion en bas : RBM (carte large), GMT (ce qui roule), HRM (haute résolution)
@@ -430,8 +367,8 @@ local function image_fine()
 		est("ORD_SOL_FRZ", 1, function() VAL("ambre", m, haut + 77, 24, "m", "FRZ   %.0f S", "EOP_SOLAGE") end)
 		est("ORD_SOL_FRZ", 0, function() est("EOP_SOLMAJ", 1, function() VAL("vert", m, haut + 77, 22, "m", "UPDATING %.0f S", "EOP_SOLAGE") end) est("EOP_SOLMAJ", 0, function() VAL("vert", m, haut + 77, 22, "m", "AGE %.0f S", "EOP_SOLAGE") end) end)
 	end)
-	SI("EOP_SOLT", 0.5, 99, function() est("EOP_SOLFAIT", 0, function() TEXTE("ambre", X0, haut + 28, 34, "m", "MAPPING") end) end)
-	for k, c in ipairs({"mag", "ambre"}) do est(E.."Z", k, function() carre(c, E.."Z", X0, Y0, 2, true) BOITE("fond", "trait", x0, haut + 146, l, 36, 2) VAL(c, m, haut + 165, 23, "m", "%s", E.."ZT") end) end -- ce que prendra E
+	SI("EOP_SOLT", 0.5, 99, function() VAL("ambre", X0, haut + 28, 34, "m", "MAPPING %.0f S", "EOP_SOLT") end)
+	for k, c in ipairs({"mag", "ambre"}) do est(E.."Z", k, function() carre(c, E.."Z", X0, Y0, 2, true) BOITE("fond", "trait", x0, haut + 146, l, 36, 2) VAL(c, m, haut + 165, 23, "m", "%s", E.."ZT") end) end -- ce que prendra V
 	-- petit plan : l'avion au centre, son avant en haut, la zone et les angles morts
 	local x, y = m, bas - 84
 	BOITE("fond", "trait", x0, bas - 272, l, 272, 2)
@@ -455,38 +392,30 @@ end
 local function a_qui(x, y, t, cote) for k, c in ipairs({"gris", "vert", "ambre"}) do est(E.."CAMS", k, function() VAL(c, x, y, t, cote, "%s", E.."CAMT") end) end end
 -- image de la caméra dans un cadre de largeur l, coin haut gauche x, y ; en main : grande, cadre ambre
 local function cadre_camera(x, y0, l, main)
+	local t = l < 300 and 0.68 or l < 400 and 0.85 or 1 -- taille des textes
 	local dl = l / 2 - 2
 	local m, y = x + l / 2, y0 + 38 + dl * 0.75
 	BLOC(x, y0, l, 40 + 1.5 * dl, "")
-	if main then est(E.."CAMS", 2, function() TEXTE("blanc", x + 14, y0 + 21, 24, "g", "CAMERA BY HAND") end) est(E.."CAMS", 3, function() VAL("ambre", x + 14, y0 + 21, 24, "g", "%s", E.."CAMT") end) else a_qui(x + 14, y0 + 21, 24, "g") end
+	if main then est(E.."CAMS", 2, function() TEXTE("blanc", x + 14, y0 + 21, 24, "g", "BY HAND") end) est(E.."CAMS", 3, function() VAL("ambre", x + 14, y0 + 21, 24, "g", "%s", E.."CAMT") end) else a_qui(x + 10, y0 + 21, 24 * t, "g") end
 	RECT("noir", m - dl, y - dl * 0.75, 2 * dl, 1.5 * dl)
-	est("CDE_OPTRONIQUE_MISSION", 0, function() TEXTE("ambre", m, y, 34, "m", "TURRET OFF") end)
-	SI("MB_IMAGE", 0.5, 1.5, function() vue(m, y, dl, "MB_CAM_IMAGE") croix(m, y, main and 80 or 62, 2) end)
+	est("CDE_OPTRONIQUE_MISSION", 0, function() TEXTE("ambre", m, y, 34 * t, "m", "TURRET OFF") end)
+	SI("MB_IMAGE", 0.5, 1.5, function() vue(m, y, dl, "MB_CAM_IMAGE") est("MB_CAM_IMAGE", 0, function() TEXTE("ambre", m, y - 46, 30, "m", "NO VIDEO") end) croix(m, y, main and 80 or 62, 2) end)
 	est("CDE_OPTRONIQUE_MISSION", 1, function()
-		ETAT(x + l - 14, y0 + 21, 22, "d", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"GROUND POINT", "vert", 3.5, 4.5}})
+		ETAT(x + l - 10, y0 + 21, 22 * t, "d", "TUR_MODE", {{"STOWED", "gris", 0.5, 1.5}, {"MANUAL", "cyan", 1.5, 2.5}, {"GROUND POINT", "vert", 3.5, 4.5}})
 		est("TUR_MODE", 3, function()
-			VAL("vert", x + l - 14, y0 + 21, 24, "d", "TRK %.0f", "TUR_PISTE")
+			VAL("vert", x + l - 10, y0 + 21, 24 * t, "d", "TRK %.0f", "TUR_PISTE")
 			for _, a in ipairs({-1, 1}) do for _, b in ipairs({-1, 1}) do LIGNES("vert", {{m + 32 * a, y + 18 * b}, {m + 32 * a, y + 32 * b}, {m + 18 * a, y + 32 * b}}, 3) end end
 		end)
 		local bas, h = y + dl * 0.75 - 14, y0 + 53
-		RECT("noir", m - dl, bas - 15, 2 * dl, 29) VAL("vert", x + 12, bas, 22, "g", "%.1f NM", "TUR_DIST") VAL("vert", x + l - 12, bas, 22, "d", "FOV %.1f", "TUR_CHAMP")
-		laser_vu(m, bas - 34, 22)
+		RECT("noir", m - dl, bas - 15, 2 * dl, 29) VAL("vert", x + 12, bas, 22 * t, "g", "%.1f NM", "TUR_DIST") VAL("vert", x + l - 12, bas, 22 * t, "d", "FOV %.1f", "TUR_CHAMP")
+		laser_vu(m, bas - 34, 22 * t)
 		if main then est("TUR_MODE", 3, function() SI(E.."D", 0.5, 4.5, function() VAL("blanc", m, bas, 22, "m", "%s", E.."DNOM") end) end) end
 		for _, q in ipairs({{0.5, 99.5}, {-2.5, -1.5}}) do SI("TUR_IDENT", q[1], q[2], function() RECT("noir", m - dl, h - 15, 2 * dl, 30) end) end
-		SI("TUR_IDENT", 0.5, 99.5, function() VAL("vert", m, h, 22, "m", "IDENTIFYING %.0f", "TUR_IDENT") end)
-		ETAT(m, h, 22, "m", "TUR_IDENT", {{"TOO FAR TO IDENTIFY", "ambre", -2.5, -1.5}})
+		SI("TUR_IDENT", 0.5, 99.5, function() VAL("vert", m, h, 22 * t, "m", "IDENTIFYING %.0f", "TUR_IDENT") end)
+		ETAT(m, h, 22 * t, "m", "TUR_IDENT", {{"TOO FAR TO IDENTIFY", "ambre", -2.5, -1.5}})
 	end)
 	if main then CADRE("ambre", x, y0, l, 40 + 1.5 * dl, 4) end
 end
--- à côté du radar : la caméra de la boule, qui va voir ce que l'on désigne (P), la piste choisie, la liste, l'audio en une ligne
-local function a_cote()
-	local x, l = OP.colonne.x, OP.colonne.l
-	est(E.."CAM", 0, function() BLOC(x, 62, l, 292, "EO CAMERA") TEXTE("gris", x + l / 2, 206, 24, "m", "TOUCH TO SHOW IT") TEXTE("gris", x + l / 2, 238, 22, "m", "IT FOLLOWS THE CURSOR") end)
-	est(E.."CAM", 1, function() cadre_camera(x, 62, l) end)
-	BOITE("pan", "trait", x, 358, l, 481, 2) pistes_etroites(x, l, 22)
-	est(E.."DIT", 1, function() BOITE("fond", "ambre", 216, 800, 580, 34, 2) VAL("ambre", 506, 818, 24, "m", "%s", O.."MSG") end)
-end
-
 -- écran du radar du sol (Systems/radar_sol.lua) : une ligne de texte par ligne de points, avec une police faite de nuances
 local function image_du_sol()
 	local s, h = OP.sol, OP.sol_y
@@ -516,7 +445,6 @@ local function image_du_sol()
 		CADRE("trait", x - 2, h - s - 2, 2 * s + 4, 2 * s + 4, 2)
 		image_fine() nord(x + 44, h + s - 60)
 	end)
-	a_cote()
 end
 
 local X, L = 822, 516 -- colonne de droite
@@ -561,40 +489,7 @@ local function piste_avant()
 		ETAT(X + L - 14, 300, 21, "d", E.."DVIA", VIA)
 	end)
 end
-local function piste() -- postes arrière ; en bas, les boutons IFF, FRIEND, HOSTILE…
-	BOITE("pan", "trait", X, 58, L, 259, 2) RECT("pan2", X + 2, 60, L - 4, 46)
-	est(E.."D", 0, function() TEXTE("blanc", X + 14, 83, 25, "g", "SELECTED TRACK") TEXTE("gris", X + L / 2, 170, 29, "m", "NO TRACK SELECTED") TEXTE("gris", X + L / 2, 212, 23, "m", "TOUCH ONE ON THE MAP OR IN THE LIST") end)
-	SI(E.."D", 0.5, 4.5, function()
-		local a, b, d = X + 14, X + 272, X + L - 14
-		for k, c in ipairs(COULEURS) do est(E.."D", k, function() VAL(c, a, 83, 33, "g", "TRK %.0f", E.."DNUM") TEXTE(c, d, 94, 23, "d", NOMS[k]) end) end
-		VAL("blanc", d, 71, 25, "d", "%s", E.."DNOM")
-		ligne(a, 121, 226, "BEARING", "%03.0f", E.."DBRG") ligne(b, 121, 230, "RANGE", "%.1f NM", E.."DDIST")
-		ligne(a, 146, 226, "COURSE", "%03.0f", E.."DRTE") ligne(b, 146, 230, "SPEED", "%.0f KT", E.."DVIT")
-		ligne(a, 171, 226, "LEVEL", "%s", E.."DALT") TEXTE("gris", b, 171, 23, "g", "AGE") VALC({{"vert", -1, 15}, {"ambre", 15, 1e6}}, b + 230, 171, 27, "d", "%.0f S", E.."DAGE")
-		TEXTE("gris", a, 196, 23, "g", "SOURCE") VAL("blanc", a + 104, 196, 24, "g", "%s", E.."DSRC") est(E.."BUS", 1, function() VAL("cyan", d, 196, 24, "d", "%s", E.."BUST") end)
-		TEXTE("gris", a, 221, 23, "g", "IFF") VAL("blanc", d, 221, 24, "d", "%s", E.."DIFF")
-		ETAT(a, 246, 23, "g", E.."DM4", MODE4) ETAT(d, 246, 21, "d", E.."DVIA", VIA)
-	end)
-end
 -- page ESM des postes : le même bloc, avec les boutons à la place des lignes MODE, PROG et JAMMER
-local function contre_mesures_poste()
-	BOITE("pan", "trait", X, 58, L, 259, 2) RECT("pan2", X + 2, 60, L - 4, 40) TEXTE("blanc", X + 14, 81, 24, "g", "COUNTERMEASURES")
-	local a, b, m = X + 14, X + L - 14, X + 272
-	ETAT(b, 81, 25, "d", "CM_ETAT", {{"NO POWER", "ambre", -0.5, 0.5}, {"GROUND SAFE", "gris", 0.5, 1.5}, {"READY", "vert", 1.5, 2.5}, {"RELEASING", "blanc", 2.5, 3.5}, {"CONFIRM ?", "ambre", 3.5, 4.5}, {"EMPTY", "rouge", 4.5, 5.5}, {"MODE OFF", "gris", 5.5, 6.5}})
-	for k, q in ipairs({{"FLARES", "CM_LEURRES"}, {"CHAFF", "CM_PAILLETTES"}}) do local x = k == 1 and a or m
-		TEXTE("gris", x, 122, 23, "g", q[1]) VALC({{"rouge", -1, 0.5}, {"ambre", 0.5, CONTRE_MESURES.bas + 0.5}, {"vert", CONTRE_MESURES.bas + 0.5, 1e6}}, x + (k == 1 and 226 or 230), 122, 32, "d", "%.0f", q[2])
-	end
-	TEXTE("gris", a, 154, 23, "g", "MISSILE WARNER") ETAT(b, 154, 25, "d", "MAW_ETAT", {{"NOT FITTED", "ambre", -1.5, -0.5}, {"OFF", "gris", -0.5, 0.5}, {"ON", "vert", 0.5, 1.5}, {"MISSILE", "rouge", 1.5, 2.5}})
-	SI("CM_ALERTE", -0.5, 0.5, function()
-		est("CM_VERROU", 0, function() TEXTE("gris", X + L / 2, 194, 26, "m", "NO LAUNCH DETECTED") end)
-		est("CM_VERROU", 1, function() CADRE("ambre", X + 8, 174, L - 16, 40, 4) VAL("ambre", X + L / 2, 195, 28, "m", "%s", "CM_VERROU_T") end)
-	end)
-	SI("CM_ALERTE", 0.5, 2.5, function() BOITE("rgf", "rouge", X + 8, 174, L - 16, 40, 4) VAL("blanc", X + L / 2, 195, 29, "m", "%s", "CM_ALERTE_T") end)
-	SI("CM_CONSEIL", 0.5, 3.5, function()
-		for _, q in ipairs({{1, "vert", "USE %s"}, {0, "ambre", "SET %s"}, {-1, "rouge", "NO %s LEFT"}}) do est("CM_CONSEIL_OK", q[1], function() VAL(q[2], a, 239, 30, "g", q[3], "CM_CONSEIL_T") end) end
-		SI("CM_CONSEIL", 0.5, 2.5, function() VAL("gris", b, 240, 23, "d", "%s", "CM_CONSEIL_R") end)
-	end)
-end
 local Y, H = 326, 440
 local LISTES = {{0.5, 1.5, "AIR TRACKS"}, {1.5, 2.5, "SURFACE"}, {2.5, 3.5, "EMITTERS"}, {3.5, 4.5, "ALL TRACKS"}, {4.5, 5.5, "LINK 16"}, {5.5, 6.5, "ALL TRACKS"}}
 local function liste_avant()
@@ -609,36 +504,7 @@ local function liste_avant()
 	end
 end
 local HAUT = 12 * ZONE + 4 -- haut du volet de droite ; onglets sur les rangées 12 et 13, contenu de 14 à 28
-local function volet() BOITE("pan", "trait", X, HAUT, L, 29 * ZONE - HAUT + 2, 2) end
-local function bloc_braa() -- à la place du bas de la liste
-	local y, a, b = 22 * ZONE, X + 14, X + L - 14
-	BOITE("pan", "cyan", X, y + 2, L, 7 * ZONE, 2) RECT("pan2", X + 2, y + 4, L - 4, 30)
-	TEXTE("cyan", a, y + 20, 24, "g", "BRAA") VAL("blanc", b, y + 20, 23, "d", "%s", E.."BRT")
-	VAL("blanc", a, y + 58, 40, "g", "%s", E.."BRV") VAL("blanc", b, y + 58, 30, "d", "%s", E.."BRA")
-	est(E.."BRB", 1, function() VAL("cyan", a, y + 92, 23, "g", "FROM  %s", E.."BRB1") VAL("cyan", b, y + 92, 23, "d", "TO  %s", E.."BRB2") end)
-	est(E.."BRB", 0, function() TEXTE("gris", a, y + 92, 22, "g", "NO BULLSEYE - SET ONE IN ACTIONS") end)
-	est(E.."ITE", 1, function()
-		VAL("vert", a, y + 121, 26, "g", "INTERCEPT  HDG %03.0f", E.."ITC") VAL("vert", b, y + 121, 26, "d", "%s", E.."ITM")
-		VAL("gris", a, y + 150, 22, "g", "AT %.0f KT", E.."ITV") VAL("vert", X + 350, y + 150, 23, "d", "%.0f NM TO GO", E.."ITD")
-	end)
-	est(E.."ITE", 2, function() VAL("ambre", a, y + 125, 24, "g", "NO INTERCEPT AT %.0f KT", E.."ITV") end)
-end
-local function liste()
-	volet()
-	est(E.."NB", 0, function() TEXTE("gris", X + L / 2, 20 * ZONE, 28, "m", "NOTHING RECEIVED") end)
-	for r = 1, OP.lignes do
-		local y, p = (13 + 2 * r) * ZONE, E.."L"..r
-		if r > 1 then RECT("trait", X + 10, y - ZONE, L - 20, 1) end
-		est(E.."RANG", r, function() BOITE("choix", "cyan", X + 4, y - ZONE + 3, L - 8, 2 * ZONE - 6, 2) end)
-		for k, c in ipairs(COULEURS) do est(p, k, function() RECT(c, X + 12, y - 17, 12, 34) end) end
-		SI(p, 0.5, 4.5, function() VAL("blanc", X + 96, y + 1, 29, "d", "%.0f", p.."N") VAL("blanc", X + 112, y + 1, 29, "g", "%s", p.."NOM") VAL("blanc", X + 384, y + 1, 28, "d", "%s", p.."POS") VAL("gris", X + L - 14, y + 1, 25, "d", "%s", p.."FIN") end)
-	end
-	est(E.."BR", 0, function()
-		for _, q in ipairs(LISTES) do SI(PAGE_OP, q[1], q[2], function() TEXTE("gris", X + 14, 26.5 * ZONE, 22, "g", q[3]) end) end
-		VAL("gris", X + L - 14, 26.5 * ZONE, 22, "d", "%s", E.."LISTE")
-	end)
-	est(E.."BR", 1, bloc_braa)
-end
+local function volet() BOITE("fond", "trait", X, HAUT, L, 29 * ZONE - HAUT + 2, 2) end
 local function comms() volet() VAL("vert", X + L - 14, 26.5 * ZONE, 22, "d", "%s", E.."AVEC") VAL("gris", X + 14, 26.5 * ZONE, 22, "g", "HEARD AT %.0f", E.."NIVEAU") end
 local function station() volet() TEXTE("vert", X + 14, 26.5 * ZONE, 21, "g", "GREEN: SOUND") TEXTE("jaune", X + 200, 26.5 * ZONE, 21, "g", "YELLOW: LIGHTS") end
 local function actions()
@@ -656,13 +522,14 @@ local function bandeau()
 	est(E.."PARLE", 0, function() TEXTE("gris", 27 * CASE - 12, 31 * ZONE + 1, 21, "m", "TOUCH TO LISTEN") end)
 end
 
+local SURV = not AVANT and dofile(LockOn_Options.script_path.."Ecrans/carte_surv.lua")({E = E, O = O, PAGE_OP = PAGE_OP, est = est, carre = carre, axe_tourelle = axe_tourelle, MODE4 = MODE4, a_qui = a_qui})
 if AVANT then PAGE(function() SI(PAGE_OP, 0.5, 6.5, function()
 	RECT("fond", 0, 0, LARGEUR, 1020) RECT("pan2", 0, 0, LARGEUR, 54) RECT("trait", 0, 54, LARGEUR, 3)
 	TEXTE("gris", 24, 28, 30, "g", "MISSION") VAL("blanc", 1336, 28, 34, "d", "%s", "NAV_HEURE")
 	for n, t in pairs(OP.titres) do est("PAGE_BAS", n, function() TEXTE("blanc", 190, 28, 34, "g", t) end) end
 	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle_avant) est(PAGE_OP, 5, liaison)
 	est(E.."ROSE", 1, rose) est(E.."CARTE", 1, carte)
-	marques() symboles() liste_avant()
+	marques(CX, CY) symboles() liste_avant()
 	SI("PAGE_BAS", 0, 25.5, piste_avant) est("PAGE_BAS", 26, contre_mesures)
 	BLOC(24, 782, 1314, 210, "SENSORS")
 	for k, q in ipairs({{"MAIN RADAR", "CDE_RADAR_MISSION"}, {"ESM RECEIVER", "CDE_AUTOPROTECTION"}, {"EO TURRET", "CDE_OPTRONIQUE_MISSION"}}) do
@@ -675,19 +542,33 @@ PAGE(function()
 	RECT("pan2", 0, 0, LARGEUR, 54) RECT("trait", 0, 54, LARGEUR, 3)
 	TEXTE("cyan", 8, 29, 27, "g", "STN "..N) TEXTE("gris", 3.5 * CASE, 29, 20, "m", "BRT") VAL("blanc", 1336, 29, 32, "d", "%s", "NAV_HEURE")
 	SI("CHRONO_OP"..N, 0.5, 1e9, function() VAL("cyan", 1220, 29, 26, "d", "CHR %.0f S", "CHRONO_OP"..N) end)
-	est("APPEL_OP"..N, 1, function() TEXTE("ambre", 1010, 29, 28, "g", "CALL") end) est("APPEL_POSTE", 1, function() TEXTE("ambre", 826, 29, 26, "g", "COCKPIT CALL") end)
 	est(PAGE_OP, 0, function() TEXTE("gris", 680, 470, 40, "m", "DISPLAY OFF") end)
-	est(PAGE_OP, 3, ecoute) est(PAGE_OP, 4, tourelle) est(PAGE_OP, 5, liaison) est(E.."IMAGE", 1, image_du_sol)
+	est(PAGE_OP, 4, tourelle) est(PAGE_OP, 5, liaison) est(E.."IMAGE", 1, image_du_sol)
 	SI(PAGE_OP, 0.5, 5.5, function()
-		est(E.."CARTE", 1, fond_carte) est(E.."ROSE", 1, rose) est(E.."CARTE", 1, carte)
-		est(E.."CARTE", 1, function() dessins() braa() end) est(PAGE_OP, 4, route_camera) marques() symboles() noms_pistes() est(E.."IMAGE", 0, bandeau)
-		est(E.."IMAGE", 1, function() BOITE("pan", "trait", 24, 842, 1314, 44, 2) end)
-		est(E.."CAM", 2, function() cadre_camera(OP.colonne.x + OP.colonne.l - OP.en_main, 62, OP.en_main, true) end) -- par-dessus le radar
-		est(E.."DROITE", 1, piste) est(E.."DROITE", 2, contre_mesures_poste) est(E.."LARGE", 0, function() SI(MENU, 1.5, 3.5, liste) end)
+		local S = OP.surv
+		est(E.."CARTE", 1, function()
+			SURV.fond_et_carte(function() dessins(S.x, S.y) end, function() braa(S.x, S.y) marques(S.x, S.y) end) SURV.dessus()
+			-- la caméra en fenêtre, petite ou en main
+			local F = OP.fenetre
+			for q, l in ipairs({F.l, OP.en_main}) do est(E.."CAM", q, function() local h = 40 + 1.5 * (l / 2 - 2) RECT("noir", F.x - 3, F.bas - h - 3, l + 6, h + 58) cadre_camera(F.x, F.bas - h, l, q == 2) end) end
+		end)
+		do
+			TEXTE("gris", 826, 18, 14.5, "g", "HDG") VAL("vert", 826, 38, 20, "g", "%03.0f", "NAV_CAP_TXT") TEXTE("gris", 890, 18, 14.5, "g", "ALT FT") VAL("vert", 890, 38, 20, "g", "%.0f", "S_ALT") TEXTE("gris", 978, 18, 14.5, "g", "GS KT") VAL("vert", 978, 38, 20, "g", "%.0f", "S_SOL")
+			est(E.."BUM", 1, function() VAL("cyan", 1046, 38, 18, "g", "%s", E.."BUMT") end)
+		end
+		est(E.."CARTE", 0, function() est(PAGE_OP, 4, route_camera) marques(CX, CY) symboles() noms_pistes() end)
+		SURV.messages() SURV.panneaux() est(E.."BANDE", 1, bandeau)
+		est(E.."IMAGE", 1, function() -- à côté du radar : la caméra de la boule, qui va voir ce que l'on désigne
+			local x, l = OP.surv.px, OP.surv.pl
+			est(E.."CAM", 0, function() BLOC(x, 57, l, 221, "") TEXTE("gris", x + l / 2, 78, 16, "m", "EO CAMERA") TEXTE("gris", x + l / 2, 160, 17, "m", "TOUCH TO SHOW IT") TEXTE("gris", x + l / 2, 184, 15, "m", "IT FOLLOWS THE CURSOR") end)
+			est(E.."CAM", 1, function() cadre_camera(x, 57, l) end)
+			est(E.."CAM", 2, function() cadre_camera(x + l - OP.en_main, 57, OP.en_main, true) end) -- par-dessus le radar
+		end)
 		local function menu(g) for _, q in ipairs(g.si) do if q[1] == "O:MENU" and q[2] ~= 1.5 then return true end end end
 		boutons(function(g) return not menu(g) end)
 		est(MENU, 1, comms) est(MENU, 4, actions) est(MENU, 5, nommer_piste) est(MENU, 6, station)
 		boutons(menu)
 	end)
+	est("APPEL_OP"..N, 1, function() RECT("ambre", 822, 4, 120, 46) TEXTE("noir", 882, 29, 26, "m", "CALL") end) est("APPEL_POSTE", 1, function() RECT("ambre", 946, 4, 220, 46) TEXTE("noir", 1056, 29, 26, "m", "COCKPIT CALL") end)
 	SI("ALERTE_OP", 0.5, 5.5, function() RECT("rouge", 0, 0, LARGEUR, 57) VAL("blanc", 680, 30, 36, "m", "GENERAL ALERT  -  STATION %.0f", "ALERTE_OP") end)
 end)

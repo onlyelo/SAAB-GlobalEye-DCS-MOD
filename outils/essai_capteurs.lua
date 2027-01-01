@@ -402,7 +402,7 @@ do
 		local nb, milieu = 0, false for e = 1, 40 do local v = E.val("SOL_E"..e) if v > 0 then nb = nb + 1 if math.abs(math.floor(v / 1000) - 240) < 45 and math.abs(v % 1000 - 240) < 45 then milieu = true end end end
 		voir("image : véhicules en échos, près du centre", nb >= 5 and milieu, nb)
 		E.ordre("ORD_SOL_PX", 0) E.ordre("ORD_SOL_PY", 30000) E.ordre("ORD_SOL", 2) voler(1) voir("image refusée droit devant", E.val("SOL_ETAT") == -2 and E.val("SOL_N") == 1, E.val("SOL_ETAT"))
-		E.ordre("ORD_SOL_PX", 200000) E.ordre("ORD_SOL", 3) voler(1) voir("image refusée : trop loin", E.val("SOL_ETAT") == -3, E.val("SOL_ETAT"))
+		E.ordre("ORD_SOL_PX", 320000) E.ordre("ORD_SOL", 3) voler(1) voir("image refusée : trop loin", E.val("SOL_ETAT") == -3, E.val("SOL_ETAT"))
 		E.ordre("ORD_SOL_PX", 3000) E.ordre("ORD_SOL_PY", 0) E.ordre("ORD_SOL", 4) voler(1) voir("image refusée : trop près", E.val("SOL_ETAT") == -4, E.val("SOL_ETAT"))
 		-- même zone reprise toutes les 10 secondes, calcul compris, tant qu'un poste la regarde
 		E.ordre("OPS2_SOL", 1) E.ordre("SOL_PATCH", 1) E.ordre("EOP_SOLFAIT", 1) local n0 = E.val("SOL_N") for _ = 1, 15 do if E.val("SOL_N") == n0 then voler(1) end end n0 = E.val("SOL_N") E.ordre("EOP_SOLFAIT", n0)

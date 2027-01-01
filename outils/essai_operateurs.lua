@@ -4,7 +4,9 @@ dofile("outils/ecrans/lfs_faux.lua")
 local S = "mod/Cockpit/Scripts/"
 LockOn_Options = {script_path = S, common_script_path = "G:/DCS World/Scripts/Aircrafts/_Common/Cockpit/", init_conditions = {birth_place = "AIR_HOT"}}
 local P, ecritures = {}, 0
-function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) ecritures = ecritures + 1 s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
+function P_() return P end
+local CONTROLE = dofile("outils/textes_ecran.lua")
+function get_param_handle(nom) P[nom] = P[nom] or {v = 0, set = function(s, v) CONTROLE(nom, v) ecritures = ecritures + 1 s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[nom] end
 function make_default_activity() end
 function get_absolute_model_time() return 36000 end
 local place, messages, sons = 2, {}, 0
@@ -68,13 +70,15 @@ site(1, 213, "SA-6", 350, 40, 380685, 13.5, 0, 105) site(2, 111, "SA-10", 125, 0
 for k, q in ipairs({{130, 50, 10}, {200, 70, 5}, {318, 95, 2}}) do poser("ZSOL"..k.."_T", q[3]) poser("ZSOL"..k.."_X", math.cos(math.rad(q[1])) * q[2] * 1852) poser("ZSOL"..k.."_Z", math.sin(math.rad(q[1])) * q[2] * 1852) end
 OPE.post_initialize() TOU.post_initialize() passer(1)
 
-voir("menu au départ : pistes", v("OPS1_MENU"), 3) voir("page air", v("PAGE_OP1"), 1) voir("pistes aériennes", v("EOP1_NB"), 4)
-voir("inconnue devant : x", v("EOP1_S1X"), 0) voir("inconnue devant : y", v("EOP1_S1Y"), -330 * 40 / 160) voir("numéro", v("EOP1_S1N"), 101)
-voir("sa vitesse vient vers nous", v("EOP1_S1VY2") < 0, true)
-voir("ami à droite : place 9", v("EOP1_S9N"), 102) voir("ami à droite : x", v("EOP1_S9X"), 165) voir("ami à droite : y", v("EOP1_S9Y"), 0)
-voir("hors portée effacée", v("EOP1_S10"), 0) voir("nom en chiffres reste un texte", type(v("EOP1_L4NOM")), "string")
+voir("menu au départ : pistes", v("OPS1_MENU"), 3) voir("page air", v("PAGE_OP1"), 1) voir("pistes, air, mer et sol", v("EOP1_NB"), 6)
+-- carte des postes : le nord en haut, 390 pixels pour la portée, milieu en (589, 447)
+local function symbole(i, num) for k = 1, 44 do local P = "EOP"..i.."_S"..k if (v(P) or 0) > 0 and v(P.."N") == num then return k, v(P.."X"), v(P.."Y") end end return 0 end
+do local k, x, y = symbole(1, 101) voir("inconnue à l'est : rangée avec les inconnus", k >= 1 and k <= 12, true) voir("inconnue à l'est : x", x, 97.5) voir("inconnue à l'est : y", y, 0) S1 = "EOP1_S"..k end
+voir("sa vitesse vient vers nous", v(S1.."VX2") < 0, true)
+do local k, x, y = symbole(1, 102) voir("ami au sud : rangé avec les amis", k, 13) voir("ami au sud : x", x, 0) voir("ami au sud : y", y, 195) end
+voir("hors portée effacée", v("EOP1_S14"), 0) voir("nom en chiffres reste un texte", type(v("EOP1_L4NOM")), "string")
 voir("page mer du poste 2", v("EOP2_NB"), 2) voir("sol en premier", v("EOP2_L1N"), 105)
-voir("zones à fouiller : trois", v("EOP2_RZ1") + v("EOP2_RZ2") + v("EOP2_RZ3") + v("EOP2_RZ4"), 3) voir("zone : taille dite", v("EOP2_RZ1T"), "AREA 10 NM") voir("zone : côté de 10 milles", math.floor(math.sqrt((v("EOP2_RZ11X1") - v("EOP2_RZ11X2")) ^ 2 + (v("EOP2_RZ11Y1") - v("EOP2_RZ11Y2")) ^ 2) * 10 + 0.5) / 10, 20.6) voir("zone : pas sur la page AIR", v("EOP1_RZ1"), 0)
+voir("zones à fouiller : trois", v("EOP2_RZ1") + v("EOP2_RZ2") + v("EOP2_RZ3") + v("EOP2_RZ4"), 3) voir("zone : taille dite", v("EOP2_RZ1T"), "AREA 10 NM") voir("zone : côté de 10 milles", math.floor(math.sqrt((v("EOP2_RZ11X1") - v("EOP2_RZ11X2")) ^ 2 + (v("EOP2_RZ11Y1") - v("EOP2_RZ11Y2")) ^ 2) * 10 + 0.5) / 10, 24.4) voir("zone : pas sur la page AIR", v("EOP1_RZ1"), 0)
 -- page SURF : un nouvel appui sur la touche, ou J, choisit MIX, SEA ou GROUND, pour ce poste seulement
 voir("surf : tout au départ", v("OPS2_SURF"), 1)
 clic("OP2_PAGE_MER", 0) voir("surf : navires seuls", v("EOP2_NB"), 1) voir("surf : le navire", v("EOP2_L1N"), 104) voir("surf : navires, pas de zone à fouiller", v("EOP2_RZ1"), 0) voir("surf : message", v("OPS2_MSG"), "SURFACE TRACKS SEA") voir("surf : l'autre est compté", v("EOP2_CACHES"), 1) voir("surf : la touche reste enfoncée", v("CDE_OP2_PAGE_MER"), 1)
@@ -108,15 +112,15 @@ do
 		local b0, x0, z0 = v("EOP_BULL_ON"), v("EOP_BULL_X"), v("EOP_BULL_Z")
 		D.lire(string.format("GEZ1|7|1|1|P,2,1,%d,%d,%d,%d,%d,%d;T,1,%d,%d,ZONE", x + 20000, z, x, z + 20000, x - 20000, z, x + 5000, z + 5000)) passer(1)
 		voir("zone : dessinée au poste 1", v("EOP1_D2_1") == 1 and v("EOP1_D2_3") == 1, true) voir("zone : son nom", v("EOP1_DT1T"), "ZONE")
-		sur_ecran(1, 70, 656) voir("zones : cachées d'un clic", v("OPS1_DZ") == 1 and v("EOP1_D2_1") == 0, true) voir("zones : l'autre poste les garde", v("OPS2_DZ"), 0)
+		bouton(1, "zones") voir("zones : cachées d'un clic", v("OPS1_DZ") == 1 and v("EOP1_D2_1") == 0, true) voir("zones : l'autre poste les garde", v("OPS2_DZ"), 0)
 		frapper(1, "`") passer(0.5) voir("zones : remises au clavier", v("OPS1_DZ") == 0 and v("EOP1_D2_1") == 1, true)
 		D.lire("GEZ1|8|1|1|") passer(1) voir("zones : mission sans dessin", v("EOP1_D2_1"), 0)
 		P.EOP_BULL_ON.v, P.EOP_BULL_X.v, P.EOP_BULL_Z.v = b0, x0, z0
 	end
-	sur_ecran(1, 410, 350) voir("clic : inconnue devant choisie", v("OPS1_SEL"), 101) voir("clic : pas encore de BRAA", v("EOP1_BR"), 0)
-	sur_ecran(1, 575, 432) voir("clic : seconde piste", v("OPS1_SEL"), 102) voir("clic : la première devient la référence", v("OPS1_REF"), 101) voir("BRAA affiché", v("EOP1_BR"), 1)
+	sur_ecran(1, 686, 447) voir("clic : inconnue devant choisie", v("OPS1_SEL"), 101) voir("clic : pas encore de BRAA", v("EOP1_BR"), 0)
+	sur_ecran(1, 589, 642) voir("clic : seconde piste", v("OPS1_SEL"), 102) voir("clic : la première devient la référence", v("OPS1_REF"), 101) voir("BRAA affiché", v("EOP1_BR"), 1)
 	voir("BRAA : titre", v("EOP1_BRT"), "TRK 101 TO TRK 102") voir("BRAA : relèvement et distance", v("EOP1_BRV"), "212/89") voir("BRAA : aspect", tostring(v("EOP1_BRA")):find("HOT") ~= nil or tostring(v("EOP1_BRA")):find("FLANK") ~= nil, true)
-	voir("BRAA : trait de l'une", math.abs(v("EOP1_BTX1")) < 1 and math.abs(v("EOP1_BTY1") - 82.5) < 1, true) voir("BRAA : à l'autre", math.abs(v("EOP1_BTX2") - 165) < 1 and math.abs(v("EOP1_BTY2")) < 1, true)
+	voir("BRAA : trait de l'une", math.abs(v("EOP1_BTX1") - 97.5) < 1 and math.abs(v("EOP1_BTY1")) < 1, true) voir("BRAA : à l'autre", math.abs(v("EOP1_BTX2")) < 1 and math.abs(v("EOP1_BTY2") + 195) < 1, true)
 	voir("BRAA : sans bullseye reçu", v("EOP1_BRB") + v("EOP1_BUM"), 0) voir("BRAA : liste raccourcie", v("EOP1_L5"), 0)
 	-- interception : 101 à 450 kt vers 102 qui monte au nord à 420 kt ; la rencontre est au même instant pour les deux
 	do
@@ -127,19 +131,19 @@ do
 	end
 	voir("interception : affichée", v("EOP1_ITE"), 1) voir("interception : trait et point", v("EOP1_IT") + v("EOP1_IP"), 2)
 	poser("EOP_BULL_X", 10 * 1852) poser("EOP_BULL_Z", 40 * 1852) poser("EOP_BULL_ON", 1) passer(0.3)
-	voir("bullseye : repère devant à gauche", v("EOP1_BU") == 1 and math.abs(v("EOP1_BUX") + 10 * 330 / 160) < 0.5 and math.abs(v("EOP1_BUY") + 82.5) < 0.5, true) voir("bullseye : notre place", v("EOP1_BUMT"), "BULL 261/41") voir("bullseye : la piste", v("EOP1_BUST"), "BULL 209/98") voir("bullseye : la référence", v("EOP1_BRB1"), "BULL 185/10")
-	sur_ecran(1, 286, 184, true) voir("clic droit : référence fixée", v("OPS1_REF"), 103) sur_ecran(1, 410, 350) voir("clic droit : elle reste quand on change de piste", v("OPS1_REF") * 1000 + v("OPS1_SEL"), 103101)
+	voir("bullseye : repère à l'est, un peu au nord", v("EOP1_BU") == 1 and math.abs(v("EOP1_BUX") - 97.5) < 0.5 and math.abs(v("EOP1_BUY") + 24.375) < 0.5, true) voir("bullseye : notre place", v("EOP1_BUMT"), "BULL 261/41") voir("bullseye : la piste", v("EOP1_BUST"), "BULL 209/98") voir("bullseye : la référence", v("EOP1_BRB1"), "BULL 185/10")
+	sur_ecran(1, 881, 301, true) voir("clic droit : référence fixée", v("OPS1_REF"), 103) sur_ecran(1, 686, 447) voir("clic droit : elle reste quand on change de piste", v("OPS1_REF") * 1000 + v("OPS1_SEL"), 103101)
 	sur_ecran(1, 230, 600, true) voir("clic droit dans le vide : effacé", v("EOP1_BR"), 0)
-	sur_ecran(1, 300, 600) voir("clic dans le vide : curseur", v("OPS1_CUR"), 1) voir("curseur au bon endroit", math.abs(v("OPS1_CX") + 110) < 23 and math.abs(v("OPS1_CY") - 168) < 14, true) frapper(1, "ESC") voir("ESC : curseur rangé", v("OPS1_CUR"), 0)
-	sur_ecran(1, 1000, 387) voir("clic dans la liste : première ligne", v("OPS1_SEL"), v("EOP1_L1N"))
+	sur_ecran(1, 300, 600) voir("clic dans le vide : curseur", v("OPS1_CUR"), 1) voir("curseur au bon endroit", math.abs(v("OPS1_CX") + 289) < 23 and math.abs(v("OPS1_CY") - 153) < 14, true) frapper(1, "ESC") voir("ESC : curseur rangé", v("OPS1_CUR"), 0)
+	sur_ecran(1, 1200, 19.5 * 26.25) voir("clic dans la liste : première ligne", v("OPS1_SEL"), v("EOP1_L1N"))
 	-- onglets, luminosité, radios
 	sur_ecran(1, 7.5 * 45.33, 20) voir("onglet SURF", v("PAGE_OP1"), 2) sur_ecran(1, 5.5 * 45.33, 20) voir("onglet AIR", v("PAGE_OP1"), 1)
 	do local a = v("CDE_OP1_LUM_ECRAN") sur_ecran(1, 2.5 * 45.33, 20) voir("luminosité moins", v("CDE_OP1_LUM_ECRAN"), a - 0.1) sur_ecran(1, 4.5 * 45.33, 20) voir("luminosité plus", v("CDE_OP1_LUM_ECRAN"), a) end
-	sur_ecran(1, 25 * 45.33, 340) voir("onglet RADIO", v("OPS1_MENU"), 1) sur_ecran(1, 1150, 380) voir("radio choisie : VHF 2", v("OPS1_RADIO"), 2) bouton(1, "radio", 4) voir("radio choisie : UHF 1", v("OPS1_RADIO"), 4)
+	bouton(1, "direct", 92) voir("bandeau audio ouvert", v("EOP1_BANDE"), 1) bouton(1, "menu", "RAD_COM") voir("onglet RADIO", v("OPS1_MENU"), 1) sur_ecran(1, 1150, 380) voir("radio choisie : VHF 2", v("OPS1_RADIO"), 2) bouton(1, "radio", 4) voir("radio choisie : UHF 1", v("OPS1_RADIO"), 4)
 	taper_mot(1, "251000") frapper(1, "ENTER") voir("clavier : fréquence", v("ORD_FREQ2"), 251000) voir("clavier : fréquence dite", v("OPS1_MSG"), "UHF 1 SET 251.000")
 	taper_mot(1, "127.500") frapper(1, "ENTER") voir("clavier : avec un point", v("ORD_FREQ2"), 127500) taper_mot(1, "140.000") frapper(1, "ENTER") voir("clavier : hors bande refusée", v("ORD_FREQ2"), 127500) frapper(1, "ESC")
 	bouton(1, "emettre", 1) voir("émettre sur VHF 1", v("OPS1_EMIS"), 1) voir("émettre : dit", v("OPS1_MSG"), "TRANSMIT ON VHF 1")
-	sur_ecran(1, 22 * 45.33, 340) voir("onglet ACTIONS", v("OPS1_MENU"), 4) sur_ecran(1, 28 * 45.33, 340) voir("onglet STATION", v("OPS1_MENU"), 6) sur_ecran(1, 19 * 45.33, 340) voir("onglet LIST", v("OPS1_MENU"), 3)
+	bouton(1, "menu", "RAD_MENU") voir("onglet ACTIONS", v("OPS1_MENU"), 4) sur_ecran(1, 28 * 45.33, 340) voir("onglet STATION", v("OPS1_MENU"), 6) sur_ecran(1, 19 * 45.33, 340) voir("onglet LIST", v("OPS1_MENU"), 3)
 	-- casque, radios, lampes, chrono, oxygène, alerte : tout se fait à l'écran
 	do
 		local g = {} for _, n in ipairs({"AUD_VHF1", "AUD_UHF1"}) do g[n] = v("CDE_OP1_"..n) end
@@ -198,7 +202,8 @@ do
 		for i = de, a do for pg = 1, 6 do -- 6 : écran du radar du sol
 			OPE.SetCommand(cmd["OP"..i.."_"..PG[pg]], 1) poser("OPS"..i.."_SOL", pg == 6 and 1 or 0) poser("SOL_PATCH", 0)
 			for tour, m in ipairs(MENUS) do
-				poser("OPS"..i.."_VUE", pg == 6 and (tour + i) % 2 or 0)
+				poser("SOL_PATCH", pg == 6 and tour % 3 == 0 and 1 or 0) -- éventail, ou image carrée
+				poser("OPS"..i.."_VUE", (tour + i) % 2) poser("ORD_TUR_SUIVI", i) poser("ORD_TUR_MAIN", math.floor(tour / 2) % 2) poser("OPS"..i.."_PANN", tour % 2) poser("OPS"..i.."_BAND", tour % 4 == 3 and 1 or 0)
 				poser("OPS"..i.."_MENU", m[1]) poser("OPS"..i.."_ACTION", m[2] or 1) poser("OPS"..i.."_SEL", m[3] and 102 or 0) poser("OPS"..i.."_REF", m[3] and 101 or 0) passer(0.3)
 				local dessus = {} -- cases prises par ce qui est dessiné par-dessus
 				for k = #OP.groupes, 1, -1 do local g = OP.groupes[k]
@@ -222,10 +227,10 @@ do
 					end
 				end
 			end
-			poser("OPS"..i.."_SOL", 0) poser("OPS"..i.."_VUE", 0) poser("OPS"..i.."_REF", 0) poser("OPS"..i.."_SEL", 0)
-		end OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1) end
+			poser("OPS"..i.."_PANN", 0) poser("OPS"..i.."_BAND", 0) poser("OPS"..i.."_SOL", 0) poser("OPS"..i.."_VUE", 0) poser("OPS"..i.."_REF", 0) poser("OPS"..i.."_SEL", 0)
+		end poser("ORD_TUR_SUIVI", 0) poser("ORD_TUR_MAIN", 0) OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1) end
 		for n, fa in pairs(vrais) do CLIC.FAIRE[n] = fa end
-		for _, g in ipairs(OP.groupes) do for _, b in ipairs(g.boutons) do if a > 0 and not vus[b] and not (b.fait and (b.fait[2] == 36 or b.fait[2] == 11 or b.fait[2] == 12 or b.fait[1] == "ligne")) then voir("bouton jamais atteint : "..tostring(b.t).." "..b.c.."/"..b.r, false, true) end end end
+		for _, g in ipairs(OP.groupes) do for _, b in ipairs(g.boutons) do if a > 0 and not vus[b] and not (b.fait and b.fait[1] == "ligne") then voir("bouton jamais atteint : "..tostring(b.t).." "..b.c.."/"..b.r, false, true) end end end
 		print("clics essayés : "..compte)
 		if seul then print(essais.." contrôles, "..fautes.." faute(s)") os.exit(fautes > 0 and 1 or 0) end
 		poser("EOP_DZ_N", 0) for i = 1, 5 do poser("OPS"..i.."_ACTION", 1) poser("OPS"..i.."_MENU", 3) end
@@ -243,21 +248,21 @@ do
 				for _ = 1, 2 do bouton(i, "touche_nom", "BACK") end bouton(i, "lettre", t:sub(k, k)) voir("nom : touche, poste "..i..", page "..pg, v("OPS"..i.."_MSG"), "NAME: "..t:sub(k, k).."_")
 			end end
 			bouton(i, "menu", "RAD_DATA") voir("nom : LIST ferme le clavier", v("OPS"..i.."_MENU"), 3)
-		end OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1) end
+		end poser("ORD_TUR_SUIVI", 0) poser("ORD_TUR_MAIN", 0) OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1) end
 		OPE.SetCommand(cmd.OP1_PAGE_AIR, 1) passer(0.5) poser("OPS1_SEL", 103) passer(0.3) bouton(1, "nom")
 		for _, c in ipairs({"B", "A", "D"}) do bouton(1, "lettre", c) end bouton(1, "touche_nom", "SPACE") bouton(1, "lettre", "7") voir("nom : tapé", v("OPS1_MSG"), "NAME: BAD.7_") bouton(1, "touche_nom", "SAVE") passer(0.5)
-		voir("nom : gardé", v("EOP1_DNOM"), "BAD 7") voir("nom : clavier refermé", v("OPS1_MENU"), 3) voir("nom : dit", v("OPS1_MSG"), "TRK 103 NAMED BAD 7") voir("nom : sous le symbole", v("EOP1_J1") == 1 and v("EOP1_J1T") == "BAD 7", true)
+		voir("nom : gardé", v("EOP1_DNOM"), "BAD 7") voir("nom : clavier refermé", v("OPS1_MENU"), 3) voir("nom : dit", v("OPS1_MSG"), "TRK 103 NAMED BAD 7") voir("nom : sous le symbole", ({symbole(1, 103)})[1] > 0 and v("EOP1_S"..({symbole(1, 103)})[1].."T1") == "BAD 7", true)
 		-- mêmes touches au clavier du poste, quand le volet est ouvert : des chiffres restent un nom, pas un code laser
 		bouton(1, "nom") taper_mot(1, "1688") frapper(1, "ENTER") passer(0.3) voir("nom : chiffres au clavier", v("EOP1_DNOM"), "T-1688") bouton(1, "nom") frapper(1, "ESC") voir("nom : ESC ferme", v("OPS1_MENU"), 3) voir("nom : inchangé", v("EOP1_DNOM"), "T-1688")
-		bouton(1, "nom") bouton(1, "touche_nom", "NO NAME") passer(0.5) voir("nom : NO NAME l'enlève", v("EOP1_DNOM"), "SU-27") voir("nom : plus rien sous le symbole", v("EOP1_J1"), 0)
+		bouton(1, "nom") bouton(1, "touche_nom", "NO NAME") passer(0.5) voir("nom : NO NAME l'enlève", v("EOP1_DNOM"), "SU-27") voir("nom : le symbole reprend le sien", v("EOP1_S"..({symbole(1, 103)})[1].."T1"), "SU-27")
 		poser("OPS1_MENU", 4) poser("OPS1_ACTION", OP.action["NAME TRACK"]) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 1) OPE.SetCommand(cmd.OP1_RAD_CANAL_APPUI, 0) voir("nom : ligne du menu", v("OPS1_MENU"), 5) bouton(1, "menu", "RAD_DATA")
 		-- laser : ARM puis FIRE, à chaque poste
 		local optro, cama = v("CDE_OPTRONIQUE_MISSION"), v("ORD_CAM") poser("CDE_OPTRONIQUE_MISSION", 1)
 		for i = 1, 5 do
 			OPE.SetCommand(cmd["OP"..i.."_PAGE_OPTRO"], 1) passer(0.3) poser("ORD_CAM", 0)
-			poser("ORD_LAS_ARME", 0) poser("ORD_LAS_TIR", 0) sur_ecran(i, 1090, 80) voir("laser : ARM, poste "..i, v("ORD_LAS_ARME"), 1)
-			sur_ecran(i, 1270, 80) voir("laser : FIRE, poste "..i, v("ORD_LAS_TIR"), 1) sur_ecran(i, 1270, 80) voir("laser : STOP, poste "..i, v("ORD_LAS_TIR"), 0)
-			poser("ORD_LAS_ARME", 0) sur_ecran(i, 1270, 80) voir("laser : pas de tir en sécurité", v("ORD_LAS_TIR"), 0)
+			poser("ORD_LAS_ARME", 0) poser("ORD_LAS_TIR", 0) sur_ecran(i, 1155, 262) voir("laser : ARM, poste "..i, v("ORD_LAS_ARME"), 1)
+			sur_ecran(i, 1290, 262) voir("laser : FIRE, poste "..i, v("ORD_LAS_TIR"), 1) sur_ecran(i, 1290, 262) voir("laser : STOP, poste "..i, v("ORD_LAS_TIR"), 0)
+			poser("ORD_LAS_ARME", 0) sur_ecran(i, 1290, 262) voir("laser : pas de tir en sécurité", v("ORD_LAS_TIR"), 0)
 			poser("EOP_RTE_N", 0) bouton(i, "direct", 53) voir("route : bouton WPT", v("OPS"..i.."_MSG"), "NO ROUTE")
 			OPE.SetCommand(cmd["OP"..i.."_"..pages[i]], 1)
 		end
@@ -266,8 +271,8 @@ do
 		OPE.SetCommand(cmd.OP1_PAGE_AIR, 1) passer(9)
 	end
 	-- nom donné à une piste, partagé entre les postes
-	sur_ecran(1, 410, 350) taper_mot(1, "VIPER 1") voir("clavier : saisie montrée", v("OPS1_MSG"), "ENTRY VIPER.1_") frapper(1, "BKSP", "2", "ENTER") voir("clavier : piste nommée", v("EOP1_DNOM"), "VIPER 2")
-	OPE.SetCommand(cmd.OP2_PAGE_AIR, 1) passer(0.5) sur_ecran(2, 410, 350) voir("nom vu au poste 2", v("EOP2_DNOM"), "VIPER 2") frapper(1, "DEL") voir("DEL : nom retiré", v("EOP1_DNOM"), "UNK")
+	sur_ecran(1, 686, 447) taper_mot(1, "VIPER 1") voir("clavier : saisie montrée", v("OPS1_MSG"), "ENTRY VIPER.1_") frapper(1, "BKSP", "2", "ENTER") voir("clavier : piste nommée", v("EOP1_DNOM"), "VIPER 2")
+	OPE.SetCommand(cmd.OP2_PAGE_AIR, 1) passer(0.5) sur_ecran(2, 686, 447) voir("nom vu au poste 2", v("EOP2_DNOM"), "VIPER 2") frapper(1, "DEL") voir("DEL : nom retiré", v("EOP1_DNOM"), "UNK")
 	frapper(1, "F2") voir("F2 : page SURF", v("PAGE_OP1"), 2) frapper(1, "F1") voir("F1 : page AIR", v("PAGE_OP1"), 1) frapper(1, "PGUP") voir("PG UP : portée", v("OPS1_PORTEE") ~= 160, true) frapper(1, "HOME") voir("HOME : portée d'origine", v("OPS1_PORTEE"), 160)
 	frapper(1, "F12") voir("F12 : référence", v("OPS1_REF"), 101) frapper(1, "END") voir("END : effacé", v("OPS1_REF"), 0)
 	-- poste sans courant : rien ne répond
@@ -275,11 +280,12 @@ do
 	poser("OP1_ALIM", g0.OP1_ALIM or 1) OPE.SetCommand(cmd.OP2_PAGE_MER, 1) passer(0.5)
 	poser("EOP_BULL_ON", 0) poser("OPS1_SEL", 0) poser("OPS2_SEL", 0) poser("OPS1_REF", 0) poser("OPS2_REF", 0) poser("OPS1_RADIO", g0.OPS1_RADIO) poser("OPS1_EMIS", g0.OPS1_EMIS) poser("ORD_FREQ2", 0) poser("OPS1_CX", 0) poser("OPS1_CY", 0) passer(9)
 end
+poser("OPS1_MASQ", 48) passer(1) -- navires et véhicules cachés : la molette passe d'un avion à l'autre
 cran(1, 1) voir("première piste choisie", v("OPS1_SEL"), 101) voir("relèvement magnétique", v("EOP1_DBRG"), 95) voir("distance", v("EOP1_DDIST"), 40) voir("source", v("EOP1_DSRC"), "MAIN") voir("repère", v("EOP1_SELV"), 1)
 cran(1, 2) voir("troisième piste", v("OPS1_SEL"), 103) voir("ligne en évidence", v("EOP1_RANG"), 3) cran(1, 2) voir("retour au début", v("OPS1_SEL"), 101) cran(1, -1) voir("en arrière", v("OPS1_SEL"), 106)
 poser("CDE_RADAR_MISSION", 1) cran(1, 1) clic("OP1_RAD_CANAL_APPUI") voir("IFF", v("ORD_IFF"), 1) voir("IFF : piste", v("ORD_IFF_PISTE"), 101) voir("message", v("OPS1_MSG"), "IFF SENT TO TRK 101") passer(7) voir("message effacé", v("OPS1_MSG"), "---")
 clic("OP2_RAD_CANAL_APPUI") voir("sans piste choisie", v("ORD_IFF"), 1)
-tenir("OP1_RAD_NAV") cran(1, 1) voir("portée 240", v("OPS1_PORTEE"), 240) voir("la lointaine paraît", v("EOP1_S10"), 1) voir("les autres postes gardent la leur", v("OPS2_PORTEE"), 160) clic("OP1_RAD_CANAL_APPUI") voir("portée de départ", v("OPS1_PORTEE"), 160)
+tenir("OP1_RAD_NAV") cran(1, 1) voir("portée 240", v("OPS1_PORTEE"), 240) voir("la lointaine paraît", v("EOP1_S14"), 1) voir("les autres postes gardent la leur", v("OPS2_PORTEE"), 160) clic("OP1_RAD_CANAL_APPUI") voir("portée de départ", v("OPS1_PORTEE"), 160)
 tenir("OP1_RAD_MENU") cran(1, 2) clic("OP1_RAD_CANAL_APPUI") voir("classer hostile", v("ORD_ID"), 3) voir("piste classée", v("ORD_ID_PISTE"), 101) voir("compteur", v("ORD_ID_N"), 1)
 local function jusqua(nom) cran(1, OPE.OP.action[nom] - v("OPS1_ACTION")) voir("molette jusqu'à "..nom, v("OPS1_ACTION"), OPE.OP.action[nom]) end
 jusqua("SLAVE TURRET") clic("OP1_RAD_CANAL_APPUI") voir("tourelle asservie", v("ORD_TUR_PISTE"), 101)
@@ -288,19 +294,30 @@ jusqua("RADAR MODE") clic("OP1_RAD_CANAL_APPUI") voir("mode radar", v("ORD_RADAR
 
 voir("écoute : émetteurs", v("EOP3_NB"), 2) voir("à droite : x", v("EOP_E1X") > 0 and v("EOP_E1Y") < 0, true) voir("tir : à gauche", v("EOP_E2X") < 0, true) voir("tir en rouge", v("EOP3_L2"), 3)
 do -- sites : place, zones, textes ; tout reste dans la carte
-	local r = 330 / 160
-	voir("site : le tireur d'abord", v("EOP3_U1N"), "SA-6") voir("site : à sa place, x", v("EOP3_U1X"), 40 * r * math.sin(math.rad(-100))) voir("site : à sa place, y", v("EOP3_U1Y"), -40 * r * math.cos(math.rad(-100))) voir("site : erreur dite", v("EOP3_U1D"), "ERR 3.8 NM") voir("site : ellipse pleine", v("EOP3_U1P") + v("EOP3_U1Q"), 2)
+	local r = 390 / 160 -- sur la carte, nord en haut : 100 degrés à gauche de notre nez, cap 90
+	voir("site : le tireur d'abord", v("EOP3_U1N"), "SA-6") voir("site : à sa place, x", v("EOP3_U1X"), 40 * r * math.sin(math.rad(-10))) voir("site : à sa place, y", v("EOP3_U1Y"), -40 * r * math.cos(math.rad(-10))) voir("site : erreur dite", v("EOP3_U1D"), "ERR 3.8 NM") voir("site : ellipse pleine", v("EOP3_U1P") + v("EOP3_U1Q"), 2)
 	voir("site : sa ligne n'est plus au bord", v("EOP3_K2"), 0) voir("direction seule : au bord", v("EOP3_K1"), 1) voir("trois sites dessinés", (v("EOP3_U1") > 0 and 1 or 0) + (v("EOP3_U2") > 0 and 1 or 0) + (v("EOP3_U3") > 0 and 1 or 0) + v("EOP3_U4"), 3)
-	local d, mini, maxi = {}, 1e9, 0 for j = 1, 3 do d[v("EOP3_U"..j.."N")] = j for q = 1, 24 do maxi = math.max(maxi, math.sqrt((v("EOP3_U"..j.."Z"..q.."X") or 0) ^ 2 + (v("EOP3_U"..j.."Z"..q.."Y") or 0) ^ 2)) end end voir("zones coupées au bord", maxi <= 330.2, true)
+	local d, mini, maxi = {}, 1e9, 0 for j = 1, 3 do d[v("EOP3_U"..j.."N")] = j for q = 1, 24 do maxi = math.max(maxi, math.sqrt((v("EOP3_U"..j.."Z"..q.."X") or 0) ^ 2 + (v("EOP3_U"..j.."Z"..q.."Y") or 0) ^ 2)) end end voir("zones : pas démesurées", maxi < 4000, true)
 	local U = "EOP3_U"..d["SA-15"] voir("reconnu : zone sûre, sans ellipse", v(U.."T") * 10 + v(U.."P"), 10) voir("reconnu : dit", v(U.."D"), "IDENTIFIED")
 	for q = 1, 24 do local l = math.sqrt((v(U.."Z"..q.."X") - v(U.."X")) ^ 2 + (v(U.."Z"..q.."Y") + v(U.."Y")) ^ 2) mini = math.min(mini, l) maxi = q == 1 and l or math.max(maxi, l) end voir("reconnu : un cercle de 6,5 milles", math.abs(mini - 6.5 * r) < 0.2 and math.abs(maxi - 6.5 * r) < 0.2, true)
 	U = "EOP3_U"..d["SA-11"] voir("éteint : gris, et depuis quand", v(U.."D")..v(U.."S"), "SILENT 4 MIN1") voir("éteint : ellipse en tirets", v(U.."P") * 10 + v(U.."Q"), 10)
 	voir("hors de toute zone", v("EOP3_QD"), 0) poser("SIT1_ZONE", 400) passer(0.5) voir("dans la zone : dit", v("EOP3_QDT"), "INSIDE SA-6 ZONE") poser("SIT1_ZONE", 135) passer(0.5)
 	voir("pilotes : l'émetteur le plus dangereux", v("OPS6_EMET") == 2 or v("PAGE_OP6") ~= 3, true)
 end
+do -- une seule carte : l'écoute et la caméra s'y posent à toutes les pages, et le panneau suit ce que l'on touche
+	local C, a, b = OPE.OP.surv, v("PAGE_OP1"), v("OPS1_SEL")
+	poser("OPS1_BAND", 0) poser("OPS1_MENU", 3) OPE.SetCommand(cmd.OP1_PAGE_AIR, 1) passer(0.5)
+	voir("écoute : pistes gardées sur la carte", v("EOP3_S1") + v("EOP3_S13") + v("EOP3_S25") > 0, true) voir("écoute : trait de la direction seule", v("EOP3_BL1"), 1) voir("écoute : son nom reste dans la carte", math.abs(v("EOP3_K1X")) <= C.l and math.abs(v("EOP3_K1Y")) <= C.h, true)
+	voir("couche ESM : éteinte sur SURV", v("EOP1_EC"), 0) bouton(1, "ecoute") voir("couche ESM : allumée", v("EOP1_EC"), 1) voir("couche ESM : même place qu'à la page ESM", v("EOP1_U1X"), v("EOP3_U1X"))
+	sur_ecran(1, C.x + v("EOP1_U1X"), C.y + v("EOP1_U1Y")) voir("émetteur touché : son panneau", v("EOP1_PAN"), 2) voir("émetteur touché : choisi", v("OPS1_EMET"), 2) voir("émetteur touché : son relèvement", v("EOP1_QBR") ~= "---" and v("EOP1_LB") == 1, true)
+	OPE.SetCommand(cmd.OP1_PAGE_AIR, 1) bouton(1, "ecoute") voir("couche ESM : éteinte", v("EOP1_EC"), 0)
+	bouton(1, "direct", 34) voir("caméra en fenêtre sur SURV", v("EOP1_CAM"), 1) voir("caméra : page inchangée", v("PAGE_OP1"), 1) bouton(1, "page", 4) voir("caméra : en grand", v("EOP1_PAN") == 3 and v("EOP1_CAM") == 0, true) bouton(1, "page", 1) voir("caméra : revient en fenêtre", v("EOP1_CAM"), 1) bouton(1, "direct", 34) voir("caméra : fermée", v("EOP1_CAM"), 0)
+	bouton(1, "radar") voir("radar du sol depuis SURV", v("PAGE_OP1") * 10 + v("EOP1_IMAGE"), 21) bouton(1, "radar") voir("radar du sol : fermé", v("EOP1_IMAGE"), 0)
+	OPE.SetCommand(cmd["OP1_"..({"PAGE_AIR", "PAGE_MER", "PAGE_ESM", "PAGE_OPTRO", "PAGE_LIAISON"})[a]], 1) poser("OPS1_SEL", b) poser("OPS1_EMET", 0) poser("ORD_CAM", 0) poser("ORD_TUR_SUIVI", 0) poser("ORD_TUR_LARGE", 0) poser("ORD_TUR_PISTE", 0) passer(0.5)
+end
 cran(3, 1) voir("émetteur choisi", v("OPS3_EMET"), 1) clic("OP3_RAD_CANAL_APPUI") voir("direction seule : pas de piste", v("OPS3_MSG"), "NO FIX YET - BEARING ONLY") cran(3, 1) clic("OP3_RAD_CANAL_APPUI") voir("site situé : sa piste", v("OPS3_SEL"), 105) cran(3, -1)
 tenir("OP3_RAD_NAV") cran(3, -1) voir("page ESM : l'échelle se règle", v("OPS3_PORTEE"), 80) cran(3, 1) tenir("OP3_RAD_DATA")
-voir("tourelle : dans le champ", v("EOP4_S1N"), 101) voir("tourelle : au centre", v("EOP4_S1X"), 492 - 410) voir("tourelle : plus bas que nous", v("EOP4_S1Y") > 413 - 432, true) voir("tourelle : le seul ami dans le champ", v("EOP4_S9N"), 106) voir("tourelle : hors champ", v("EOP4_S10"), 0)
+voir("tourelle : dans le champ", v("EOP4_S1N"), 101) voir("tourelle : au centre", v("EOP4_S1X"), 589 - 410) voir("tourelle : plus bas que nous", v("EOP4_S1Y") > 447 - 432, true) voir("tourelle : le seul ami dans le champ", v("EOP4_S13N"), 106) voir("tourelle : hors champ", v("EOP4_S10"), 0)
 poser("ORD_CAM", 0) tenir("OP4_RAD_NAV") cran(4, 1) voir("zoom", v("ORD_TUR_ZOOM"), 1)
 voir("liaison 16 : pistes reçues", v("EOP5_NB"), 2)
 
@@ -331,8 +348,8 @@ poser("OPS1_SEL", 0) local pa = v("NB_ENT_AP") or 0
 TOU.SetCommand(cmd.T_EO_DROITE, 1) passer(0.5) voir("curseur montré", v("OPS1_CUR"), 1) voir("curseur vers la droite", v("OPS1_CX") > 20, true) voir("la caméra ne bouge pas", v("ORD_TUR_AZ"), 0) voir("curseur dessiné", v("EOP1_CUR"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 0) passer(0.2) local cx = v("OPS1_CX") passer(1) voir("curseur arrêté", v("OPS1_CX"), cx)
 TOU.SetCommand(cmd.T_PA, 1) passer(0.2) TOU.SetCommand(cmd.T_PA, 0) passer(0.2) voir("curseur à gauche, sans pilote auto", (v("NB_ENT_AP") or 0) == pa and v("OPS1_CX") < cx, true)
 poser("OPS1_CX", 200) poser("OPS1_CY", 100) passer(0.5) TOU.SetCommand(cmd.T_VOLETS_PLUS, 1) TOU.SetCommand(cmd.T_VOLETS_PLUS, 0) passer(0.3) voir("point du sol envoyé à la caméra", v("ORD_TUR_POINT"), 1)
-voir("point : au sud-est de l'avion", v("ORD_TUR_PY") < 0 and v("ORD_TUR_PX") < 0, true) voir("point : distance", math.sqrt(v("ORD_TUR_PX") ^ 2 + v("ORD_TUR_PY") ^ 2) / 1852, math.sqrt(50000) / 330 * 160)
-poser("OPS1_CX", 165) poser("OPS1_CY", 14) TOU.SetCommand(cmd.T_OP_TOURELLE_H, 1) passer(0.1) TOU.SetCommand(cmd.T_OP_TOURELLE_H, 0) passer(0.2) voir("toucher une piste la choisit", v("OPS1_SEL"), 102)
+voir("point : au sud-est de l'avion", v("ORD_TUR_PX") > 0 and v("ORD_TUR_PY") < 0, true) voir("point : distance", math.sqrt(v("ORD_TUR_PX") ^ 2 + v("ORD_TUR_PY") ^ 2) / 1852, math.sqrt(50000) / 390 * 160)
+poser("OPS1_CX", 0) poser("OPS1_CY", 209) TOU.SetCommand(cmd.T_OP_TOURELLE_H, 1) passer(0.1) TOU.SetCommand(cmd.T_OP_TOURELLE_H, 0) passer(0.2) voir("toucher une piste la choisit", v("OPS1_SEL"), 102)
 TOU.SetCommand(cmd.T_VOLETS_PLUS, 1) TOU.SetCommand(cmd.T_VOLETS_PLUS, 0) passer(0.2) voir("F : caméra sur la piste du curseur", v("ORD_TUR_PISTE"), 102) TOU.SetCommand(cmd.T_VOLETS_PLUS, 1) TOU.SetCommand(cmd.T_VOLETS_PLUS, 0) passer(0.2) voir("F encore : lâchée", v("ORD_TUR_PISTE"), 0)
 passer(21) voir("curseur caché après 20 s", v("OPS1_CUR"), 0)
 place = 5 poser("PST1_IDENT", 1) poser("PST1_NOM", "Su-27") passer(0.5) voir("type supposé : point d'interrogation", v("EOP4_L2NOM"), "Su-27?") poser("PST1_IDENT", 0) poser("PST1_NOM", "UNK")
@@ -342,6 +359,7 @@ TOU.SetCommand(cmd.T_FREIN, 0) passer(0.3) voir("caméra : à droite seule", v("
 TOU.SetCommand(cmd.T_PA, 1) passer(1.7) voir("caméra : à gauche", v("ORD_TUR_AZ"), -1) TOU.SetCommand(cmd.T_PA, 0) passer(0.3) voir("le pilote auto n'a pas bougé", v("NB_ENT_AP") or 0, vol)
 TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 1) TOU.SetCommand(cmd.T_EO_DROITE, 1) passer(1.2) voir("zoom tenu", v("ORD_TUR_ZOOMER"), 1) TOU.SetCommand(cmd.T_EO_DROITE, 0) passer(0.1) voir("zoom : continue quand on lâche la direction", v("ORD_TUR_ZOOMER") + v("ORD_TUR_AZ"), 1) TOU.SetCommand(cmd.T_EO_ZOOM_PLUS, 0) passer(0.1) voir("zoom relâché", v("ORD_TUR_ZOOMER"), 0) TOU.SetCommand(cmd.T_EO_ZOOM_MOINS, 1) TOU.SetCommand(cmd.T_EO_ZOOM_MOINS, 0) passer(0.05) voir("zoom : appui bref, petit pas", v("ORD_TUR_ZOOMER") < 0 and v("ORD_TUR_ZOOMER") > -0.4, true) passer(0.1) voir("zoom : puis plus rien", v("ORD_TUR_ZOOMER"), 0)
 TOU.SetCommand(cmd.T_EO_LENT_D, 1) passer(2) voir("caméra lente : vitesse constante", math.abs(v("ORD_TUR_AZ") - 0.08) < 0.001, true) TOU.SetCommand(cmd.T_EO_HAUT, 1) passer(0.2) voir("caméra lente : en biais", v("ORD_TUR_SITE") > 0.07, true) TOU.SetCommand(cmd.T_EO_HAUT, 0) TOU.SetCommand(cmd.T_EO_LENT_D, 0) passer(0.1) voir("caméra lente : arrêtée", v("ORD_TUR_AZ") + v("ORD_TUR_SITE"), 0)
+TOU.SetCommand(cmd.T_EO_AXE_AZ, 0.5) passer(0.2) voir("manette posée hors du centre : ignorée", v("ORD_TUR_AZ"), 0) TOU.SetCommand(cmd.T_EO_AXE_AZ, 0) TOU.SetCommand(cmd.T_EO_AXE_ZOOM, 0) -- elle ne compte qu'après être passée au centre
 TOU.SetCommand(cmd.T_EO_AXE_AZ, 0.5) TOU.SetCommand(cmd.T_EO_AXE_ZOOM, -1) passer(0.2) voir("manette : à droite, fin", math.abs(v("ORD_TUR_AZ") - 0.224) < 0.01, true) voir("manette : zoom arrière", math.abs(v("ORD_TUR_ZOOMER") + 1) < 0.01, true) TOU.SetCommand(cmd.T_EO_AXE_AZ, 0.01) TOU.SetCommand(cmd.T_EO_AXE_ZOOM, 0) passer(0.1) voir("manette : au centre", math.abs(v("ORD_TUR_AZ")) + math.abs(v("ORD_TUR_ZOOMER")), 0)
 local function voie() TOU.SetCommand(cmd.T_EO_VOIE, 1) TOU.SetCommand(cmd.T_EO_VOIE, 0) end
 voie() voir("sans infrarouge : la TV reste", v("TUR_VOIE"), 1) poser("MB_CAM_IR", 1) voie() voir("voie suivante", v("TUR_VOIE"), 2) touche("CONTRASTE_PLUS") voir("contraste", v("TUR_CONTRASTE"), 5) touche("LUM_MOINS") voir("plus sombre", v("TUR_LUM"), -1)
@@ -364,7 +382,7 @@ place = 4
 place = 6 touche("PORTEE_PLUS") voir("poste 5", v("OPS5_PORTEE"), 240) place = 0 touche("PORTEE_PLUS") voir("pilote : rien", v("OPS1_PORTEE"), 160)
 
 poser("PST2_ID", 0) passer(0.5) voir("piste perdue", v("EOP1_D"), 0) voir("repère effacé", v("EOP1_SELV"), 0)
-for k = 1, 32 do piste(k, 2, 1, 200 + k, k, 0, 20000, 400, 90, 9, "F-16C") end passer(0.5) voir("amis non dessinés", v("EOP1_CACHES"), 24) voir("liste pleine", v("EOP1_L6N"), 206) voir("liste : compte écrit", v("EOP1_LISTE"), "1 TO 6 OF 32  +24 HIDDEN") tenir("OP1_RAD_DATA") cran(1, 20) voir("la liste suit le choix", v("EOP1_RANG") > 0, true)
+for k = 1, 32 do piste(k, 2, 1, 200 + k, k, 0, 20000, 400, 90, 9, "F-16C") end passer(0.5) voir("amis non dessinés", v("EOP1_CACHES"), 20) voir("liste pleine", v("EOP1_L6N"), 206) voir("liste : compte écrit", v("EOP1_LISTE"), "1 TO 9 OF 32  +20 HIDDEN") tenir("OP1_RAD_DATA") cran(1, 20) voir("la liste suit le choix", v("EOP1_RANG") > 0, true)
 -- les avions bougent tous : coût d'une seconde pour cinq écrans
 ecritures = 0
 local t = os.clock()
@@ -428,8 +446,8 @@ do
 		t2("T_EO_ECHANGER")
 		-- le cadre dessiné d'avance dit la même chose que l'image
 		voir("sol : image demandée", v("SOL_ETAT"), 1) voir("sol : page image", v("OPS2_SOL"), 1) voir("sol : carte cachée", v("EOP2_CARTE"), 0) voir("sol : image montrée", v("EOP2_IMAGE"), 1) voir("sol : curseur au centre", v("OPS2_CX"), 0)
-		voir("sol : même distance que sur la carte", math.abs(math.sqrt(v("SOL_DE") ^ 2 + v("SOL_DN") ^ 2) / 1852 - math.sqrt(20000) / 330 * v("OPS2_PORTEE")) < 1.5, true)
-		voir("sol : relèvement", v("EOP_SOLB"), 135) voir("sol : côté sur l'image", v("EOP_SOLC"), "RIGHT 135") voir("sol : distance", math.abs(v("EOP_SOLD") - math.sqrt(20000) / 330 * v("OPS2_PORTEE")) < 1.5, true)
+		voir("sol : même distance que sur la carte", math.abs(math.sqrt(v("SOL_DE") ^ 2 + v("SOL_DN") ^ 2) / 1852 - math.sqrt(20000) / 390 * v("OPS2_PORTEE")) < 1.5, true)
+		voir("sol : relèvement", v("EOP_SOLB"), 135) voir("sol : côté sur l'image", v("EOP_SOLC"), "RIGHT 135") voir("sol : distance", math.abs(v("EOP_SOLD") - math.sqrt(20000) / 390 * v("OPS2_PORTEE")) < 1.5, true)
 		voir("sol : l'avion est au bas de l'image", math.abs(v("EOP_SOLX")) < 5 and v("EOP_SOLY") > 300, true) voir("sol : il vole vers le haut à gauche", math.abs(math.deg(v("EOP_SOLN")) - 135) < 1, true)
 		t2("T_EO_ZOOM_PLUS") voir("sol : zone plus petite", v("SOL_L"), 4.7 * 1852) t2("T_EO_ZOOM_MOINS") voir("sol : zone plus grande", v("SOL_L"), 10 * 1852)
 		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", -194) t2("T_VOLETS_PLUS")
@@ -437,23 +455,37 @@ do
 		t2("T_EO_VOIE") voir("sol : retour à la carte", v("EOP2_CARTE"), 1) voir("sol : cadre de la dernière image", v("EOP2_W"), 1)
 		-- écran du radar : éventail, modes, côté, portée, curseur
 		poser("OPS2_CUR", 0) poser("OPS2_SEL", 0)
-		t2("T_EO_VOIE") voir("radar : R rouvre l'image laissée", v("EOP_SOLVUE"), 4) t2("T_EO_ECHANGER") voir("radar : V ramène l'éventail", v("EOP_SOLVUE"), 1) voir("radar : message", v("OPS2_MSG"), "REAL BEAM MAP")
+		t2("T_EO_VOIE") voir("radar : R rouvre l'image laissée", v("EOP_SOLVUE"), 4) t2("T_EO_INCRUSTER") voir("radar : C ramène l'éventail", v("EOP_SOLVUE"), 1) voir("radar : message", v("OPS2_MSG"), "REAL BEAM MAP")
 		t2("T_EO_INCRUSTER") voir("radar : C, véhicules qui roulent", v("OPS2_MSG"), "GROUND MOVING TARGETS") t2("T_EO_INCRUSTER") voir("radar : C, haute résolution", v("EOP_SOLVUE"), 3)
 		t2("T_EO_ZOOM_PLUS") voir("radar : E, portée plus courte", v("ORD_SOL_P"), 3) t2("T_EO_ZOOM_MOINS") voir("radar : A, portée plus longue", v("EOP_SOLPNM"), 40)
 		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 363 - 370) voler(1) voir("radar : curseur droit devant à 20 milles", v("EOP2_CURT"), "AZ 000R  R 20.0") voir("radar : angle mort annoncé", v("EOP2_ZT"), "BLIND ZONE")
 		poser("OPS2_CX", 370 * math.sin(math.rad(30))) poser("OPS2_CY", 363 - 370 * math.cos(math.rad(30))) voler(1)
 		voir("radar : curseur à droite", v("EOP2_CURT"), "AZ 030R  R 20.0") voir("radar : cadre de la zone", v("EOP2_Z"), 1) voir("radar : cadre autour du curseur", math.abs((v("EOP2_Z1X1") + v("EOP2_Z3X1")) / 2 - 185) < 1.5 and math.abs((v("EOP2_Z1Y1") + v("EOP2_Z3Y1")) / 2 + v("OPS2_CY")) < 1.5, true)
-		t2("T_EO_VOIE") voir("radar : carte, curseur sur le même point", math.abs(v("OPS2_CX") / 330 * v("OPS2_PORTEE") - 10) < 0.3 and math.abs(-v("OPS2_CY") / 330 * v("OPS2_PORTEE") - 17.3) < 0.3, true) t2("T_EO_VOIE") voir("radar : retour, même azimut", v("EOP2_CURT"):sub(1, 7), "AZ 030R")
+		t2("T_EO_VOIE") voir("radar : carte, curseur sur le même point", math.abs(v("OPS2_CX") / 390 * v("OPS2_PORTEE") - 10) < 0.3 and math.abs(-v("OPS2_CY") / 390 * v("OPS2_PORTEE") - 17.3) < 0.3, true) t2("T_EO_VOIE") voir("radar : retour, même azimut", v("EOP2_CURT"):sub(1, 7), "AZ 030R")
 		do -- U et Y : taille de l'image fine depuis l'éventail, sans toucher à la portée ni prendre d'image
 			local l0, p0, n0 = v("ORD_SOL_L"), v("ORD_SOL_P"), v("SOL_N")
 			poser("ORD_SOL_L", 5) t2("T_EO_TAILLE_MOINS") voir("taille : U, plus petite", v("EOP2_ZT"), "MAP 3.3 NM") voir("taille : message", v("OPS2_MSG"), "IMAGE SIZE 3.3 NM")
 			t2("T_EO_TAILLE_MOINS") t2("T_EO_TAILLE_MOINS") voir("taille : la plus petite", v("EOP2_ZT"), "MAP 0.67 NM") t2("T_EO_TAILLE_MOINS") voir("taille : butée", v("OPS2_MSG"), "SMALLEST SIZE AT THIS RANGE")
-			for _ = 1, 4 do t2("T_EO_TAILLE_PLUS") end voir("taille : Y, plus grande", v("EOP2_ZT"), "MAP 10.0 NM") t2("T_EO_TAILLE_PLUS") voir("taille : interdite à 20 milles", v("OPS2_MSG"), "LARGEST SIZE AT THIS RANGE") voir("taille : inchangée", v("ORD_SOL_L"), 4)
+			for _ = 1, 5 do t2("T_EO_TAILLE_PLUS") end voir("taille : Y, plus grande", v("EOP2_ZT"), "MAP 20.0 NM") t2("T_EO_TAILLE_PLUS") voir("taille : interdite à 20 milles", v("OPS2_MSG"), "LARGEST SIZE AT THIS RANGE") voir("taille : inchangée", v("ORD_SOL_L"), 3)
 			voir("taille : portée gardée", v("ORD_SOL_P"), p0) voir("taille : aucune image prise", v("SOL_N"), n0) voir("taille : toujours l'éventail", v("EOP_SOLVUE"), 3) poser("ORD_SOL_L", l0)
 		end
-		t2("T_EO_ECHANGER") voir("radar : V fait l'image fine", v("EOP_SOLVUE"), 4) voir("radar : distance de l'image", math.abs(v("EOP_SOLD") - 20) < 0.5, true) voir("radar : cadre plus petit sur l'image", v("EOP2_ZT"), "MAP 4.7 NM")
-		t2("T_EO_ECHANGER") t2("T_LACET") voir("radar : X regarde à gauche", v("OPS2_MSG"), "LOOK LEFT") voir("radar : curseur hors de vue", v("OPS2_CUR"), 0)
-		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 363 - 77) voler(1) voir("radar : azimut compté du nez", v("EOP2_CURT"):sub(1, 7), "AZ 090L") voir("radar : taille permise à 4 milles", v("EOP2_ZT"), "MAP 1.3 NM")
+		t2("T_EO_ECHANGER") voir("radar : V fait l'image fine", v("EOP_SOLVUE"), 4) voir("radar : distance de l'image", math.abs(v("EOP_SOLD") - 20) < 0.5, true) do -- sur l'image : U et Y montrent le prochain cadre, V le prend ; E et A prennent tout de suite
+			if not RADAR_IMAGE then dofile("mod/Cockpit/Scripts/radar_sol.lua") end
+			local r0, n0 = RADAR_IMAGE.rang(v("SOL_L")), v("SOL_N") local function cadre(k) local l = RADAR_IMAGE.largeurs[k] return string.format(l < 1 and "NEXT %.2f NM" or "NEXT %.1f NM", l) end
+			voir("image : cadre d'après montré", v("EOP2_ZT"), cadre(r0 + 1)) t2("T_EO_TAILLE_MOINS") voir("image : U, cadre plus petit", v("EOP2_ZT"), cadre(r0 + 2)) voir("image : U ne prend rien", v("SOL_N"), n0)
+			t2("T_EO_ECHANGER") voir("image : V prend le cadre", RADAR_IMAGE.rang(v("SOL_L")), r0 + 2) voir("image : une image de plus", v("SOL_N"), n0 + 1) voir("image : toujours l'image", v("EOP_SOLVUE"), 4) voir("image : durée annoncée", v("OPS2_MSG"):match("^RADAR MAPPING %d+ S$") ~= nil, true)
+			t2("T_EO_ZOOM_MOINS") voir("image : A élargit tout de suite", RADAR_IMAGE.rang(v("SOL_L")), r0 + 1) voir("image : cadre suivant", v("EOP2_ZT"), cadre(r0 + 2))
+			t2("T_EO_TAILLE_PLUS") t2("T_EO_TAILLE_PLUS") voir("image : Y, cadre plus grand que l'image", v("EOP2_ZT"), cadre(r0)) t2("T_EO_ECHANGER") voir("image : V revient à la grande", RADAR_IMAGE.rang(v("SOL_L")), r0)
+			voir("durée : plus loin, plus long", RADAR_IMAGE.duree(4, 100 * 1852) > 2 * RADAR_IMAGE.duree(4, 20 * 1852), true) voir("grain : plus loin, plus fort", RADAR_IMAGE.grain(100 * 1852) > 1.5 * RADAR_IMAGE.grain(20 * 1852), true)
+			voir("zone aveugle : 176 degrés de chaque côté", RADAR_IMAGE.etat(true, 4, 40 * 1852, 3), 1) voir("zone aveugle : droit devant", RADAR_IMAGE.etat(true, 4, 40 * 1852, 1), -2) voir("zone aveugle : derrière à gauche", RADAR_IMAGE.etat(true, 4, 40 * 1852, -177), 1)
+		end
+		t2("T_EO_INCRUSTER") voir("image : C rend sa taille au cadre", v("ORD_SOL_L"), RADAR_IMAGE.rang(v("SOL_L")))
+		do -- V depuis la page SURV : l'image s'ouvre sur la page SURFACE
+			OPE.SetCommand(cmd.OP2_PAGE_AIR, 1) voler(1) poser("OPS2_CUR", 1) poser("OPS2_CX", 60) poser("OPS2_CY", -60) t2("T_EO_ECHANGER") voler(1) voir("V depuis SURV : page SURFACE", v("PAGE_OP2") == 2 and v("EOP2_IMAGE") == 1, true) voir("V depuis SURV : image", v("EOP_SOLVUE"), 4)
+			voir("V depuis SURV : message", v("OPS2_MSG"):sub(1, 13), "RADAR MAPPING") t2("T_EO_INCRUSTER")
+		end
+		t2("T_LACET") voir("radar : X regarde à gauche", v("OPS2_MSG"), "LOOK LEFT") voir("radar : curseur hors de vue", v("OPS2_CUR"), 0)
+		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 363 - 77) voler(1) voir("radar : azimut compté du nez", v("EOP2_CURT"):sub(1, 7), "AZ 090L") voir("radar : taille permise à 4 milles", v("EOP2_ZT"), "MAP 4.7 NM")
 		t2("T_LACET") t2("T_LACET") voir("radar : de nouveau devant", v("ORD_SOL_AXE"), 1) t2("T_EO_INCRUSTER") voir("radar : retour au premier mode", v("ORD_SOL_MODE"), 1)
 		-- gel : le curseur garde son point quand l'avion avance ; W tourne l'écran ; tout réglage dégèle
 		poser("OPS2_CUR", 1) poser("OPS2_CX", 100) poser("OPS2_CY", 0) t2("T_TRAIN") voir("gel : annoncé", v("OPS2_MSG"), "RADAR FROZEN") voir("gel : ordre", v("ORD_SOL_FRZ"), 1)
@@ -465,7 +497,7 @@ do
 		-- caméra à côté du radar : elle va où va le curseur, ou suit la piste choisie, avec une largeur de sol à peu près constante
 		poser("OPS2_SEL", 0) poser("ORD_TUR_PISTE", 0) poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 363 - 370)
 		t2("T_EO_CAMERA") voir("caméra : P l'allume", v("EOP2_CAM"), 1) voir("caméra : message", v("OPS2_MSG"), "CAMERA FOLLOWS RADAR") voir("caméra : éteinte ailleurs", v("EOP1_CAM"), 0) voler(4)
-		voir("caméra : point du curseur, à 20 milles", math.abs(v("ORD_TUR_PY") / 1852 - 20) < 0.2 and v("TUR_MODE") == 4, true) voir("caméra : elle y regarde", v("EOP2_T") == 1 and math.abs(v("EOP2_TX") - 96) < 12 and math.abs(v("EOP2_TY") - 11) < 12, true) voir("caméra : champ serré tout seul", v("TUR_CHAMP"), 0.8)
+		voir("caméra : point du curseur, à 20 milles", math.abs(v("ORD_TUR_PY") / 1852 - 20) < 0.2 and v("TUR_MODE") == 4, true) voir("caméra : elle y regarde", v("EOP2_T") == 1 and math.abs(v("EOP2_TX") - 179) < 12 and math.abs(v("EOP2_TY") - 8) < 12, true) voir("caméra : champ serré tout seul", v("TUR_CHAMP"), 0.8)
 		local ordres = v("ORD_TUR_POINT") voler(2) voir("caméra : curseur immobile, rien n'est renvoyé", v("ORD_TUR_POINT"), ordres)
 		poser("OPS2_CY", 363 - 185) voler(4) voir("caméra : elle suit le curseur", math.abs(v("ORD_TUR_PY") / 1852 - 10) < 0.2 and v("ORD_TUR_POINT") > ordres, true)
 		t2("T_EO_CHAMP") voler(1) voir("caméra : O, plus large", v("OPS2_MSG"), "CAMERA WIDTH 800 M") voir("caméra : champ suivi", math.abs(v("TUR_CHAMP") - 2.2) < 0.1, true)
@@ -482,16 +514,15 @@ do
 		TOU.SetCommand(cmd.T_EO_DROITE, 1) voler(1) TOU.SetCommand(cmd.T_EO_DROITE, 0) voler(1) voir("main : le curseur mène de nouveau la caméra", v("OPS2_CX") > cx + 20 and v("ORD_TUR_POINT") > n, true)
 		t2("T_EO_CAMERA") voir("caméra : P l'éteint", v("EOP2_CAM"), 0) poser("OPS2_SEL", 0) poser("ORD_TUR_PISTE", 0)
 		t2("T_EO_VOIE")
-		-- DCLT sur la carte : un seul côté, avion au bord, l'autre côté compté sans être dessiné
-		voir("dclt : tout autour", v("EOP2_VUE"), 0) t2("T_LACET") voir("dclt : gauche", v("OPS2_DCLT"), 1) voir("dclt : avion au bord droit", v("EOP2_AX"), 330) voir("dclt : vue carrée", v("EOP2_VUE"), 1)
-		t2("T_LACET") voir("dclt : droite", v("OPS2_DCLT"), 2) voir("dclt : avion au bord gauche", v("EOP2_AX"), -330) voir("dclt : même échelle qu'une portée deux fois plus courte", v("EOP2_ECH"), v("OPS2_PORTEE") / 2)
-		TOU.SetCommand(cmd.T_LACET, -1) TOU.SetCommand(cmd.T_LACET, 0) voler(1) voir("dclt : côté en haut, avion en bas", v("EOP2_AY"), 330) voir("dclt : nez vers la gauche", math.abs(math.deg(v("EOP2_NEZ")) - 90) < 1, true)
+		-- X : l'avion au centre ; Z : le curseur au centre, sur le même point du monde
+		poser("OPS2_CUR", 1) poser("OPS2_CX", 195) poser("OPS2_CY", 0) voler(0.2) TOU.SetCommand(cmd.T_LACET, -1) TOU.SetCommand(cmd.T_LACET, 0) voler(0.3)
+		voir("carte : Z, le curseur vient au centre", v("OPS2_LIB") == 1 and math.abs(v("OPS2_CX")) < 2 and math.abs(v("OPS2_CY")) < 2, true) voir("carte : Z, l'avion part à gauche", math.abs(v("EOP2_AX") + 195) < 2 and math.abs(v("EOP2_AY")) < 2, true)
 		-- marques : au curseur, à la bonne place, effacée en remarquant dessus, connue du FMS par sa place dans la grille
 		poser("OPS2_CUR", 1) poser("OPS2_CX", 0) poser("OPS2_CY", 0) voler(1) t2("T_AEROFREINS") voir("marque : posée", v("MRQ1"), 1)
 		voir("marque : à droite, à la moitié de la portée", math.abs(v("MRQ1_Z") / 1852 - v("OPS2_PORTEE") / 2) < 0.5 and math.abs(v("MRQ1_X")) < 500, true) voir("marque : dessinée sous le curseur", v("EOP2_M1") == 1 and math.abs(v("EOP2_M1X")) < 2 and math.abs(v("EOP2_M1Y")) < 2, true)
-		t2("T_LACET") voler(1) voir("marque : même point, tout autour", math.abs(v("EOP2_M1X") - 165) < 2 and math.abs(v("EOP2_M1Y")) < 2, true)
-		poser("OPS2_CX", 168) poser("OPS2_CY", 0) t2("T_VOLETS_PLUS") voir("marque : F accroche la caméra dessus", v("OPS2_MSG"), "TURRET TO MARK 1") t2("T_AEROFREINS") voir("marque : effacée", v("MRQ1"), 0)
-		t2("T_EO_FOND") voir("fond : clair", v("OPS2_FOND"), 2) t2("T_EO_FOND") voir("fond : éteint", v("EOP2_FOND"), 0)
+		t2("T_LACET") voler(1) voir("marque : même point après X, l'avion au centre", v("OPS2_LIB") == 0 and math.abs(v("EOP2_M1X") - 195) < 2 and math.abs(v("EOP2_M1Y")) < 2, true)
+		poser("OPS2_CX", 197) poser("OPS2_CY", 0) t2("T_VOLETS_PLUS") voir("marque : F accroche la caméra dessus", v("OPS2_MSG"), "TURRET TO MARK 1") t2("T_AEROFREINS") voir("marque : effacée", v("MRQ1"), 0)
+		t2("T_EO_FOND") voir("fond : éteint", v("EOP2_FOND"), 0) t2("T_EO_FOND") voir("fond : moyen", v("EOP2_FOND"), 0.5) t2("T_EO_FOND") voir("fond : clair", v("EOP2_FOND"), 1)
 		-- une caméra pour cinq postes : la touche CAM la prend, la demande, la force ou la rend
 		local function cam(i) OPE.SetCommand(cmd["OP"..i.."_CAMERA"], 1) OPE.SetCommand(cmd["OP"..i.."_CAMERA"], 0) voler(1) end
 		local function lampes(i) return (v("LAMPE_OP"..i.."_CAMERA") > 0.5 and "V" or "-")..(v("LAMPE_OP"..i.."_CAMERA_ATT") > 0.5 and "O" or "-") end

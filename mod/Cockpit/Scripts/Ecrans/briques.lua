@@ -20,7 +20,7 @@ HUD = HUD or false
 local TEINTES = {fond = {5, 9, 13}, pan = {12, 21, 28}, pan2 = {23, 39, 51}, trait = {58, 80, 95}, inactif = {112, 132, 146}, gris = {154, 169, 180}, blanc = {240, 244, 246}, vert = {65, 227, 116},
 	cyan = {65, 205, 245}, mag = {242, 112, 232}, ambre = {255, 178, 46}, rouge = {255, 74, 61}, ciel = {37, 115, 196}, terre = {116, 72, 31}, noir = {0, 0, 0}, choix = {31, 86, 115},
 	piste = {85, 96, 106}, vtf = {18, 61, 36}, rgf = {74, 20, 16}, ruban = {11, 24, 34}, jaune = {255, 225, 90}, bleu = {92, 200, 255}, voile = {0, 0, 0, 70}, eclat = {255, 253, 245}, halo = {255, 253, 245, 120}, eclat_v = {150, 255, 160}, halo_v = {150, 255, 160, 120},
-	svs_ciel = {8, 84, 238}, svs_1 = {56, 122, 50}, svs_2 = {54, 94, 46}, svs_3 = {48, 74, 44}, svs_4 = {42, 60, 42}, svs_mont = {104, 108, 62}, vitre = {4, 12, 52, 165}, plaque = {6, 14, 40, 242}, sol_uni = {92, 78, 50}, bandeau = {18, 46, 150},
+	svs_ciel = {8, 84, 238}, svs_1 = {56, 122, 50}, svs_2 = {54, 94, 46}, svs_3 = {48, 74, 44}, svs_4 = {42, 60, 42}, svs_mont = {104, 108, 62}, vitre = {4, 12, 52, 165}, plaque = {6, 14, 40, 242}, sol_uni = {92, 78, 50}, svs_mer = {8, 10, 12}, bandeau = {18, 46, 150},
 	relief_1 = {226, 44, 32}, relief_2 = {240, 132, 26}, relief_3 = {226, 204, 44}, relief_4 = {58, 146, 60}, relief_5 = {40, 72, 46}, relief_ciel = {10, 34, 84}, relief_ciel1 = {16, 48, 108}, relief_ciel2 = {24, 64, 130}, relief_ciel3 = {36, 82, 150}, relief_ciel4 = {54, 102, 166}, relief_ciel5 = {78, 124, 180}}
 COTE_VTH = HUD and ECRAN:find("_D$") and "_D" or "" -- viseur du copilote : ses propres réglages
 if HUD then TEINTES.vert = {50, 255, 116, 255} end
@@ -208,6 +208,7 @@ function TRAIT_MOBILE(coul, p, e, gain)
 	l.tex_params = {{0, 0}, {1, 0}, {1, 1}}
 	return poser(l, {p = {p, p.."X1", p.."Y1", p.."X2", p.."Y2"}, c = {{"parameter_in_range", 0, 0.5, 1.5}, {"line_object_set_point_using_parameters", 0, 1, 2, gain, gain}, {"line_object_set_point_using_parameters", 1, 3, 4, gain, gain}}})
 end
+function COULEUR_TRAIT(coul) return COUL[coul] end
 -- segment entre deux points partagés (a et b : noms, suivis de X et Y) ; vis : paramètre à 1 quand il se voit
 function SEGMENT(coul, vis, a, b, e, gain)
 	local l = CreateElement "ceSimpleLineObject"

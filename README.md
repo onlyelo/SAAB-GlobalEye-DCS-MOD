@@ -82,6 +82,7 @@ Fait, mais pas encore vérifié dans une vraie partie :
 
 ## Aide et documentation
 - La notice complète en PDF s'ouvre depuis l'installeur, bouton **Ouvrir la doc**. [La lire ici](docs/notice/GlobalEye_notice.pdf).
+- Tuto de la place arrière en PDF : [le lire ici](docs/notice/GlobalEye_tuto_arriere.pdf).
 - [Guide du pilote](docs/GUIDE_PILOTE.md) · [Guide des opérateurs](docs/GUIDE_OPERATEURS.md) · [Touches](docs/TOUCHES.md) · [Nouveautés](CHANGELOG.md)
 - Pour les curieux : [fonctionnement interne](docs/SYSTEMES.md) · [modèle 3D](docs/FICHE_MODELE.md) · [textures](docs/TEXTURES.md)
 
@@ -91,6 +92,8 @@ Ouvre un [ticket](https://github.com/onlyelo/SAAB-GlobalEye-DCS-MOD/issues/new/c
 **Attention, un ticket est public**, et ce journal peut contenir des adresses IP, des pseudos et le nom de ta session Windows. Relis-le et efface-les avant de l'envoyer.
 
 ## Crédits
+
+Fonds de carte des postes arrière : altitudes Terrain Tiles (Tilezen / Mapzen, AWS Open Data ; SRTM, GMTED2010, ETOPO1), tracés et villes Natural Earth (domaine public).
 - Conception et réalisation : Lucty (onlyelo), avec l'aide de Claude (Anthropic).
 - Équipage : personnages faits à partir de MetaHuman (Epic Games).
 - Musique du menu : « Spark Inside the Frame », créée avec Suno.

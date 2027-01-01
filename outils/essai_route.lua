@@ -4,7 +4,8 @@ local S, P, fautes, essais = "mod/Cockpit/Scripts/", nil, 0, 0
 LockOn_Options = {script_path = S}
 package.preload["i_18n"] = function() return {translate = function(s) return s end} end
 _ = function(s) return s end
-function get_param_handle(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[n] end
+local CONTROLE = dofile("outils/textes_ecran.lua")
+function get_param_handle(n) P[n] = P[n] or {v = 0, set = function(s, v) CONTROLE(n, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[n] end
 function get_terrain_related_data() end
 function lo_to_geo_coords(x, z) return {lat = 42 + x / 111120, lon = 42 + z / 82000} end
 function geo_to_lo_coords(lat, lon) return {x = (lat - 42) * 111120, z = (lon - 42) * 82000} end

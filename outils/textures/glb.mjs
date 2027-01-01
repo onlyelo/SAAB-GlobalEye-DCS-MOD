@@ -1,10 +1,11 @@
 // Lecture de export/globaleye.glb, rendu en repere Blender (x avant, y gauche, z haut). Les doublons de nom sont ignores.
 // extras "axe" et "glisse" sont deja en repere Blender.
 import fs from 'fs';
-export const RACINE=decodeURIComponent(new URL('../../',import.meta.url).pathname.slice(1));
+// PROJET : dossier d'un autre projet (textures/bibliotheque/METHODE.md) ; sinon celui-ci. GLB : autre modele a lire.
+export const RACINE=process.env.PROJET?process.env.PROJET.replace(/\\/g,'/').replace(/\/?$/,'/'):decodeURIComponent(new URL('../../',import.meta.url).pathname.slice(1));
 // Matieres fines du modele -> familles connues des generateurs
 export const famille=m=>!m?m:/^PEAU_.*_RADOME$/.test(m)?"GE_RADOME":/^PEAU_.*_POLI$/.test(m)?"GE_METAL_POLI":/^PEAU_/.test(m)?"GE_PEINTURE":/^PL_.*_GRIS$/.test(m)?"INT_PAROI_GRIS":/^PL_/.test(m)?"INT_PANNEAU":({INT_TOUCHES:"INT_BOUTON",INT_POUSSOIRS:"INT_BOUTON",INT_PAROI_POSTE:"INT_PAROI_GRIS",INT_CHROME:"INT_METAL",GE_TITANE:"GE_METAL_BRUT",GE_CHROME:"GE_REFLECTEUR",GE_CONDUIT:"GE_BLANC",GE_PNEU_BANDE:"GE_PNEU",GE_VERRE_POSTE:"GE_VERRE",GE_VERRE_HUBLOT:"GE_VERRE",GE_VERRE_OPTIQUE:"GE_VERRE",GE_VERRE_PHARE:"GE_PHARE",GE_ECLAT:"GE_FEU_BLANC",GE_ANTICOLLISION:"GE_FEU_ROUGE"})[m]||m;
-export function charger(f=RACINE+'export/globaleye.glb'){
+export function charger(f=process.env.GLB||RACINE+'export/globaleye.glb'){
  const b=fs.readFileSync(f);const jl=b.readUInt32LE(12);const j=JSON.parse(b.slice(20,20+jl));const off=20+jl+8;
  const acc=(i)=>{const a=j.accessors[i],bv=j.bufferViews[a.bufferView],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];const o=off+(bv.byteOffset||0)+(a.byteOffset||0);
   const C={5126:[Float32Array,4],5123:[Uint16Array,2],5125:[Uint32Array,4],5121:[Uint8Array,1],5120:[Int8Array,1],5122:[Int16Array,2]}[a.componentType];

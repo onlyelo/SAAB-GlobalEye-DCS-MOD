@@ -9,9 +9,9 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { fileURLToPath } from 'node:url';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const SRC = path.join(racine, 'textures/finales');
-const DST = path.join(racine, 'mod/Textures');
-export const PREFIXE = 'gefr_';
+const SRC = process.env.TEX_SRC || path.join(racine, 'textures/finales'); // TEX_SRC, TEX_DST, TEX_PREFIXE : pour un autre projet
+const DST = process.env.TEX_DST || path.join(racine, 'mod/Textures');
+export const PREFIXE = process.env.TEX_PREFIXE || 'gefr_';
 const LIN = new Float32Array(256);
 for (let i = 0; i < 256; i++) LIN[i] = Math.pow(i / 255, 2.2);
 

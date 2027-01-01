@@ -1,11 +1,13 @@
 # GlobalEye : textures
 
+Pour texturer un autre appareil en réutilisant ces images : `textures/bibliotheque/METHODE.md` et `CATALOGUE.md` (hors dépôt ; catalogue refait par `node outils/textures/catalogue.mjs`, pioche par `outils/textures/piocher.mjs`).
+
 Tout est calculé par des scripts : aucune photo, aucun téléchargement. Appliqué dans `blender/globaleye.blend` et dans la visionneuse le 24/12/2026 ; affiché dans DCS le 25/12/2026.
 
 ## Contenu de `textures/`
 | Dossier | Contenu |
 |---|---|
-| `motifs/` | 33 motifs avec leur taille réelle (`motifs.json`), dont 2 masques de salissure |
+| `motifs/` | 62 motifs avec leur taille réelle (`motifs.json`), dont 2 masques de salissure |
 | `gravures/` | 15 planches d'inscriptions du poste et des consoles, atlas des touches (4096 x 4096, lettres du clavier opérateur en bas) et des poussoirs |
 | `exterieur/` | joints et rivets, trappes, salissures, et leur position (`structure.json`) |
 | `marquages/` | cocardes, drapeaux, inscriptions, position (`placement.json`), livrées (`livrees.json`) |

@@ -158,5 +158,8 @@ local temoin = journal.."Logs\\GlobalEyeCamera_avant.en_cours"
 verifie(existe(temoin), "témoin posé") F.arreter() verifie(not existe(temoin), "témoin ôté à l'arrêt")
 io.open(temoin, "w"):close() verifie(not F.demarrer(1, 2, V) and F.etat() == "coupee" and select(2, F.etat()):find("arrêté net"), "arrêt net : coupée", select(2, F.etat())) verifie(M.demarrer(2, 1), "arrêt net : l'autre marche") os.remove(temoin)
 F.demarrer(1, 2, V) M.viser(0, 0, 0) tourner(M, 1) for _ = 1, 110 do F.viser(0, 0, 0, lieu) b_choisir(1) b_image() tourner(F, 1, 50) end verifie(not existe(temoin), "témoin ôté après cinq secondes d'image") b_choisir(0) verifie(b_branchee(), "les deux branchées à la fin")
+-- ancien poste détruit après l'ouverture du nouveau : il ne rend pas la toile du nouveau (correction venue du Tigre)
+M.arreter() F.arreter() M = neuf({palier = 4}) F = M.avant verifie(M.demarrer(2, 1) and F.demarrer(1, 2, V), "nouveau poste démarré", select(2, M.etat())) M.viser(0, 0, 0) F.viser(0, 0, 0, lieu) tourner(M, 1) tourner(F, 1)
+for _ = 1, 3 do collectgarbage() end b_choisir(1) verifie(b_branchee(), "ancien poste fermé : l'avant continue") b_choisir(0) verifie(b_branchee(), "ancien poste fermé : la boule continue")
 print(controles.." contrôles, "..fautes.." fautes") -- fin sans arreter() : le banc regarde si la toile est rendue
 if fautes > 0 then error(fautes.." fautes") end

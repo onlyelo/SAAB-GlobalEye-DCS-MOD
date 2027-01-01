@@ -7,13 +7,14 @@
 --   EOPi_* : tout ce que dessine l'écran, en pixels ; calculé à chaque place, jamais partagé.
 --   OPSi_SOL (1 : page SURFACE sur l'écran du radar du sol, OPSi_CX et CY comptent alors depuis le centre de cet écran).
 --   Écran du radar : SOL_PATCH = 0, éventail RBM, GMT ou HRM (ORD_SOL_MODE) ; 1, image carrée d'une zone.
---   OPSi_DCLT (0 tout autour, 1 côté gauche seul, 2 côté droit seul), OPSi_ORI (1 nez en haut, 2 côté regardé en haut), OPSi_FOND (carte derrière : 0, 1, 2), OPSi_SURF (page SURF : 1 MIX, 2 SEA, 3 GROUND). Écran du radar du sol : ORD_SOL_AXE, ORD_SOL_ORI, ORD_SOL_FRZ, communs aux postes.
+--   OPSi_FOND (carte derrière : 0, 1, 2), OPSi_SURF (page SURF : 1 MIX, 2 SEA, 3 GROUND). Écran du radar du sol : ORD_SOL_AXE, ORD_SOL_ORI, ORD_SOL_FRZ, communs aux postes.
 --   MRQk (1 : point marqué), MRQk_X, MRQk_Z : sa place dans la grille du jeu (x nord, z est, mètres).
 --   ALERTE_OP : poste qui a lancé l'alerte générale (0 = aucun).
 SYSTEME = "OPERATEURS"
 dofile(LockOn_Options.script_path.."Ecrans/reglages_navigation.lua")
 dofile(LockOn_Options.script_path.."Ecrans/reglages_operateur.lua")
 dofile(LockOn_Options.script_path.."camera_boule.lua")
+dofile(LockOn_Options.script_path.."reglages_capteurs.lua") -- TOURELLE : champs et cran de zoom de la caméra
 CARTE_SITES = dofile(LockOn_Options.script_path.."Systems/carte_sites.lua")
 local dessiner_sol = dofile(LockOn_Options.script_path.."Systems/radar_sol.lua")
 local moi = GetSelf()
@@ -25,7 +26,8 @@ local function h(nom) return H[nom] end
 local function lire_param(nom) return tonumber(H[nom]:get()) or 0 end
 -- N'écrit que ce qui change : les cinq écrans coûtent alors peu.
 local mis = {}
-local function mettre(nom, v) if mis[nom] ~= v then mis[nom] = v H[nom]:set(v) end end
+-- Un texte tout en chiffres deviendrait un nombre dans le jeu, et %s le ferait planter : un tiret le garde en texte. Filet de sécurité : poser plutôt un nombre, avec le format %.0f.
+local function mettre(nom, v) if mis[nom] ~= v then mis[nom] = v H[nom]:set(type(v) == "string" and tonumber(v) and v.." -" or v) end end
 -- Un texte vide ou fait de chiffres deviendrait un nombre et ferait planter le jeu (%s).
 local function texte(v, n)
 	local s = type(v) == "string" and v:gsub("[;|%c]", " "):sub(1, n or 11) or "UNK"
@@ -97,11 +99,13 @@ end
 -- page SURF, choix du poste : 1 MIX (tout), 2 SEA (navires), 3 GROUND (véhicules)
 local SURF = {"MIX", "SEA", "GROUND"}
 local function de_surface(p, pg, i) local s = pg == 2 and i and i < 6 and lire_param("OPS"..i.."_SURF") or 1 return s < 2 or p.CAT == s end
--- DCLT : un seul côté de l'avion. Rend 0 (tout), 1 gauche, 2 droite ; i absent ou 6 : pilotes, toujours tout.
-local function decluttee(i, pg) return i and i < 6 and pg ~= 3 and pg ~= 4 and not (pg == 2 and lire_param("OPS"..i.."_SOL") > 0.5) and lire_param("OPS"..i.."_DCLT") or 0 end
+-- page 1 : SURV aux postes arrière, toutes les pistes sauf les sortes cachées par le poste ; pilotes (i absent ou 6) : les pistes aériennes
 local function de_page(pg, i)
-	local l, d = {}, decluttee(i, pg)
-	for _, p in ipairs(pistes) do if montree(p, pg) and de_surface(p, pg, i) and (d == 0 or d == 1 and p.rel < 0 or d == 2 and p.rel >= 0) then l[#l + 1] = p end end
+	local l = {}
+	for _, p in ipairs(pistes) do
+		local oui if pg == 1 and i and i < 6 then oui = not SURV.cachee(i, p) else oui = montree(p, pg) and de_surface(p, pg, i) end
+		if oui then l[#l + 1] = p end
+	end
 	return l
 end
 local function trouver(num) for _, p in ipairs(pistes) do if p.NUM == num then return p end end end
@@ -215,7 +219,7 @@ local function asservir(i)
 	if p then h("ORD_TUR_PISTE"):set(p.NUM) dire(i, "TURRET SLAVED TO TRK "..p.NUM) end
 end
 local function lacher(i) if not permis(i) then return end h("ORD_TUR_PISTE"):set(0) dire(i, "TURRET MANUAL") end
-local function sur_carte(i) return page[i] ~= 3 and page[i] ~= 4 end
+local function sur_carte(i) return page[i] ~= 4 end
 local function image_sol(i, pg) return (pg or page[i]) == 2 and lire_param("OPS"..i.."_SOL") > 0.5 end
 local function eventail(i, pg) return image_sol(i, pg) and lire_param("SOL_PATCH") < 0.5 end
 local function axe_eventail() return RADAR_IMAGE.axes[borner(lire_param("ORD_SOL_AXE"), 1, #RADAR_IMAGE.axes)] end
@@ -230,13 +234,10 @@ local function pose()
 end
 local function tour_fan() return RADAR_IMAGE.tour_eventail(lire_param("ORD_SOL_AXE"), lire_param("ORD_SOL_ORI")) end
 local function haut_image() return lire_param("SOL_AXE") - RADAR_IMAGE.tour_image(lire_param("SOL_COTE"), lire_param("ORD_SOL_ORI")) end -- direction du haut de l'image, nord vrai
--- carte des pistes d'un poste : place de l'avion (pixels depuis le centre), longueur de la portée, où pointe son nez (degrés depuis le haut), demi-côté si la carte est carrée
+-- carte des pistes d'un poste : place de l'avion (pixels depuis le centre), longueur de la portée, où pointe son nez (degrés depuis le haut) ; carte des postes arrière : aussi ses bords (Systems/carte_surv.lua)
 local function vue_poste(i, pg)
-	local d = decluttee(i, pg or i and page[i])
-	if d == 0 then return 0, 0, OP.r, 0 end
-	local s = d == 1 and -1 or 1
-	if lire_param("OPS"..i.."_ORI") == 2 then return 0, OP.r, 2 * OP.r, -90 * s, OP.demi end
-	return -s * OP.r, 0, 2 * OP.r, 0, OP.demi
+	if SURV.active(i, pg) then return SURV.vue(i) end
+	return 0, 0, OP.r, 0
 end
 -- éventail : distance (mètres) et gisement depuis le nez, en pixels ; rien si c'est hors de l'éventail, sauf si tout est demandé
 local function sur_eventail(d, rel, tout)
@@ -367,32 +368,30 @@ local function asservir_ou_lacher(i)
 end
 -- P, écran du radar : la caméra va voir ce que l'on y désigne (point du curseur ou piste), et son image paraît à côté. ORD_TUR_SUIVI : le poste qui la mène ; ORD_TUR_LARGE : largeur de sol voulue (mètres), 0 = zoom à la main.
 -- Espace : prendre la caméra en main. ORD_TUR_MAIN = 1 : les touches du curseur la bougent, et c'est le curseur du radar qui va où elle regarde ; Espace encore : le curseur reste là et reprend la main.
-function a_la_main(i) return lire_param("ORD_TUR_SUIVI") == i and lire_param("ORD_TUR_MAIN") > 0.5 and image_sol(i) end
+function a_la_main(i) return lire_param("ORD_TUR_SUIVI") == i and lire_param("ORD_TUR_MAIN") > 0.5 and sur_carte(i) end
 local function camera_radar(i)
-	if page[i] ~= 2 then return dire(i, "SURFACE PAGE ONLY") end
-	if image_sol(i) and lire_param("OPS"..i.."_VUE") > 0.5 then
+	if page[i] == 4 then return dire(i, "CAMERA IS FULL SIZE") end
+	if lire_param("OPS"..i.."_VUE") > 0.5 then
 		h("OPS"..i.."_VUE"):set(0)
 		if lire_param("ORD_TUR_SUIVI") == i then h("ORD_TUR_SUIVI"):set(0) h("ORD_TUR_MAIN"):set(0) end
 		return dire(i, "CAMERA PICTURE OFF")
 	end
-	if not image_sol(i) then ouvrir_radar(i) end
 	h("OPS"..i.."_VUE"):set(1)
 	if not permis(i) then return dire(i, "VIEW ONLY - STATION "..lire_param("ORD_CAM").." HAS IT") end
 	suivie[i] = nil
 	h("ORD_TUR_MAIN"):set(0) h("ORD_TUR_SUIVI"):set(i) if lire_param("ORD_TUR_LARGE") == 0 then h("ORD_TUR_LARGE"):set(OP.champs_camera[2]) end
-	dire(i, lire_param("CDE_OPTRONIQUE_MISSION") > 0.5 and "CAMERA FOLLOWS RADAR" or "EO TURRET IS OFF")
+	dire(i, lire_param("CDE_OPTRONIQUE_MISSION") > 0.5 and (image_sol(i) and "CAMERA FOLLOWS RADAR" or "CAMERA FOLLOWS CURSOR") or "EO TURRET IS OFF")
 end
 local function prendre_camera(i)
 	if page[i] == 4 then return dire(i, "CAMERA IS ALREADY BY HAND") end
-	if page[i] ~= 2 then return dire(i, "SURFACE PAGE ONLY") end
 	pan[i] = nil
 	if a_la_main(i) then
 		h("ORD_TUR_MAIN"):set(0) point_garde(i)
-		return dire(i, "RADAR CURSOR")
+		return dire(i, image_sol(i) and "RADAR CURSOR" or "MAP CURSOR")
 	end
 	if lire_param("CDE_OPTRONIQUE_MISSION") < 0.5 then return dire(i, "EO TURRET IS OFF") end
 	if not permis(i) then return end
-	if not image_sol(i) or lire_param("OPS"..i.."_VUE") < 0.5 then camera_radar(i) mener_camera(i) end
+	if lire_param("OPS"..i.."_VUE") < 0.5 then camera_radar(i) mener_camera(i) end
 	h("ORD_TUR_SUIVI"):set(i)
 	h("ORD_TUR_LARGE"):set(0) h("ORD_TUR_MAIN"):set(1)
 	local m = lire_param("OPS"..i.."_MENU") if m == 1 or m >= 4 then moi:performClickableAction(device_commands["OP"..i.."_RAD_DATA"], 1, true) end -- le menu cacherait l'image
@@ -411,14 +410,14 @@ local function curseur_camera(i) -- le curseur du radar là où regarde la camé
 	if x then h("OPS"..i.."_CX"):set(x) h("OPS"..i.."_CY"):set(y) curseur_t[i] = 20 end
 end
 local function champ_camera(i)
-	if lire_param("OPS"..i.."_VUE") < 0.5 or not image_sol(i) then return dire(i, "CAMERA PICTURE FIRST") end
+	if lire_param("OPS"..i.."_VUE") < 0.5 or not sur_carte(i) then return dire(i, "CAMERA PICTURE FIRST") end
 	if not permis(i) then return end
 	local k = 0 for q, l in ipairs(OP.champs_camera) do if l == lire_param("ORD_TUR_LARGE") then k = q end end
 	k = tourner(math.max(k, 1), k > 0 and 1 or 0, #OP.champs_camera)
 	h("ORD_TUR_LARGE"):set(OP.champs_camera[k]) dire(i, "CAMERA WIDTH "..OP.champs_camera[k].." M")
 end
 function mener_camera(i) -- cinq fois par seconde ; n'envoie que ce qui a changé : le point reste tenu au sol quand la carte défile
-	if lire_param("ORD_TUR_SUIVI") ~= i or not image_sol(i) then return end
+	if lire_param("ORD_TUR_SUIVI") ~= i or not sur_carte(i) then return end
 	if a_la_main(i) then -- T en main : elle y va, puis reste en main
 		local s = lire_param("OPS"..i.."_SEL")
 		if neuve[i] and trouver(s) then neuve[i] = nil h("ORD_TUR_PISTE"):set(s) end
@@ -434,9 +433,15 @@ function mener_camera(i) -- cinq fois par seconde ; n'envoie que ce qui a chang�
 	elseif s ~= v.s and trouver(s) then h("ORD_TUR_PISTE"):set(s) end
 	suivie[i] = {c = c or v.c, s = s}
 end
--- zoom : continu tant que la touche est tenue, doux au début ; un cran pour la molette et le menu
+-- zoom : continu tant que la touche est tenue, doux au début ; un cran pour la molette ; boutons de l'écran et menu (tenu = "palier") : champ suivant de CAMERA_BOULE.champs, envoyé en crans, fractions comprises
 local function zoom(n) return reserve(function(i, tenu)
 	h("ORD_TUR_LARGE"):set(0)
+	if tenu == "palier" then
+		local champ, but = math.max(TOURELLE.champ_min, lire_param("TUR_CHAMP")), nil
+		for _, c in ipairs(CAMERA_BOULE.champs) do if n > 0 and c < champ * 0.97 then but = math.max(but or 0, c) elseif n < 0 and c > champ * 1.03 then but = math.min(but or c, c) end end
+		if but then monter("ORD_TUR_ZOOM", math.log(champ / but) / math.log(TOURELLE.cran)) end
+		return dire(i, but and "FIELD OF VIEW "..but or n > 0 and "MAXIMUM ZOOM" or "WIDEST FIELD")
+	end
 	if tenu then zoomer[i] = {sens = n, depuis = 0} else monter("ORD_TUR_ZOOM", n) dire(i, n > 0 and "ZOOM IN" or "ZOOM OUT") end
 end) end
 local function pointer(az, site) return reserve(function(i, tenu) h("ORD_TUR_PISTE"):set(0) local q = tenu and pan[i] pan[i] = {az = az, site = site, t = tenu and 30 or 0.2, depuis = q and not q.curseur and q.depuis or 0, lent = tenu == "lent", fixe = not tenu and 0.5 or nil} end) end -- tenu : jusqu'au relâché de la touche
@@ -455,7 +460,7 @@ local function diriger(az, site) -- touches de direction : le curseur sur une ca
 		pan[i] = {curseur = true, az = az, site = site, t = tenu and 30 or 0.4, depuis = pan[i] and pan[i].depuis or 0}
 	end
 end
--- radar du sol. R : carte des pistes ou écran du radar, comme on l'avait laissé. C : mode RBM, GMT, HRM. X : côté regardé. V : image fine autour du curseur, sinon de la piste choisie ; V sur l'image ramène l'éventail. A et E : portée, ou taille de la zone sur l'image.
+-- radar du sol. R : carte des pistes ou écran du radar, comme on l'avait laissé. C : mode RBM, GMT, HRM. X : côté regardé. V : image fine autour du curseur, sinon de la piste choisie ; V sur l'image prend le cadre montré. A et E : portée, ou zoom direct sur l'image. U et Y : taille du prochain cadre. C ramène l'éventail.
 local function taille_possible(rang, d) -- la taille permise à cette distance (mètres) la plus proche de celle voulue
 	for n = 0, #RADAR_IMAGE.bornes do for _, q in ipairs({rang + n, rang - n}) do
 		local b = RADAR_IMAGE.bornes[q]
@@ -479,9 +484,12 @@ local function demander_sol(i, e, n)
 	h("ORD_SOL_PX"):set(e) h("ORD_SOL_PY"):set(n) monter("ORD_SOL")
 	sol_t[i] = {t = 1.2, rep = lire_param("SOL_REP")} dire(i, "RADAR MAPPING")
 end
+-- taille du prochain cadre (ORD_SOL_L) : sur l'image, celle d'après ; ailleurs, celle de l'image
+local function prochaine_taille(i) if lire_param("SOL_L") > 0 then h("ORD_SOL_L"):set(borner(RADAR_IMAGE.rang(lire_param("SOL_L")) + (image_sol(i) and lire_param("SOL_PATCH") > 0.5 and 1 or 0), 1, #RADAR_IMAGE.largeurs)) end end
 local function image_ou_carte(i)
 	if page[i] ~= 2 then return end
 	changer_vue(i, function() h("OPS"..i.."_SOL"):set(image_sol(i) and 0 or 1) end)
+	if lire_param("SOL_PATCH") > 0.5 then prochaine_taille(i) end
 	if image_sol(i) then annoncer_mode(i) end
 end
 ouvrir_radar = image_ou_carte
@@ -491,41 +499,40 @@ local function mode_sol(i)
 	degeler()
 	local suivant = eventail(i)
 	changer_vue(i, function() h("OPS"..i.."_SOL"):set(1) h("SOL_PATCH"):set(0) end)
+	if not suivant and lire_param("SOL_N") > 0 then prochaine_taille(i) end
 	if suivant then h("ORD_SOL_MODE"):set(tourner(lire_param("ORD_SOL_MODE"), 1, #RADAR_IMAGE.modes)) end
 	annoncer_mode(i)
 end
 local function image_zone(i)
-	if page[i] ~= 2 then return end
-	if image_sol(i) and not eventail(i) then degeler() changer_vue(i, function() h("SOL_PATCH"):set(0) end) return annoncer_mode(i) end
+	if not sur_carte(i) then return end
 	recevoir()
+	if image_sol(i) and not eventail(i) then -- sur l'image : prendre le cadre montré
+		if curseur(i) then return demander_sol(i, vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY"))) end
+		return demander_sol(i, sol_e(), sol_n())
+	end
 	local p, e, n = trouver(lire_param("OPS"..i.."_SEL"))
 	if curseur(i) then e, n = point_curseur(i) elseif p then e, n = p.X, p.Y end
 	if e then
 		h("ORD_SOL_L"):set(taille_possible(lire_param("ORD_SOL_L"), math.sqrt(e * e + n * n)))
 		demander_sol(i, e, n)
-	elseif lire_param("SOL_N") > 0 then h("OPS"..i.."_SOL"):set(1) h("SOL_PATCH"):set(1) dire(i, "LAST IMAGE")
+	elseif page[i] == 2 and lire_param("SOL_N") > 0 then h("OPS"..i.."_SOL"):set(1) h("SOL_PATCH"):set(1) prochaine_taille(i) dire(i, "LAST IMAGE")
 	else dire(i, "PUT CURSOR ON AREA") end
 end
--- X, bouton DCLT. Écran du radar : devant, gauche, droite. Cartes : tout autour, gauche seule, droite seule.
+-- X. Écran du radar : devant, gauche, droite. Cartes : l'avion revient au centre.
 local function cote_sol(i)
 	if not sur_carte(i) then return end
-	if not image_sol(i) then
-		local d = (lire_param("OPS"..i.."_DCLT") + 1) % 3
-		changer_vue(i, function() h("OPS"..i.."_DCLT"):set(d) end)
-		return dire(i, ({[0] = "DCLT OFF - ALL ROUND", "DCLT - LEFT SIDE ONLY", "DCLT - RIGHT SIDE ONLY"})[d])
-	end
+	if not image_sol(i) then return SURV.moi(i) end
 	if not eventail(i) then return end
 	degeler()
 	changer_vue(i, function() h("ORD_SOL_AXE"):set(tourner(lire_param("ORD_SOL_AXE"), 1, #RADAR_IMAGE.axes)) end)
 	dire(i, "LOOK "..RADAR_IMAGE.noms_axes[lire_param("ORD_SOL_AXE")])
 end
--- W : nez de l'avion en haut (avion au bord), ou côté regardé en haut (avion en bas)
+-- Z. Écran du radar : nez de l'avion en haut (avion au bord), ou côté regardé en haut (avion en bas). Cartes : centrées sur le curseur, sinon sur la piste choisie.
 local function orienter(i)
 	if not sur_carte(i) then return end
-	local cle = image_sol(i) and "ORD_SOL_ORI" or "OPS"..i.."_ORI"
-	if not image_sol(i) and lire_param("OPS"..i.."_DCLT") == 0 then return dire(i, "SELECT A DCLT SIDE FIRST") end
-	local o = 3 - lire_param(cle)
-	changer_vue(i, function() h(cle):set(o) end)
+	if not image_sol(i) then return SURV.point(i) end
+	local o = 3 - lire_param("ORD_SOL_ORI")
+	changer_vue(i, function() h("ORD_SOL_ORI"):set(o) end)
 	dire(i, o == 1 and "NOSE UP" or "SIDE UP")
 end
 -- G : l'écran du radar garde ce qu'il montre, ou repart
@@ -551,16 +558,18 @@ local function largeur_sol(i) -- balayage étroit, donc plus vif, autour du curs
 end
 local function taille_sol(i, n)
 	recevoir()
-	h("ORD_SOL_L"):set(borner(lire_param("ORD_SOL_L") + n, 1, #RADAR_IMAGE.largeurs))
+	local base = sol_t[i] and lire_param("ORD_SOL_L") or RADAR_IMAGE.rang(lire_param("SOL_L")) -- demande en route : on part d'elle
+	local voulu = borner(base + n, 1, #RADAR_IMAGE.largeurs)
+	if voulu == base then return dire(i, n > 0 and "SMALLEST SIZE" or "LARGEST SIZE") end
+	h("ORD_SOL_L"):set(voulu)
 	if curseur(i) then demander_sol(i, vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY"))) else demander_sol(i, sol_e(), sol_n()) end
 end
--- U et Y : taille de la zone fine, sans toucher à la portée ; sur l'éventail et la carte seul le cadre change, sur l'image fine elle est reprise
+-- U et Y : taille du prochain cadre, sans rien prendre ni toucher à la portée ; V le prend
 local function taille_directe(n) return function(i)
 	if page[i] ~= 2 then return end
-	if image_sol(i) and lire_param("SOL_PATCH") > 0.5 then return taille_sol(i, n) end
 	recevoir()
 	local rang, e, v = borner(lire_param("ORD_SOL_L"), 1, #RADAR_IMAGE.largeurs), nil, nil
-	if curseur(i) then e, v = vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY")) else local p = trouver(lire_param("OPS"..i.."_SEL")) if p then e, v = p.X, p.Y end end
+	if curseur(i) then e, v = vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY")) elseif image_sol(i) and not eventail(i) then e, v = sol_e(), sol_n() else local p = trouver(lire_param("OPS"..i.."_SEL")) if p then e, v = p.X, p.Y end end
 	local voulu
 	if e then -- on part de la taille montrée par le cadre, et on saute celles que la distance interdit
 		local d = math.sqrt(e * e + v * v)
@@ -609,7 +618,7 @@ local function echanger(i) -- blanc chaud contre noir chaud, avec les mêmes ré
 	IMAGE.voies[5 - n] = {lire_param("TUR_LUM"), lire_param("TUR_CONTRASTE")} mettre_voie(i, 5 - n)
 end
 local function contraste(n) return reserve(function(i) local c = borner(lire_param("TUR_CONTRASTE") + n, 1, #CAMERA_BOULE.pentes) h("TUR_CONTRASTE"):set(c) dire(i, "CONTRAST "..c) end) end
-local function luminosite(n) return reserve(function(i) local l = borner(lire_param("TUR_LUM") + n, -3, 3) h("TUR_LUM"):set(l) dire(i, "BRIGHTNESS "..l) end) end
+local function luminosite(n) return reserve(function(i) local l = borner(lire_param("TUR_LUM") + n, -3, 3) h("TUR_LUM"):set(l) dire(i, "BRIGHTNESS "..(l == 0 and "AUTO" or l)) end) end
 -- molettes du pupitre : une position = un réglage, en demi-crans. Une seule caméra, donc les dix molettes montrent toujours le réglage en cours (IMAGE.aligner).
 IMAGE.molettes = {
 	CAM_LUM = {nom = "TUR_LUM", dit = "BRIGHTNESS ", cran = function(v) return math.floor((v * 6 - 3) * 2 + 0.5) / 2 end, place = function(n) return (n + 3) / 6 end},
@@ -618,7 +627,7 @@ IMAGE.molettes = {
 function IMAGE.tourner(i, m, v)
 	local n = m.cran(v)
 	if IMAGE.depuis < 1 or n == lire_param(m.nom) or not permis(i) then return end -- positions données au départ, ou molette remise en place
-	h(m.nom):set(n) dire(i, m.dit..n)
+	h(m.nom):set(n) dire(i, m.dit..(n == 0 and "AUTO" or n))
 end
 function IMAGE.aligner(dt)
 	IMAGE.depuis = IMAGE.depuis + dt
@@ -717,11 +726,10 @@ end
 local iff_poste, iff_rep = nil, nil -- poste qui attend le compte rendu
 local function interroger_secteur(i)
 	local az, demi, p = cap_vrai, 180, trouver(lire_param("OPS"..i.."_SEL"))
-	if lire_param("OPS"..i.."_CUR") > 0.5 and page[i] ~= 3 and page[i] ~= 4 then
+	if lire_param("OPS"..i.."_CUR") > 0.5 and page[i] ~= 4 then
 		local e, n = vers_monde(i, lire_param("OPS"..i.."_CX"), lire_param("OPS"..i.."_CY"))
 		az, demi = math.deg(math.atan2(e, n)), OP.secteur_iff
-	elseif p then az, demi = p.rel + cap_vrai, OP.secteur_iff
-	elseif lire_param("OPS"..i.."_DCLT") > 0 then az, demi = cap_vrai + (lire_param("OPS"..i.."_DCLT") == 1 and -90 or 90), 90 end
+	elseif p then az, demi = p.rel + cap_vrai, OP.secteur_iff end
 	iff_poste, iff_rep = i, lire_param("IFF_S_REP")
 	h("ORD_IFF_AZ"):set(az % 360) h("ORD_IFF_DEMI"):set(demi) monter("ORD_IFF_SECT")
 	dire(i, demi == 180 and "IFF SENT ALL AROUND" or string.format("IFF SECTOR %03d +/-%d", cap360(az + ecart), demi))
@@ -745,8 +753,8 @@ local ACTIONS = {
 	["INTERROGATE IFF"] = interroger, ["SET FRIEND"] = classer(2), ["SET HOSTILE"] = classer(3), ["SET NEUTRAL"] = classer(4), ["SET UNKNOWN"] = classer(1), ["NAME TRACK"] = function(i) CLIC.ouvrir_nom(i) end,
 	["IFF SECTOR"] = interroger_secteur, ["IFF AUTO ON / OFF"] = iff_automatique, ["MARK / UNMARK"] = marquer, ["CLEAR ALL MARKS"] = effacer_marques, ["SET BULLSEYE"] = function(i) BULLSEYE.poser(i) end, ["MISSION BULLSEYE"] = function(i) BULLSEYE.mission(i) end,
 	["RADAR MODE"] = mode_radar, ["RADAR SCREEN"] = image_ou_carte, ["RADAR MAP MODE"] = mode_sol, ["RADAR IMAGE"] = image_zone, ["RADAR SCAN WIDTH"] = largeur_sol, ["RADAR FREEZE"] = geler_sol, ["IMAGE SIZE SMALLER"] = taille_directe(1), ["IMAGE SIZE LARGER"] = taille_directe(-1),
-	["DECLUTTER SIDE"] = cote_sol, ["NOSE UP / SIDE UP"] = orienter, ["SURF MIX / SEA / GND"] = choisir_surface, ["MAP BACKGROUND"] = fond,
-	["SLAVE TURRET"] = asservir, ["RELEASE TURRET"] = lacher, ["ZOOM IN"] = zoom(1), ["ZOOM OUT"] = zoom(-1), ["TURRET LEFT"] = pointer(-1, 0), ["TURRET RIGHT"] = pointer(1, 0), ["TURRET UP"] = pointer(0, 1), ["TURRET DOWN"] = pointer(0, -1),
+	["CENTER ON US"] = cote_sol, ["CENTER ON TRACK"] = orienter, ["SURF MIX / SEA / GND"] = choisir_surface, ["MAP BACKGROUND"] = fond,
+	["SLAVE TURRET"] = asservir, ["RELEASE TURRET"] = lacher, ["ZOOM IN"] = function(i) zoom(1)(i, "palier") end, ["ZOOM OUT"] = function(i) zoom(-1)(i, "palier") end, ["TURRET LEFT"] = pointer(-1, 0), ["TURRET RIGHT"] = pointer(1, 0), ["TURRET UP"] = pointer(0, 1), ["TURRET DOWN"] = pointer(0, -1),
 	["NEXT SENSOR"] = voie, ["TAKE / GIVE CAMERA"] = demander, ["CAMERA TO WAYPOINT"] = viser_route, ["CAMERA TO MARK"] = viser_marque,
 	["CONTRAST UP"] = contraste(1), ["CONTRAST DOWN"] = contraste(-1), ["BRIGHTNESS UP"] = luminosite(1), ["BRIGHTNESS DOWN"] = luminosite(-1), ["PICTURE IN PICTURE"] = incruster, ["SWAP PICTURES"] = echanger,
 	["CAMERA ON RADAR"] = camera_radar, ["CAMERA WIDTH"] = champ_camera, ["CAMERA BY HAND"] = prendre_camera,
@@ -759,7 +767,7 @@ local function selon(carte, camera) return function(i) if not sur_carte(i) then 
 local function portee_ou_zoom(n) local loupe = zoom(-n) return function(i) if a_la_main(i) then loupe(i) else portee(i, n) end end end -- caméra en main : A et E la zooment
 local DIRECTS = {portee_ou_zoom(1), portee_ou_zoom(-1), function(i) piste_suivante(i, 1) end, function(i) piste_suivante(i, -1) end,
 	interroger, classer(2), classer(3), classer(4), classer(1), asservir_ou_lacher, zoom(1), zoom(-1), diriger(-1, 0), diriger(1, 0), diriger(0, 1), diriger(0, -1), mode_radar,
-	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie_1, contraste(1), contraste(-1), luminosite(1), luminosite(-1), selon(mode_sol, incruster), selon(image_zone, echanger), cote_sol, orienter, marquer, geler_sol, fond, camera_radar, champ_camera, prendre_camera, demander, partir, armer_laser, tirer_laser,
+	diriger(-1, 1), diriger(1, 1), diriger(-1, -1), diriger(1, -1), voie_1, contraste(1), contraste(-1), luminosite(1), luminosite(-1), selon(mode_sol, incruster), function(i) return (sur_carte(i) and image_zone or echanger)(i) end, cote_sol, orienter, marquer, geler_sol, fond, camera_radar, champ_camera, prendre_camera, demander, partir, armer_laser, tirer_laser,
 	chiffre("0"), chiffre("1"), chiffre("2"), chiffre("3"), chiffre("4"), chiffre("5"), chiffre("6"), chiffre("7"), chiffre("8"), chiffre("9"), effacer_saisie, valider_saisie, viser_route, viser_marque}
 -- 55 à 62 : mêmes directions, vitesse lente et constante
 for _, d in ipairs({{-1, 0}, {1, 0}, {0, 1}, {0, -1}, {-1, 1}, {1, 1}, {-1, -1}, {1, -1}}) do local f = diriger(d[1], d[2]) DIRECTS[#DIRECTS + 1] = function(i) return f(i, "lent") end end
@@ -767,6 +775,10 @@ DIRECTS[63], DIRECTS[64] = taille_directe(1), taille_directe(-1) -- U, Y : zone 
 DIRECTS[65] = choisir_surface
 for k = 1, 6 do DIRECTS[65 + k] = contre_mesure(k) end
 DIRECTS[72] = voie_3
+SURV = dofile(LockOn_Options.script_path.."Systems/carte_surv.lua")({OP = OP, h = h, mettre = mettre, lire_param = lire_param, texte = texte, dire = dire, page = page, ici = ici, cap = function() return cap_vrai end, ecart = function() return ecart end, cap360 = cap360, recevoir = recevoir, trouver = trouver, de_page = de_page, changer_vue = changer_vue, vers_monde = vers_monde,
+	placer = function(...) return placer(...) end, altitude = function(p) return ALTITUDE(p) end, places = function(i) return CLIC.sites[i] or {} end, couper = function(...) return DESSINS.couper(...) end, referencer = function(i) CLIC.mesurer(i) end})
+for k, f in ipairs(SURV.ORDRES) do DIRECTS[72 + k] = f end -- 73 à 94 : carte des postes arrière
+DIRECTS[95] = function(i) iff_poste, iff_rep = i, lire_param("IFF_S_REP") h("ORD_IFF_AZ"):set(cap_vrai % 360) h("ORD_IFF_DEMI"):set(180) monter("ORD_IFF_SECT") dire(i, "IFF SENT ALL AROUND") end
 
 local function menu(i) return lire_param("OPS"..i.."_MENU") end -- 1 RADIO, 2 portée, 3 LIST, 4 ACTIONS, 5 NAME, 6 STATION
 local function molette(i, n)
@@ -899,9 +911,11 @@ function sur_temps(dt)
 			if lire_param("SOL_REP") ~= q.rep then
 				sol_t[i] = nil
 				local e = lire_param("SOL_ETAT")
-				if e ~= 1 and lire_param("SOL_L") > 0 then for k, l in ipairs(RADAR_IMAGE.largeurs) do if math.abs(l * 1852 - lire_param("SOL_L")) < 50 then h("ORD_SOL_L"):set(k) end end end -- refusée : on garde la taille de l'image affichée
-				if e == 1 then h("OPS"..i.."_SOL"):set(1) h("SOL_PATCH"):set(1) h("OPS"..i.."_CX"):set(0) h("OPS"..i.."_CY"):set(0) end
-				dire(i, ({[1] = "RADAR MAPPING", [-1] = "SURF RADAR OFF", [-2] = "TOO CLOSE TO TRACK LINE", [-3] = "AREA TOO FAR", [-4] = "AREA TOO CLOSE"})[e] or "NO MAP")
+				if e == 1 then
+					page[i] = 2 -- demandée depuis SURV ou LINK 16 : l'image est sur la page SURFACE
+					h("OPS"..i.."_SOL"):set(1) h("SOL_PATCH"):set(1) h("OPS"..i.."_CX"):set(0) h("OPS"..i.."_CY"):set(0) end
+				if e == 1 or image_sol(i) and not eventail(i) then h("ORD_SOL_L"):set(borner(RADAR_IMAGE.rang(lire_param("SOL_L")) + 1, 1, #RADAR_IMAGE.largeurs)) end -- le cadre montre la taille d'après
+				dire(i, ({[1] = string.format("RADAR MAPPING %.0f S", RADAR_IMAGE.duree(RADAR_IMAGE.rang(lire_param("SOL_L")), math.sqrt(sol_e() ^ 2 + sol_n() ^ 2))), [-1] = "SURF RADAR OFF", [-2] = "TOO CLOSE TO TRACK LINE", [-3] = "AREA TOO FAR", [-4] = "AREA TOO CLOSE"})[e] or "NO MAP")
 			elseif q.t <= 0 then sol_t[i] = nil dire(i, "SURF RADAR OFF") end
 		end
 		if verrou_t[i] then
@@ -914,6 +928,7 @@ function sur_temps(dt)
 			end
 		end
 		if axes[i] and sur_carte(i) and not a_la_main(i) then CLIC.manette(i, axes[i], dt) end -- manette : curseur du radar et portée
+		if pan[i] and pan[i].curseur and lire_param("OPS"..i.."_CUR") < 0.5 then pan[i] = nil end -- curseur rangé en route : la carte ne glisse plus
 		if pan[i] and pan[i].curseur then
 			local q = pan[i]
 			q.depuis, q.t = q.depuis + dt, q.t - dt
@@ -926,11 +941,14 @@ function sur_temps(dt)
 				x, y = RADAR_IMAGE.depuis_ecran(borner(x, -OP.sol_l, OP.sol_l), borner(y, -OP.sol, OP.sol), a)
 				x, y = RADAR_IMAGE.sur_ecran(x, math.min(y, RADAR_IMAGE.pied - 15), a)
 			elseif image_sol(i) then x, y = borner(x, -OP.sol, OP.sol), borner(y, -OP.sol, OP.sol)
-			elseif cadre then x, y = borner(x, -cadre, cadre), borner(y, -cadre, cadre)
+			elseif cadre then -- poussé contre le bord : la carte glisse dessous
+				local bx, by = borner(x, 12 - cadre[1], cadre[3] - 12), borner(y, 12 - cadre[2], cadre[2] - 12)
+				if bx ~= x or by ~= y then SURV.glisser(i, x - bx, y - by) end
+				x, y = bx, by
 			elseif r > OP.r then x, y = x * OP.r / r, y * OP.r / r end
 			h("OPS"..i.."_CX"):set(x) h("OPS"..i.."_CY"):set(y)
 			curseur_t[i] = 20
-			if revenir[i] and lire_param("ORD_CAM") == 0 and image_sol(i) and lire_param("OPS"..i.."_VUE") > 0.5 then donner(i) end
+			if revenir[i] and lire_param("ORD_CAM") == 0 and lire_param("OPS"..i.."_VUE") > 0.5 then donner(i) end
 			local s = sous_curseur(i)
 			if s and s.NUM ~= lire_param("OPS"..i.."_SEL") then h("OPS"..i.."_SEL"):set(s.NUM) neuve[i] = true end -- toucher une piste la choisit
 			if q.t <= 0 or not sur_carte(i) then pan[i] = nil end
@@ -1032,7 +1050,7 @@ function placer(p, pg, por, avant, poste)
 		local ax, ay, rp, nez, cadre = vue_poste(poste, pg)
 		local r, a = p.dist / por * rp, math.rad(p.rel + nez)
 		local x, y = ax + r * math.sin(a), ay - r * math.cos(a)
-		if cadre and math.abs(x) < cadre and math.abs(y) < cadre or not cadre and p.dist <= por then return x, y end
+		if cadre and SURV.dedans(cadre, x, y) or not cadre and p.dist <= por then return x, y end
 	end
 end
 -- carré de côté l (mètres) centré à e, n (mètres vers l'est et le nord vrais), tourné vers axe : ses quatre bords et le trait qui part de l'avion, en pixels ; proj place un point du sol à l'écran
@@ -1066,34 +1084,35 @@ local function zones(i, pg, por)
 	local E, O = "EOP"..i.."_", "OPS"..i.."_"
 	local fan, patch = eventail(i, pg), image_sol(i, pg) and not eventail(i, pg)
 	local ax, ay, rp, nez, cadre = vue_poste(i, pg)
-	local proj, borne, loin = vue_carte(rp / por / 1852, ax, ay, nez), cadre or OP.r, por * 1852
+	local proj, borne, loin = vue_carte(rp / por / 1852, ax, ay, nez), cadre and {cadre[3], cadre[2]} or OP.r, por * 1852
 	if fan then proj, borne, loin = vue_eventail, {OP.sol_l, OP.sol}, portee_eventail() elseif patch then proj, borne, loin = vers_image, OP.sol, 1e9 end
 	local e, n
 	if pg == 2 then
 		local p = trouver(lire_param(O.."SEL"))
-		if lire_param(O.."CUR") > 0.5 then e, n = vers_monde(i, lire_param(O.."CX"), lire_param(O.."CY")) elseif p and not patch then e, n = p.X, p.Y end
+		if lire_param(O.."CUR") > 0.5 then e, n = vers_monde(i, lire_param(O.."CX"), lire_param(O.."CY")) elseif patch then e, n = sol_e(), sol_n() elseif p then e, n = p.X, p.Y end
 	end
 	local d = e and math.sqrt(e * e + n * n) or 0
-	if e and d > 1 and d <= loin * 1.01 then
+	local function visible(a, b) if cadre and not fan and not patch then return SURV.dedans(cadre, proj(a, b)) end return math.sqrt(a * a + b * b) <= loin * 1.01 end
+	if e and d > 1 and visible(e, n) then
 		local rang, axe = borner(lire_param("ORD_SOL_L"), 1, #RADAR_IMAGE.largeurs), math.deg(math.atan2(e, n))
-		if patch then rang = math.min(rang + 1, #RADAR_IMAGE.largeurs) else rang = taille_possible(rang, d) end -- sur l'image : ce que prendra E
+		if not patch then rang = taille_possible(rang, d) end -- ce que prendra V
 		local l = RADAR_IMAGE.largeurs[rang]
 		local etat = RADAR_IMAGE.etat(lire_param("CDE_RADAR_MISSION") > 0.5 and lire_param("ORD_RADAR_MODE") ~= 1, rang, d, axe - cap_vrai)
 		carre(E.."Z", etat == 1 and 1 or 2, e, n, l * 1852, axe, proj, borne)
-		mettre(E.."ZT", REFUS[etat] or string.format(l < 1 and "MAP %.2f NM" or "MAP %.1f NM", l)) mettre(E.."ZC", cote(axe - cap_vrai))
+		mettre(E.."ZT", REFUS[etat] or string.format((patch and "NEXT " or "MAP ")..(l < 1 and "%.2f NM" or "%.1f NM"), l)) mettre(E.."ZC", cote(axe - cap_vrai))
 	else carre(E.."Z", 0) end
 	-- zones à fouiller : véhicules à l'arrêt que le radar du sol n'a pas fini de situer (Systems/capteurs_sol.lua)
 	local x0, z0 = ici()
 	for k = 1, 4 do
 		local t, P = pg == 2 and not patch and lire_param(O.."SURF") ~= 2 and lire_param("ZSOL"..k.."_T") or 0, E.."RZ"..k
 		local ze, zn, x, y
-		if t > 0 then ze, zn = vers_vrai(lire_param("ZSOL"..k.."_X") - x0, lire_param("ZSOL"..k.."_Z") - z0) if fan then x, y = point_eventail(ze, zn) elseif math.sqrt(ze * ze + zn * zn) <= loin then x, y = proj(ze, zn) end end
+		if t > 0 then ze, zn = vers_vrai(lire_param("ZSOL"..k.."_X") - x0, lire_param("ZSOL"..k.."_Z") - z0) if fan then x, y = point_eventail(ze, zn) elseif visible(ze, zn) then x, y = proj(ze, zn) end end
 		carre(P, x and 1 or 0, ze, zn, t * 1852, lire_param("PST_CONV"), proj, borne)
 		if x then mettre(P.."X", x) mettre(P.."Y", y + (fan and 0 or t * rp / por * 0.5 + 14)) mettre(P.."T", string.format("AREA %.0f NM", t)) end
 	end
 	e, n = sol_e(), sol_n()
 	local vu = pg == 2 and not patch and lire_param("SOL_N") > 0
-	if vu then local r = math.sqrt(e * e + n * n) if fan then vu = point_eventail(e, n) else vu = r <= loin end end
+	if vu then if fan then vu = point_eventail(e, n) else vu = visible(e, n) end end
 	carre(E.."W", vu and 1 or 0, e, n, lire_param("SOL_L"), lire_param("SOL_AXE"), proj, borne)
 end
 -- écran du radar : ce qu'il montre, son nord, et les véhicules qui roulent
@@ -1158,39 +1177,38 @@ local function ecran(i)
 	mettre(E.."CHRONO", string.format("%02d:%02d:%02d", math.floor(c / 3600) % 100, math.floor(c / 60) % 60, c % 60))
 	mettre(E.."DIT", H[O.."MSG"]:get() ~= "---" and 1 or 0)
 	local image = not avant and image_sol(i, pg)
-	mettre(E.."DROITE", (pg == 4 and not avant or image) and 0 or pg == 3 and 2 or 1) -- bloc du haut à droite : piste choisie, ou contre-mesures
-	mettre(E.."LARGE", (pg == 4 and not avant or image) and 1 or 0) -- page tourelle et écran du radar : grande image, colonne étroite
+	mettre(E.."PAN", image and 4 or pg == 4 and 3 or pg == 3 and 2 or 1) -- panneau de droite : 1 piste, 2 écoute, 3 caméra, 4 radar du sol (aussi dans Systems/ecran_clic.lua)
 	-- milieu de l'image du radar, compté depuis celui de la carte : tout ce qui se dessine dessus est décalé d'autant
 	local ox, oy = 0, 0
 	if image then ox, oy = (eventail(i, pg) and OP.eventail_x or OP.carre_x) - OP.cx, OP.sol_y - OP.cy end
 	mettre(E.."CHEVRON", (pg == 4 and not avant or image) and 1 or 0) mettre(E.."IMAGE", image and 1 or 0)
-	mettre(E.."ROSE", pg ~= 4 and not image and 1 or 0) mettre(E.."CARTE", pg ~= 4 and pg ~= 3 and not image and 1 or 0) -- pièces communes à plusieurs pages, dessinées une seule fois
+	mettre(E.."ROSE", pg ~= 4 and not image and 1 or 0) mettre(E.."CARTE", pg ~= 4 and (pg ~= 3 or not avant) and not image and 1 or 0) -- pièces communes à plusieurs pages, dessinées une seule fois
 	-- symboles : chaque couleur a ses places, les plus proches d'abord
-	local montrees = pg == 3 and {} or de_page(pg, not avant and i)
+	local montrees = pg == 3 and avant and {} or de_page(not avant and pg == 3 and 1 or pg, not avant and i) -- page ESM d'un poste : les pistes de SURV restent sur la carte
 	-- place de l'avion et sens de la carte, pour le fond et la rose
 	local ax, ay, rp, nez, cadre = vue_poste(i, pg)
-	mettre(E.."VUE", cadre and 1 or 0) mettre(E.."AX", ax) mettre(E.."AY", ay) mettre(E.."NEZ", -math.rad(nez)) mettre(E.."DCLT", decluttee(i, pg)) mettre(E.."ECH", por * OP.r / rp)
-	mettre(E.."FOND", (OP.fonds[lire_param(O.."FOND")] or 0) * (1 - 0.93 * lire_param("MB_NUIT")))
-	local limite = cadre or OP.r
+	mettre(E.."VUE", cadre and 1 or 0) mettre(E.."AX", ax) mettre(E.."AY", ay) mettre(E.."NEZ", -math.rad(nez)) mettre(E.."ECH", por * OP.r / rp)
+	mettre(E.."FOND", ((cadre and OP.surv.fonds or OP.fonds)[lire_param(O.."FOND")] or 0) * (1 - 0.93 * lire_param("MB_NUIT")))
+	local surv, poses = cadre and not avant, {}
 	-- points marqués
 	local camera = pg == 4 and not avant
 	if camera then POINTS_CAMERA.montrer(i) end -- route et marques dans l'image
 	for k = 1, camera and 0 or OP.marques do
 		local e, n, x, y
-		if pg ~= 4 and pg ~= 3 then e, n = marque(k) end
+		if pg ~= 4 and (pg ~= 3 or not avant) then e, n = marque(k) end
 		if e then x, y = placer(en_piste(e, n), pg, por, avant, not avant and i) end
 		mettre(E.."M"..k, x and 1 or 0)
 		if x then mettre(E.."M"..k.."X", x + ox) mettre(E.."M"..k.."Y", y + oy) end
 	end
 	-- point du sol que regarde la caméra
 	local tx, ty
-	if pg ~= 4 and pg ~= 3 and not avant and lire_param("TUR_VU") > 0.5 and lire_param("TUR_MODE") > 1.5 then
+	if pg ~= 4 and not avant and lire_param("TUR_VU") > 0.5 and lire_param("TUR_MODE") > 1.5 then
 		local x0, z0 = ici()
 		local e, n = vers_vrai(lire_param("TUR_GX") - x0, lire_param("TUR_GZ") - z0)
 		tx, ty = placer(en_piste(e, n), pg, por, avant, i)
 	end
 	if not avant then
-		mettre(E.."CAM", image and lire_param("OPS"..i.."_VUE") > 0.5 and (a_la_main(i) and 2 or 1) or 0)
+		mettre(E.."CAM", pg ~= 4 and lire_param("OPS"..i.."_VUE") > 0.5 and (a_la_main(i) and 2 or 1) or 0)
 		-- à qui est la caméra : 1 gris, 2 vert, 3 ambre
 		local n, veut, rang = lire_param("ORD_CAM"), 0, 1e9
 		for q = 1, 5 do local r = lire_param("OPS"..q.."_ATT") if r > 0 and r < rang then veut, rang = q, r end end
@@ -1200,6 +1218,7 @@ local function ecran(i)
 	end
 	mettre(E.."T", tx and 1 or 0)
 	if tx then mettre(E.."TX", tx + ox) mettre(E.."TY", ty + oy) end
+	if not avant then mettre(E.."BANDE", lire_param(O.."BAND") > 0.5 and 1 or 0) end
 	local pris, base, caches, sx, sy = {}, {0}, 0, nil, nil
 	local nommees = 0 -- pistes nommées par un opérateur : le nom sous le symbole
 	for id = 1, 4 do pris[id] = 0 base[id + 1] = base[id] + OP.places[id] end
@@ -1213,6 +1232,7 @@ local function ecran(i)
 				pris[p.id] = pris[p.id] + 1
 				local S = E.."S"..(base[p.id] + pris[p.id])
 				mettre(S, borner(p.CAT, 1, 3)) mettre(S.."X", x + ox) mettre(S.."Y", y + oy) mettre(S.."N", p.NUM)
+				if surv then poses[#poses + 1] = {S = S, p = p, x = x, y = y} end
 				if p.nommee and nommees < OP.noms then nommees = nommees + 1 local J = E.."J"..nommees mettre(J, 1) mettre(J.."X", x + ox) mettre(J.."Y", y + oy) mettre(J.."T", p.nom) end
 				local l = pg ~= 4 and not image and p.VIT >= 3 and borner(p.VIT / 30 / por * rp, 12, 70) or 0 -- chemin fait en deux minutes
 				mettre(S.."V", l > 0 and 1 or 0)
@@ -1221,21 +1241,36 @@ local function ecran(i)
 		end
 	end
 	for k = nommees + 1, OP.noms do mettre(E.."J"..k, 0) end
-	if decluttee(i, pg) > 0 or pg == 2 and lire_param(O.."SURF") > 1 then caches = caches + #de_page(pg) - #montrees end -- l'autre côté, ou l'autre sorte (SURF) : compté, pas dessiné
+	if pg == 2 and lire_param(O.."SURF") > 1 then caches = caches + #de_page(pg) - #montrees elseif surv and pg == 1 then caches = caches + #pistes - #montrees end -- l'autre sorte (SURF), ou celles que le poste cache : comptées, pas dessinées
 	for id = 1, 4 do for k = pris[id] + 1, OP.places[id] do mettre(E.."S"..(base[id] + k), 0) mettre(E.."S"..(base[id] + k).."V", 0) end end
-	if pg == 3 then
-		local places = CARTE_SITES.montrer(E, por, lire_param(O.."EMET"), emetteurs, cap_vrai, OP.r, mettre)
+	local ecoute = pg == 3 or surv and lire_param(O.."ECOU") > 0.5 -- couche ESM, sur toutes les cartes des postes
+	if not avant then mettre(E.."EC", ecoute and cadre and 1 or 0) CLIC.sites[i] = {} end
+	if surv and not ecoute then SURV.esm(i, {}, {}) end -- les menaces, elles, se voient toujours
+	if ecoute then
+		local places = CARTE_SITES.montrer(E, por, lire_param(O.."EMET"), emetteurs, cap_vrai - nez, rp, mettre, surv and {ax, ay, cadre})
+		local situes = {} for k, q in pairs(places) do situes[k] = q end
+		if surv then SURV.esm(i, emetteurs, places) end
 		CLIC.sites[i] = places
-		for k = 1, 12 do mettre(E.."K"..k, 0) end
+		mettre(E.."QE", 0)
+		for k = 1, surv and 0 or 12 do mettre(E.."K"..k, 0) end
 		for _, e in ipairs(emetteurs) do
 			local s = places[e.k] -- situé et dans la carte : à sa place ; sinon au bord, dans sa direction
-			if not s then mettre(E.."K"..e.k, e.etat) end
-			if e.k == lire_param(O.."EMET") then sx, sy = s and s[1] or lire_param("EOP_E"..e.k.."X"), s and s[2] or lire_param("EOP_E"..e.k.."Y") end
+			if not s and not surv then mettre(E.."K"..e.k, e.etat) end
+			if pg == 3 and e.k == lire_param(O.."EMET") then
+				if surv then sx, sy = s and s[1], s and s[2] else sx, sy = s and s[1] or lire_param("EOP_E"..e.k.."X"), s and s[2] or lire_param("EOP_E"..e.k.."Y") end
+				if surv then
+					local site = CARTE_SITES.de(e.k)
+					local d = site and site.dist or e.dist
+					local rel = site and site.e and math.deg(math.atan2(site.e, site.n)) - cap_vrai or e.rel
+					if situes[e.k] and d then poses.cible = {x = sx, y = sy, rel = rel, dist = d, id = 0} end
+					mettre(E.."QE", e.etat) mettre(E.."QBR", cap360(rel + cap_vrai + ecart)) mettre(E.."QNM", d and d > 0 and d or -1)
+				end
+			end
 		end
 	end
 	mettre(E.."SELV", sx and 1 or 0)
 	if sx then mettre(E.."SELX", sx + ox) mettre(E.."SELY", sy + oy) end
-	local cur = not avant and pg ~= 4 and pg ~= 3 and lire_param(O.."CUR") > 0.5
+	local cur = not avant and pg ~= 4 and lire_param(O.."CUR") > 0.5
 	mettre(E.."CUR", cur and 1 or 0)
 	if cur then
 		local x, y = lire_param(O.."CX"), lire_param(O.."CY")
@@ -1251,17 +1286,18 @@ local function ecran(i)
 	end
 	if not avant then
 		zones(i, pg, por)
-		if pg <= 2 or pg == 5 then
+		if pg ~= 4 then
 			if image then CLIC.calculer(i, pg)
 			else
 				local proj, x0, z0 = vue_carte(rp / por / 1852, ax, ay, nez), ici()
-				DESSINS.carte(i, lire_param(O.."DZ") < 0.5 and function(x, z) local a, b = proj(vers_vrai(x - x0, z - z0)) return a, -b end, cadre and {-cadre, -cadre, cadre, cadre} or OP.r, x0, z0, por * 1852 * (cadre and 2.9 or 1)) -- la carte carrée va plus loin que la portée
-				CLIC.calculer(i, pg, vue_carte(rp / por / 1852, ax, ay, nez), function(x, y) if cadre then return math.abs(x) <= cadre and math.abs(y) <= cadre end return x * x + y * y <= OP.r * OP.r end)
+				DESSINS.carte(i, lire_param(O.."DZ") < 0.5 and function(x, z) local a, b = proj(vers_vrai(x - x0, z - z0)) return a, -b end, cadre and {-cadre[1], -cadre[2], cadre[3], cadre[2]} or OP.r, x0 + (cadre and ay * por * 1852 / rp or 0), z0 - (cadre and ax * por * 1852 / rp or 0), por * 1852 * (cadre and 2.2 or 1)) -- milieu de ce qui est montré
+				CLIC.calculer(i, pg, vue_carte(rp / por / 1852, ax, ay, nez), function(x, y) if cadre then return SURV.dedans(cadre, x, y) end return x * x + y * y <= OP.r * OP.r end)
 			end
 		else CLIC.calculer(i, pg) end
-		if image or not (pg <= 2 or pg == 5) then DESSINS.carte(i) end
+		if image or pg == 4 then DESSINS.carte(i) end
 	end
-	mettre(E.."NB", pg == 3 and #emetteurs or #montrees) mettre(E.."CACHES", caches)
+	if surv then SURV.montrer(i, poses, poses.cible) end
+	mettre(E.."NB", pg == 3 and #emetteurs or #montrees) mettre(E.."CACHES", caches) if not avant then mettre(E.."PIS", #montrees) end
 	-- piste choisie
 	local p = trouver(sel)
 	mettre(E.."D", p and p.id or 0)
@@ -1275,7 +1311,7 @@ local function ecran(i)
 	local l, cle, choix = pg == 3 and emetteurs or montrees, pg == 3 and "k" or "NUM", pg == 3 and lire_param(O.."EMET") or sel
 	local rang = 0
 	for q, x in ipairs(l) do if x[cle] == choix then rang = q end end
-	local lignes = avant and OP.lignes_avant or lire_param(E.."LARGE") > 0.5 and OP.lignes_etroites or CLIC.actif(i) and OP.lignes_braa or OP.lignes -- le bloc BRAA prend le bas de la liste
+	local lignes = avant and OP.lignes_avant or (pg == 3 or not surv) and OP.lignes_etroites or CLIC.actif(i) and OP.lignes_surv_braa or OP.lignes_surv -- le bloc BRAA prend le bas de la liste
 	local debut = borner(rang - math.floor(lignes / 2), 0, math.max(0, #l - lignes))
 	mettre(E.."RANG", rang > 0 and rang - debut or 0)
 	mettre(E.."LISTE", #l == 0 and "NONE" or string.format(caches > 0 and "%d TO %d OF %d  +%d HIDDEN" or "%d TO %d OF %d", debut + 1, math.min(debut + lignes, #l), #l, caches))
@@ -1284,17 +1320,18 @@ local function ecran(i)
 		mettre(L, not x and 0 or pg == 3 and ({4, 1, 3})[x.etat] or x.id)
 		if x then
 			mettre(L.."N", x[cle]) mettre(L.."NOM", pg == 3 and (x.nom:sub(1, 8):gsub("%s+$", "")) or x.nom)   -- emetteurs : le relevement est plus large
+			if not avant then mettre(L.."TIT", pg == 3 and x.nom:sub(1, 9) or (x.nom == "UNK" or x.nom == "---") and "TRK "..x.NUM or x.nom:sub(1, 9)) end
 			mettre(L.."POS", pg == 3 and x.dist <= 0 and string.format("%03d/ --", cap360(x.rel + cap_vrai + ecart)) or string.format("%03d/%3.0f", cap360(x.rel + cap_vrai + ecart), x.dist))
-			mettre(L.."FIN", pg == 3 and ({"SEARCH", "TRACK", "LAUNCH"})[x.etat] or x.CAT == 1 and altitude(x) or string.format("%.0f KT", x.VIT))
+			mettre(L.."FIN", pg == 3 and (avant and {"SEARCH", "TRACK", "LAUNCH"} or {"SRCH", "TRK", "FIRE"})[x.etat] or x.CAT == 1 and altitude(x) or string.format("%.0f KT", x.VIT))
 		end
 	end
 	-- route de l'avion : reprise de la carte des pilotes, ramenée à la portée du poste
 	local ech, cn, sn = lire_param("NAV_PORTEE") / CARTE.rayon / por * rp, math.cos(math.rad(nez)), math.sin(math.rad(nez))
-	for k = 1, camera and 0 or OP.points do
+	for k = 1, (camera or surv) and 0 or OP.points do
 		local vu = lire_param("NAV_PT"..k)
 		local x, y = (lire_param("NAV_PT_X"..k) - CARTE.x) * ech, -(lire_param("NAV_PT_Y"..k) - CARTE.y) * ech
 		x, y = ax + x * cn - y * sn, ay + x * sn + y * cn
-		if cadre and math.max(math.abs(x), math.abs(y)) > limite or not cadre and x * x + y * y > limite * limite then vu = 0 end
+		if x * x + y * y > OP.r * OP.r then vu = 0 end
 		mettre(E.."R"..k, vu)
 		if vu > 0 then mettre(E.."R"..k.."X", x) mettre(E.."R"..k.."Y", y) end
 	end
@@ -1361,7 +1398,7 @@ end
 
 -- valeurs de départ, avant le premier dessin
 for i = 1, 6 do
-	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, ATT = 0, VUE = 0, EMET = 0, MENU = 3, ACTION = 1, SOL = 0, CUR = 0, CX = 0, CY = -60, RADIO = 1, EMIS = 1, DCLT = 0, SURF = 1, ORI = 1, FOND = 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
+	for k, v in pairs({PORTEE = OP.portee_depart, SEL = 0, ATT = 0, VUE = 0, EMET = 0, MENU = 3, ACTION = 1, SOL = 0, CUR = 0, CX = 0, CY = -60, RADIO = 1, EMIS = 1, SURF = 1, FOND = i < 6 and 2 or 1, MSG = "---"}) do h("OPS"..i.."_"..k):set(v) end
 	for _, k in ipairs({"AIDE", "DNOM", "DALT", "DSRC", "DIFF", "AVEC", "CURT", "ZT", "ZC", "LISTE"}) do mettre("EOP"..i.."_"..k, "---") end
 	mettre("EOP"..i.."_CHRONO", "00:00:00") mettre("EOP"..i.."_CAMT", "CAM: FREE")
 	for r = 1, OP.lignes_avant do for _, k in ipairs({"NOM", "POS", "FIN"}) do mettre("EOP"..i.."_L"..r..k, "---") end end
@@ -1369,6 +1406,7 @@ end
 for i = 1, 6 do for k = 1, 4 do mettre("EOP"..i.."_RZ"..k.."T", "---") end for k = 1, OP.noms do mettre("EOP"..i.."_J"..k.."T", "---") end for k = 1, OP.points do mettre("EOP"..i.."_RT"..k, "---") end end
 for k = 1, 12 do mettre("EOP_E"..k.."NOM", "---") if k == 1 then CARTE_SITES.depart(mettre) end if k <= 6 then mettre("EOP_M"..k, 0) mettre("EOP_M"..k.."T", "---") end end
 mettre("EOP_SOLC", "---") mettre("EOP_TURLAT", "---") mettre("EOP_TURLON", "---")
+SURV.depart()
 h("ALERTE_OP"):set(0) h("PAGE_OP6"):set(0)
 h("ORD_RADAR_MODE"):set(3) h("ORD_SOL_L"):set(RADAR_IMAGE.largeur_depart)
 h("ORD_LAS_CODE"):set(1688) h("ORD_LAS_ARME"):set(0) h("ORD_LAS_TIR"):set(0)
@@ -1378,7 +1416,7 @@ for _, c in ipairs({"ON", "X", "Z"}) do h("BULL_"..c):set(0) end
 local heure = (get_absolute_model_time() / 3600) % 24
 local nuit = heure >= 21 or heure < 5 -- départ de nuit : infrarouge d'office
 h("TUR_VOIE"):set(nuit and 2 or 1) h("TUR_PIP"):set(0)
-for k, m in ipairs(CAMERA_BOULE.images) do IMAGE.voies[k] = {nuit and m.nuit or 0, CAMERA_BOULE.contraste_depart} end
+for k in ipairs(CAMERA_BOULE.images) do IMAGE.voies[k] = {0, CAMERA_BOULE.contraste_depart} end -- lumière 0 : AUTO, la nuit s'ajoute dans Systems/boule.lua
 IMAGE.regler(unpack(IMAGE.voies[nuit and 2 or 1]))
 for _, k in ipairs({"ORD_TUR_AZ", "ORD_TUR_SITE", "ORD_TUR_ZOOM", "ORD_TUR_ZOOMER", "ORD_TUR_PISTE", "ORD_TUR_POINT", "ORD_TUR_PX", "ORD_TUR_PY", "ORD_TUR_VERROU", "ORD_CAM", "ORD_TUR_SUIVI", "ORD_TUR_MAIN", "ORD_TUR_LARGE", "ORD_SOL", "ORD_SOL_PX", "ORD_SOL_PY", "ORD_IFF", "ORD_IFF_PISTE", "ORD_IFF_SECT", "ORD_IFF_AZ", "ORD_IFF_DEMI", "ORD_IFF_COUPE", "IFF_S_REP", "IFF_S_N", "IFF_S_AMIS", "ORD_ID", "ORD_ID_N", "ORD_ID_PISTE"}) do h(k):set(0) end
 
@@ -1409,6 +1447,7 @@ function update()
 	dessiner_sol(RADAR_IMAGE.pas, au_poste)
 	tour = tour % 10 + 1
 	if tour % 5 == 1 then recevoir() else deriver() end
+	SURV.temps(RADAR_IMAGE.pas, pistes)
 	if au_poste then communs() ecran(assis) elseif tour == 1 then communs() end
 	if tour % 2 == 0 and tour / 2 ~= assis then ecran(tour / 2) end
 	if tour == 5 then ecran(6) end

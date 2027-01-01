@@ -4,25 +4,27 @@ OP = {
 	secteur_iff = 30,                  -- interrogation d'un secteur : demi-largeur en degrés
 	touche = 26,                       -- curseur : une piste à moins de tant de pixels est choisie
 	vue = 280,                         -- page tourelle des pilotes (dessin) : demi-côté du champ
-	petite = {x = 776, y = 628, l = 160, zoom = 3}, -- petite image ; zoom : grossissement en couleurs
+	petite = {x = 880, y = 632, l = 160, zoom = 3}, -- petite image ; zoom : grossissement en couleurs
 	soleil = {60, 100, 170, 300, 700}, -- rayons possibles du disque posé sur le soleil dans l'image (pixels)
-	image = {x = 492, y = 413, l = 468, h = 351}, -- page tourelle des postes : centre, demi-largeur et demi-hauteur de l'image 4:3
-	places = {8, 8, 8, 4},             -- symboles par couleur : inconnu, ami, hostile, neutre
+	image = {x = 589, y = 447, l = 497, h = 372.75}, -- page tourelle des postes : centre, demi-largeur et demi-hauteur de l'image 4:3
+	places = {12, 12, 14, 6},             -- symboles par couleur : inconnu, ami, hostile, neutre
 	poste_cm = 3,                      -- poste qui commande les contre-mesures
 	avant = {[19] = 1, [22] = 6, [23] = 4, [24] = 3, [25] = 5, [26] = 3}, -- écran du bas des pilotes : page du poste montrée par chaque bouton
 	titres = {[19] = "TRAFFIC", [22] = "ERIEYE RADAR", [23] = "ELECTRO-OPTICAL", [24] = "ESM", [25] = "LINK 16", [26] = "SELF PROTECTION"},
 	-- écran du radar du sol : demi-hauteur, demi-largeur de l'éventail, milieu en hauteur, milieu de l'éventail et de l'image carrée, glissement de l'éventail couché
-	sol = 388, sol_l = 481.75, sol_y = 450, eventail_x = 506, carre_x = 412, glisse = 94,
-	colonne = {x = 998, l = 340},      -- caméra, piste et liste à côté du radar
+	sol = 388, sol_l = 481.75, sol_y = 447, eventail_x = 589, carre_x = 482, glisse = 94,
+	fenetre = {x = 138, bas = 709, l = 360}, -- caméra en fenêtre sur la carte : gauche, bas de l'image (ses boutons dessous), largeur
 	en_main = 496,                     -- caméra prise en main : largeur de son cadre
 	camera_douce = 0.08, -- vitesse au début d'un appui, ou touche lente : part de la vitesse entière
 	champs_camera = {120, 300, 800, 2000}, -- caméra à côté du radar : largeurs de sol, en mètres (touche O)
 	plan = 66,                         -- petit plan sur cette image : rayon
 	zone = 26.25, CASE = 1360 / 30,    -- hauteur et largeur d'une zone de clic (scripts/edm/ecran_clic.py) ; les boutons : Ecrans/boutons_operateur.lua
 	lettres = {"ABCDEF", "GHIJKL", "MNOPQR", "STUVWX", "YZ0123", "456789"}, touches_nom = {"SPACE", "BACK", "NO NAME", "SAVE"}, noms = 8, -- clavier NAME
-	lignes = 6, lignes_braa = 4, lignes_etroites = 8, lignes_avant = 10, points = 8, -- lignes de la liste : poste, au-dessus du BRAA, à côté de la caméra ou du radar, écran des pilotes ; points de la route
+	lignes_etroites = 9, lignes_avant = 10, points = 8, -- lignes de la liste : pages ESM, CAMERA et radar du sol, écran des pilotes ; points de la route
 	portees = {10, 20, 40, 80, 160, 240, 320}, portee_depart = 160,
-	demi = 338,                        -- carte réduite à un côté (DCLT) : demi-côté du carré ; la portée y fait 2 r
+	-- carte et panneau de droite des postes arrière (Systems et Ecrans/carte_surv.lua) : centre, demi-largeur, demi-hauteur (= la portée), bord droit quand le panneau est caché ; force du fond ; panneau de droite
+	surv = {x = 589, y = 447, l = 497, h = 390, large = 747, fonds = {[0] = 0, 0.5, 1}, px = 1090, pl = 246},
+	lignes_surv = 9, lignes_surv_braa = 4, -- lignes de la liste de ce panneau, et avec un BRAA
 	fonds = {[0] = 0, 0.30, 0.45}, noms_fonds = {[0] = "OFF", "DIM", "BRIGHT"}, -- fond de carte : force de l'image
 	saisie_max = 400,                  -- coordonnées tapées : distance maximale à l'avion (milles)
 	marques = 9,                       -- points marqués, communs à tous les postes et aux pilotes

@@ -40,9 +40,9 @@ local function poste_radio()
 	function E.regler(n, v) poignee(n):set(v) end
 	return E
 end
-local function srs(E) -- faux SRS : même table de départ que son script d'export
-	local c = assert(loadfile("mod/SRS/autoload.lua")) setfenv(c, setmetatable({get_param_handle = E.get_param_handle}, {__index = _G}))
-	local SR = {exporters = {}} c().register(SR)
+local function srs(E, ancien) -- faux SRS : même table de départ que son script d'export. Depuis la 2.5.0.1 il n'y a plus get_param_handle, seulement SR.getParam ; ancien : SRS d'avant
+	local c = assert(loadfile("mod/SRS/autoload.lua")) setfenv(c, setmetatable({get_param_handle = ancien and E.get_param_handle or nil}, {__index = _G}))
+	local SR = {exporters = {}, getParam = not ancien and function(n) return tonumber(E.get_param_handle(n):get()) or 0 end or nil} c().register(SR)
 	local d = {unitId = 16778240, selected = 1, ptt = false, radios = {}, control = 0, iff = {status = 0, mode1 = 0, mode2 = -1, mode3 = 0, mode4 = 0, control = 1, expansion = false, mic = -1}}
 	for i = 1, 6 do d.radios[i] = {name = "", freq = i == 1 and 100 or 0, modulation = 3, volume = 1, secFreq = 0, freqMin = 1, freqMax = 1, encKey = 0, enc = false, encMode = 0, freqMode = 0, guardFreqMode = 0, volMode = 0, expansion = false, rtMode = 2} end
 	return SR.exporters.GlobalEye_FR(d)
@@ -85,6 +85,8 @@ do
 	local E = poste_radio() E.passer(1)
 	voir("bouton TCAS au départ en vol : répond", E.v("XPDR_ETAT"), 1)
 	local d = srs(E)
+	local a = srs(E, true)
+	for k = 2, 3 do voir("COM "..(k - 1).." reçue par SRS", d.radios[k].freq, E.v("RADIO"..(k - 1).."_ACTIVE") * 1e6) voir("COM "..(k - 1).." : vraie fréquence", d.radios[k].freq > 118e6, true) voir("COM "..(k - 1)..", SRS d'avant", a.radios[k].freq, d.radios[k].freq) end
 	voir("SRS : en marche", d.iff.status, 1) voir("SRS : mode 3", d.iff.mode3, 2000) voir("SRS : mode 1 coupé", d.iff.mode1, -1) voir("SRS : mode 4", d.iff.mode4, true) voir("SRS : réglé depuis le poste", d.iff.control, 0)
 	E.appui("RADIO_G_ATC2") voir("page IFF", E.v("RADIO_G_PAGE"), 6) voir("ligne du mode 4", E.v("XPDR_LIGNE"), 1) voir("ce que propose la molette", E.v("XPDR_ATT4"), 3)
 	E.appui("RADIO_G_FREQ_APPUI") voir("HOLD", E.v("XPDR_SEL4"), 3) voir("HOLD : ne répond plus", srs(E).iff.mode4, false) voir("HOLD en vol : signalé", E.v("XPDR_ALERTE"), 2) voir("HOLD : clé gardée", E.v("XPDR_CLE"), 1)

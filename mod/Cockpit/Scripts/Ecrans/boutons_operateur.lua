@@ -12,7 +12,6 @@ local PAGE = {"P", 0.5, 5.5}
 -- états écrits sur les boutons
 local E_RADAR = {"ORD_RADAR_MODE", {{"AIR", "cyan", 0.5, 1.5}, {"SURF", "cyan", 1.5, 2.5}, {"MIXED", "cyan", 2.5, 3.5}}}
 local E_VOIE = {"MB_CAM_IMAGE", {{"OFF", "gris", -0.5, 0.5}, {"DAY TV", "cyan", 0.5, 1.5}, {"IR WHITE", "cyan", 1.5, 2.5}, {"IR BLACK", "cyan", 2.5, 3.5}}}
-local E_COTE = {"O:DCLT", {{"ALL", "gris", -0.5, 0.5}, {"LEFT", "ambre", 0.5, 1.5}, {"RIGHT", "ambre", 1.5, 2.5}}}
 local E_FOND = {"O:FOND", {{"OFF", "gris", -0.5, 0.5}, {"DIM", "vert", 0.5, 1.5}, {"HIGH", "vert", 1.5, 2.5}}}
 local E_SURF = {"O:SURF", {{"MIX", "vert", 0.5, 1.5}, {"SEA", "ambre", 1.5, 2.5}, {"GROUND", "ambre", 2.5, 3.5}}}
 local E_CM = {"CM_MODE", {{"OFF", "gris", -0.5, 0.5}, {"MAN", "blanc", 0.5, 1.5}, {"SEMI", "cyan", 1.5, 2.5}, {"AUTO", "vert", 2.5, 3.5}}}
@@ -34,7 +33,7 @@ OP.categories = {
 		{"MARK / UNMARK", "MARK POINT"}, {"CLEAR ALL MARKS", "CLEAR MARKS"}, {"SET BULLSEYE", "SET BULLSEYE"}, {"MISSION BULLSEYE", "MISSION BULL"}},
 	{"RADAR", {"RADAR MODE", "RADAR", {e = E_RADAR}}, {"RADAR SCREEN", "GROUND RADAR"}, {"RADAR MAP MODE", "MAP MODE", {e = E_SOL}}, {"RADAR IMAGE", "FINE IMAGE"},
 		{"RADAR SCAN WIDTH", "SCAN WIDTH", {e = E_LARGE}}, {"RADAR FREEZE", "FREEZE", {feu = F_GEL}}, {"IMAGE SIZE SMALLER", "IMAGE SIZE -"}, {"IMAGE SIZE LARGER", "IMAGE SIZE +"},
-		{"DECLUTTER SIDE", "SIDE", {e = E_COTE}}, {"NOSE UP / SIDE UP", "NOSE / SIDE UP"}, {"SURF MIX / SEA / GND", "SURFACE", {e = E_SURF}}, {"MAP BACKGROUND", "MAP", {e = E_FOND}}},
+		{"CENTER ON US", "CENTER ON US"}, {"CENTER ON TRACK", "CENTER ON TRACK"}, {"SURF MIX / SEA / GND", "SURFACE", {e = E_SURF}}, {"MAP BACKGROUND", "MAP", {e = E_FOND}}},
 	{"CAMERA", {"SLAVE TURRET", "FOLLOW TRACK", {gris = SANS_PISTE}}, {"RELEASE TURRET", "RELEASE"}, {"ZOOM OUT", "ZOOM -"}, {"ZOOM IN", "ZOOM +"}, {"TURRET LEFT", "LEFT"}, {"TURRET RIGHT", "RIGHT"}, {"TURRET UP", "UP"}, {"TURRET DOWN", "DOWN"},
 		{"NEXT SENSOR", "SENSOR", {e = E_VOIE}}, {"TAKE / GIVE CAMERA", "CAMERA", {e = E_CAM}}, {"CAMERA TO WAYPOINT", "TO WAYPOINT"}, {"CAMERA TO MARK", "TO MARK"}},
 	{"IMAGE", {"CONTRAST DOWN", "CONTRAST -"}, {"CONTRAST UP", "CONTRAST +"}, {"BRIGHTNESS DOWN", "BRIGHT -"}, {"BRIGHTNESS UP", "BRIGHT +"}, {"PICTURE IN PICTURE", "SECOND PICTURE", {e = {"TUR_PIP", ALLUME}}}, {"SWAP PICTURES", "SWAP WHITE / BLACK"},
@@ -50,73 +49,126 @@ OP.action = {} for n, t in ipairs(OP.actions) do OP.action[t] = n end -- numéro
 do
 	local b = groupe({PAGE}, {0, 0, 30, 2})
 	b(2, 0, 1, 2, "-", {"regler", "LUM_ECRAN", -0.1}) b(4, 0, 1, 2, "+", {"regler", "LUM_ECRAN", 0.1})
-	for k, t in ipairs({"AIR", "SURF", "ESM", "EO", "L16"}) do b(3 + 2 * k, 0, 2, 2, t, {"page", k}, {on = bas("P", k)}) end
+	for k, t in ipairs({"SURV", "SURFACE", "ESM", "CAMERA", "LINK 16"}) do b(3 + 2 * k, 0, 2, 2, t, {"page", k}, {on = bas("P", k)}) end
 	b = groupe({bas("P", 2)}) b(15, 0, 3, 2, "SHOW", {"direct", 65}, {e = E_SURF})
 end
--- ---------------------------------------------------------------- autour de la carte
+-- ---------------------------------------------------------------- carte (pages SURV, SURFACE, ESM et LINK 16) : barre de gauche, déplacement, bas ; ordres 73 à 95 : Systems/carte_surv.lua
+local SURV = bas("E:CARTE", 1)
+local E_PRISE = {"E:CAMS", {{"TAKE", "gris", 0.5, 1.5}, {"YOURS", "vert", 1.5, 2.5}, {"ASKED", "ambre", 2.5, 3.5}}}
+local PAS_ESM = bas("P", 3)
 do
-	local b = groupe({bas("E:CARTE", 1)})
-	b(0, 5, 2, 2, "RANGE", {"direct", 2}, {s = "-", grand = 34}) b(2, 5, 2, 2, "RANGE", {"direct", 1}, {s = "+", grand = 34})
-	b(15, 2, 3, 2, "RADAR", {"direct", 17}, {e = {"E:RAD", {{"OFF", "ambre", -0.5, 0.5}, {"AIR", "cyan", 0.5, 1.5}, {"SURF", "cyan", 1.5, 2.5}, {"MIXED", "cyan", 2.5, 3.5}}}})
-	b(0, 22, 2, 2, "CHART", {"direct", 33}, {e = E_FOND}) b(16, 22, 2, 2, "SIDE", {"direct", 29}, {e = E_COTE})
-	b = groupe({bas("E:CARTE", 1), {"EOP_DZ_N", 0.5, 999}}) b(0, 24, 3, 2, "ZONES", {"zones"}, {e = {"O:DZ", {{"ON", "vert", -0.5, 0.5}, {"OFF", "gris", 0.5, 1.5}}}})
-	b = groupe({bas("E:CARTE", 1), bas("P", 2)}) b(0, 7, 3, 2, "GROUND", {"action", "RADAR SCREEN"}, {s = "RADAR"})
+	local OUI = {{"OFF", "gris", -0.5, 0.5}, {"ON", "vert", 0.5, 1.5}}
+	local b = groupe({SURV}, {0, 2, 2, 32})
+	b(0, 2, 2, 2, "RNG +", {"direct", 1}, {v = {"%.0f", "O:PORTEE", "cyan"}}) b(0, 4, 2, 2, "RNG -", {"direct", 2}, {v = {"%.0f", "O:PORTEE", "cyan"}})
+	b(0, 6, 2, 2, "CTR", {"direct", 73}, {s = "ON US", on = bas("O:LIB", 0)}) b(0, 8, 2, 2, "CTR", {"direct", 74}, {s = "TRACK"})
+	b(0, 10, 2, 2, "MEAS", {"direct", 94}, {s = "BRAA", on = bas("E:BR", 1)})
+	b(0, 12, 2, 2, "ZONES", {"zones"}, {e = {"O:DZ", {{"ON", "vert", -0.5, 0.5}, {"OFF", "gris", 0.5, 1.5}}}, gris = {"EOP_DZ_N", -0.5, 0.5}})
+	b(0, 14, 2, 2, "TAGS", {"direct", 75}, {e = {"O:ETIQ", {{"OFF", "gris", -0.5, 0.5}, {"NAMES", "cyan", 0.5, 1.5}, {"FULL", "vert", 1.5, 2.5}}}})
+	b(0, 16, 2, 2, "TRAIL", {"direct", 76}, {e = {"O:TRAI", OUI}})
+	b(0, 18, 2, 2, "LINES", {"direct", 77}, {e = {"O:LIGN", {{"OFF", "gris", -0.5, 0.5}, {"ONE", "cyan", 0.5, 1.5}, {"ALL", "rouge", 1.5, 2.5}}}})
+	b(0, 20, 2, 2, "ROUTE", {"direct", 78}, {e = {"O:RTEV", OUI}}) b(0, 22, 2, 2, "GRID", {"direct", 79}, {e = {"O:GRIL", OUI}})
+	b(0, 24, 2, 2, "MAP", {"direct", 33}, {e = E_FOND}) b(0, 26, 2, 2, "TOWNS", {"direct", 80}, {e = {"O:DETA", OUI}})
+	b = groupe({SURV, bas("E:BANDE", 0)}) b(0, 28, 2, 2, "RADAR", {"direct", 17}, {e = {"E:RAD", {{"OFF", "ambre", -0.5, 0.5}, {"AIR", "cyan", 0.5, 1.5}, {"SURF", "cyan", 1.5, 2.5}, {"MIXED", "cyan", 2.5, 3.5}}}})
+	b(0, 30, 2, 2, "PANEL", {"direct", 91}, {e = {"O:PANN", {{"ON", "vert", -0.5, 0.5}, {"OFF", "gris", 0.5, 1.5}}}})
+	b = groupe({SURV}) for k, q in ipairs({{"N", 12, 2, 2, 1}, {"S", 12, 31, 2, 1}, {"W", 2, 16, 1, 2}}) do if k == 3 then k = 4 end b(q[2], q[3], q[4], q[5], q[1], {"direct", 80 + k}, {grand = 20}) end
+	for k = 0, 1 do groupe({SURV, bas("O:PANN", k)})(k == 0 and 23 or 28, 16, 1, 2, "E", {"direct", 83}, {grand = 20}) end
+	-- bas de l'écran, le même à toutes les pages
+	b = groupe({PAGE, bas("E:BANDE", 0)}, {0, 32, 30, 2})
+	b(0, 32, 2, 2, "AUDIO", {"direct", 92}, {e = {"E:MODE", {{"STBY", "gris", 0.5, 1.5}, {"HEAR", "vert", 1.5, 2.5}, {"TALK", "ambre", 2.5, 3.5}}}}) b(2, 32, 2, 2, "NEXT", {"direct", 93}, {s = "HOSTILE"}) b(4, 32, 2, 2, "IFF ALL", {"direct", 95}) b(6, 32, 2, 2, "MARK", {"direct", 31}) b(8, 32, 2, 2, "DESEL", {"aucune"}, {gris = SANS_PISTE})
+	-- couches posées sur la carte
+	b(10, 32, 2, 2, "ESM", {"ecoute"}, {e = {"O:ECOU", OUI}}) b(14, 32, 2, 2, "GND RDR", {"radar"}, {e = {"E:IMAGE", OUI}})
+	groupe({SURV, bas("E:BANDE", 0)})(12, 32, 2, 2, "CAMERA", {"direct", 34}, {e = {"E:CAM", {{"OFF", "gris", -0.5, 0.5}, {"ON", "vert", 0.5, 1.5}, {"BY HAND", "ambre", 1.5, 2.5}}}})
+	groupe({bas("E:IMAGE", 1), bas("E:BANDE", 0)})(12, 32, 2, 2, "CAMERA", {"direct", 34}, {e = {"E:CAM", {{"OFF", "gris", -0.5, 0.5}, {"ON", "vert", 0.5, 1.5}, {"BY HAND", "ambre", 1.5, 2.5}}}})
+	groupe({bas("P", 4), bas("E:BANDE", 0)})(12, 32, 2, 2, "CAMERA", {"page", 1}, {s = "TO MAP", on = PAGE})
+	groupe({PAS_ESM, bas("E:BANDE", 0)})(10, 32, 2, 2, "ESM", {"ecoute"}, {s = "ON", gris = PAGE})
+	for k, q in ipairs({{"ACTIONS", "RAD_MENU", 4}, {"RADIO", "RAD_COM", 1}, {"STATION", "station", 6}}) do b(13 + 3 * k, 32, 3, 2, q[1], {"menu", q[2]}, {on = bas("O:MENU", q[3])}) end
+	b(25, 32, 2, 2, "CALL", {"appel"}, {feu = {{"APPEL_POSTE", 0.5, 1.5, "ambre", "ANSWER"}, {"APPEL_OP{N}", 0.5, 1.5, "ambre", "CALLING"}}})
+	b(27, 32, 3, 2, "OXYGEN", {"oxygene"}, {e = {"E:OXY", {{"NORMAL", "vert", -0.5, 0.5}, {"100", "cyan", 0.5, 1.5}, {"EMERG", "ambre", 1.5, 2.5}}}, feu = {{"E:MASQUE", 0.5, 1.5, "rouge", "USE MASK"}}})
+	groupe({PAGE, bas("E:BANDE", 0), PAS_ESM})(8, 32, 2, 2, "DESEL", {"aucune"}, {gris = {"E:QE", -0.5, 0.5}})
 end
--- ---------------------------------------------------------------- piste choisie, ou contre-mesures
+-- panneau de droite : piste choisie, identité, liste, sortes montrées
 do
-	groupe({bas("E:DROITE", 1)}, {18, 2, 12, 10})
-	local b = groupe({bas("E:DROITE", 1), {"E:D", 0.5, 4.5}}) b(22, 2, 2, 2, "NAME", {"nom"})
-	for k, q in ipairs({{"IFF", 5}, {"FRIEND", 6, "bleu"}, {"HOSTILE", 7, "rouge"}, {"NEUT", 8, "vert"}, {"UNK", 9, "jaune"}, {"CAM", 10}}) do b(16 + 2 * k, 10, 2, 2, q[1], {"direct", q[2]}, {coul = q[3]}) end
-	b = groupe({bas("E:DROITE", 2)}, {18, 2, 12, 10})
-	for k, q in ipairs({{"RELEASE", 66}, {"FLARE", 67}, {"CHAFF", 68}, {"MODE", 69, {e = E_CM}}, {"PROG", 70, {v = {"%s", "CM_PROG_NOM", "cyan"}}}, {"JAM", 71, {e = {"CM_BROUILLEUR", ALLUME}}}}) do local plus = q[3] or {} plus.gris_sauf = PAS_CM b(16 + 2 * k, 10, 2, 2, q[1], {"direct", q[2]}, plus) end
+	local si = {bas("E:PAN", 1), bas("O:PANN", 0)}
+	local b = groupe(si, {24, 2, 6, 30})
+	for k, q in ipairs({{"FRIEND", 6, "bleu"}, {"HOSTILE", 7, "rouge"}, {"NEUT", 8, "vert"}, {"UNK", 9, "jaune"}, {"IFF", 5}}) do b(24 + (k - 1) % 3 * 2, 12 + math.floor((k - 1) / 3) * 2, 2, 2, q[1], {"direct", q[2]}, {coul = q[3], gris = SANS_PISTE}) end
+	b(28, 14, 2, 2, "NAME", {"nom"}, {gris = SANS_PISTE}) b(24, 16, 2, 2, "CAMERA", {"direct", 10}, {s = "FOLLOW"}) b(26, 16, 2, 2, "PREV", {"direct", 4}) b(28, 16, 2, 2, "NEXT", {"direct", 3})
+	for r = 1, OP.lignes_surv do groupe({si[1], si[2], {"E:L"..r, 0.5, 4.5}})(24, 18 + r, 6, 1, nil, {"ligne", r}, {muet = true}) end
+	b = groupe({si[1], si[2], bas("E:BANDE", 0), {"O:MENU", 1.5, 3.5}}) for k, q in ipairs({{"HOSTILE", 3}, {"FRIEND", 2}, {"UNK", 1}, {"NEUTRAL", 4}, {"SEA", 5}, {"GND", 6}}) do
+		b(24 + (k - 1) % 3 * 2, 28 + math.floor((k - 1) / 3) * 2, 2, 2, q[1], {"direct", 84 + k}, {e = {"E:F"..q[2], {{"ON", "vert", 0.5, 1.5}, {"OFF", "ambre", -0.5, 0.5}}}, gris = {"P", 1.5, 5.5}})
+	end
+end
+-- panneau de la page ESM : émetteur choisi, contre-mesures, liste des émetteurs
+do
+	local si = {bas("E:PAN", 2), bas("O:PANN", 0)}
+	local b = groupe(si, {24, 2, 6, 30})
+	b(24, 9, 2, 2, "ITS", {"sa_piste"}, {s = "TRACK", gris = {"E:QE", -0.5, 0.5}}) b(26, 9, 2, 2, "PREV", {"direct", 4}) b(28, 9, 2, 2, "NEXT", {"direct", 3})
+	for k, q in ipairs({{"RELEASE", 66}, {"FLARE", 67}, {"CHAFF", 68}, {"MODE", 69, {e = E_CM}}, {"PROG", 70, {v = {"%s", "CM_PROG_NOM", "cyan"}}}, {"JAM", 71, {e = {"CM_BROUILLEUR", ALLUME}}}}) do local plus = q[3] or {} plus.gris_sauf = PAS_CM b(24 + (k - 1) % 3 * 2, 15 + math.floor((k - 1) / 3) * 2, 2, 2, q[1], {"direct", q[2]}, plus) end
+	for r = 1, OP.lignes_etroites do groupe({si[1], si[2], {"E:L"..r, 0.5, 4.5}})(24, 19 + r, 6, 1, nil, {"ligne", r}, {muet = true}) end
+end
+-- piste choisie et liste, sous la caméra ou l'image du radar : les mêmes places aux deux pages
+local function suivi(...)
+	local b = groupe({...})
+	b(24, 15, 2, 2, "NAME", {"nom"}, {gris = SANS_PISTE}) b(26, 15, 2, 2, "PREV", {"direct", 4}) b(28, 15, 2, 2, "NEXT", {"direct", 3})
+	b(24, 17, 2, 2, "IFF", {"direct", 5}, {gris = SANS_PISTE}) b(26, 17, 2, 2, "FRIEND", {"direct", 6}, {coul = "bleu", gris = SANS_PISTE}) b(28, 17, 2, 2, "HOST", {"direct", 7}, {coul = "rouge", gris = SANS_PISTE})
+	local si = {...} for r = 1, OP.lignes_etroites do groupe({si[1], {"E:L"..r, 0.5, 4.5}})(24, 19 + r, 6, 1, nil, {"ligne", r}, {muet = true}) end
 end
 -- ---------------------------------------------------------------- onglets de la colonne de droite
 local ONGLETS = {{"LIST", "RAD_DATA", {"O:MENU", 1.5, 3.5}}, {"ACTIONS", "RAD_MENU", bas("O:MENU", 4)}, {"RADIO", "RAD_COM", bas("O:MENU", 1)}, {"STATION", "station", bas("O:MENU", 6)}}
 local function onglets(b, c, r, l) for k, q in ipairs(ONGLETS) do b(c + (k - 1) * l, r, l, 2, l < 3 and ({"LIST", "ACT", "RADIO", "STN"})[k] or q[1], {"menu", q[2]}, {on = q[3]}) end end
--- liste
+-- ---------------------------------------------------------------- page CAMERA : barre de gauche, panneau de droite
 do
-	local si = {bas("E:LARGE", 0), {"O:MENU", 1.5, 3.5}}
-	local b = groupe(si, {18, 12, 12, 17}) onglets(b, 18, 12, 3)
-	for r = 1, OP.lignes do groupe({si[1], si[2], {"E:L"..r, 0.5, 4.5}})(18, 12 + 2 * r, 12, 2, nil, {"ligne", r}, {muet = true}) end
-	b = groupe({si[1], si[2], bas("E:BR", 0)}) b(18, 27, 4, 2, "PREVIOUS", {"direct", 4}) b(22, 27, 4, 2, "NEXT", {"direct", 3})
-	groupe({si[1], si[2], bas("E:BR", 0), bas("E:DROITE", 1)})(26, 27, 4, 2, "DESELECT", {"aucune"}, {gris = SANS_PISTE})
-	groupe({si[1], si[2], bas("E:BR", 0), bas("E:DROITE", 2)})(26, 27, 4, 2, "ITS TRACK", {"sa_piste"})
-	groupe({si[1], si[2], bas("E:BR", 1)})(26, 27, 4, 2, "CLEAR BRAA", {"braa"})
+	local CAM = bas("E:PAN", 3)
+	local b = groupe({CAM}, {0, 2, 2, 32})
+	b(0, 2, 2, 2, "CAM", {"direct", 37}, {e = E_PRISE}) b(0, 4, 2, 2, "LENS", {"action", "NEXT SENSOR"}, {e = {"MB_CAM_IMAGE", {{"OFF", "gris", -0.5, 0.5}, {"TV", "cyan", 0.5, 1.5}, {"IR W", "cyan", 1.5, 2.5}, {"IR B", "cyan", 2.5, 3.5}}}})
+	b(0, 6, 2, 2, "ZOOM", {"direct", 11}, {s = "+", grand = 34}) b(0, 8, 2, 2, "ZOOM", {"direct", 12}, {s = "-", grand = 34})
+	b(0, 10, 2, 2, "LOCK", {"direct", 10}, {s = "TRACK", feu = {{"TUR_MODE", 2.5, 3.5, "vert", "DROP"}}})
+	b(0, 12, 2, 2, "GO TO", {"direct", 54}, {s = "MARK"}) b(0, 14, 2, 2, "GO TO", {"direct", 53}, {s = "WPT"}) b(0, 16, 2, 2, "MARK", {"direct", 31}, {s = "POINT"})
+	b(0, 18, 2, 2, "PIP", {"action", "PICTURE IN PICTURE"}, {e = {"TUR_PIP", ALLUME}}) b(0, 20, 2, 2, "SWAP", {"action", "SWAP PICTURES"}, {s = "W / B", gris = {"MB_CAM_IMAGE", -0.5, 1.5}})
+	b(0, 22, 2, 2, "CON +", {"direct", 23}, {v = {"%.1f", "TUR_CONTRASTE", "vert"}}) b(0, 24, 2, 2, "CON -", {"direct", 24}, {v = {"%.1f", "TUR_CONTRASTE", "vert"}})
+	b(0, 26, 2, 2, "BRT +", {"direct", 25}, {v = {"%+.1f", "TUR_LUM", "vert"}}) groupe({CAM, bas("E:BANDE", 0)})(0, 28, 2, 2, "BRT -", {"direct", 26}, {v = {"%+.1f", "TUR_LUM", "vert"}})
+	b = groupe({CAM}, {24, 2, 6, 30}) b(24, 9, 3, 2, "LASER ARM", {"direct", 39}, {feu = F_ARME}) b(27, 9, 3, 2, "LASER FIRE", {"direct", 40}, {feu = F_TIR, gris = {"ORD_LAS_ARME", -0.5, 0.5}})
+	b = groupe({CAM, bas("E:BANDE", 0)}) b(0, 30, 2, 2, "BACK", {"page", 1}, {s = "TO MAP", coul = "ambre"}) b(24, 29, 3, 2, "CODE -", {"action", "LASER CODE DOWN"}, {v = {"%.0f", "ORD_LAS_CODE", "cyan"}}) b(27, 29, 3, 2, "CODE +", {"action", "LASER CODE UP"}, {v = {"%.0f", "ORD_LAS_CODE", "cyan"}})
+	suivi(CAM)
 end
--- ---------------------------------------------------------------- page de la caméra : colonne étroite
-local function etroite(b, r) b(22, r, 2, 2, "NAME", {"nom"}, {gris = SANS_PISTE}) b(24, r, 2, 2, "MARK", {"direct", 31}) b(26, r, 2, 2, "TO", {"direct", 54}, {s = "MARK"}) b(28, r, 2, 2, "TO", {"direct", 53}, {s = "WPT"}) end
+-- ---------------------------------------------------------------- caméra en fenêtre sur la carte : ses boutons sont sous l'image
 do
-	local b = groupe({bas("P", 4)}, {21, 2, 9, 27})
-	b(22, 2, 4, 2, "LASER ARM", {"direct", 39}, {feu = F_ARME}) b(26, 2, 4, 2, "LASER FIRE", {"direct", 40}, {feu = F_TIR, gris = {"ORD_LAS_ARME", -0.5, 0.5}})
-	b(22, 8, 4, 2, "SENSOR", {"action", "NEXT SENSOR"}, {e = E_VOIE}) b(26, 8, 4, 2, "FOLLOW TRACK", {"direct", 10}, {feu = {{"TUR_MODE", 2.5, 3.5, "vert", "RELEASE"}}})
-	b(22, 10, 2, 2, "ZOOM -", {"direct", 12}) b(24, 10, 2, 2, "ZOOM +", {"direct", 11}) b(26, 10, 2, 2, "PIP", {"action", "PICTURE IN PICTURE"}, {e = {"TUR_PIP", ALLUME}}) b(28, 10, 2, 2, "SWAP", {"action", "SWAP PICTURES"}, {gris = {"MB_CAM_IMAGE", -0.5, 1.5}})
-	b(22, 12, 2, 2, "CONT -", {"direct", 24}, {v = {"%.1f", "TUR_CONTRASTE", "vert"}}) b(24, 12, 2, 2, "CONT +", {"direct", 23}, {v = {"%.1f", "TUR_CONTRASTE", "vert"}}) b(26, 12, 2, 2, "BRT -", {"direct", 26}, {v = {"%+.1f", "TUR_LUM", "vert"}}) b(28, 12, 2, 2, "BRT +", {"direct", 25}, {v = {"%+.1f", "TUR_LUM", "vert"}})
-	onglets(b, 22, 14, 2) etroite(b, 16)
-	for r = 1, OP.lignes_etroites do groupe({bas("P", 4), {"E:L"..r, 0.5, 4.5}})(22, 19 + r, 8, 1, nil, {"ligne", r}, {muet = true}) end
+	local b = groupe({SURV, bas("E:CAM", 1)}, {3, 15, 8, 14})
+	b(3, 27, 2, 2, "BY HAND", {"direct", 36}) b(5, 27, 2, 2, "WIDTH", {"direct", 35}) b(7, 27, 2, 2, "FULL", {"page", 4}, {s = "SIZE"}) b(9, 27, 2, 2, "CLOSE", {"direct", 34}, {coul = "ambre"})
+	b = groupe({SURV, bas("E:CAM", 2)}, {3, 11, 11, 18})
+	b(3, 27, 2, 2, "ZOOM", {"direct", 12}, {s = "-", grand = 34}) b(5, 27, 2, 2, "ZOOM", {"direct", 11}, {s = "+", grand = 34}) b(7, 27, 3, 2, "BACK TO", {"direct", 36}, {s = "CURSOR", coul = "ambre"}) b(10, 27, 2, 2, "FULL", {"page", 4}, {s = "SIZE"}) b(12, 27, 2, 2, "CLOSE", {"direct", 34}, {coul = "ambre"})
 end
--- ---------------------------------------------------------------- écran du radar du sol : colonne étroite, sous la caméra
+-- ---------------------------------------------------------------- écran du radar du sol : barre de gauche, caméra et panneau à droite
 do
-	local b = groupe({bas("E:IMAGE", 1)}, {22, 2, 8, 30})
-	groupe({bas("E:IMAGE", 1), bas("E:CAM", 0)})(22, 2, 8, 12, nil, {"direct", 34}, {muet = true}) -- cadre vide de la caméra : la montrer
-	b = groupe({bas("E:IMAGE", 1), {"E:CAM", -0.5, 1.5}})
-	b(22, 14, 2, 2, "MODE", {"direct", 27}, {e = E_SOL}) b(24, 14, 2, 2, "IMAGE", {"direct", 28}) b(26, 14, 2, 2, "RANGE", {"direct", 2}, {s = "-", grand = 34}) b(28, 14, 2, 2, "RANGE", {"direct", 1}, {s = "+", grand = 34})
-	b(22, 16, 2, 2, "LOOK", {"direct", 29}, {e = E_AXE}) b(24, 16, 2, 2, "WIDTH", {"action", "RADAR SCAN WIDTH"}, {e = E_LARGE}) b(26, 16, 2, 2, "FREEZE", {"direct", 32}, {feu = F_GEL}) b(28, 16, 2, 2, "EXIT", {"action", "RADAR SCREEN"}, {coul = "ambre"})
-	b = groupe({bas("E:IMAGE", 1), bas("E:CAM", 2)}, {18, 2, 12, 18}) b(18, 18, 4, 2, "ZOOM -", {"direct", 12}) b(22, 18, 4, 2, "ZOOM +", {"direct", 11}) b(26, 18, 4, 2, "CURSOR BACK", {"direct", 36}, {coul = "ambre"})
-	onglets(groupe({bas("E:IMAGE", 1), {"E:CAM", -0.5, 1.5}}), 22, 18, 2) etroite(groupe({bas("E:IMAGE", 1)}), 20)
-	for r = 1, OP.lignes_etroites do groupe({bas("E:IMAGE", 1), {"E:L"..r, 0.5, 4.5}})(22, 23 + r, 8, 1, nil, {"ligne", r}, {muet = true}) end
+	local SOL, FAN, PATCH = bas("E:PAN", 4), {"EOP_SOLVUE", -0.5, 3.5}, bas("EOP_SOLVUE", 4)
+	local b = groupe({SOL}, {0, 2, 2, 32})
+	b(0, 2, 2, 2, "MODE", {"direct", 27}, {e = E_SOL})
+	b(0, 14, 2, 2, "HOLD", {"direct", 32}, {feu = {{"ORD_SOL_FRZ", 0.5, 1.5, "ambre", "HELD"}}}) b(0, 16, 2, 2, "VIEW", {"direct", 30}, {e = {"ORD_SOL_ORI", {{"NOSE", "cyan", 0.5, 1.5}, {"SIDE", "cyan", 1.5, 2.5}}}})
+	b(0, 18, 2, 2, "MARK", {"direct", 31}, {s = "POINT"}) b(0, 20, 2, 2, "VIDEO", {"direct", 34}, {s = "CAM", on = {"E:CAM", 0.5, 2.5}}) b(0, 22, 2, 2, "CAM", {"direct", 37}, {e = E_PRISE})
+	b(0, 24, 2, 2, "CAM>", {"direct", 54}, {s = "MARK"}) b(0, 26, 2, 2, "CAM>", {"direct", 53}, {s = "WPT"})
+	groupe({SOL, bas("E:BANDE", 0)})(0, 28, 2, 4, "EXIT", {"action", "RADAR SCREEN"}, {coul = "ambre"})
+	-- éventail : portée, image d'une zone, côté et largeur ; image : zoom, puis taille du prochain cadre et le prendre
+	b = groupe({SOL, FAN}) b(0, 4, 2, 2, "RNG +", {"direct", 1}, {v = {"%.0f", "EOP_SOLPNM", "cyan"}}) b(0, 6, 2, 2, "RNG -", {"direct", 2}, {v = {"%.0f", "EOP_SOLPNM", "cyan"}})
+	b(0, 8, 2, 2, "IMAGE", {"direct", 28}, {s = "OF AREA", coul = "mag"}) b(0, 10, 2, 2, "LOOK", {"direct", 29}, {e = E_AXE}) b(0, 12, 2, 2, "WIDTH", {"action", "RADAR SCAN WIDTH"}, {e = E_LARGE})
+	b = groupe({SOL, PATCH}) b(0, 4, 2, 2, "ZOOM", {"direct", 1}, {s = "-", grand = 34}) b(0, 6, 2, 2, "ZOOM", {"direct", 2}, {s = "+", grand = 34})
+	b(0, 8, 2, 2, "TAKE", {"direct", 28}, {s = "FRAME", coul = "mag"}) b(0, 10, 2, 2, "FRAME", {"direct", 64}, {s = "+", grand = 34}) b(0, 12, 2, 2, "FRAME", {"direct", 63}, {s = "-", grand = 34})
+	groupe({SOL}, {24, 2, 6, 30}) groupe({SOL, bas("E:CAM", 0)})(24, 2, 6, 9, nil, {"direct", 34}, {muet = true}) -- cadre vide de la caméra : la montrer
+	suivi(SOL, {"E:CAM", -0.5, 1.5})
+	b = groupe({SOL, bas("E:CAM", 2)}, {18, 2, 12, 18}) b(18, 18, 4, 2, "ZOOM -", {"direct", 12}) b(22, 18, 4, 2, "ZOOM +", {"direct", 11}) b(26, 18, 4, 2, "CURSOR BACK", {"direct", 36}, {coul = "ambre"})
 end
 -- ---------------------------------------------------------------- bas de l'écran : casque et interphone
 do
-	local b = groupe({PAGE, bas("E:IMAGE", 0)}, {0, 29, 30, 3})
+	local b = groupe({PAGE, bas("E:BANDE", 1)}, {0, 29, 30, 3})
 	for k, q in ipairs(OP.ecoutes) do b(2 * k - 2, 30, 2, 2, q[2], {"bascule", q[1]}, {feu = {{"C:"..q[1], 0.5, 1.5, "vert", q[2]}}, coul = "gris"}) end
-	b = groupe({PAGE}, {0, 32, 30, 2})
+	groupe({PAGE, bas("E:BANDE", 1)})(12, 29, 4, 1, "CLOSE AUDIO", {"direct", 92}, {coul = "ambre"})
+	for k, q in ipairs({{"ACTIONS", "RAD_MENU", 4}, {"RADIO", "RAD_COM", 1}, {"STATION", "station", 6}}) do groupe({PAGE, bas("E:BANDE", 1)})(14 + 2 * k, 29, 2, 1, q[1], {"menu", q[2]}, {on = bas("O:MENU", q[3])}) end
+	b = groupe({PAGE, bas("E:BANDE", 1)}, {0, 32, 30, 2})
 	for k, q in ipairs({{"STBY", "AUD_VEILLE"}, {"LISTEN", "AUD_ECOUTE"}, {"TRANSMIT", "AUD_EMISSION"}}) do b(3 * k - 3, 32, 3, 2, q[1], {"geste", q[2], 1}, {on = bas("E:MODE", k), feu = k == 3 and {{"E:MODE", 2.5, 3.5, "ambre", "TRANSMIT"}} or nil}) end
 	for k, q in ipairs({{"AFT", 9, 2}, {"COCKPIT", 11, 3}, {"ALL", 14, 2}, {"OFF", 16, 2}}) do b(q[2], 32, q[3], 2, "ICOM", {"geste", "INT_L"..k, 1}, {s = q[1], on = bas("E:LIGNE", k)}) end
 	b(18, 32, 3, 2, "CALL", {"appel"}, {feu = {{"APPEL_POSTE", 0.5, 1.5, "ambre", "ANSWER"}, {"APPEL_OP{N}", 0.5, 1.5, "ambre", "CALLING"}}})
-	b(21, 32, 4, 2, "CAMERA", {"direct", 37}, {e = {"E:CAMS", {{"TAKE", "gris", 0.5, 1.5}, {"YOURS", "vert", 1.5, 2.5}, {"ASKED", "ambre", 2.5, 3.5}}}})
+	b(21, 32, 4, 2, "CAMERA", {"direct", 37}, {e = E_PRISE})
 	b(25, 32, 5, 2, "OXYGEN", {"oxygene"}, {e = {"E:OXY", {{"NORMAL", "vert", -0.5, 0.5}, {"100 PERCENT", "cyan", 0.5, 1.5}, {"EMERGENCY", "ambre", 1.5, 2.5}}}, feu = {{"E:MASQUE", 0.5, 1.5, "rouge", "USE MASK"}}})
 end
--- ---------------------------------------------------------------- menus, à la place de la liste ou par-dessus la caméra et le radar
+-- ---------------------------------------------------------------- menus, par-dessus la carte ou l'image et le panneau
 local MENU = {18, 12, 12, 17}
 do -- ACTIONS
 	local b = groupe({PAGE, bas("O:MENU", 4)}, MENU) onglets(b, 18, 12, 3)

@@ -1,7 +1,8 @@
 -- Essai de la carte du relief sans le jeu, sur un sol inventé et lent à lire (comme un disque qui charge) : temps par pas, zooms, virage.     "G:/DCS World/bin/luae.exe" outils/essai_relief.lua
 LockOn_Options = {script_path = "mod/Cockpit/Scripts/"}
 local P, T, lus = {}, 0, 0
-function get_param_handle(n) P[n] = P[n] or {v = 0, set = function(s, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[n] end
+local CONTROLE = dofile("outils/textes_ecran.lua")
+function get_param_handle(n) P[n] = P[n] or {v = 0, set = function(s, v) CONTROLE(n, v) s.v = type(v) == "string" and tonumber(v) or v end, get = function(s) return s.v end} return P[n] end
 log = {INFO = 1, write = function(_, _, t) print("   "..t) P.FINIE = t:find("fine") end}
 os.clock = function() T = T + 1e-6 return T end -- horloge simulée : seule la lecture du sol coûte
 local COUT, vus = 0.00015, {} -- secondes par lecture, d'après le journal de Luke (30 s pour la portée de 320 NM)

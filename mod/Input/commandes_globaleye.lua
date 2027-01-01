@@ -160,9 +160,12 @@ return function(folder, _, clavier, env, res, arriere)
 	-- n'y est pas remise : Systems/touches.lua la dirige vers le poste arrière quand on y est assis.
 	local occupees = {}
 	if not arriere then for k in pairs(prises) do occupees[k] = true end for i = 1, base do for _, c in ipairs(garde[i].combos or {}) do if c.key then occupees[cle(c)] = true end end end end
+	-- directions et zoom de la caméra : « pressed », répété par le jeu tant que la touche est tenue ; Systems/touches.lua s'arrête quand les répétitions cessent, même si le relâché se perd (méthode du Tigre)
+	local REPETEES = {} for _, n in ipairs({"HAUT", "BAS", "GAUCHE", "DROITE", "LENT_H", "LENT_B", "LENT_G", "LENT_D", "ZOOM_PLUS", "ZOOM_MOINS"}) do REPETEES["T_EO_"..n] = true end
 	local function poser(nom, titre, categorie, touche, avec)
 		if occupees[cle({key = touche, reformers = avec})] then touche = nil end
 		ordre(nom, arriere and titre or "Poste arrière : "..titre, arriere and categorie or 'Postes arrière', touche, avec, 1, 0)
+		if REPETEES[nom] then local g = garde[#garde] g.pressed, g.value_pressed, g.down, g.value_down = g.down, g.value_down, nil, nil end
 	end
 	-- Postes arrière : touches seules, sans rien de l'avion. Noms du clavier américain (W A S D = Z Q S D en français).
 	local function op(categorie, l) for _, t in ipairs(l) do
@@ -178,7 +181,7 @@ return function(folder, _, clavier, env, res, arriere)
 		{"T_OP_CAMERA_ROUTE", "Caméra : point suivant de la route", "W", {"RAlt"}}, {"T_OP_CAMERA_MARQUE", "Caméra : marque suivante", "H", {"RAlt"}}})
 	op('Pistes', {{"T_EO_PISTE", "Piste suivante", "T"}, {"T_OP_PISTE_PRECEDENTE", "Piste précédente", "T", {"LShift"}}, {"T_OP_IFF", "Interroger la piste (IFF)", "I"},
 		{"T_OP_AMI", "Classer la piste : amie", "1", {"RAlt"}}, {"T_OP_HOSTILE", "Classer la piste : hostile", "2", {"RAlt"}}, {"T_OP_NEUTRE", "Classer la piste : neutre", "3", {"RAlt"}}, {"T_OP_INCONNU", "Classer la piste : inconnue", "4", {"RAlt"}}, {"T_OP_RADAR", "Mode du radar : air / surface / mixte", "R", {"RAlt"}}})
-	op('Cartes et radar du sol', {{"T_EO_DCLT", "Alléger l'écran, ou côté du radar du sol", "X"}, {"T_EO_SENS", "Sens de l'écran (nord ou avion en haut)", "Z"}, {"T_EO_MARQUER", "Marquer le point", "B"}, {"T_EO_GELER", "Radar du sol : geler l'image", "G"}, {"T_EO_FOND", "Fond de carte : éteint, doux, clair", "N"},
+	op('Cartes et radar du sol', {{"T_EO_DCLT", "Centrer la carte sur l'avion, ou côté du radar du sol", "X"}, {"T_EO_SENS", "Centrer la carte sur le curseur ou la piste, ou sens du radar du sol", "Z"}, {"T_EO_MARQUER", "Marquer le point", "B"}, {"T_EO_GELER", "Radar du sol : geler l'image", "G"}, {"T_EO_FOND", "Fond de carte : éteint, doux, clair", "N"},
 		{"T_EO_TAILLE_MOINS", "Radar du sol : zone de l'image fine plus petite", "U"}, {"T_EO_TAILLE_PLUS", "Radar du sol : zone de l'image fine plus grande", "Y"}, {"T_EO_SURF", "Page SURF : tout, navires, véhicules", "J"},
 		{"T_EO_CAMERA", "Radar du sol : caméra à côté, qui suit ce que l'on désigne", "P"}, {"T_EO_CHAMP", "Radar du sol : largeur de sol montrée par la caméra", "O"}, {"T_EO_MAIN", "Radar du sol : prendre la caméra en main / rendre la main au curseur", "Space"}})
 	op('Contre-mesures (opérateur 3)', {{"T_OP_CM_LARGUER", "Contre-mesures : larguer le programme (en SEMI : confirmer)", "Space", {"RShift"}}, {"T_OP_CM_LEURRE", "Contre-mesures : un leurre", "Delete"}, {"T_OP_CM_PAILLETTE", "Contre-mesures : une paillette", "Insert"},

@@ -2,7 +2,7 @@
 // Fichiers interdits ou trop lourds, traces personnelles, clés, et syntaxe des scripts .mjs (et .lua si luac est là). Lit seulement.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync, spawnSync } from 'node:child_process';
 const D = process.argv[2] || '.', fautes = [], F = execFileSync('git', ['-C', D, '-c', 'core.quotepath=false', 'ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(f => f && fs.existsSync(path.join(D, f)));
-const INTERDITS = /\.(edm|dds|blend\d*|obj|fbx|glb|exe|dll|gepak|zip|7z|rar|patch|pfx|pem|key|env)$/i, PDF = ['docs/notice/GlobalEye_notice.pdf'], LOURD = 15e6;
+const INTERDITS = /\.(edm|dds|blend\d*|obj|fbx|glb|exe|dll|gepak|zip|7z|rar|patch|pfx|pem|key|env)$/i, PDF = ['docs/notice/GlobalEye_notice.pdf', 'docs/notice/GlobalEye_tuto_arriere.pdf'], LOURD = 15e6;
 const TRACES = [
 	['jeton ou clé', /ghp_[A-Za-z0-9]{30}|gho_[A-Za-z0-9]{30}|github_pat_[A-Za-z0-9_]{30}|sk-(ant-)?[A-Za-z0-9_-]{24}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY|discord(app)?\.com\/api\/webhooks\/\d/],
 	['chemin personnel', /Users[\\/]{1,2}lukem/i],

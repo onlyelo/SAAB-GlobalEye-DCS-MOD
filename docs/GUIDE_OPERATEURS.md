@@ -18,12 +18,12 @@ Les cinq postes sont identiques : chacun peut ouvrir n'importe quelle page. Au d
 | 5 | LIAISONS | LINK 16 | Ce que les avions et navires amis nous envoient par radio |
 
 ## Lire la carte
-L'avion est au centre, l'avant est en haut. Le grand cercle est la portée choisie, le petit la moitié. Le radar ne voit rien juste devant ni juste derrière (traits sombres).
+Le nord est en haut, à toutes les pages. Le grand cercle est la portée choisie, le petit la moitié. Le grand radar ne voit rien à 15° devant et derrière.
 - **Forme** : triangle = avion, bateau = navire, carré = sol. Le trait montre où l'objet sera dans deux minutes.
 - **Couleur** : bleu = ami, rouge = hostile, vert = neutre, jaune = inconnu.
 - **Écoute radar** : vert = il cherche, ambre = il nous suit, rouge = il tire.
 
-## Le curseur des cartes (pages AIR, SURFACE et LINK 16)
+## Le curseur des cartes (pages SURV, SURFACE et LINK 16)
 | Action | Touche |
 |---|---|
 | Déplacer le curseur | Z / Q / S / D |
@@ -31,19 +31,19 @@ L'avion est au centre, l'avant est en haut. Le grand cercle est la portée chois
 | Choisir un contact | poser le curseur dessus, T pour le suivant, Maj gauche + T pour le précédent |
 | Envoyer la caméra sur ce contact, ou sur ce point du sol s'il n'y a rien dessous | F |
 | Portée plus petite / plus grande | E / A |
-| **DCLT** : tout autour, côté gauche seul, côté droit seul | X |
-| Avec un seul côté : nez de l'avion en haut, ou côté regardé en haut | W |
+| Remettre l'avion au centre | X |
+| Centrer sur le curseur, sinon sur la piste choisie | W |
 | **Marquer** le point du curseur (sinon le contact choisi) | B |
 | Effacer une marque | curseur dessus, puis B |
-| Fond de carte : doux, clair, éteint | N |
+| Fond de carte : clair, éteint, doux | N |
 
-Le relèvement et la distance du curseur s'affichent en haut à droite (CUR). Il disparaît après 20 secondes.
+Le relèvement et la distance du curseur s'affichent en bas à droite de la carte. Il disparaît après 20 secondes. Poussé contre le bord, il fait glisser la carte.
 
-**DCLT** : le côté choisi prend tout l'écran, deux fois plus grand. L'avion se place au bord opposé (nez en haut) ou en bas (côté en haut). Les contacts de l'autre côté sont comptés en ambre : 3 NOT DRAWN.
+**La carte** (31/12/2026, à vérifier en jeu) : le nord en haut, le GlobalEye en silhouette verte. Les pages SURV et SURFACE se déplacent librement, poste par poste : `N`, `S`, `E`, `W` au bord de la carte, `CTR ON US`, `CTR TRACK`. Trait rouge épais et chiffre : relèvement et distance de l'hostile choisi ; traits fins : les autres hostiles (`LINES` : tous, un seul, aucun). `TAGS`, `TRAIL`, `ROUTE`, `GRID`, `MAP`, `TOWNS` allument ou éteignent chaque couche. En bas à droite, `HOSTILE`, `FRIEND`, `UNK`, `NEUTRAL`, `SEA`, `GND` cachent une sorte de contacts à ce poste seulement ; les contacts cachés sont comptés en ambre. La page SURV montre aussi les navires et les véhicules.
 
 **Les marques** (9 au plus) : une épingle ambre numérotée, avec ses coordonnées dans la ligne de message. Elle paraît sur les cartes de tous les postes, sur le radar du sol et sur la carte des pilotes. F envoie la caméra dessus, V fait l'image radar autour. Page OPTRONIQUE, B marque le point du sol sous la croix. Elles ne paraissent ni sur la carte F10 du jeu, ni dans l'image de la caméra.
 
-**Le fond de carte** : les vraies cartes aéronautiques fournies avec chaque région de DCS. L'échelle suit la portée et s'écrit en bas (CHART 1:1M). Certaines régions n'ont pas de carte pour les plus grandes portées : le fond reste noir. Cartes anciennes : fréquences et espaces aériens ne sont pas à jour.
+**Le fond de carte** : relief ombré, côtes, lacs, fleuves, routes, frontières et villes en noir et blanc, plus précis quand on se rapproche. Fait pour le Caucase, la Syrie, le golfe Persique et l'Afghanistan ; ailleurs, le fond reste noir.
 
 ## Ce que voit le radar
 - **Plus la cible est grosse, plus on la voit loin** : très gros avion jusqu'à 550 km, chasseur vers 200 à 370, avion furtif vers 75. Navire jusqu'à l'horizon. Véhicule en mouvement à 200 km, un peu plus en groupe.
@@ -53,7 +53,7 @@ Le relèvement et la distance du curseur s'affichent en haut à droite (CUR). Il
 Touche **SURF** de la console pour ouvrir la page. Un nouvel appui sur SURF, ou **J**, passe de MIX (tout) à SEA (navires) puis GROUND (véhicules). Le choix s'écrit en haut de l'écran, en ambre s'il cache quelque chose. Chaque poste a le sien. Il trie les pistes ; l'image du radar du sol, elle, montre toujours tout.
 
 ## Le radar du sol (page SURFACE)
-Il voit le terrain de jour, de nuit et à travers les nuages. Ses modes sont ceux du F-15E.
+Il voit le terrain de jour, de nuit et à travers les nuages. Ses modes sont ceux du F-15E. Refait le 31/12/2026, *à vérifier en jeu*.
 
 | Action | Touche |
 |---|---|
@@ -64,16 +64,18 @@ Il voit le terrain de jour, de nuit et à travers les nuages. Ses modes sont ceu
 | **FRZ** : geler l'écran, puis repartir | G |
 | Marquer le point du curseur | B |
 | Portée plus petite / plus grande (4,7 à 160 NM) | E / A |
-| Faire une image fine autour du curseur, ou de la piste choisie | V |
-| **Taille de l'image fine** : plus petite / plus grande, à tout moment | U / Y |
-| Quitter l'image fine | V |
+| Faire une image fine autour du curseur, ou de la piste choisie (aussi depuis SURV et LINK 16) | V |
+| **Dans l'image : zoom direct**, plus serré / plus large | E / A |
+| **Aperçu du prochain cadre** (rose) : plus petit / plus grand | U / Y |
+| **Prendre ce cadre** | V |
+| Quitter l'image : éventail / carte | C / R |
 | Envoyer la caméra sur le curseur | Z / Q / S / D puis F |
 | Caméra à côté du radar : montrer / cacher | P |
 | Largeur de sol montrée par la caméra (120, 300, 800, 2000 m) | O |
 | **Prendre la caméra en main**, puis rendre la main au curseur | Espace |
 
 **Désigner au radar et vérifier à la caméra**
-1. P : l'image de la caméra s'affiche à droite. Elle va toute seule où tu mets le curseur, et suit la piste choisie avec T.
+1. P, ou `CAMERA` en bas : l'image de la caméra s'affiche en haut à droite (en fenêtre à gauche sur les autres cartes). Elle va toute seule où tu mets le curseur, et suit la piste choisie avec T.
 2. Espace : l'image s'agrandit, cadre ambre (CAMERA BY HAND). Z, Q, S, D bougent la caméra, A et E la zooment, F verrouille ce qui est sous la croix. Le curseur du radar suit le point regardé.
 3. Espace encore : le curseur reste sur le point trouvé et reprend la main. V fait alors l'image fine de cet endroit.
 
@@ -82,7 +84,7 @@ Sous des arbres, la caméra ne voit que la forêt : le radar du jeu détecte qua
 **Les trois modes**, en éventail. La finesse est écrite en bas à droite (RES 617 M : un point de l'écran couvre 617 m) ; elle s'améliore quand la portée diminue :
 - **RBM** : la carte large. Elle se redessine en 1 seconde environ, voit aussi droit devant, mais reste grossière.
 - **GMT** : les croix jaunes sont les véhicules qui roulent, jusqu'à 32 NM. Un véhicule qui passe de travers, sans s'approcher ni s'éloigner, reste invisible. Jusqu'à 40 NM de portée, ces croix paraissent aussi sur la carte RBM.
-- **HRM** : la même vue, qui montre en plus les petits détails (maisons isolées, véhicules). Une bande noire de 8° de chaque côté de la route : le radar n'y arrive pas à faire d'image fine.
+- **HRM** : la même vue, qui montre en plus les petits détails (maisons isolées, véhicules). Une bande noire de 2° de chaque côté de la route, devant et derrière : le radar n'y voit rien.
 
 **Le balayage** : l'antenne est électronique, toutes les directions partent ensemble. Un arc vert s'éloigne de l'avion et refait l'image derrière lui.
 
@@ -92,13 +94,13 @@ En haut à gauche, la direction du curseur depuis le nez et sa distance : AZ 026
 
 **L'image fine (V)** : une zone carrée, prise comme une photo.
 1. Pose le curseur. Le cadre rose montre ce qui sera pris ; ambre, c'est impossible, avec la raison.
-2. Appuie sur V. Une première image grossière paraît en moins d'une seconde.
-3. L'image fine la remplace en 3 à 6 secondes, en partant de l'avion. Pour resserrer, pose le curseur dessus : un cadre plus petit s'affiche, E le prend. A élargit.
-4. Tant que l'écran reste ouvert, l'image est refaite toute seule, environ toutes les 7 secondes. AGE dit son âge. **G** la gèle (FRZ).
+2. Appuie sur V. Une première image grossière paraît, puis la fine la remplace. RADAR MAPPING compte les secondes : 4 s à 30 NM, 8 s à 80 NM, 14 s à 160 NM pour un carré de 10 NM, un peu plus pour un petit carré. Le grain augmente aussi avec la distance.
+3. Pour zoomer : E prend tout de suite un carré plus serré autour du curseur, A un plus large. Ou bien U et Y changent le cadre rose sans rien prendre, et V le valide.
+4. Tant que l'écran reste ouvert, l'image est refaite toute seule, toutes les 10 secondes au moins. AGE dit son âge. **G** la gèle (FRZ).
 
 Finesse : 480 points de côté, comme le F-15E. La plus petite zone (0,67 NM) donne 2,6 m par point : on distingue chaque maison, et un camion seul fait un point brillant, vu en jeu à 20 km. Zone de 4,7 NM : 18 m ; de 10 NM : 39 m ; de 80 NM : 309 m.
 
-Tailles : 80, 40, 20, 10, 4,7, 3,3, 1,3 et 0,67 NM de côté. Chacune a sa distance : les plus petites jusqu'à 39 NM, celle de 10 NM entre 11 et 155 NM. U et Y changent la taille sur l'éventail, sur la carte ou sur l'image fine : le cadre rose suit, la portée ne bouge pas. V choisit tout seul la taille permise la plus proche.
+Tailles : 80, 40, 20, 10, 4,7, 3,3, 1,3 et 0,67 NM de côté. Toutes vont jusqu'à 160 NM ; de près, l'avion doit rester hors du cadre (celle de 10 NM : 6,5 NM au moins). U et Y changent la taille sur l'éventail, sur la carte ou sur l'image : le cadre rose suit, la portée ne bouge pas. V choisit tout seul la taille permise la plus proche.
 
 **Lire l'image**
 - **Clair** : pentes tournées vers nous, bâtiments, véhicules et navires (points brillants).
@@ -176,8 +178,8 @@ Ces touches marchent assis à un poste, page OPTRONIQUE ouverte. Sur les autres 
 - **Suivre une piste** : T pour la choisir, F pour y aller. Quatre coins verts entourent la croix pendant le suivi (TRACKING).
 - **Verrouiller à la volée** : amener la croix sur la cible, F. La plus proche de la croix est prise, même si le radar ne l'avait pas trouvée.
 - **Fixer le sol** : lâcher les touches suffit, la caméra garde le point visé (GROUND POINT, losange vert). F avec rien sous la croix le confirme. Z, Q, S ou D reprend la main.
-- **Zoom** : de 60 à 0,8 degré. Au plus fort, un gros avion remplit la moitié de l'image à 4 NM.
-- **La nuit** : infrarouge. Si la mission commence entre 21 h et 5 h, l'image s'ouvre d'office en IR WHITE HOT, plus sombre.
+- **Zoom** : de 60 à 0,8 degré. Au plus fort, un gros avion remplit la moitié de l'image à 4 NM. Les boutons ZOOM - et ZOOM + de l'écran sautent d'un champ à l'autre : 60, 20, 6, 1,8 et 0,8 degrés. *À vérifier en jeu.*
+- **La nuit** : infrarouge. Si la mission commence entre 21 h et 5 h, l'image s'ouvre d'office en IR WHITE HOT. En DAY TV, l'image est presque noire ; la luminosité à +3 l'éclaircit. *À vérifier en jeu.*
 - **À droite de l'image** : champ (FOV), distance (NM) et position du point visé, direction (AZ, EL).
 - La caméra est commune aux cinq postes, réglages compris : un seul poste la commande à la fois (voir juste dessous).
 - En virage, l'horizon reste droit.
@@ -191,8 +193,8 @@ Une seule caméra : celle du jeu, comme une nacelle Litening. La touche R fait d
 | IR WHITE HOT | Infrarouge du jeu : le chaud est blanc |
 | IR BLACK HOT | La même image infrarouge, inversée : le chaud est noir |
 
-- **Lumière et contraste** : molettes CAM BRT et CAM CONT du pupitre. Chaque voie garde son réglage. Monter le contraste pour chercher un véhicule, le baisser pour lire le terrain.
-- **Pas d'image** : la raison est écrite au milieu. `CAMERA STARTING` (elle démarre, une seconde), `CAMERA NOT INSTALLED` (fichier absent), `CAMERA OFF` ou `CAMERA UNAVAILABLE` (elle ne marche pas ici). Pour la réessayer : éteindre puis rallumer la tourelle (EO TURRET) au poste de pilotage.
+- **Lumière et contraste** : molettes CAM BRT et CAM CONT du pupitre. Chaque voie garde son réglage. Luminosité à 0 = AUTO : elle s'adapte seule au jour et à la nuit, la molette s'ajoute. Monter le contraste pour chercher un véhicule, le baisser pour lire le terrain.
+- **Pas d'image** : `NO VIDEO` et la raison sont écrits au milieu. `CAMERA STARTING` (elle démarre, une seconde), `CAMERA NOT INSTALLED` (fichier absent), `CAMERA OFF` ou `CAMERA UNAVAILABLE` (elle ne marche pas ici). Pour la réessayer : éteindre puis rallumer la tourelle (EO TURRET) au poste de pilotage.
 - **Petite image** (C) : l'autre infrarouge. Rien à côté des couleurs : il n'y a qu'une caméra par poste.
 - **À plusieurs** : chaque PC dessine sa propre image à partir de la même visée.
 - Le menu MENU (NEXT SENSOR) ne propose l'infrarouge qu'au joueur qui héberge l'avion ; au clavier, R marche pour tous.
@@ -245,12 +247,13 @@ Dans la fiche de la piste, la ligne IFF donne les codes répondus (1, 2, 3, C) p
 
 Tout ce qui est dans un cadre se clique ; un bouton allumé montre l'état du moment. Plus besoin de chercher ton poste sur les panneaux.
 
-- **En haut** : `AIR`, `SURF`, `ESM`, `EO`, `L16` changent de page ; `-` et `+` autour de `BRT` règlent la luminosité.
-- **Autour de la carte** : `RANGE -` et `RANGE +`, mode du radar (`RADAR`), fond de carte (`CHART`), camp affiché (`SIDE`).
+- **En haut** : `SURV`, `SURFACE`, `ESM`, `CAMERA`, `LINK 16` changent de page ; `-` et `+` autour de `BRT` règlent la luminosité.
+- **Une seule carte de base** : les pages changent ce qu'elle montre. En bas, `ESM` y pose l'écoute (directions, ellipses, cercles de tir), `CAMERA` ouvre la caméra en fenêtre (`BY HAND`, `WIDTH`, `FULL SIZE`, `CLOSE`), `GND RDR` met le radar du sol à la place du fond. Toucher un émetteur ouvre son panneau à droite.
+- **Autour de la carte** : à gauche, portée (`RNG`), centrage (`CTR`), mesure entre deux pistes (`MEAS BRAA`), couches de la carte, mode du radar (`RADAR`), panneau de droite (`PANEL`). En bas, `AUDIO` ouvre le casque et l'interphone, `NEXT HOSTILE` passe à l'hostile suivant, `IFF ALL` interroge tout autour.
 - **Une piste**, sur la carte ou dans la liste : un clic la choisit. Dessous : `IFF`, `FRIEND`, `HOSTILE`, `NEUT`, `UNK` la classent, `CAM` y envoie la caméra, `NAME` la nomme.
-- **Page ESM** : `RELEASE`, `FLARE`, `CHAFF`, `MODE`, `PROG`, `JAM` ; `PREVIOUS`, `NEXT` et `ITS TRACK` dans la liste des émetteurs.
-- **Colonne de droite** : quatre onglets. `LIST` : pistes. `ACTIONS` : toutes les actions, rangées par famille. `RADIO` : écouter (`LISTEN`) et parler (`TALK`) sur chaque poste, volume, squelch. `STATION` : tout ton poste, casque, lumières et sons compris.
-- **En bas, sur toutes les pages** : ton casque. Première ligne : ce que tu écoutes. Deuxième ligne : veille, écoute ou émission, interphone (arrière, poste de pilotage, tous, coupé), appel, prise de la caméra, oxygène.
+- **Page ESM** : `RELEASE`, `FLARE`, `CHAFF`, `MODE`, `PROG`, `JAM` ; `PREV`, `NEXT` et `ITS TRACK` pour l'émetteur choisi.
+- **`ACTIONS`, `RADIO`, `STATION`**, en bas : un menu s'ouvre sur la carte, avec quatre onglets. `LIST` : pistes. `ACTIONS` : toutes les actions, rangées par famille. `RADIO` : écouter (`LISTEN`) et parler (`TALK`) sur chaque poste, volume, squelch. `STATION` : tout ton poste, casque, lumières et sons compris.
+- **`AUDIO`, en bas à gauche** : ouvre ton casque. Première ligne : ce que tu écoutes. Deuxième ligne : veille, écoute ou émission, interphone (arrière, poste de pilotage, tous, coupé), appel, prise de la caméra, oxygène.
 - **D'un avion à l'autre** : cliquer le premier, puis le second. Le cadre `BRAA` donne direction et distance, la place par rapport au bullseye, et `INTERCEPT` le cap et le temps pour rejoindre. Clic droit : la piste reste la référence. Un clic sur le cadre efface.
 - **`ZONES`** : cache ou montre le bullseye et les zones dessinées dans l'éditeur de mission.
 - **Clavier** : taper un nom pour la piste choisie, un code, ou une fréquence comme `251.000`, puis ENTER.

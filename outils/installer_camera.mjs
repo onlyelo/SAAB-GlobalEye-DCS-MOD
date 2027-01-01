@@ -9,7 +9,7 @@ import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'
 const M = path.join(path.dirname(fileURLToPath(import.meta.url)), '../mod');
 const mots = process.argv.slice(2), ordres = new Set(['voir', 'installer', 'retirer', 'tout', 'quand-meme']);
 // Fichiers propres à la caméra. Si d'autres diffèrent, c'est que le mod installé n'est pas de la même version que cette copie de travail.
-const CAMERA = /^(bin\/GlobalEyeCamera\.dll|Cockpit\/Scripts\/(camera_boule|reglages_camera_native|devices|device_init|Ecrans\/operateur|Ecrans\/TOILE_CAMERA\/\w+|Systems\/(boule|camera_toile|camera_native|operateurs|touches))\.lua)$/;
+const CAMERA = /^(bin\/GlobalEyeCamera\.dll|Cockpit\/Scripts\/(camera_boule|reglages_camera_native|devices|device_init|Ecrans\/operateur|Ecrans\/TOILE_CAMERA\/\w+|Systems\/(boule|camera_toile|camera_native|operateurs|touches|ecran_clic|capteurs_tourelle))\.lua|Input\/commandes_globaleye\.lua)$/;
 const autre = mots.filter(m => !ordres.has(m));
 const arreter = t => { console.error(t); process.exit(1); };
 if (autre.length > 1) arreter('Arguments non compris : ' + autre.join(' '));

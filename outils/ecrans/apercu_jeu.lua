@@ -12,7 +12,8 @@ for i = 4, #arg do local k, v = arg[i]:match("^([^=]+)=(.*)$") P[k] = tonumber(v
 local function lire(p) return P[p] or 0 end
 SCALE = 1
 function SetScale(s) SCALE = s end function SetCustomScale() SCALE = 3 end function GetAspect() return 0.75 end function GetScale() return SCALE end function GetHalfWidth() return 0.1 end function GetHalfHeight() return 0.1 end
-function MakeMaterial(_, c) return c end
+function MakeMaterial(n, c) local i = type(n) == "string" and n:match("Textures/fond/(.+)%.dds$") if i then return {c[1], c[2], c[3], c[4], image = i} end return c end
+function get_terrain_related_data(k) return k == "name" and "Caucasus" or nil end
 local AFF -- chiffres à segments des fenêtres du bandeau : dessinés avec leurs propres polygones
 function MakeFont(d, c) if type(d) == "table" and d.texture and d.texture:find("relief_%d") then return {c[1], c[2], c[3], c[4], relief = tonumber(d.texture:match("relief_(%d)"))} end if type(d) == "table" and d.texture and d.texture:find("afficheur") then AFF = AFF or dofile(S.."Ecrans/police_afficheur.lua") return {c[1], c[2], c[3], c[4], aff = true} end return c end
 function CreateElement(t) return {type = t} end
@@ -60,6 +61,7 @@ for _, e in ipairs(liste) do
 	local c = e.material or {255, 0, 255, 255}
 	local s = '{"t":"'..e.type..'","m":['..table.concat(t, ",").."],\"vu\":"..tostring(q[2])..',"r":'..(e.h_clip_relation or 0)..',"dessine":'..tostring(e.isvisible ~= false)..',"c":['..table.concat(c, ",").."]"
 	if e.vertices then local v = {} for i, p in ipairs(e.vertices) do v[i] = "["..n(p[1])..","..n(p[2]).."]" end s = s..',"v":['..table.concat(v, ",").."]" end
+	if c.image then s = s..',"img":"'..c.image..'"' end
 	if e.indices then s = s..',"i":['..table.concat(e.indices, ",").."]" end
 	if c.relief then s = s..',"rel":'..c.relief..',"s":"'..tostring(q[3] or "")..'","h":'..n(e.stringdefs[1])
 	elseif e.type == "ceStringPoly" and c.aff then

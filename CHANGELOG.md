@@ -2,6 +2,24 @@
 
 Les versions suivent la forme `majeure.mineure.correctif`. À plusieurs, tout le monde doit avoir la même.
 
+## À venir
+
+## 0.5.0 (01/01/2027, version d'essai)
+- À plusieurs, tout le monde doit avoir cette version : elle ne se relie pas aux précédentes.
+- Documentation : notice refaite pour la nouvelle place arrière ; le tuto de la place arrière est installé avec le mod, dans son dossier `Doc`.
+- Radios dans SRS 2.5.0.1 : COM 1, COM 2, interphone par cabine et transpondeur sont de nouveau transmis. Depuis cette version de SRS, le mod ne lui donnait plus que l'interphone, pour tout l'avion. *À vérifier en jeu.*
+- Postes arrière : plantage du jeu corrigé quand un émetteur était choisi sur la page ESM (relèvement et distance) ; même défaut corrigé sur la vitesse de rapprochement de la fiche de piste. *À vérifier en jeu.*
+- Postes arrière : une seule carte de base pour toutes les pages. L'écoute, la caméra en fenêtre et le radar du sol s'allument par-dessus, à n'importe quel poste. Panneaux ESM, caméra et radar du sol refaits ; l'ancienne mise en page est retirée. *À vérifier en jeu.*
+- Radar du sol : on vise partout jusqu'à 160 NM, sauf 4° devant et 4° derrière. Dans l'image, A et E zooment tout de suite, U et Y montrent le prochain cadre, V le prend. Plus la zone est loin, plus l'image a de grain et plus elle est longue à prendre. V marche aussi depuis SURV et LINK 16. *À vérifier en jeu.*
+- Tuto de la place arrière, en PDF : tous les boutons, contrôle aérien, ELINT, caméra, radar du sol (`docs/notice/GlobalEye_tuto_arriere.pdf`).
+- Postes arrière : nouvelle carte tactique sur les pages SURV, SURFACE et LINK 16. Relief, côtes, routes et villes en noir et blanc (Caucase, Syrie, golfe Persique, Afghanistan), déplacement libre à chaque poste, route de l'avion, traînées, lignes rouges vers les hostiles, étiquettes qui s'écartent. *À vérifier en jeu.*
+- Postes arrière : réglages de la carte dans une barre à gauche, panneau de droite plus étroit avec la fiche de la piste, sa courbe d'altitude et la liste. Notre avion est la silhouette du GlobalEye. *À vérifier en jeu.*
+- Postes arrière : la vue d'un seul côté est retirée des cartes. X remet l'avion au centre, W centre sur le curseur ou la piste. Le radar du sol garde ses côtés. *À vérifier en jeu.*
+- Caméra ventrale : elle s'arrête toujours quand on lâche la touche, change de page ou de place. Une manette posée hors du centre ne la fait plus tourner. *À vérifier en jeu.*
+- Caméra ventrale : lumière automatique selon la hauteur du soleil, réglage du joueur en plus (0 = AUTO). La TV est sombre la nuit, l'infrarouge reste lisible. *À vérifier en jeu.*
+- Caméra ventrale : ZOOM - et ZOOM + de l'écran passent au champ suivant ; les touches gardent le zoom continu. Point visé au sol plus juste en montagne. *À vérifier en jeu.*
+- Sans image, l'écran affiche NO VIDEO et la raison. *À vérifier en jeu.*
+
 ## 0.4.0 (29/12/2026, version d'essai)
 - Licence : tous droits réservés, redistribution interdite. Le mod reste gratuit pour jouer. Texte dans `LICENSE`, et dans `LICENCE.txt` à côté du mod.
 - L'avion s'appelle maintenant **SAAB GlobalEye** dans les listes de DCS, l'installeur et les notices. Les réglages de touches sont gardés.

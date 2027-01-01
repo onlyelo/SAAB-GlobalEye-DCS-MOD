@@ -8,7 +8,7 @@ declare_plugin(self_ID, {
 	shortName		= "SAAB GlobalEye",
 	fileMenuName	= _("SAAB GlobalEye"),
 	developerName	= "Lucty",
-	version			= "0.4",
+	version			= "0.5",
 	state			= "installed",
 	info			= _("Avion de guet aérien GlobalEye, version française. Modèle de vol et systèmes de bord, version d'essai."),
 	load_immediately = true,

@@ -14,7 +14,6 @@ Dans tous les cas, **à exclure de notre licence** : les personnages (MetaHuman,
 | Sujet | Problème | À faire |
 |---|---|---|
 | Caméra native (branche `camera-tgp`) | Appelle des fonctions non documentées de DCS. Le contrat de DCS (3.1) interdit de désassembler ou modifier le programme, sauf pour l'interopérabilité et sans divulguer | Ne pas la mettre dans la première version publique, ou demander à Eagle Dynamics |
-| Méthode du SYNTAX Typhoon | Accord annoncé, pas de trace écrite dans le projet | Garder une copie du message d'accord ; créditer dans le README quand la caméra est livrée |
 | Personnages MetaHuman | Epic les autorise dans d'autres moteurs ; le contrat de contenu n'autorise la distribution que comme partie intégrante d'un projet, pas en fichiers sources | Livrés seulement dans les `.edm` et `.dds` : jamais de `.blend`. Luke doit lire le contrat « Epic Content License Agreement » |
 | Mention demandée par DCS (4.1 e) | Nom **et adresse mail** du créateur dans la description en ligne, phrase « THIS MATERIAL IS NOT MADE OR SUPPORTED BY EAGLE DYNAMICS SA » | Phrase déjà dans le README. Choisir une adresse mail dédiée, pas la personnelle |
 | Gratuité (4.1 b) | Ni vente ni dons sans accord d'Eagle Dynamics | Pas de bouton de don |

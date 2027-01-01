@@ -5,10 +5,10 @@ const g=v=>Math.round(255*Math.pow(v/255,1/2.2));
 for(const nom of noms)fetch('apercu/'+nom+'.json?'+Date.now()).then(r=>r.json()).then(d=>{const c=document.createElement('canvas'),k=L/d.l;c.width=L;c.height=Math.round(d.h*k);c.style='margin:4px;vertical-align:top';z.append(c);const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,L,c.height);
  x.translate(L/2,c.height/2);x.scale(k,-k);
  for(const f of d.formes){const tri=()=>{x.beginPath();for(let i=0;i<f.i.length;i+=3){f.i.slice(i,i+3).forEach((j,n)=>x[n?'lineTo':'moveTo'](...f.v[j]));x.closePath()}};
-  if(f.r==3||f.r==4){x.save();const pts=f.v.map(([a,b])=>[f.m[0]*a+f.m[2]*b+f.m[4],f.m[1]*a+f.m[3]*b+f.m[5]]);x.beginPath();pts.forEach((v,n)=>x[n?'lineTo':'moveTo'](...v));x.closePath();x.clip();continue}
+  if(f.r==3||f.r==4){x.save();if(!f.vu)continue;const pts=f.v.map(([a,b])=>[f.m[0]*a+f.m[2]*b+f.m[4],f.m[1]*a+f.m[3]*b+f.m[5]]);x.beginPath();pts.forEach((v,n)=>x[n?'lineTo':'moveTo'](...v));x.closePath();x.clip();continue}
   if(f.r==5||f.r==6){x.restore();continue}
   if(!f.vu||!f.dessine)continue;x.save();x.transform(...f.m);x.fillStyle=x.strokeStyle=`rgba(${g(f.c[0])},${g(f.c[1])},${g(f.c[2])},${(f.c[3]??255)/255})`;
-  if(f.rel){const s=f.h/4;for(let i=0;i<f.s.length;i++){const q=REL[f.rel][RL.indexOf(f.s.charCodeAt(i))];if(q&&q[3]){x.fillStyle=`rgb(${q[0]},${q[1]},${q[2]})`;x.fillRect(i*s,-s/2,s*1.06,s*1.06)}}}else if(f.i){tri();x.fill()}else if(f.t=='ceSimpleLineObject'){x.lineWidth=f.e;x.beginPath();x.moveTo(...f.v[0]);x.lineTo(...f.v[1]);x.stroke()}
+  if(f.rel){const s=f.h/4;for(let i=0;i<f.s.length;i++){const q=REL[f.rel][RL.indexOf(f.s.charCodeAt(i))];if(q&&q[3]){x.fillStyle=`rgb(${q[0]},${q[1]},${q[2]})`;x.fillRect(i*s,-s/2,s*1.06,s*1.06)}}}else if(f.img){const im=(window.FONDS||{})[f.img];if(im)x.save(),x.scale(1,-1),x.drawImage(im,f.v[0][0],-f.v[0][1],f.v[1][0]-f.v[0][0],f.v[0][1]-f.v[2][1]),x.restore()}else if(f.i){tri();x.fill()}else if(f.t=='ceSimpleLineObject'){x.lineWidth=f.e;x.beginPath();x.moveTo(...f.v[0]);x.lineTo(...f.v[1]);x.stroke()}
   else if(f.s!=null){x.scale(1,-1);const h=f.h*1000/.72;x.scale(1/1000,1/1000);x.font=`600 ${h}px "Bahnschrift","Arial Narrow",Arial`;x.textBaseline='alphabetic';x.textAlign=f.a.startsWith('Left')?'left':f.a.startsWith('Right')?'right':'center';x.fillText(f.s,0,f.h*500)}
   x.restore()}});
 </script>
